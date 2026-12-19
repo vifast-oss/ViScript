@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>クイックリファレンスと標準ライブラリ - ViScript 0.13.0</title>
-<meta name="description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール502関数。">
+<title>クイックリファレンスと標準ライブラリ - ViScript 0.14.0</title>
+<meta name="description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール565関数。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -18,15 +18,15 @@
 <meta property="og:locale:alternate" content="vi_VN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://viscript.vifast.org/ja/guide/reference">
-<meta property="og:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.13.0">
-<meta property="og:description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール502関数。">
+<meta property="og:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.14.0">
+<meta property="og:description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール565関数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ブラウザでコードを実行">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.13.0">
-<meta name="twitter:description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール502関数。">
+<meta name="twitter:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.14.0">
+<meta name="twitter:description" content="ViScriptのクイックリファレンスと標準ライブラリ：34モジュール565関数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -56,8 +56,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>クイックリファレンスと標準ライブラリ</h1>
-<p class="lede">本ページは、<strong>ViScript 0.13.0</strong>（2026-12-19 リリース）の中核構文を要約し、標準ライブラリ<strong>34モジュール・502関数</strong>（<code>API-STD = 502</code>）を一覧する参照資料です。コーディング時の迅速な確認を目的とし、完全な仕様は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> を参照してください。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="例: json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">502関数 / 34モジュール</span></div>
+<p class="lede">本ページは、<strong>ViScript 0.14.0</strong>（2026-12-19 リリース）の中核構文を要約し、標準ライブラリ<strong>34モジュール・565関数</strong>（<code>API-STD = 565</code>）を一覧する参照資料です。コーディング時の迅速な確認を目的とし、完全な仕様は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> を参照してください。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="例: json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">565関数 / 34モジュール</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 構文の要約</h2>
 <p class="note">以下のスニペットは代表的な構文例であり、Playground でそのまま実行できます。</p>
 <h3>表示と変数</h3>
@@ -135,8 +135,8 @@ fn main():
 vis explain VS0412   # エラーコードの説明を表示
 vis run x.vis        # VM 上で実行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 標準ライブラリ（34モジュール・502関数）</h2>
-<p>以下のシグネチャは <code>agent/API-STD.txt</code>（<code>v0.13.0</code>、<code>API-STD = 502</code> 関数 / 34 モジュール。参考: <code>v0.4.0</code> リリースは 318 関数を固定）から生成されています。モジュールを展開して API を確認し、フィルターで関数名/モジュール名を検索できます。規約と完全な例は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> と <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">チートシート</a> を参照してください。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 標準ライブラリ（34モジュール・565関数）</h2>
+<p>以下のシグネチャは <code>agent/API-STD.txt</code>（<code>v0.14.0</code>、<code>API-STD = 565</code> 関数 / 34 モジュール。参考: <code>v0.4.0</code> リリースは 318 関数を固定）から生成されています。モジュールを展開して API を確認し、フィルターで関数名/モジュール名を検索できます。規約と完全な例は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> と <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">チートシート</a> を参照してください。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 関数</small></summary>
@@ -735,10 +735,29 @@ vis run x.vis        # VM 上で実行</code></pre>
 <li data-search="text.word_count (str) -&gt; int"><code>text.word_count</code><span class="api-sig">(str) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/time" id="std-time">
-<summary><span>std/time</span><small>22 関数</small></summary>
+<summary><span>std/time</span><small>85 関数</small></summary>
 <ul class="api-list">
 <li data-search="time.add_days (int, int) -&gt; result[int, error]"><code>time.add_days</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 <li data-search="time.add_ms (int, int) -&gt; result[int, error]"><code>time.add_ms</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
+<li data-search="time.date (int, int, int) -&gt; result[plaindate, error]"><code>time.date</code><span class="api-sig">(int, int, int) -&gt; Result[PlainDate, Error]</span></li>
+<li data-search="time.date_add_days (plaindate, int) -&gt; result[plaindate, error]"><code>time.date_add_days</code><span class="api-sig">(PlainDate, int) -&gt; Result[PlainDate, Error]</span></li>
+<li data-search="time.date_day (plaindate) -&gt; int"><code>time.date_day</code><span class="api-sig">(PlainDate) -&gt; int</span></li>
+<li data-search="time.date_diff_days (plaindate, plaindate) -&gt; int"><code>time.date_diff_days</code><span class="api-sig">(PlainDate, PlainDate) -&gt; int</span></li>
+<li data-search="time.date_format (plaindate) -&gt; str"><code>time.date_format</code><span class="api-sig">(PlainDate) -&gt; str</span></li>
+<li data-search="time.date_month (plaindate) -&gt; int"><code>time.date_month</code><span class="api-sig">(PlainDate) -&gt; int</span></li>
+<li data-search="time.date_parse (str) -&gt; result[plaindate, error]"><code>time.date_parse</code><span class="api-sig">(str) -&gt; Result[PlainDate, Error]</span></li>
+<li data-search="time.date_weekday (plaindate) -&gt; int"><code>time.date_weekday</code><span class="api-sig">(PlainDate) -&gt; int</span></li>
+<li data-search="time.date_year (plaindate) -&gt; int"><code>time.date_year</code><span class="api-sig">(PlainDate) -&gt; int</span></li>
+<li data-search="time.datetime_add_ms (datetime, int) -&gt; result[datetime, error]"><code>time.datetime_add_ms</code><span class="api-sig">(DateTime, int) -&gt; Result[DateTime, Error]</span></li>
+<li data-search="time.datetime_format (datetime) -&gt; result[str, error]"><code>time.datetime_format</code><span class="api-sig">(DateTime) -&gt; Result[str, Error]</span></li>
+<li data-search="time.datetime_from_ms (int, int) -&gt; result[datetime, error]"><code>time.datetime_from_ms</code><span class="api-sig">(int, int) -&gt; Result[DateTime, Error]</span></li>
+<li data-search="time.datetime_instant (datetime) -&gt; instant"><code>time.datetime_instant</code><span class="api-sig">(DateTime) -&gt; Instant</span></li>
+<li data-search="time.datetime_ms (datetime) -&gt; int"><code>time.datetime_ms</code><span class="api-sig">(DateTime) -&gt; int</span></li>
+<li data-search="time.datetime_now () -&gt; datetime"><code>time.datetime_now</code><span class="api-sig">() -&gt; DateTime</span></li>
+<li data-search="time.datetime_offset (datetime) -&gt; int"><code>time.datetime_offset</code><span class="api-sig">(DateTime) -&gt; int</span></li>
+<li data-search="time.datetime_parse (str) -&gt; result[datetime, error]"><code>time.datetime_parse</code><span class="api-sig">(str) -&gt; Result[DateTime, Error]</span></li>
+<li data-search="time.datetime_plain (datetime) -&gt; result[plaindatetime, error]"><code>time.datetime_plain</code><span class="api-sig">(DateTime) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.datetime_weekday (datetime) -&gt; result[int, error]"><code>time.datetime_weekday</code><span class="api-sig">(DateTime) -&gt; Result[int, Error]</span></li>
 <li data-search="time.format (int, str) -&gt; result[str, error]"><code>time.format</code><span class="api-sig">(int, str) -&gt; Result[str, Error]</span></li>
 <li data-search="time.format_duration (int) -&gt; result[str, error]"><code>time.format_duration</code><span class="api-sig">(int) -&gt; Result[str, Error]</span></li>
 <li data-search="time.format_rfc3339 (int) -&gt; result[str, error]"><code>time.format_rfc3339</code><span class="api-sig">(int) -&gt; Result[str, Error]</span></li>
@@ -746,6 +765,13 @@ vis run x.vis        # VM 上で実行</code></pre>
 <li data-search="time.format_rfc3339_zone (int, str) -&gt; result[str, error]"><code>time.format_rfc3339_zone</code><span class="api-sig">(int, str) -&gt; Result[str, Error]</span></li>
 <li data-search="time.format_utc (int) -&gt; result[str, error]"><code>time.format_utc</code><span class="api-sig">(int) -&gt; Result[str, Error]</span></li>
 <li data-search="time.from_utc (int, int, int, int, int, int, int) -&gt; result[int, error]"><code>time.from_utc</code><span class="api-sig">(int, int, int, int, int, int, int) -&gt; Result[int, Error]</span></li>
+<li data-search="time.in_zone (instant, timezone) -&gt; result[zoneddatetime, error]"><code>time.in_zone</code><span class="api-sig">(Instant, TimeZone) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.instant_add_ms (instant, int) -&gt; result[instant, error]"><code>time.instant_add_ms</code><span class="api-sig">(Instant, int) -&gt; Result[Instant, Error]</span></li>
+<li data-search="time.instant_diff_ms (instant, instant) -&gt; int"><code>time.instant_diff_ms</code><span class="api-sig">(Instant, Instant) -&gt; int</span></li>
+<li data-search="time.instant_format_utc (instant) -&gt; result[str, error]"><code>time.instant_format_utc</code><span class="api-sig">(Instant) -&gt; Result[str, Error]</span></li>
+<li data-search="time.instant_from_ms (int) -&gt; result[instant, error]"><code>time.instant_from_ms</code><span class="api-sig">(int) -&gt; Result[Instant, Error]</span></li>
+<li data-search="time.instant_ms (instant) -&gt; int"><code>time.instant_ms</code><span class="api-sig">(Instant) -&gt; int</span></li>
+<li data-search="time.instant_now () -&gt; instant"><code>time.instant_now</code><span class="api-sig">() -&gt; Instant</span></li>
 <li data-search="time.monotonic_ms () -&gt; int"><code>time.monotonic_ms</code><span class="api-sig">() -&gt; int</span></li>
 <li data-search="time.monotonic_ns () -&gt; int"><code>time.monotonic_ns</code><span class="api-sig">() -&gt; int</span></li>
 <li data-search="time.now_ms () -&gt; int"><code>time.now_ms</code><span class="api-sig">() -&gt; int</span></li>
@@ -755,10 +781,47 @@ vis run x.vis        # VM 上で実行</code></pre>
 <li data-search="time.parse_utc (str) -&gt; result[int, error]"><code>time.parse_utc</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
 <li data-search="time.parse_with (str, str) -&gt; result[int, error]"><code>time.parse_with</code><span class="api-sig">(str, str) -&gt; Result[int, Error]</span></li>
 <li data-search="time.parts (int) -&gt; result[map[str, int], error]"><code>time.parts</code><span class="api-sig">(int) -&gt; Result[map[str, int], Error]</span></li>
+<li data-search="time.plain_datetime (plaindate, plaintime) -&gt; plaindatetime"><code>time.plain_datetime</code><span class="api-sig">(PlainDate, PlainTime) -&gt; PlainDateTime</span></li>
+<li data-search="time.plain_datetime_add_ms (plaindatetime, int) -&gt; result[plaindatetime, error]"><code>time.plain_datetime_add_ms</code><span class="api-sig">(PlainDateTime, int) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.plain_datetime_at_offset (plaindatetime, int) -&gt; result[datetime, error]"><code>time.plain_datetime_at_offset</code><span class="api-sig">(PlainDateTime, int) -&gt; Result[DateTime, Error]</span></li>
+<li data-search="time.plain_datetime_date (plaindatetime) -&gt; plaindate"><code>time.plain_datetime_date</code><span class="api-sig">(PlainDateTime) -&gt; PlainDate</span></li>
+<li data-search="time.plain_datetime_format (plaindatetime) -&gt; str"><code>time.plain_datetime_format</code><span class="api-sig">(PlainDateTime) -&gt; str</span></li>
+<li data-search="time.plain_datetime_from_ms (int) -&gt; result[plaindatetime, error]"><code>time.plain_datetime_from_ms</code><span class="api-sig">(int) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.plain_datetime_ms (plaindatetime) -&gt; result[int, error]"><code>time.plain_datetime_ms</code><span class="api-sig">(PlainDateTime) -&gt; Result[int, Error]</span></li>
+<li data-search="time.plain_datetime_parse (str) -&gt; result[plaindatetime, error]"><code>time.plain_datetime_parse</code><span class="api-sig">(str) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.plain_datetime_parts (int, int, int, int, int, int, int) -&gt; result[plaindatetime, error]"><code>time.plain_datetime_parts</code><span class="api-sig">(int, int, int, int, int, int, int) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.plain_datetime_time (plaindatetime) -&gt; plaintime"><code>time.plain_datetime_time</code><span class="api-sig">(PlainDateTime) -&gt; PlainTime</span></li>
+<li data-search="time.plain_datetime_weekday (plaindatetime) -&gt; int"><code>time.plain_datetime_weekday</code><span class="api-sig">(PlainDateTime) -&gt; int</span></li>
+<li data-search="time.plain_time (int, int, int, int) -&gt; result[plaintime, error]"><code>time.plain_time</code><span class="api-sig">(int, int, int, int) -&gt; Result[PlainTime, Error]</span></li>
+<li data-search="time.plain_time_add_ms (plaintime, int) -&gt; result[plaintime, error]"><code>time.plain_time_add_ms</code><span class="api-sig">(PlainTime, int) -&gt; Result[PlainTime, Error]</span></li>
+<li data-search="time.plain_time_format (plaintime) -&gt; str"><code>time.plain_time_format</code><span class="api-sig">(PlainTime) -&gt; str</span></li>
+<li data-search="time.plain_time_hour (plaintime) -&gt; int"><code>time.plain_time_hour</code><span class="api-sig">(PlainTime) -&gt; int</span></li>
+<li data-search="time.plain_time_minute (plaintime) -&gt; int"><code>time.plain_time_minute</code><span class="api-sig">(PlainTime) -&gt; int</span></li>
+<li data-search="time.plain_time_ms (plaintime) -&gt; int"><code>time.plain_time_ms</code><span class="api-sig">(PlainTime) -&gt; int</span></li>
+<li data-search="time.plain_time_parse (str) -&gt; result[plaintime, error]"><code>time.plain_time_parse</code><span class="api-sig">(str) -&gt; Result[PlainTime, Error]</span></li>
+<li data-search="time.plain_time_second (plaintime) -&gt; int"><code>time.plain_time_second</code><span class="api-sig">(PlainTime) -&gt; int</span></li>
 <li data-search="time.sleep_ms (int) -&gt; result[(), error]"><code>time.sleep_ms</code><span class="api-sig">(int) -&gt; Result[(), Error]</span></li>
 <li data-search="time.start_of_day (int) -&gt; result[int, error]"><code>time.start_of_day</code><span class="api-sig">(int) -&gt; Result[int, Error]</span></li>
 <li data-search="time.weekday (int) -&gt; int"><code>time.weekday</code><span class="api-sig">(int) -&gt; int</span></li>
+<li data-search="time.zone (str) -&gt; result[timezone, error]"><code>time.zone</code><span class="api-sig">(str) -&gt; Result[TimeZone, Error]</span></li>
+<li data-search="time.zone_fixed (int) -&gt; result[timezone, error]"><code>time.zone_fixed</code><span class="api-sig">(int) -&gt; Result[TimeZone, Error]</span></li>
+<li data-search="time.zone_is_fixed (timezone) -&gt; bool"><code>time.zone_is_fixed</code><span class="api-sig">(TimeZone) -&gt; bool</span></li>
+<li data-search="time.zone_name (timezone) -&gt; str"><code>time.zone_name</code><span class="api-sig">(TimeZone) -&gt; str</span></li>
 <li data-search="time.zone_offset (int, str) -&gt; result[int, error]"><code>time.zone_offset</code><span class="api-sig">(int, str) -&gt; Result[int, Error]</span></li>
+<li data-search="time.zone_offset_at (timezone, instant) -&gt; result[int, error]"><code>time.zone_offset_at</code><span class="api-sig">(TimeZone, Instant) -&gt; Result[int, Error]</span></li>
+<li data-search="time.zone_utc () -&gt; timezone"><code>time.zone_utc</code><span class="api-sig">() -&gt; TimeZone</span></li>
+<li data-search="time.zoned_add_ms (zoneddatetime, int) -&gt; result[zoneddatetime, error]"><code>time.zoned_add_ms</code><span class="api-sig">(ZonedDateTime, int) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.zoned_datetime (zoneddatetime) -&gt; datetime"><code>time.zoned_datetime</code><span class="api-sig">(ZonedDateTime) -&gt; DateTime</span></li>
+<li data-search="time.zoned_format (zoneddatetime) -&gt; result[str, error]"><code>time.zoned_format</code><span class="api-sig">(ZonedDateTime) -&gt; Result[str, Error]</span></li>
+<li data-search="time.zoned_from_ms (int, timezone) -&gt; result[zoneddatetime, error]"><code>time.zoned_from_ms</code><span class="api-sig">(int, TimeZone) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.zoned_from_plain (plaindatetime, timezone, str) -&gt; result[zoneddatetime, error]"><code>time.zoned_from_plain</code><span class="api-sig">(PlainDateTime, TimeZone, str) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.zoned_instant (zoneddatetime) -&gt; instant"><code>time.zoned_instant</code><span class="api-sig">(ZonedDateTime) -&gt; Instant</span></li>
+<li data-search="time.zoned_ms (zoneddatetime) -&gt; int"><code>time.zoned_ms</code><span class="api-sig">(ZonedDateTime) -&gt; int</span></li>
+<li data-search="time.zoned_offset (zoneddatetime) -&gt; int"><code>time.zoned_offset</code><span class="api-sig">(ZonedDateTime) -&gt; int</span></li>
+<li data-search="time.zoned_plain (zoneddatetime) -&gt; result[plaindatetime, error]"><code>time.zoned_plain</code><span class="api-sig">(ZonedDateTime) -&gt; Result[PlainDateTime, Error]</span></li>
+<li data-search="time.zoned_start_of_day (zoneddatetime) -&gt; result[zoneddatetime, error]"><code>time.zoned_start_of_day</code><span class="api-sig">(ZonedDateTime) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.zoned_with_zone (zoneddatetime, timezone) -&gt; result[zoneddatetime, error]"><code>time.zoned_with_zone</code><span class="api-sig">(ZonedDateTime, TimeZone) -&gt; Result[ZonedDateTime, Error]</span></li>
+<li data-search="time.zoned_zone (zoneddatetime) -&gt; timezone"><code>time.zoned_zone</code><span class="api-sig">(ZonedDateTime) -&gt; TimeZone</span></li>
 </ul></details>
 <details class="api-group" data-module="std/toml" id="std-toml">
 <summary><span>std/toml</span><small>2 関数</small></summary>

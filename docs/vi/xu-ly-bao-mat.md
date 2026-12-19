@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày các nguyên tắc và thói quen bảo mật thực hành khi phát triển chương trình ViScript phiên bản 0.13.0. Trọng tâm của tài liệu là cách sử dụng mô hình quyền tường minh, các API an toàn theo mặc định của thư viện chuẩn, và cách nhận diện những giới hạn mà lập trình viên không nên diễn giải vượt quá phạm vi bảo đảm thực tế.
+Tài liệu này trình bày các nguyên tắc và thói quen bảo mật thực hành khi phát triển chương trình ViScript phiên bản 0.14.0. Trọng tâm của tài liệu là cách sử dụng mô hình quyền tường minh, các API an toàn theo mặc định của thư viện chuẩn, và cách nhận diện những giới hạn mà lập trình viên không nên diễn giải vượt quá phạm vi bảo đảm thực tế.
 
 Mục tiêu không phải là khẳng định một cơ chế cách ly tuyệt đối, mà là giúp người viết chương trình giảm bề mặt tấn công thông qua: cấp quyền tối thiểu, kiểm soát dữ liệu đầu vào, tránh ghép chuỗi lệnh/ truy vấn, và bảo vệ vật liệu bí mật trong quá trình xử lý.
 

@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../vi/guide/tour.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
-A whistle-stop tour of `v0.13.0`. Every snippet below type-checks with
+A whistle-stop tour of `v0.14.0`. Every snippet below type-checks with
 `vis check`.
 
 ## Variables and functions
@@ -114,9 +114,9 @@ Channels (`chan[T](n)` with a capacity) follow the same cooperative model. Progr
 the ViScript bytecode VM natively, or to WebAssembly for the browser
 playground (without filesystem/network/process capabilities).
 
-## Reference cells and deferred cleanup (`v0.13.0`)
+## Reference cells and deferred cleanup (`v0.14.0`)
 
-In `v0.13.0`, `ref[T]` is a real heap cell (no longer the old
+In `v0.14.0`, `ref[T]` is a real heap cell (no longer the old
 identity `ref(expr)`) and `weak[T]` is its weak handle:
 
 ```vis
@@ -138,9 +138,9 @@ fn main():
     print("body")
 ```
 
-## Capabilities for env and terminal (`v0.13.0`)
+## Capabilities for env and terminal (`v0.14.0`)
 
-In `v0.13.0`, `cap[Env]` and `cap[Term]` are enforced under strict
+In `v0.14.0`, `cap[Env]` and `cap[Term]` are enforced under strict
 caps. Use `@ "NAME"` to allow one variable (multiple parameters form an allowlist) or leave
 `cap[Env]` bare/`@ "*"` for every variable; `cap[Term]` covers `std/term.*` and interactive
 `std/io` functions such as `io.read_line`:
@@ -157,9 +157,9 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 Missing a required cap traps with `VS0604` (the message names the variable, never its value);
 `env.parse`, `print`, `io.eprint`, and `std/log` need no `cap[Term]`.
 
-## IANA timezones and DST (`v0.13.0`)
+## IANA timezones and DST (`v0.14.0`)
 
-In `v0.13.0`, `std/time` reads TZif data for two functions:
+In `v0.14.0`, `std/time` reads TZif data for two functions:
 `time.zone_offset(ms, tz)` returns the offset in minutes and `time.format_rfc3339_zone(ms, tz)`
 formats `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` (UTC prints `+00:00`). `"UTC"`/`"utc"` always works;
 missing tzdb (Windows/WASI) returns an `Err`; there are no first-class `datetime`/`instant`/`timezone` types yet:
@@ -172,7 +172,7 @@ fn main():
     print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
 ```
 
-## Lazy stream adapters (`v0.13.0`)
+## Lazy stream adapters (`v0.14.0`)
 
 `stream[T]` grows from 8 to **20** core methods: besides the original ones it adds lazy
 `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip` and consumers `fold`,
@@ -189,9 +189,9 @@ fn main():
 trait, `.lazy()`, `for await`, or `try_*` stream API yet, and `zip` may pull one extra element
 from the longer side when the shorter side ends.
 
-## Derives `Default`, `Ord`, `Hash` (`v0.13.0`)
+## Derives `Default`, `Ord`, `Hash` (`v0.14.0`)
 
-In `v0.13.0`, concrete and generic `type`/`enum` declarations accept
+In `v0.14.0`, concrete and generic `type`/`enum` declarations accept
 `derives Default, Ord, Hash` in addition to `Eq`, `Show`, `Json`:
 
 ```vis

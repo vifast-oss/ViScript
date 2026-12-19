@@ -8,7 +8,7 @@
 ## 0. 1分で把握する
 
 ```sh
-vis --version            # vis 0.13.0
+vis --version            # vis 0.14.0
 vis run chao.vis         # 実行（既定は VM + キャッシュ）
 vis check chao.vis       # 構文検査と型検査のみ
 vis fmt --check chao.vis # CI: 整形済みかを検証
@@ -46,8 +46,8 @@ vis run --profile ho-so.json app.vis    # 実行後に 1 行の JSON プロフ�
 - `--dump-bytecode` はバイトコードを出力する。`--dump-deps` は依存グラフを出力する。
 - `--sandbox` はサンドボックス内で実行する。`--audit-caps` は不足ケーパビリティへのアクセス（`cap[Env]`/`cap[Term]` を含む）を遮断せず記録する。
 - `--grant <名前>=<値>` は宣言済みケーパビリティ（`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`、例: `--grant e=HOME`）の root/許可リストを置き換える。新しい権限は追加せず、未宣言の名前は使用法エラー（終了コード 2）となる。
-- `v0.13.0` では `cap[Env]`/`cap[Term]` が強制される（`ST-1387`）: `env.get/has/get_or/require` は一致する `cap[Env]` を必要とし（裸または `@ "*"` は全変数、複数の `@ "NAME"` は許可リスト）、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` を必要とする。不足時は `VS0604` でトラップし（変数名のみ表示）、`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` を必要としない。
-- `--profile <ファイル>` / `--profile=<ファイル>`（`v0.13.0`、`ST-1390`）: 実行後に**1 行**の JSON プロファイルを書き出す。キー順は固定で `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` の配列。実際のユーザー関数呼び出しを数え、名前のバイト順に整列。モジュール/型の接頭辞と `$async` 接尾辞を除去し、closure/lambda は `<lambda>`）。`--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` と併用可能。`--dry`/`--dump-bytecode`/`--dump-deps` とは併用不可（終了コード 2）。フラグ重複・パス空・値欠落 ⇒ 終了コード 2。実行前のエラー（ロード/解析/型検査/codegen）ではファイルを書かない。書き込み失敗 ⇒ stderr + 終了コード 2。成功時はプログラムの stdout/stderr/終了コードを変えない。**制限:** `--workers > 1` では worker の呼び出しが `functions` に加算されない場合がある。特殊な async エントリでは `main` が欠ける場合がある。デバッガ DAP/カバレッジ lcov は未対応。
+- `v0.14.0` では `cap[Env]`/`cap[Term]` が強制される（`ST-1387`）: `env.get/has/get_or/require` は一致する `cap[Env]` を必要とし（裸または `@ "*"` は全変数、複数の `@ "NAME"` は許可リスト）、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` を必要とする。不足時は `VS0604` でトラップし（変数名のみ表示）、`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` を必要としない。
+- `--profile <ファイル>` / `--profile=<ファイル>`（`v0.14.0`、`ST-1390`）: 実行後に**1 行**の JSON プロファイルを書き出す。キー順は固定で `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` の配列。実際のユーザー関数呼び出しを数え、名前のバイト順に整列。モジュール/型の接頭辞と `$async` 接尾辞を除去し、closure/lambda は `<lambda>`）。`--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` と併用可能。`--dry`/`--dump-bytecode`/`--dump-deps` とは併用不可（終了コード 2）。フラグ重複・パス空・値欠落 ⇒ 終了コード 2。実行前のエラー（ロード/解析/型検査/codegen）ではファイルを書かない。書き込み失敗 ⇒ stderr + 終了コード 2。成功時はプログラムの stdout/stderr/終了コードを変えない。**制限:** `--workers > 1` では worker の呼び出しが `functions` に加算されない場合がある。特殊な async エントリでは `main` が欠ける場合がある。デバッガ DAP/カバレッジ lcov は未対応。
 
 ## 2. 実行前の検査
 

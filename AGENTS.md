@@ -80,7 +80,7 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
 
 ## 5. Bất biến & kỷ luật kỹ thuật
 
-- **Không** thêm/xoá/đổi chữ ký `std/<module>` nếu chưa có VD: `API-STD = 502/34`, `API-CODES = 59` (5 ngữ),
+- **Không** thêm/xoá/đổi chữ ký `std/<module>` nếu chưa có VD: `API-STD = 565/34`, `API-CODES = 59` (5 ngữ),
   catalog `MsgId::Catalog` 631 mẫu 5 ngữ, `VBC1 VERSION = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`),
   `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `size_of::<Value>() == 32`; **không `vis migrate`**.
 - **0 `unsafe`**, **0 dependency Cargo ngoài mới** (ngoại lệ lịch sử duy nhất `regex-lite` — ADR).

@@ -8,7 +8,7 @@
 ## 0. 快速入门
 
 ```sh
-vis --version            # vis 0.13.0
+vis --version            # vis 0.14.0
 vis run chao.vis         # 运行（默认使用 VM 与缓存）
 vis check chao.vis       # 仅进行语法与类型检查
 vis fmt --check chao.vis # CI：检查代码是否已符合格式规范
@@ -47,8 +47,8 @@ vis run --profile ho-so.json app.vis    # 运行时结束后写入单行 JSON �
 - `--dump-bytecode` 输出字节码；`--dump-deps` 输出依赖图。
 - `--sandbox` 在沙箱中运行；`--audit-caps` 记录缺失能力的访问（包括 `cap[Env]`/`cap[Term]`）但不阻止。
 - `--grant <名称>=<值>` **替换**已声明能力的根/允许列表（包括 `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`，例如 `--grant e=HOME`），不会新增权限；未声明的名称属于用法错误（退出码 2）。
-- 自 `v0.13.0` 起强制实施 `cap[Env]`/`cap[Term]`（`ST-1387`）：`env.get/has/get_or/require` 需要匹配的 `cap[Env]`（裸写或 `@ "*"` 允许所有变量，多个 `@ "NAME"` 组成允许列表）；`env.vars` 按允许列表过滤；`std/term.*` 以及 `io.is_tty`/`io.read_line`/`io.read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（消息只列出变量名）。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` 不需要 `cap[Term]`。
-- `--profile <文件>` / `--profile=<文件>`（`v0.13.0`，`ST-1390`）：运行时结束后写入**单行** JSON 概要，键序固定为 `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` 数组，统计真实用户函数调用，按名称字节排序；去掉模块/类型前缀与 `$async` 后缀，闭包/lambda 记为 `<lambda>`）。可与 `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` 同用；**不可**与 `--dry`/`--dump-bytecode`/`--dump-deps` 同用（退出码 2）。重复标志、空路径或缺值 ⇒ 退出码 2；运行时之前的错误（加载/解析/类型检查/codegen）不写文件；写文件失败 ⇒ stderr + 退出码 2；成功时不改变程序 stdout/stderr/退出码。**限制：** `--workers > 1` 时可能不会把 worker 调用计入 `functions`；特殊 async 入口可能缺少 `main`；不含调试器 DAP/覆盖率 lcov。
+- 自 `v0.14.0` 起强制实施 `cap[Env]`/`cap[Term]`（`ST-1387`）：`env.get/has/get_or/require` 需要匹配的 `cap[Env]`（裸写或 `@ "*"` 允许所有变量，多个 `@ "NAME"` 组成允许列表）；`env.vars` 按允许列表过滤；`std/term.*` 以及 `io.is_tty`/`io.read_line`/`io.read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（消息只列出变量名）。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` 不需要 `cap[Term]`。
+- `--profile <文件>` / `--profile=<文件>`（`v0.14.0`，`ST-1390`）：运行时结束后写入**单行** JSON 概要，键序固定为 `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` 数组，统计真实用户函数调用，按名称字节排序；去掉模块/类型前缀与 `$async` 后缀，闭包/lambda 记为 `<lambda>`）。可与 `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` 同用；**不可**与 `--dry`/`--dump-bytecode`/`--dump-deps` 同用（退出码 2）。重复标志、空路径或缺值 ⇒ 退出码 2；运行时之前的错误（加载/解析/类型检查/codegen）不写文件；写文件失败 ⇒ stderr + 退出码 2；成功时不改变程序 stdout/stderr/退出码。**限制：** `--workers > 1` 时可能不会把 worker 调用计入 `functions`；特殊 async 入口可能缺少 `main`；不含调试器 DAP/覆盖率 lcov。
 
 ## 2. 运行前检查
 

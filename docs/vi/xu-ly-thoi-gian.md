@@ -3,31 +3,34 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.13.0 (gồm RFC 3339 và IANA timezone/DST), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.14.0 (bảy kiểu thời gian hạng nhất, RFC 3339 và IANA timezone/DST, TOML local date-time), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
-Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.13.0, bao gồm:
+Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.14.0, bao gồm:
 
-- biểu diễn mốc thời gian theo epoch Unix (mili-giây, UTC);
+- bảy kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`,
+  `PlainTime`, `PlainDateTime` + 63 hàm mới và method sugar ngắn (`ST-1393`);
+- chính sách DST gap/fold tường minh `reject`/`earlier`/`later`/`compatible`;
+- biểu diễn mốc thời gian theo epoch Unix (mili-giây, UTC) vẫn được giữ nguyên;
 - dựng mốc từ thành phần lịch (`from_utc`) và trích xuất thành phần (`parts`, `weekday`, `add_days`);
 - định dạng và phân tích chuỗi thời gian (`format_utc`, `format`, `parse_with`, `parse_utc`);
 - biểu diễn và chuyển đổi khoảng thời gian (`parse_duration`, `format_duration`) cùng literal `Duration`;
 - đo thời gian và tạm dừng (`now_ms`, `monotonic_ms`, `sleep_ms`);
 - từ `v0.13.0`: RFC 3339 (`parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`,
   `add_ms`, `start_of_day`, `now_rfc3339`) và IANA timezone/DST qua `time.zone_offset(ms, tz)` /
-  `time.format_rfc3339_zone(ms, tz)`.
+  `time.format_rfc3339_zone(ms, tz)`;
+- từ `v0.14.0`: provider tzdb IANA + fallback nhúng 33 múi giờ native (WASM không nhúng); TOML local
+  date/time/local date-time dùng chung họ ngày-giờ (`std/toml`).
 
-Tài liệu **không** bao gồm kiểu hạng nhất cho ngày-giờ có múi giờ (`instant`/`datetime`/`timezone`/
-`PlainDate`/`ZonedDateTime` vẫn là non-goal trong `v0.13.0`) hay TOML local date/time/local date-time. Các hàm IANA/DST
-đọc tzdb TZif (subset) và trả `Err` khi thiếu tzdb/Windows/WASI; offset cố định ±23:59 ở
-`format_rfc3339_offset`/`parse_rfc3339` vẫn là offset RFC 3339 thuần. Các tác vụ lập lịch định kỳ
+Các hàm IANA/DST đọc tzdb TZif (subset) và trả `Err` khi thiếu tzdb (trừ 33 múi giờ fallback trên
+target native); offset cố định ±23:59 vẫn là offset RFC 3339 thuần. Các tác vụ lập lịch định kỳ
 (fixed-rate, khoá chống chồng, timer/cron) được trình bày riêng tại
 [huong-dan-chay-dinh-ky.md](huong-dan-chay-dinh-ky.md).
 
 ## Mô hình thời gian UTC và epoch
 
-`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình lõi vẫn dùng UTC; ngôn ngữ **chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime` và không gắn múi giờ vào giá trị epoch. Từ `v0.13.0`, hai hàm `time.zone_offset`/`time.format_rfc3339_zone` đọc tzdb IANA để diễn giải múi giờ/DST tại một mốc UTC (xem mục riêng dưới).
+`std/time` vẫn dùng số nguyên (`int`) mili-giây từ epoch Unix làm mô hình tương thích (giá trị có thể âm cho mốc trước năm 1970; các hàm cũ giữ nguyên). Từ `v0.13.0`, hai hàm `time.zone_offset`/`time.format_rfc3339_zone` đọc tzdb IANA để diễn giải múi giờ/DST tại một mốc UTC. Từ `v0.14.0`, ngôn ngữ có **bảy kiểu thời gian hạng nhất** (`Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`) để biểu diễn mốc thật/giờ địa phương không cần tự trộn epoch `int` với offset — xem mục riêng dưới.
 
 ### Dựng mốc từ thành phần lịch
 
@@ -201,8 +204,101 @@ fn main():
 ```
 
 Với máy có tzdb, `time.format_rfc3339_zone(0, "Asia/Tokyo")` cho `1970-01-01T09:00:00.000+09:00`; mốc
-trước/sau chuyển DST của `America/New_York` cho offset `-300`/`-240`. **Chưa có** kiểu hạng nhất
-`instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime` và TOML local date/time/local date-time.
+trước/sau chuyển DST của `America/New_York` cho offset `-300`/`-240`. Từ `v0.14.0`, các kiểu hạng nhất
+và TOML local date/time đã có (xem mục tiếp theo).
+
+### Bảy kiểu thời gian hạng nhất (từ `v0.14.0`, `ST-1393`)
+
+| Kiểu | Nội dung | Format canonical | Ghi chú |
+|---|---|---|---|
+| `Instant` | Mốc UTC tính bằng ms từ epoch | `YYYY-MM-DDTHH:MM:SS.mmmZ` | `instant_now`, `instant_from_ms`, `instant_ms`, `instant_add_ms`, `instant_diff_ms`, `instant_format_utc` |
+| `DateTime` | `Instant` + offset cố định ±23:59 | `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` | `datetime_parse` yêu cầu offset; không lưu `-00:00` |
+| `TimeZone` | `Utc` / offset cố định / tên IANA | `UTC`, `+07:00`, `Asia/Tokyo` | `zone("UTC"\|"+07:00"\|tên IANA)`, `zone_utc`, `zone_fixed`, `zone_name`, `zone_is_fixed`, `zone_offset_at` |
+| `ZonedDateTime` | `Instant` + `TimeZone` + offset hiện tại | `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` | `in_zone`, `zoned_from_ms`, `zoned_from_plain`, `zoned_instant/ms/zone/offset/format/plain/datetime`, `zoned_with_zone`, `zoned_add_ms`, `zoned_start_of_day` |
+| `PlainDate` | Ngày lịch không múi giờ | `YYYY-MM-DD` | `date`, `date_parse`, `date_year/month/day/weekday/format`, `date_add_days`, `date_diff_days` |
+| `PlainTime` | Giờ trong ngày | `HH:MM:SS.mmm` | `plain_time`, `plain_time_parse`, `plain_time_hour/minute/second/ms/format`, `plain_time_add_ms` (cuộn vòng trong ngày) |
+| `PlainDateTime` | `PlainDate` + `PlainTime` | `YYYY-MM-DDTHH:MM:SS.mmm` | `plain_datetime`, `plain_datetime_parts`, `plain_datetime_parse`, `plain_datetime_date/time/weekday/format`, `plain_datetime_add_ms`, `plain_datetime_at_offset`, `plain_datetime_ms`, `plain_datetime_from_ms` |
+
+- Độ chính xác **mili-giây**, lịch proleptic Gregorian dải năm `0000..=9999`, phân số giây 1–9 chữ số
+  được cắt lấy 3 chữ số đầu (không làm tròn). `weekday` quy ước `0 = thứ Hai` … `6 = Chủ nhật`.
+- `PlainDateTime.epoch_ms()`/`plain_datetime_from_ms()` hiểu giờ dân sự **giả định UTC** (không phải mốc
+  thật); dùng `plain_datetime_at_offset` hoặc `zoned_from_plain` để gắn offset/múi giờ.
+- Giá trị bất biến, so sánh `==`/`!=` theo giá trị, `cmp`/`hash`, in canonical bằng `show`/`str`, gửi
+  worker qua `SendValue::Time`. Gán sai kiểu (ví dụ `let x: Instant = "abc"`) báo `VS0412`.
+- Method sugar ngắn (tyck ≡ runtime qua `time_method_alias`): `d.format()`, `d.instant()`,
+  `d.epoch_ms()`, `d.offset()`, `d.plain()`, `d.weekday()`, `i.epoch_ms()`, `i.add_ms(1000)`,
+  `i.format_utc()`, `z.name()`, `z.is_fixed()`, `z.offset_at(i)`, `zdt.format()`, `zdt.zone()`,
+  `zdt.start_of_day()`, `zdt.to_datetime()`, `pd.add_days(1)`, `pd.diff_days(pd2)`,
+  `p.in_zone(z, "reject")`, `p.at_offset(420)`, … Gọi đầy đủ `time.*` vẫn tương đương.
+- Hàm `plain_datetime_at_offset(pdt, offset_min)` đổi giờ dân sự → `DateTime` với offset cố định; hàm này
+  không đọc tzdb. `zoned_with_zone` giữ nguyên mốc UTC và tính lại offset theo múi giờ mới.
+
+**Chính sách DST gap/fold**: `zoned_from_plain(pdt, zone, policy)` (hoặc `pdt.in_zone(zone, policy)`)
+nhận chuỗi policy tường minh:
+
+| Tình huống | `reject` | `earlier` | `later` | `compatible` |
+|---|---|---|---|---|
+| **Gap** (giờ địa phương không tồn tại, mùa xuân nhảy giờ) | `Err` | mốc sớm nhất | mốc muộn nhất | mốc muộn nhất |
+| **Fold** (giờ địa phương lặp, mùa thu lùi giờ) | `Err` | mốc sớm nhất | mốc muộn nhất | mốc sớm nhất |
+| Giờ bình thường (một ứng viên) | mốc duy nhất | mốc duy nhất | mốc duy nhất | mốc duy nhất |
+
+Policy khác 4 chuỗi trên ⇒ `Err`. `zoned_start_of_day` dùng `compatible`. Thuật toán dò các offset lân
+cận trong ±48 giờ quanh mốc địa phương để tìm mọi ứng viên UTC hợp lệ (đúng cả offset lịch sử/lệch 30/45
+phút).
+
+**Provider tzdb**: ưu tiên `/usr/share/zoneinfo`, override bằng `VIS_TZDIR` rồi `TZDIR` (phải tuyệt đối),
+TZif v1–v4, cache 32 mục/thread. Riêng từ `v0.14.0`, target **native** có **fallback nhúng 33 múi giờ
+IANA phổ biến** khi provider hệ thống lỗi/thiếu (Windows, máy tối giản); WASM **không** nhúng bảng tzdb
+(giữ ngân sách gzip ≤ 2 MiB) — dùng UTC/offset cố định/`VIS_TZDIR`, thiếu tzdb trả `Err`. `time.zone(name)`
+kiểm tên IANA ngay khi parse (lỗi nếu không tra được tzdb).
+
+```python
+use std/time
+
+fn chay() -> Result[(), Error]:
+    let d: DateTime = time.datetime_parse("2026-12-19T14:54:00.123+07:00")?
+    print(d.format()?)                       # 2026-12-19T14:54:00.123+07:00
+    let i: Instant = d.instant()
+    print(i.format_utc()?)                   # 2026-12-19T07:54:00.123Z
+    let z: TimeZone = time.zone("+07:00")?
+    let zdt: ZonedDateTime = time.in_zone(i, z)?
+    print(zdt.format()?)                     # 2026-12-19T14:54:00.123+07:00
+    let p: PlainDateTime = d.plain()?
+    print(p.format())                        # 2026-12-19T14:54:00.123
+    let pd: PlainDate = time.date(2024, 2, 29)?
+    print(pd.add_days(1)?.format())          # 2024-03-01
+    Ok(())
+
+fn main():
+    match chay():
+        Ok(_): print("ok")
+        Err(e): print(e.message)
+```
+
+Với máy có tzdb (hoặc `America/New_York` trong bảng nhúng native): đổi `2026-03-08T02:30` (gap) cho
+`reject` ⇒ `Err`, `earlier` ⇒ `2026-03-08T01:30:00.000-05:00`, `later`/`compatible` ⇒
+`2026-03-08T03:30:00.000-04:00`; đổi `2026-11-01T01:30` (fold) cho `earlier`/`compatible` ⇒
+`...01:30:00.000-04:00`, `later` ⇒ `...01:30:00.000-05:00` (chênh 3 600 000 ms).
+
+### TOML local date/time/local date-time (từ `v0.14.0`, `ST-1393`)
+
+`std/toml` decode/encode thêm local date-time (`1979-05-27T07:32:00`, dấu cách được chuẩn hoá thành `T`),
+local date (`1979-05-27`), local time (`07:32:00`) bên cạnh offset date-time RFC 3339. Biểu diễn trong
+ViScript vẫn là **chuỗi canonical trong `Json.Str`**; phần phân số giây được giữ tới 9 chữ số; encode chuỗi
+ngày/giờ hợp lệ **không quote**, chuỗi thường hoặc ngày/giờ sai (ví dụ `1979-02-29`) được quote như chuỗi
+thường. (Ở lịch sử `v0.13.0`, các dạng local trả `Err`; nay đã hỗ trợ.)
+
+```python
+use std/toml
+
+fn main():
+    match toml.decode("d = 1979-05-27\nt = 07:32:00\ndt = 1979-05-27 07:32:00.123\n"):
+        Ok(v):
+            match toml.encode(v):
+                Ok(out): print(out)
+                Err(e): print(e.message)
+        Err(e): print(e.message)
+```
 
 ### Khoảng thời gian và literal `Duration`
 
@@ -273,14 +369,17 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Các điểm cần lưu ý khi sử dụng `std/time` trong v0.13.0:
+Các điểm cần lưu ý khi sử dụng `std/time` trong v0.14.0:
 
-- **UTC + offset cố định + IANA/DST qua hàm (chưa có kiểu hạng nhất)**: `std/time` vẫn lấy mốc epoch
-  `int` ms UTC; `parse_rfc3339`/`format_rfc3339_offset` nhận offset cố định ±23:59, còn
-  `zone_offset`/`format_rfc3339_zone` đọc tzdb IANA (TZif subset). Không có kiểu `datetime`/`instant`/
-  `timezone`/`PlainDate`/`ZonedDateTime`, không có TOML local date/time. Trên Windows/WASI hoặc thiếu
-  tzdb, hàm IANA/DST trả `Err`; `UTC`/`utc` luôn `Ok` (0 / `+00:00`). Khi chỉ cần UTC+7 cố định (không
-  DST), `format_rfc3339_offset(ms, 420)` vẫn đủ và không phụ thuộc tzdb.
+- **7 kiểu hạng nhất đã có, nhưng không phải toàn bộ Temporal**: `Instant`, `DateTime`, `TimeZone`,
+  `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime` (mili-giây, năm `0000..=9999`, lịch
+  Gregorian, chưa có format tuỳ biến/calendar khác). `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự
+  giả định UTC; `DateTime` không lưu dấu `-00:00`. Hàm epoch `int` cũ và `zone_offset`/
+  `format_rfc3339_zone` vẫn giữ nguyên.
+- **tzdb & fallback**: provider hệ thống `/usr/share/zoneinfo` hoặc `VIS_TZDIR`/`TZDIR` (tuyệt đối); target
+  native có fallback nhúng 33 múi giờ phổ biến khi thiếu/lỗi tzdb; WASM không nhúng bảng tzdb nên tên IANA
+  cần `VIS_TZDIR` còn UTC/offset cố định luôn chạy. Thiếu tzdb ⇒ `Err` (không panic). Khi chỉ cần UTC+7 cố
+  định, `TimeZone` offset `+07:00` hoặc `format_rfc3339_offset(ms, 420)` không phụ thuộc tzdb.
 - **Giới hạn parser TZif**: footer POSIX TZ chỉ cơ bản; trước transition đầu dùng `type 0`; footer lạ
   fallback offset transition cuối/type 0; giây lẻ LMT cắt về phút; `VIS_TZDIR`/`TZDIR` phải tuyệt đối;
   tên múi giờ chỉ gồm `[A-Za-z0-9_+-]` ngăn bởi `/`, chặn traversal/symlink/>1 MiB.
@@ -306,6 +405,13 @@ Bảng tra nhanh lựa chọn API:
 | In RFC 3339 UTC / theo offset cố định | `time.format_rfc3339(ms)` / `time.format_rfc3339_offset(ms, phút)` |
 | Offset IANA tại mốc UTC (phút) | `time.zone_offset(ms, tz)` |
 | In RFC 3339 theo múi giờ IANA (có DST) | `time.format_rfc3339_zone(ms, tz)` |
+| Mốc thật UTC | `time.instant_now()` / `time.instant_from_ms(ms)` / `i.format_utc()` |
+| Ngày giờ + offset cố định | `time.datetime_parse(s)` / `d.format()` / `d.instant()` / `d.plain()` |
+| Múi giờ IANA/cố định | `time.zone("Asia/Tokyo")` / `time.zone("+07:00")` / `time.zone_utc()` |
+| Mốc + múi giờ (giữ vùng) | `time.in_zone(i, z)` / `zdt.format()` / `zdt.start_of_day()` |
+| Giờ dân sự → mốc (DST gap/fold) | `time.zoned_from_plain(pdt, z, "reject"\|"earlier"\|"later"\|"compatible")` |
+| Lịch không múi giờ | `time.date(y,m,d)` / `pd.add_days(1)` / `pd.diff_days(pd2)` / `time.plain_datetime(...)` |
+| TOML local date/time | `toml.decode`/`toml.encode` (chuỗi canonical `YYYY-MM-DD`, `HH:MM:SS`, `YYYY-MM-DDTHH:MM:SS`) |
 | Đầu ngày UTC | `time.start_of_day(ms)` |
 | Cộng/trừ mili-giây an toàn | `time.add_ms(ms, delta)` |
 | Khoảng thời gian dạng người đọc | `time.parse_duration` / `time.format_duration` |

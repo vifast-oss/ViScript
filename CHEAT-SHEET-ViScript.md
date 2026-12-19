@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Cheat sheet — ViScript ↔ Python ↔ Rust ↔ TS/JS
 
-> **Tài liệu học nhanh cho ViScript `v0.13.0`** (bản công khai hiện hành `v0.13.0`, 2026-12-19; chỉ tag `v0.13.0`, không tag `1.0.0`; không thay thế đặc tả chuẩn tắc).
+> **Tài liệu học nhanh cho ViScript `v0.14.0`** (bản công khai hiện hành `v0.14.0`, 2026-12-19; chỉ tag `v0.14.0`, không tag `1.0.0`; không thay thế đặc tả chuẩn tắc).
 > Nguồn sự thật của ngôn ngữ: mã nguồn + `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md) và [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 >
 > **Doc-test tự động**: ✔ = đã kiểm chạy thật bởi [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** tại `test/cheatsheet/*.vis`).
@@ -99,7 +99,7 @@ var while with`
 | `var x = 1`<br>`x += 1` ✔ | `x = 1` | `let mut x = 1;` | `let x = 1` | biến đổi được |
 | `const N: int = 10` ✔ | — | `const N: i64 = 10;` | `const N = 10` | **bắt buộc ghi kiểu** (`const N = 10` ⇒ `VS0204`) |
 | `let x: int = 1` ✔ | `x: int = 1` | `let x: i64 = 1;` | `const x: number = 1` | kiểu đặt sau `:` |
-| `let r = ref(1)`<br>`r.set(2)`<br>`r.get()`<br>`r.replace(3)`<br>`let w = r.weak()`<br>`w.upgrade()` **[ĐÃ CÓ]** (`v0.13.0`) | — | `Rc<RefCell<i64>>`/`Weak` | — | `ref[T]` ô nhớ heap thật (bỏ identity cũ): `get/set/replace/weak/is_alive`; `weak[T]`: `upgrade() -> ref[T]?`, `is_alive`; `weak(r)` cũng tạo weak; `==` theo danh tính, `Show` `<ref>`/`<weak>`; mượn xung đột ⇒ `VS0501`; không `Sendable` ⇒ `VS0508`; `CycleTracker` chưa phủ `ref` |
+| `let r = ref(1)`<br>`r.set(2)`<br>`r.get()`<br>`r.replace(3)`<br>`let w = r.weak()`<br>`w.upgrade()` **[ĐÃ CÓ]** (`v0.14.0`) | — | `Rc<RefCell<i64>>`/`Weak` | — | `ref[T]` ô nhớ heap thật (bỏ identity cũ): `get/set/replace/weak/is_alive`; `weak[T]`: `upgrade() -> ref[T]?`, `is_alive`; `weak(r)` cũng tạo weak; `==` theo danh tính, `Show` `<ref>`/`<weak>`; mượn xung đột ⇒ `VS0501`; không `Sendable` ⇒ `VS0508`; `CycleTracker` chưa phủ `ref` |
 | `int(3.9)` → `3`<br>`float(3)` → `3`<br>`int(true)` → `1` **[ĐÃ CÓ]** | `int(3.9)` / `float(3)` | `3.9 as i64` / `3.0f64` | `Math.trunc(3.9)` / `Number(3)` | **Sóng 69 / ST-380a**: builtin lõi, **đúng 1 đối số**, nhận `int`/`float`/`bool`; `str` ⇒ `VS0412` (dùng `str.parse_int`/`str.parse_float`); float → int cắt về 0, vượt miền/`NaN` ⇒ `VS0507` |
 | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` ✔ | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` | `7 / 2` → `3` (int)<br>`7.0 / 2.0` → `3.5` | `7 / 2` → `3.5` | **R7**: `/` **luôn** `float`; `//` chia lấy phần nguyên (làm tròn **xuống**); `%` khớp `//` (`-7 % 2` = `1`); `//=` gán ghép |
 | `let x = 1` → `let x = 2` (cùng phạm vi) ✔ | OK | OK | OK | **R16**: `let` **được che tên** trong cùng phạm vi; `var x = 1` → `var x = 2` ⇒ `VS0302` |
@@ -132,7 +132,7 @@ var while with`
 | `for (k, v) in m:` ✔ | `for k, v in m.items():` | `for (k, v) in &m {` | `for (const [k,v] of Object.entries(m))` | |
 | `while i < 3:`<br>`    i += 1` ✔ | y hệt | `while i < 3 { }` | `while (i < 3)` | |
 | `loop:`<br>`    if done(): break` ✔ | `while True:` | `loop { if done() { break } }` | `while (true)` | `continue` cũng có ✔ |
-| `defer print(x)` **[ĐÃ CÓ]** (`v0.13.0`) | `try/finally` | `defer` (chỉ một biểu thức) | `try/finally` | từ khoá mềm đầu câu lệnh; snapshot biến lúc gặp, chạy LIFO khi rời phạm vi lexical/`return`/`break`/`continue`/`?`; `return`/`break`/`continue`/`?` trong biểu thức `defer` ⇒ `VS0412`; chưa chạy khi trap/`panic`/`Pending` |
+| `defer print(x)` **[ĐÃ CÓ]** (`v0.14.0`) | `try/finally` | `defer` (chỉ một biểu thức) | `try/finally` | từ khoá mềm đầu câu lệnh; snapshot biến lúc gặp, chạy LIFO khi rời phạm vi lexical/`return`/`break`/`continue`/`?`; `return`/`break`/`continue`/`?` trong biểu thức `defer` ⇒ `VS0412`; chưa chạy khi trap/`panic`/`Pending` |
 
 ## 4. `match` & pattern
 
@@ -239,7 +239,7 @@ var while with`
 | `x.cmp(y)` / `x.hash()` ✔ | — | `Ord::cmp` / `Hash::hash` | — |
 | `dyn Hien` ✔ | — | `dyn Trait` | — |
 
-`derives` sinh sẵn: `Eq`, `Show`, `Json`, **`Default`, `Ord`, `Hash`** (từ `v0.13.0`)
+`derives` sinh sẵn: `Eq`, `Show`, `Json`, **`Default`, `Ord`, `Hash`** (từ `v0.14.0`)
 — không cần viết tay. `Default` sinh `T.default()`/`T.default[int]()` (primitive/container/Option/Result/record/enum
 lồng nhau; enum chọn biến thể đầu tiên dựng được; **chưa có** `#[default]`). `Ord` sinh `cmp(self, other) -> int`
 (-1/0/1 lexicographic theo thứ tự trường/variant). `Hash` sinh `hash(self) -> int` FNV-1a 64-bit trả int 63-bit,
@@ -247,7 +247,7 @@ set/map không phụ thuộc thứ tự chèn. Thêm `x.cmp(y)`/`x.hash()` và b
 ưu tiên. `float`/`fn` bị chối `VS0403` cho `Ord`/`Hash` (`t0628`/`t0629`), `Default` lỗi `t0630`/`t0631`; derive lạ
 vẫn từ chối; chưa dò sâu instantiation generic lồng. (`t0627` là `cap[Env] @`, không dùng cho derive.)
 
-## 9. Thư viện chuẩn — 502 hàm / 34 module tại `v0.13.0` (lịch sử `v0.12.0`: `461/29`; `v0.13.0` thêm `std/text` 4, `std/compress` 4, `std/coll` 5, `std/testing` 6, `std/shell` 6; `time` +6 RFC 3339 + 2 IANA/DST `zone_offset`/`format_rfc3339_zone`, `net` +6 UDP/DNS, `crypto` +`blake3`/`blake3_bytes`, `toml` offset date-time; mô hình lỗi `502 = 216 Result + 64 Option + 222 không kênh`; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 502 hàm / 34 module tại `v0.14.0` (lịch sử `v0.12.0`: `461/29`; `v0.14.0` thêm `std/text` 4, `std/compress` 4, `std/coll` 5, `std/testing` 6, `std/shell` 6; `time` +6 RFC 3339 + 2 IANA/DST `zone_offset`/`format_rfc3339_zone`, `net` +6 UDP/DNS, `crypto` +`blake3`/`blake3_bytes`, `toml` offset date-time; mô hình lỗi `502 = 216 Result + 64 Option + 222 không kênh`; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 
@@ -293,7 +293,7 @@ Method trên giá trị (không cần `use`):
 | Kiểu | Method ✔ |
 |---|---|
 | `list` | `len` `get` `first` `last` `push` `map` `filter` `each` `sum` `join` `enumerate` `any` `all` `find` `is_empty` + sugar `sort` `sort_by` `take` `drop` `chunk` `chunks_exact` `windows` `concat` `reverse` `unique` `zip` `min` `max` `index_of` `last_index_of` `contains` `binary_search` `product` `mean` `median` `sum_float` `min_float` `max_float` — `map`/`filter` **trả list ngay** (eager); `sum` là method **lõi** (vẫn nhận `list[float]`; trên `list[int]` cộng checked như `list.sum`), `product` là sugar R5c của `list.product` (chỉ `list[int]`), `mean` là sugar R5c của `list.mean` (chỉ `list[float]`, trả `float?`; rỗng ⇒ `None`), `median` là sugar R5c của `list.median` (chỉ `list[float]`, trả `float?`; rỗng/`NaN` ⇒ `None`), `sum_float` là sugar R5c của `list.sum_float` (chỉ `list[float]`, trả `float`; rỗng ⇒ `0`; hạt giống `+0.0` nên mọi tổng 0 đều `+0`), `min`/`max` là sugar R5c của `list.min`/`list.max` (trả `T?`; rỗng ⇒ `None`; NaN/không so được trap), `min_float`/`max_float` là sugar R5c của `list.min_float`/`list.max_float` (chỉ `list[float]`, trả `float?`; rỗng/`NaN` ⇒ `None`; `±0` giữ dấu khi là cực trị duy nhất, có cả hai ⇒ phần tử đầu) **[ĐÃ CÓ]** |
-| `stream[T]` | `xs.stream()` trả stream kéo lười; **20 method lõi**: 8 gốc `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` + 12 adapter/tiêu thụ từ `v0.13.0`: lười `flat_map` (callback trả `list[U]`), `take_while`, `drop_while`, `enumerate` (cặp `tuple[int,T]`, in `[[0,x],…]`), `chain` (stream/list), `zip` (stream/list); tiêu thụ `fold(init, fn(acc,x))`, `any`, `all`, `find -> T?`, `last -> T?`, `nth(int) -> T?`; tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM; `zip` có thể kéo thừa 1 phần tử phía dài khi bên ngắn cạn; chưa có `Iterator[T]`/`.lazy()`/`for await`/`try_*`; `vis doc --std --methods` xuất **97** phương thức lõi |
+| `stream[T]` | `xs.stream()` trả stream kéo lười; **20 method lõi**: 8 gốc `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` + 12 adapter/tiêu thụ từ `v0.14.0`: lười `flat_map` (callback trả `list[U]`), `take_while`, `drop_while`, `enumerate` (cặp `tuple[int,T]`, in `[[0,x],…]`), `chain` (stream/list), `zip` (stream/list); tiêu thụ `fold(init, fn(acc,x))`, `any`, `all`, `find -> T?`, `last -> T?`, `nth(int) -> T?`; tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM; `zip` có thể kéo thừa 1 phần tử phía dài khi bên ngắn cạn; chưa có `Iterator[T]`/`.lazy()`/`for await`/`try_*`; `vis doc --std --methods` xuất **97** phương thức lõi |
 | `set[T]` | literal `set{1, 2}`; **13 method**: `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` **[ĐÃ CÓ]** |
 | `map` | `len` `get` `has` `keys` `values` `is_empty` + sugar `get_or` `merge` `remove` |
 | `str` | `len` `chars` `upper` `lower` `split` `rsplit` `splitn` `split_once` `rsplit_once` `split_inclusive` `split_terminator` `contains` `is_empty` + sugar `trim` `trim_start` `trim_end` `trim_matches` `trim_start_matches` `trim_end_matches` `replace` `replace_first` `replace_last` `replace_n` `parse_int` `parse_float` `repeat` `starts_with` `ends_with` `find` `rfind` `count` `matches` `lines` `split_whitespace` `pad_left` `pad_right` `center` `byte_len` `char_at` `char_count` `is_ascii` `is_ascii_digit` `is_ascii_alphabetic` `is_ascii_alphanumeric` `is_ascii_whitespace` `is_blank` |
@@ -350,7 +350,7 @@ Method trên giá trị (không cần `use`):
 10. **`print` nhận nhiều đối số**, cách nhau 1 dấu cách — giống Python; `print()` in dòng trống.
 11. **Thụt lề**: đơn vị thụt lề do **cấp đầu tiên trong tệp** quyết định; trộn 2 và 4 dấu cách là lỗi; tab báo `VS0107` (vẫn lex tiếp để `vis fmt` sửa).
 
-## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.13.0`)
+## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.14.0`)
 
 - **Doc-test tự động**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
@@ -364,15 +364,15 @@ Method trên giá trị (không cần `use`):
   - `std/fs`/`std/path` nhận `PathLike = str | path` ở đối số đường dẫn (`ST-1297`/`VD-952`, `0.12-5`): `fs.read(path(...))`, `fs.write(p"...", ...)`, `path.join(path("a"), "b")`; đuôi/tên/stem, mẫu `fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`; `path.join_all` nhận `list[str | path]` (`ST-1304`).
   - `csv.stream` và `json.decode_lines_stream` nhận `PathLike = str | path` cho đối số đường dẫn (`ST-1302`/`VD-952`).
   - Method sugar trên `path` (`ST-1300`/`VD-952`, `0.12-5`): `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`, `p.join("b")`, `p.relative(p"a/b")`, `p.strip_prefix("a")`, `p.with_extension("md")`, `p.with_file_name("x")`, `p.with_stem("y")`, `p.ancestors()`, `p.components()` ⇒ `std/path.*`; `p.show()` vẫn trả chuỗi đường dẫn.
-  - Từ `v0.13.0`, `ref[T]`/`weak[T]` thật, `defer`, plugin ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`, tương thích V1/V2), `time.zone_offset`/`time.format_rfc3339_zone` IANA/DST (chưa có kiểu hạng nhất `datetime`/`instant`/`timezone`), `stream[T]` 20 phương thức lười/tiêu thụ, derives `Default`/`Ord`/`Hash`, `vis run --profile <tệp>` (subset JSON tối thiểu) và cưỡng chế `cap[Env]`/`cap[Term]` (thiếu quyền ⇒ `VS0604`; `env.get/has/get_or/require` cần `cap[Env] @ "TÊN"` hoặc trần/`@ "*"`; `term.*` + `io.is_tty`/`read_line`/`read_stdin` cần `cap[Term]`) đã có; các mục còn ở mức thiết kế hoặc non-goal trong `v0.13.0` (`Future[T]` lười/`Iterator[T]`/`for await`/`select {}`/`std/sync`, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, debugger DAP/coverage lcov, ViShell job control, soak 24h/fuzz 8h chưa chạy) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
+  - Từ `v0.14.0`, `ref[T]`/`weak[T]` thật, `defer`, plugin ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`, tương thích V1/V2), `time.zone_offset`/`time.format_rfc3339_zone` IANA/DST (chưa có kiểu hạng nhất `datetime`/`instant`/`timezone`), `stream[T]` 20 phương thức lười/tiêu thụ, derives `Default`/`Ord`/`Hash`, `vis run --profile <tệp>` (subset JSON tối thiểu) và cưỡng chế `cap[Env]`/`cap[Term]` (thiếu quyền ⇒ `VS0604`; `env.get/has/get_or/require` cần `cap[Env] @ "TÊN"` hoặc trần/`@ "*"`; `term.*` + `io.is_tty`/`read_line`/`read_stdin` cần `cap[Term]`) đã có; các mục còn ở mức thiết kế hoặc non-goal trong `v0.14.0` (`Future[T]` lười/`Iterator[T]`/`for await`/`select {}`/`std/sync`, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, debugger DAP/coverage lcov, ViShell job control, soak 24h/fuzz 8h chưa chạy) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/vi/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Tính năng cốt lõi trong `v0.13.0`
+## Tính năng cốt lõi trong `v0.14.0`
 
 - **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
   `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.
 - `set[T]`: literal `set{1, 2}`; 13 phương thức `len/is_empty/has/add/remove/union/intersect/diff/symmetric_diff/is_subset/is_superset/to_list/stream`.
-- `stream[T]` (lazy): `xs.stream().filter(...).map(...).filter_map(...).take(n).collect()`; 8 phương thức gốc `map/filter_map/filter/take/skip/collect/count/first` (không phải `std.stream.*`); từ `v0.13.0` thêm 12 adapter/tiêu thụ `flat_map/take_while/drop_while/enumerate/chain/zip/fold/any/all/find/last/nth` (tổng 20).
+- `stream[T]` (lazy): `xs.stream().filter(...).map(...).filter_map(...).take(n).collect()`; 8 phương thức gốc `map/filter_map/filter/take/skip/collect/count/first` (không phải `std.stream.*`); từ `v0.14.0` thêm 12 adapter/tiêu thụ `flat_map/take_while/drop_while/enumerate/chain/zip/fold/any/all/find/last/nth` (tổng 20).
 - `dyn Trait` / `list[dyn Trait]`: dispatch động 0 `unsafe` (vtable), dùng với `impl Trait for Type`.
 - `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()`.
 - `chan[T](0)` rendezvous + wait-set drain; runtime M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `CycleTracker` 0 `unsafe`.

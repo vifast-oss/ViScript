@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main` (`v0.13.0`, phát hành 2026-12-19; bản phát hành công khai hiện hành; lịch sử `v0.12.0` 461 hàm/29 module): **502 hàm / 34 module** (`API-STD = 502`, thêm `std/text` 4 hàm, `std/compress` 4 hàm, `std/coll` 5 hàm, `std/testing` 6 hàm, `std/shell` 6 hàm; `time` thêm 6 hàm RFC 3339 + 2 hàm IANA/DST `zone_offset`/`format_rfc3339_zone`, `net` thêm 6 hàm UDP/DNS, `crypto` thêm `blake3`/`blake3_bytes`, `toml` offset date-time; trước đó `ST-1373/VD-1007` thêm `std/text`/`std/compress`; `ST-950b` thêm `proc.spawn_with`; `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; `ST-878/VD-904` thêm `time.monotonic_ns`; `ST-877/VD-901` thêm `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; `ST-876/VD-900` thêm `sqlite.transaction`/`as_bool`/`row_map`; `ST-875/VD-899` thêm `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; `ST-842/VD-875` thêm `http.resp_bytes`; bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều có test trong `test/std`/`test/conformance` và case smoke ở `test/examples-smoke.sh`.
+Mốc hiện tại trên `main` (`v0.14.0`, phát hành 2026-12-19; bản phát hành công khai hiện hành; lịch sử `v0.13.0` 502 hàm/34 module, `v0.12.0` 461 hàm/29 module): **565 hàm / 34 module** (`API-STD = 565`, `ST-1393` thêm 63 hàm kiểu thời gian hạng nhất vào `std/time` — `std/time` có 85 hàm: 22 hàm cũ + 6 `Instant` + 10 `DateTime` + 6 `TimeZone` + 13 `ZonedDateTime` + 9 `PlainDate` + 8 `PlainTime` + 11 `PlainDateTime`; `std/toml` thêm local date/time/local date-time; lịch sử `v0.13.0` thêm `std/text` 4 hàm, `std/compress` 4 hàm, `std/coll` 5 hàm, `std/testing` 6 hàm, `std/shell` 6 hàm, `time` 6 hàm RFC 3339 + 2 hàm IANA/DST `zone_offset`/`format_rfc3339_zone`, `net` 6 hàm UDP/DNS, `crypto` `blake3`/`blake3_bytes`, `toml` offset date-time; trước đó `ST-1373/VD-1007` thêm `std/text`/`std/compress`; `ST-950b` thêm `proc.spawn_with`; `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; `ST-878/VD-904` thêm `time.monotonic_ns`; `ST-877/VD-901` thêm `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; `ST-876/VD-900` thêm `sqlite.transaction`/`as_bool`/`row_map`; `ST-875/VD-899` thêm `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; `ST-842/VD-875` thêm `http.resp_bytes`; bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều có test trong `test/std`/`test/conformance` và case smoke ở `test/examples-smoke.sh`.
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -92,7 +92,7 @@ Kiểm toán 0.9-B (`ST-1245`) trên 461 hàm `API-STD` của `v0.12.0`: **181**
 `text.graphemes`, `text.word_count`); tiếp đó `ST-1375` thêm 6 `Result` (`time.*`), `ST-1376` thêm 3 `Result`
 (`coll.sorted_*`/`merge_sorted`) + 6 `Result` (`testing.*`) + 2 không kênh (`coll.rotate_*`), `ST-1379` thêm
 6 `Result` (`net.*` UDP/DNS), `ST-1380` thêm 6 `Result` (`shell.*`), `ST-1382` thêm 1 `Result`
-(`crypto.blake3_bytes`) + 1 không kênh (`crypto.blake3`), `ST-1385` thêm 2 `Result` (`time.zone_offset`/`format_rfc3339_zone`) ⇒ hiện hành **502** hàm = **216** `Result` + **64** `Option` + **222** không kênh. Mọi lỗi dữ liệu/parse/I-O
+(`crypto.blake3_bytes`) + 1 không kênh (`crypto.blake3`), `ST-1385` thêm 2 `Result` (`time.zone_offset`/`format_rfc3339_zone`), `ST-1393` thêm 32 `Result` + 31 không kênh (`std/time` kiểu thời gian) ⇒ hiện hành **565** hàm = **248** `Result` + **64** `Option` + **253** không kênh (`v0.13.0`: 502 = 216 + 64 + 222). Mọi lỗi dữ liệu/parse/I-O
 của hàm `Result` đều trả `Err(Error)`; 13 hàm đã siết lỗi kiểu phần tử/khoá/giá trị
 (`args.parse`, `csv.column`, `csv.encode_with`, `http.request`, `http.request_timeout`,
 `log.with_fields`, `proc.run`, `proc.run_out`, `proc.run_with`, `proc.run_with_out`, `proc.spawn`,
@@ -117,9 +117,9 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/fs` | Tệp/thư mục | 35 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `walk`, `glob`, `write`, `write_bytes`, `write_raw`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines`, `temp_dir`, `temp_file` |
 | `std/json` | JSON (cột tên là danh sách chọn lọc; đầy đủ theo `vis doc --std`) | 30 | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `decode_lines_stream`, `get_path`, `get_path_str`, `get_path_list`, `get_path_map`, `pointer_str`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std/csv` | CSV RFC 4180 | 9 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records`, `stream` |
-| `std/toml` | TOML subset + offset date-time RFC 3339 | 2 | `decode`, `encode` |
+| `std/toml` | TOML subset + offset/local date-time | 2 | `decode`, `encode` |
 | `std/ini` | INI phẳng | 2 | `parse`, `encode` |
-| `std/time` | Thời gian UTC + RFC 3339 + IANA/DST | 22 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`, `zone_offset`, `format_rfc3339_zone`, `add_ms`, `start_of_day`, `now_rfc3339`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
+| `std/time` | Thời gian UTC + RFC 3339 + IANA/DST + 7 kiểu hạng nhất | 85 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`, `zone_offset`, `format_rfc3339_zone`, `add_ms`, `start_of_day`, `now_rfc3339`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts`, `instant_now`/`instant_from_ms`/`instant_ms`/`instant_add_ms`/`instant_diff_ms`/`instant_format_utc`, `datetime_now`/`datetime_from_ms`/`datetime_parse`/`datetime_format`/`datetime_instant`/`datetime_ms`/`datetime_offset`/`datetime_plain`/`datetime_add_ms`/`datetime_weekday`, `zone`/`zone_utc`/`zone_fixed`/`zone_name`/`zone_is_fixed`/`zone_offset_at`, `in_zone`/`zoned_from_ms`/`zoned_from_plain`/`zoned_instant`/`zoned_ms`/`zoned_zone`/`zoned_offset`/`zoned_format`/`zoned_plain`/`zoned_datetime`/`zoned_with_zone`/`zoned_add_ms`/`zoned_start_of_day`, `date`/`date_parse`/`date_year`/`date_month`/`date_day`/`date_weekday`/`date_format`/`date_add_days`/`date_diff_days`, `plain_time`/`plain_time_parse`/`plain_time_hour`/`plain_time_minute`/`plain_time_second`/`plain_time_ms`/`plain_time_format`/`plain_time_add_ms`, `plain_datetime`/`plain_datetime_parts`/`plain_datetime_parse`/`plain_datetime_date`/`plain_datetime_time`/`plain_datetime_weekday`/`plain_datetime_format`/`plain_datetime_add_ms`/`plain_datetime_at_offset`/`plain_datetime_ms`/`plain_datetime_from_ms` |
 | `std/url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std/regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std/math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
@@ -128,8 +128,8 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/crypto` | Băm/HMAC + CSPRNG + BLAKE3 | 14 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4`, `blake3`, `blake3_bytes` |
 | `std/hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
 | `std/base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |
-| `std/env` | Môi trường (cần `cap[Env]` dưới chế độ quyền trong `v0.13.0`) | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
-| `std/io` | Vào/ra (`is_tty`/`read_line`/`read_stdin` cần `cap[Term]` trong `v0.13.0`) | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
+| `std/env` | Môi trường (cần `cap[Env]` dưới chế độ quyền từ `v0.13.0`) | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
+| `std/io` | Vào/ra (`is_tty`/`read_line`/`read_stdin` cần `cap[Term]` từ `v0.13.0`) | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std/args` | Tham số CLI | 2 | `parse`, `help` |
 | `std/log` | Log stderr (không cần `cap[Term]`) | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
 | `std/proc` | Tiến trình ngoài | 8 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `spawn_with`, `pid`, `exit` |
@@ -138,13 +138,13 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/sqlite` | SQLite | 35 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `transaction`, `as_int`, `as_str`, `as_float`, `as_bool`, `row_maps`, `row_map` |
 | `std/rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std/semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
-| `std/term` | Terminal/màu/bảng (cần `cap[Term]` dưới chế độ quyền trong `v0.13.0`) | 4 | `supports_color`, `paint`, `table`, `width` |
+| `std/term` | Terminal/màu/bảng (cần `cap[Term]` dưới chế độ quyền từ `v0.13.0`) | 4 | `supports_color`, `paint`, `table`, `width` |
 | `std/text` | Unicode thực dụng (NFC/NFD/NFKC/NFKD, casefold xấp xỉ, grapheme xấp xỉ, đếm từ) | 4 | `normalize`, `casefold`, `graphemes`, `word_count` |
 | `std/compress` | gzip/zlib trên `bytes` (trần giải nén 64 MiB chống zip-bomb) | 4 | `gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode` |
 | `std/coll` | Thuật toán bộ sưu tập thuần (sắp/trộn/xoay) | 5 | `sorted_insert`, `sorted_remove`, `merge_sorted`, `rotate_left`, `rotate_right` |
 | `std/testing` | Assertion trả `Result`, không panic | 6 | `assert_eq`, `assert_ne`, `assert_true`, `assert_false`, `assert_ok`, `assert_err` |
 | `std/shell` | Quote/join/split argv POSIX & Windows (thuần) | 6 | `quote_posix`, `quote_windows`, `join_posix`, `join_windows`, `split_posix`, `split_windows` |
-| **Tổng** | **34 module** | **502** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **34 module** | **565** | `vis doc --std` in toàn bộ chữ ký |
 
 Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của `std/fs` và `std/path` nhận
 `PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu
@@ -154,7 +154,7 @@ Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của 
 `cwd` của `proc.run_with`/`run_with_out` nhận `PathLike` (`ST-1309`/`VD-954`); `cmd` của mọi hàm
 `proc.run*`/`proc.spawn*` cũng nhận `PathLike` (`ST-1319`/`VD-960`).
 Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
-tại lịch sử `v0.12.0` số hàm giữ nguyên 461, còn `v0.13.0` hiện hành là **502 hàm/34 module** (`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `time` RFC 3339 + IANA/DST; `net` UDP/DNS; `crypto.blake3*`; `toml` offset date-time).
+tại lịch sử `v0.12.0` số hàm giữ nguyên 461, `v0.13.0` là **502 hàm/34 module** (`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `time` RFC 3339 + IANA/DST; `net` UDP/DNS; `crypto.blake3*`; `toml` offset date-time), còn `v0.14.0` hiện hành là **565 hàm/34 module** (`std/time` 85 hàm — 7 kiểu thời gian hạng nhất + IANA/DST gap/fold; `std/toml` local date/time/local date-time).
 
 Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`VD-952`):
 `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`,
@@ -162,7 +162,7 @@ Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`V
 `p.with_extension("md")`, `p.with_file_name("x")`, `p.with_stem("y")`, `p.ancestors()`,
 `p.components()` — cùng ngữ nghĩa `path.<tên>(p, ...)`, đối số phụ nhận `PathLike`.
 
-**Quyền `cap[Env]`/`cap[Term]` trong `v0.13.0`** (`ST-1387`, `ADR-039`): dưới chế độ
+**Quyền `cap[Env]`/`cap[Term]` (từ `v0.13.0`, `ST-1387`, `ADR-039`)**: dưới chế độ
 quyền (`--strict-caps` mặc định hoặc chương trình khai ít nhất một cap), `std/env` cần `cap[Env]` theo tên
 biến (`cap[Env] @ "NAME"`, nhiều tham số hợp allowlist; `cap[Env]` trần/`@ "*"` cho mọi biến) và
 `std/term.*` + `io.is_tty`/`io.read_line`/`io.read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (exit 2).
@@ -513,9 +513,7 @@ fn main():
         Err(e): panic(e.message)
 ```
 
-- TOML: subset bảng/mảng bảng/dotted key/inline table; từ `ST-1375` decode/encode **offset date-time RFC 3339**
-  dưới dạng chuỗi chuẩn hoá `YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)` (encode chuỗi RFC 3339 hợp lệ thành
-  date-time không quote); **chưa hỗ trợ** local date/local time/local date-time ⇒ `Err`.
+- TOML: subset bảng/mảng bảng/dotted key/inline table; từ `ST-1375` (`v0.13.0`) decode/encode **offset date-time RFC 3339** (dạng chuỗi chuẩn hoá `YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)`), encode chuỗi RFC 3339 hợp lệ thành date-time không quote; từ `v0.14.0` (`ST-1393`) thêm **local date** (`1979-05-27`), **local time** (`07:32:00`), **local date-time** (`1979-05-27T07:32:00[.frac]`, dấu cách chuẩn hoá thành `T`, giữ tới 9 chữ số phân số) dạng chuỗi canonical trong `Json.Str`, encode hợp lệ không quote; ở lịch sử `v0.13.0`, local date/time/local date-time chưa hỗ trợ và trả `Err`.
 - INI: biểu diễn phẳng `section.key`, trùng khoá last-wins.
 
 Ví dụ INI parse/encode: [`../web/server/static/content/examples/ini-cau-hinh.vis`](../../web/server/static/content/examples/ini-cau-hinh.vis).
@@ -666,8 +664,8 @@ chữ số đầu, cắt ms không làm tròn; năm `0000..=9999`), `time.format
 `time.format_rfc3339_offset(ms, offset_minutes)` (`±HH:MM`, offset `0` in `+00:00`, biên `±23:59`, giờ
 địa phương phải còn trong dải năm), `time.add_ms(ms, delta_ms)` (kiểm tràn `i64`/dải năm),
 `time.start_of_day(ms)` (00:00 UTC của ngày chứa `ms`, chia Euclid cho mốc âm), `time.now_rfc3339()`
-(`format_rfc3339(now_ms())`). **Chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/
-`ZonedDateTime`; IANA/DST có 2 hàm ở đoạn dưới, `std/toml` local date/time vẫn chưa hỗ trợ. Ví dụ:
+(`format_rfc3339(now_ms())`). (Ở lịch sử `v0.13.0` chưa có kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/
+`ZonedDateTime`; các kiểu này đã có từ `v0.14.0` ở §4.5b.) Ví dụ:
 
 ```python
 use std/time
@@ -690,9 +688,9 @@ Từ `ST-1385` (`v0.13.0`), `std/time` thêm **IANA timezone/DST** (2 hàm):
 `+00:00`, không in `Z`; đổi ngày/nhuận đúng, vượt dải năm `0000..=9999` ⇒ `Err`). Provider đọc TZif v1–v4
 trong `/usr/share/zoneinfo`, override `VIS_TZDIR` rồi `TZDIR` (bắt buộc đường dẫn tuyệt đối); ưu tiên
 khối 64-bit, footer POSIX TZ cơ bản; chặn traversal/symlink/>1 MiB, cache 32 mục theo luồng; thiếu
-tzdb/Windows/WASI ⇒ `Err` dữ liệu, `UTC`/`utc` luôn chạy; `--interp`≡VM. **Chưa có** kiểu hạng nhất
-`datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime`; `std/toml` vẫn chưa hỗ trợ local
-date/time/local date-time.
+tzdb/Windows/WASI ⇒ `Err` dữ liệu, `UTC`/`utc` luôn chạy; `--interp`≡VM. (Lịch sử `v0.13.0` chưa có kiểu hạng nhất
+`datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime` và `std/toml` chưa hỗ trợ local
+date/time/local date-time; nay đã có từ `v0.14.0`.)
 
 ```python
 use std/time
@@ -703,6 +701,63 @@ fn main():
         Err(e): print(e.message)
     match time.format_rfc3339_zone(0, "UTC"):
         Ok(s): print(s)                         # 1970-01-01T00:00:00.000+00:00
+        Err(e): print(e.message)
+```
+
+#### 4.5b. Kiểu thời gian hạng nhất + DST + TOML local (`v0.14.0`, `ST-1393`)
+
+Từ `v0.14.0`, `std/time` có **7 kiểu hạng nhất** (giá trị bất biến, `Value::Time`, `Value` vẫn 32B):
+`Instant` (mốc UTC ms), `DateTime` (instant + offset cố định ±23:59), `TimeZone` (`Utc`/offset cố định/tên
+IANA), `ZonedDateTime` (instant + `TimeZone` + offset hiện tại), `PlainDate`, `PlainTime`,
+`PlainDateTime` (lịch dân sự không múi giờ). Độ chính xác mili-giây, lịch proleptic Gregorian năm
+`0000..=9999`, `==`/`!=`, `cmp`/`hash`, `show`/`str` canonical, gửi worker qua `SendValue::Time`;
+`PlainDateTime.epoch_ms()`/`from_ms()` hiểu là giờ dân sự giả định UTC; `DateTime` không giữ dấu `-00:00`.
+
+63 hàm mới (tổng `std/time` 85): `Instant` (`instant_now`/`instant_from_ms`/`instant_ms`/`instant_add_ms`/
+`instant_diff_ms`/`instant_format_utc`), `DateTime` (`datetime_now`/`datetime_from_ms`/`datetime_parse`/
+`datetime_format`/`datetime_instant`/`datetime_ms`/`datetime_offset`/`datetime_plain`/`datetime_add_ms`/
+`datetime_weekday`), `TimeZone` (`zone`/`zone_utc`/`zone_fixed`/`zone_name`/`zone_is_fixed`/
+`zone_offset_at`), `ZonedDateTime` (`in_zone`/`zoned_from_ms`/`zoned_from_plain`/`zoned_instant`/
+`zoned_ms`/`zoned_zone`/`zoned_offset`/`zoned_format`/`zoned_plain`/`zoned_datetime`/`zoned_with_zone`/
+`zoned_add_ms`/`zoned_start_of_day`), `PlainDate` (`date`/`date_parse`/`date_year`/`date_month`/`date_day`/
+`date_weekday`/`date_format`/`date_add_days`/`date_diff_days`), `PlainTime` (`plain_time`/
+`plain_time_parse`/`plain_time_hour`/`plain_time_minute`/`plain_time_second`/`plain_time_ms`/
+`plain_time_format`/`plain_time_add_ms`), `PlainDateTime` (`plain_datetime`/`plain_datetime_parts`/
+`plain_datetime_parse`/`plain_datetime_date`/`plain_datetime_time`/`plain_datetime_weekday`/
+`plain_datetime_format`/`plain_datetime_add_ms`/`plain_datetime_at_offset`/`plain_datetime_ms`/
+`plain_datetime_from_ms`). Method sugar ngắn qua `time_method_alias` (tyck ≡ runtime): `d.format()`,
+`i.epoch_ms()`, `d.instant()`, `d.plain()`, `z.name()`, `zdt.format()`, `zdt.start_of_day()`,
+`pd.add_days(1)`, `p.in_zone(z, "reject")`, …
+
+**DST gap/fold tường minh**: `zoned_from_plain(pdt, zone, policy)` nhận `reject|earlier|later|compatible`.
+Gap (giờ không tồn tại): `reject` ⇒ `Err`, `earlier` = mốc sớm nhất, `later`/`compatible` = mốc muộn nhất.
+Fold (giờ lặp): `reject` ⇒ `Err`, `earlier`/`compatible` = mốc sớm nhất, `later` = mốc muộn nhất.
+`zoned_start_of_day` dùng `compatible`.
+
+**Provider tzdb**: ưu tiên `/usr/share/zoneinfo` hoặc `VIS_TZDIR`/`TZDIR` (tuyệt đối), TZif v1–v4; trên
+target native có **fallback nhúng 33 múi giờ IANA phổ biến** khi thiếu/lỗi tzdb hệ thống; WASM không nhúng
+bảng tzdb (dùng UTC/offset cố định/`VIS_TZDIR`). **TOML local** (`std/toml`): local date-time
+(`1979-05-27T07:32:00`, dấu cách ⇒ `T`), local date (`1979-05-27`), local time (`07:32:00`) dạng chuỗi
+canonical trong `Json.Str`; encode hợp lệ không quote.
+
+```python
+use std/time
+
+fn chay() -> Result[(), Error]:
+    let d: DateTime = time.datetime_parse("2026-12-19T14:54:00.123+07:00")?
+    print(d.format()?)
+    let i: Instant = d.instant()
+    print(i.format_utc()?)
+    let z: TimeZone = time.zone("+07:00")?
+    let zdt: ZonedDateTime = time.in_zone(i, z)?
+    print(zdt.format()?)
+    let p: PlainDateTime = d.plain()?
+    print(p.format())
+    Ok(())
+
+fn main():
+    match chay():
+        Ok(_): print("ok")
         Err(e): print(e.message)
 ```
 

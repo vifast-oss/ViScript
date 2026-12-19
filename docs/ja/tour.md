@@ -3,7 +3,7 @@
 
 [ベトナム語ドキュメント](../README.md) · [English](../en/tour.md) · **日本語** · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
-`v0.13.0`の超特急ツアーです。以下のすべてのスニペットは`vis check`を通ります。
+`v0.14.0`の超特急ツアーです。以下のすべてのスニペットは`vis check`を通ります。
 
 ## 変数と関数
 
@@ -109,9 +109,9 @@ fn main():
 チャンネル（容量を持つ`chan[T](n)`）も同じ協調モデルに従います。プログラムはネイティブではViScriptバイトコードVMに、
 ブラウザのプレイグラウンドではWebAssemblyにコンパイルされます（ファイル／ネットワーク／プロセスのケーパビリティなし）。
 
-## 参照セルと遅延クリーンアップ（`v0.13.0`）
+## 参照セルと遅延クリーンアップ（`v0.14.0`）
 
-`v0.13.0` では `ref[T]` が実体のヒープセルになり（旧 identity の
+`v0.14.0` では `ref[T]` が実体のヒープセルになり（旧 identity の
 `ref(expr)` は廃止）、`weak[T]` はその弱参照です:
 
 ```vis
@@ -133,9 +133,9 @@ fn main():
     print("body")
 ```
 
-## 環境変数と端末のケーパビリティ（`v0.13.0`）
+## 環境変数と端末のケーパビリティ（`v0.14.0`）
 
-`v0.13.0` では strict caps 下で `cap[Env]`/`cap[Term]` が強制されます。
+`v0.14.0` では strict caps 下で `cap[Env]`/`cap[Term]` が強制されます。
 `@ "NAME"` で 1 変数だけ許可（複数指定で許可リスト）、裸または `@ "*"` で全変数を許可します。
 `cap[Term]` は `std/term.*` と `io.read_line` などの対話的 `std/io` 関数をカバーします:
 
@@ -151,9 +151,9 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 必要な cap が欠けると `VS0604` で trap します（メッセージは変数名のみで値を出しません）。
 `env.parse`、`print`、`io.eprint`、`std/log` は `cap[Term]` 不要です。
 
-## IANA タイムゾーンと DST（`v0.13.0`）
+## IANA タイムゾーンと DST（`v0.14.0`）
 
-`v0.13.0` の `std/time` は TZif データを読み、`time.zone_offset(ms, tz)` で
+`v0.14.0` の `std/time` は TZif データを読み、`time.zone_offset(ms, tz)` で
 分単位のオフセットを返し、`time.format_rfc3339_zone(ms, tz)` で
 `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` を出力します（UTC は `+00:00`）。`"UTC"`/`"utc"` は常に成功し、
 tzdb がない Windows/WASI では `Err` になります。`datetime`/`instant`/`timezone` の一級型はまだありません:
@@ -166,7 +166,7 @@ fn main():
     print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
 ```
 
-## 遅延 stream adapter（`v0.13.0`）
+## 遅延 stream adapter（`v0.14.0`）
 
 `stream[T]` は 8 から **20** のコアメソッドに増えます。遅延 `flat_map`、`take_while`、
 `drop_while`、`enumerate`、`chain`、`zip` と、消費用の `fold`、`any`、`all`、`find`、`last`、`nth`
@@ -182,9 +182,9 @@ fn main():
 `flat_map` のコールバックは `list[U]` のみ返せます（stream 不可）。`Iterator[T]` trait、`.lazy()`、
 `for await`、`try_*` はまだなく、`zip` は短い側が尽きたときに長い側から 1 要素余分に引く場合があります。
 
-## `Default`・`Ord`・`Hash` の derives（`v0.13.0`）
+## `Default`・`Ord`・`Hash` の derives（`v0.14.0`）
 
-`v0.13.0` では、具象および generic の `type`/`enum` が `Eq`・`Show`・`Json` に加えて
+`v0.14.0` では、具象および generic の `type`/`enum` が `Eq`・`Show`・`Json` に加えて
 `derives Default, Ord, Hash` を受け付けます:
 
 ```vis

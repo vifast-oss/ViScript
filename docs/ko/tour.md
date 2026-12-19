@@ -3,7 +3,7 @@
 
 [베트남어 문서](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
 
-`v0.13.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
+`v0.14.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
 `vis check`로 타입 검사를 통과합니다.
 
 ## 변수와 함수
@@ -114,9 +114,9 @@ fn main():
 ViScript 바이트코드 VM으로 네이티브하게 컴파일되며, 브라우저
 플레이그라운드용으로는 WebAssembly로 컴파일됩니다(파일 시스템/네트워크/프로세스 기능 없음).
 
-## 참조 셀과 지연 정리(`v0.13.0`)
+## 참조 셀과 지연 정리(`v0.14.0`)
 
-`v0.13.0`에서 `ref[T]`는 실제 힙 셀이며(이전 identity `ref(expr)`는 제거됨),
+`v0.14.0`에서 `ref[T]`는 실제 힙 셀이며(이전 identity `ref(expr)`는 제거됨),
 `weak[T]`는 그 약한 참조입니다:
 
 ```vis
@@ -137,9 +137,9 @@ fn main():
     print("body")
 ```
 
-## 환경 변수와 터미널 capability(`v0.13.0`)
+## 환경 변수와 터미널 capability(`v0.14.0`)
 
-`v0.13.0`에서는 엄격 capability 모드에서 `cap[Env]`와 `cap[Term]`이 강제됩니다.
+`v0.14.0`에서는 엄격 capability 모드에서 `cap[Env]`와 `cap[Term]`이 강제됩니다.
 `@ "NAME"`으로 특정 변수 하나를 허용하고(여러 매개변수는 허용 목록), 맨 이름 또는 `@ "*"`로 모든
 변수를 허용합니다. `cap[Term]`은 `std/term.*`와 `io.read_line` 같은 대화형 `std/io` 함수를 포괄합니다:
 
@@ -155,9 +155,9 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 필요한 cap이 없으면 `VS0604`로 trap합니다(메시지는 변수 이름만 표시하고 값을 출력하지 않음).
 `env.parse`, `print`, `io.eprint`, `std/log`는 `cap[Term]`이 필요하지 않습니다.
 
-## IANA 시간대와 DST(`v0.13.0`)
+## IANA 시간대와 DST(`v0.14.0`)
 
-`v0.13.0`의 `std/time`은 TZif 데이터를 읽어 `time.zone_offset(ms, tz)`로
+`v0.14.0`의 `std/time`은 TZif 데이터를 읽어 `time.zone_offset(ms, tz)`로
 분 단위 오프셋을 반환하고 `time.format_rfc3339_zone(ms, tz)`로 `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM`을
 출력합니다(UTC는 `+00:00`). `"UTC"`/`"utc"`는 항상 동작하고, tzdb가 없는 Windows/WASI에서는 `Err`를
 반환합니다. 아직 일등 시민 `datetime`/`instant`/`timezone` 타입은 없습니다:
@@ -170,7 +170,7 @@ fn main():
     print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
 ```
 
-## 지연 stream adapter(`v0.13.0`)
+## 지연 stream adapter(`v0.14.0`)
 
 `stream[T]`은 8개에서 **20**개 핵심 메서드로 늘어납니다. 지연 `flat_map`, `take_while`,
 `drop_while`, `enumerate`, `chain`, `zip`과 소비용 `fold`, `any`, `all`, `find`, `last`, `nth`가
@@ -186,9 +186,9 @@ fn main():
 `flat_map` 콜백은 `list[U]`만 반환할 수 있습니다(stream 불가). `Iterator[T]` trait, `.lazy()`,
 `for await`, `try_*`는 아직 없으며, 짧은 쪽이 끝날 때 `zip`이 긴 쪽에서 요소를 하나 더 끌 수 있습니다.
 
-## `Default`·`Ord`·`Hash` derives(`v0.13.0`)
+## `Default`·`Ord`·`Hash` derives(`v0.14.0`)
 
-`v0.13.0`에서 구체 및 generic `type`/`enum`은 `Eq`, `Show`, `Json`에 더해
+`v0.14.0`에서 구체 및 generic `type`/`enum`은 `Eq`, `Show`, `Json`에 더해
 `derives Default, Ord, Hash`를 지원합니다:
 
 ```vis

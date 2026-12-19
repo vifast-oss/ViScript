@@ -8,7 +8,7 @@
 ## 0. 빠른 시작
 
 ```sh
-vis --version            # vis 0.13.0
+vis --version            # vis 0.14.0
 vis run chao.vis         # 실행 (기본값: VM + 캐시)
 vis check chao.vis       # 구문 및 타입만 검사
 vis fmt --check chao.vis # CI: 형식이 이미 올바른지 확인
@@ -46,8 +46,8 @@ vis run --profile ho-so.json app.vis    # 런타임 후 한 줄 JSON 프로파�
 - `--dump-bytecode`는 바이트코드를 출력하고, `--dump-deps`는 의존성 그래프를 출력합니다.
 - `--sandbox`는 샌드박스 안에서 실행합니다. `--audit-caps`는 누락된 capability 접근(`cap[Env]`/`cap[Term]` 포함)을 차단하지 않고 기록합니다.
 - `--grant <이름>=<값>`은 선언된 capability(`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, 예: `--grant e=HOME`)의 root/허용 목록을 **교체**합니다. 새 권한을 추가하지 않으며, 선언되지 않은 이름은 사용법 오류(종료 코드 2)입니다.
-- `v0.13.0`에서는 `cap[Env]`/`cap[Term]`이 강제됩니다(`ST-1387`): `env.get/has/get_or/require`는 일치하는 `cap[Env]`가 필요하고(맨 이름 또는 `@ "*"`는 모든 변수 허용, 여러 `@ "NAME"`은 허용 목록), `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`io.read_line`/`io.read_stdin`은 `cap[Term]`을 요구합니다. 누락 시 `VS0604`로 trap되며(메시지에는 변수 이름만 표시), `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log`는 `cap[Term]`이 필요하지 않습니다.
-- `--profile <파일>` / `--profile=<파일>`(`v0.13.0`, `ST-1390`): 런타임 후 **한 줄** JSON 프로파일을 기록합니다. 키 순서는 고정: `schema_version`(= 1), `engine`(`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions`(`{name, calls}` 배열; 실제 사용자 함수 호출 수를 세고 이름 바이트순으로 정렬, 모듈/타입 접두사와 `$async` 접미사 제거, 클로저/람다는 `<lambda>`). `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox`와 함께 쓸 수 있습니다. `--dry`/`--dump-bytecode`/`--dump-deps`와는 함께 쓸 수 없습니다(종료 코드 2). 플래그 중복·빈 경로·값 누락 ⇒ 종료 코드 2; 런타임 전 오류(로드/파싱/타입 검사/codegen)는 파일을 쓰지 않음; 파일 쓰기 실패 ⇒ stderr + 종료 코드 2; 성공 시 프로그램 stdout/stderr/종료 코드를 바꾸지 않음. **한계:** `--workers > 1`에서는 worker 호출이 `functions`에 합산되지 않을 수 있음; 특수 async 진입점에서는 `main`이 빠질 수 있음; 디버거 DAP/커버리지 lcov 미포함.
+- `v0.14.0`에서는 `cap[Env]`/`cap[Term]`이 강제됩니다(`ST-1387`): `env.get/has/get_or/require`는 일치하는 `cap[Env]`가 필요하고(맨 이름 또는 `@ "*"`는 모든 변수 허용, 여러 `@ "NAME"`은 허용 목록), `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`io.read_line`/`io.read_stdin`은 `cap[Term]`을 요구합니다. 누락 시 `VS0604`로 trap되며(메시지에는 변수 이름만 표시), `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log`는 `cap[Term]`이 필요하지 않습니다.
+- `--profile <파일>` / `--profile=<파일>`(`v0.14.0`, `ST-1390`): 런타임 후 **한 줄** JSON 프로파일을 기록합니다. 키 순서는 고정: `schema_version`(= 1), `engine`(`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions`(`{name, calls}` 배열; 실제 사용자 함수 호출 수를 세고 이름 바이트순으로 정렬, 모듈/타입 접두사와 `$async` 접미사 제거, 클로저/람다는 `<lambda>`). `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox`와 함께 쓸 수 있습니다. `--dry`/`--dump-bytecode`/`--dump-deps`와는 함께 쓸 수 없습니다(종료 코드 2). 플래그 중복·빈 경로·값 누락 ⇒ 종료 코드 2; 런타임 전 오류(로드/파싱/타입 검사/codegen)는 파일을 쓰지 않음; 파일 쓰기 실패 ⇒ stderr + 종료 코드 2; 성공 시 프로그램 stdout/stderr/종료 코드를 바꾸지 않음. **한계:** `--workers > 1`에서는 worker 호출이 `functions`에 합산되지 않을 수 있음; 특수 async 진입점에서는 `main`이 빠질 수 있음; 디버거 DAP/커버리지 lcov 미포함.
 
 ## 2. 실행 전 검사
 

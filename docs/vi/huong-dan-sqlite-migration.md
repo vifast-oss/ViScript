@@ -30,7 +30,7 @@ Tài liệu không bao hàm:
 
 Người đọc cần chuẩn bị và nắm được các nội dung sau:
 
-- Bộ công cụ ViScript v0.13.0 (`vis`), có thể chạy chương trình bằng `vis run`.
+- Bộ công cụ ViScript v0.14.0 (`vis`), có thể chạy chương trình bằng `vis run`.
 - Kiến thức cơ bản về `std/sqlite`: mở/đóng kết nối (`open`, `close`), thực thi câu lệnh (`execute`, `execute_batch`), truy vấn (`query`), và điều khiển giao dịch (`begin`, `commit`, `rollback`).
 - Hiểu cách biểu diễn giá trị tham số hoá bằng `std/sqlite.SqlValue` và cách đọc kết quả bằng `sqlite.as_int`.
 - Quyền ghi tệp trong thư mục làm việc (để tạo/cập nhật tệp `.db`).
