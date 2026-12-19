@@ -56,7 +56,7 @@ fn main():
 - `vis fmt --line-width N` ngắt dòng lossless/idempotent (`ST-1405`); `vis lint --fix` sửa được `L001 unused-var` (`ST-1431`).
 - `vis test` fixture `before_each()`/`after_each()` hỗ trợ, `after_each` chạy cả khi test trap (`ST-1402`/`ST-1426`).
 - REPL: giữ `use`/`from` qua lượt, chẩn đoán có `line:col`, `:doc <module>`, lịch sử bền `$VIS_HOME/repl-history` (`--history`/`--no-history`, mode 0600), `:doc`/Tab alias method thời gian (`ST-1399`/`ST-1412`/`ST-1406`/`ST-1413`).
-- Wasm/web: profile release `z+LTO+1 CGU` đưa gzip-9 `2.055.526 → 1.335.798 B` (−35,0%); cổng cảnh báo 1,80 MiB/fail 1,90 MiB (`ST-1403`); web worker dùng `--vm` (`ST-1404`).
+- Wasm/web: profile release `z+LTO+1 CGU` đưa gzip-9 từ `2.055.526 B` xuống `1.335.798 B` ở `ST-1403` (−35,0%), và bản `v0.15.0` build lại còn `1.369.143 B` (wasm thô 3.922.021 B, sha256 `5f909ed6…`) dưới cổng cảnh báo 1,80 MiB/fail 1,90 MiB; web worker dùng `--vm` (`ST-1404`).
 
 ## 2. Nâng cấp từng bước
 

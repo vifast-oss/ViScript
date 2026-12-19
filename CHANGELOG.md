@@ -16,7 +16,7 @@ Phát hành 0.15.0 (dòng `0.x`, **chỉ tag `v0.15.0`, không phải `1.0.0`**;
 - **`defer` LIFO khi trap/`panic`** (`ST-1416`): giữ trap gốc; `Pending` chỉ treo nên không chạy defer.
 - **Mạng/HTTP sản xuất** (`ST-1432`–`ST-1440`, `ADR-020`/`ADR-043`/`ADR-044`): `VIS_SSRF_GUARD` chống SSRF/DNS pinning; `http.sse(stream[str]) -> HttpResp` streaming; graceful drain `X-Vis-Shutdown`; nhịp nghỉ thích nghi HTTP server (debug keep-alive 1224,5→241,8 µs/req ~−80%); `SIGINT`/`SIGTERM`/Ctrl-C + drain; huỷ hợp tác tại safe point 1024 bước; `cap[Net]` fail-closed audit toàn module.
 - **Plugin ABI v3 runtime** (`ST-1401`/`ST-1439`): cưỡng chế động `memory_max` (wasmtime/Python/Node) và `fuel` (wasmtime/Python; Node fail-closed); stress 100 plugin ác ý (fd Linux 4→4, 3,21 s).
-- **DX/tooling/wasm** (`ST-1398`–`ST-1406`, `ST-1412`–`ST-1414`, `ST-1426`, `ST-1428`–`ST-1431`): profile worker/async đầy đủ, REPL giữ `use`/lịch sử/`:doc`/alias thời gian, `vis bench --compare --threshold`, bench 11 bài, `vis fmt --line-width`, `vis lint --fix` L001, fixture `before_each`/`after_each` (chạy cả khi trap), wasm gzip-9 1.335.798 B (−35,0%) + cổng 1,80/1,90 MiB, web worker `--vm`.
+- **DX/tooling/wasm** (`ST-1398`–`ST-1406`, `ST-1412`–`ST-1414`, `ST-1426`, `ST-1428`–`ST-1431`): profile worker/async đầy đủ, REPL giữ `use`/lịch sử/`:doc`/alias thời gian, `vis bench --compare --threshold`, bench 11 bài, `vis fmt --line-width`, `vis lint --fix` L001, fixture `before_each`/`after_each` (chạy cả khi trap), wasm gzip-9 1.369.143 B tại bản 0.15.0 (ST-1403 ban đầu 1.335.798 B, −35,0%) + cổng 1,80/1,90 MiB, web worker `--vm`.
 
 **Giới hạn / non-goal trung thực của v0.15.0**
 
