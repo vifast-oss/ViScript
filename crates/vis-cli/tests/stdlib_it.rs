@@ -226,6 +226,8 @@ mod vd270_splitn;
 
 #[path = "stdlib_it/st1376_coll_testing.rs"]
 mod st1376_coll_testing;
+#[path = "stdlib_it/st1393_time_types.rs"]
+mod st1393_time_types;
 #[path = "stdlib_it/st873_stdlib.rs"]
 mod st873_stdlib;
 #[path = "stdlib_it/st874_stream_io.rs"]

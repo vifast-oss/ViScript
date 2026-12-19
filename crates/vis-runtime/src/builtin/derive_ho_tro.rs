@@ -62,6 +62,7 @@ fn cmp_ord(a: &Value, b: &Value, bang: &[BangEnum<'_>]) -> Ordering {
         (Value::Str(x), Value::Str(y)) | (Value::Path(x), Value::Path(y)) => x.cmp(y),
         (Value::Char(x), Value::Char(y)) => x.cmp(y),
         (Value::Bytes(x), Value::Bytes(y)) => x.cmp(y),
+        (Value::Time(x), Value::Time(y)) => x.cmp(y),
         (Value::List(xs), Value::List(ys)) => {
             for (x, y) in xs.iter().zip(ys.iter()) {
                 let o = cmp_ord(x, y, bang);
@@ -193,6 +194,7 @@ fn bam(v: &Value, seed: u64) -> u64 {
         Value::Enum(_) => 14,
         Value::Float(_) => 15,
         Value::Range(..) => 16,
+        Value::Time(_) => 18,
         _ => 17,
     };
     h = fnv1a(h, &[tag]);
@@ -207,6 +209,10 @@ fn bam(v: &Value, seed: u64) -> u64 {
         }
         Value::Str(s) => fnv1a(h, s.as_bytes()),
         Value::Path(s) => fnv1a(h, s.as_bytes()),
+        Value::Time(t) => {
+            let s = Value::Time(t.clone()).show();
+            fnv1a(h, s.as_bytes())
+        }
         Value::Char(c) => fnv1a(h, &(*c as u32).to_le_bytes()),
         Value::Bytes(b) => fnv1a(h, b),
         Value::List(xs) => {

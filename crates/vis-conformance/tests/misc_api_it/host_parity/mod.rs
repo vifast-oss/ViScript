@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 128 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 128] = [
+/// 191 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 191] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -161,6 +161,70 @@ pub const HOST_69: [&str; 128] = [
     "time.start_of_day",
     "time.zone_offset",
     "time.format_rfc3339_zone",
+    // time kiểu hạng nhất + IANA/DST (63 — ST-1393, 0.14-1)
+    "time.instant_now",
+    "time.instant_from_ms",
+    "time.instant_ms",
+    "time.instant_add_ms",
+    "time.instant_diff_ms",
+    "time.instant_format_utc",
+    "time.datetime_now",
+    "time.datetime_from_ms",
+    "time.datetime_parse",
+    "time.datetime_format",
+    "time.datetime_instant",
+    "time.datetime_ms",
+    "time.datetime_offset",
+    "time.datetime_plain",
+    "time.datetime_add_ms",
+    "time.datetime_weekday",
+    "time.zone",
+    "time.zone_utc",
+    "time.zone_fixed",
+    "time.zone_name",
+    "time.zone_is_fixed",
+    "time.zone_offset_at",
+    "time.in_zone",
+    "time.zoned_from_ms",
+    "time.zoned_from_plain",
+    "time.zoned_instant",
+    "time.zoned_ms",
+    "time.zoned_zone",
+    "time.zoned_offset",
+    "time.zoned_format",
+    "time.zoned_plain",
+    "time.zoned_datetime",
+    "time.zoned_with_zone",
+    "time.zoned_add_ms",
+    "time.zoned_start_of_day",
+    "time.date",
+    "time.date_parse",
+    "time.date_year",
+    "time.date_month",
+    "time.date_day",
+    "time.date_weekday",
+    "time.date_format",
+    "time.date_add_days",
+    "time.date_diff_days",
+    "time.plain_time",
+    "time.plain_time_parse",
+    "time.plain_time_hour",
+    "time.plain_time_minute",
+    "time.plain_time_second",
+    "time.plain_time_ms",
+    "time.plain_time_format",
+    "time.plain_time_add_ms",
+    "time.plain_datetime",
+    "time.plain_datetime_parts",
+    "time.plain_datetime_parse",
+    "time.plain_datetime_date",
+    "time.plain_datetime_time",
+    "time.plain_datetime_weekday",
+    "time.plain_datetime_format",
+    "time.plain_datetime_add_ms",
+    "time.plain_datetime_at_offset",
+    "time.plain_datetime_ms",
+    "time.plain_datetime_from_ms",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -170,6 +234,7 @@ const SRC_PHU: &[(&str, &str)] = &[
     ("fs-loi", SRC_FS_LOI),
     ("fs-link", SRC_FS_LINK),
     ("time", SRC_TIME),
+    ("time-types", SRC_TIME_TYPES),
     ("sqlite-dml", SRC_SQLITE_DML),
     ("sqlite-meta", SRC_SQLITE_META),
     ("net", SRC_NET),
@@ -391,8 +456,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        128,
-        "StdId host phải đúng 128 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time): {tu_all:?}"
+        191,
+        "StdId host phải đúng 191 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
@@ -517,6 +582,84 @@ fn main():
         Err(_): print("now err")
 "#;
 
+/// **ST-1393 (0.14-1)** — kiểu thời gian hạng nhất + IANA/DST: chạy thật cả hai engine.
+const SRC_TIME_TYPES: &str = r#"use std/time
+
+fn chay() -> Result[(), Error]:
+    let now: Instant = time.instant_now()
+    print(time.instant_ms(now) > 0)
+    let i: Instant = time.instant_from_ms(1797666840123)?
+    print(time.instant_ms(i))
+    let i2: Instant = time.instant_add_ms(i, 1000)?
+    print(time.instant_diff_ms(i2, i))
+    print(time.instant_format_utc(i)?)
+    let dn: DateTime = time.datetime_now()
+    print(time.datetime_ms(dn) > 0)
+    let d: DateTime = time.datetime_from_ms(1797666840123, 420)?
+    print(time.datetime_format(d)?)
+    let dp: DateTime = time.datetime_parse("2026-12-19T14:54:00.123+07:00")?
+    print(time.datetime_instant(d) == time.datetime_instant(dp))
+    print(time.datetime_ms(d))
+    print(time.datetime_offset(d))
+    let p: PlainDateTime = time.datetime_plain(d)?
+    let _d2: DateTime = time.datetime_add_ms(d, 0)?
+    print(time.datetime_weekday(d)? == 6)
+    let z: TimeZone = time.zone("+07:00")?
+    let zu: TimeZone = time.zone_utc()
+    let zf: TimeZone = time.zone_fixed(-330)?
+    print(time.zone_name(z))
+    print(time.zone_is_fixed(z))
+    print(time.zone_offset_at(z, i)?)
+    let zdt: ZonedDateTime = time.in_zone(i, z)?
+    let _zdt2: ZonedDateTime = time.zoned_from_ms(1797666840123, z)?
+    let _zdt3: ZonedDateTime = time.zoned_from_plain(p, z, "reject")?
+    print(time.zoned_instant(zdt) == i)
+    print(time.zoned_ms(zdt))
+    print(time.zone_name(time.zoned_zone(zdt)))
+    print(time.zoned_offset(zdt))
+    print(time.zoned_format(zdt)?)
+    let _p2: PlainDateTime = time.zoned_plain(zdt)?
+    let _zd: DateTime = time.zoned_datetime(zdt)
+    let _z4: ZonedDateTime = time.zoned_with_zone(zdt, zu)?
+    let _z5: ZonedDateTime = time.zoned_add_ms(zdt, 0)?
+    let _z6: ZonedDateTime = time.zoned_start_of_day(zdt)?
+    let _zf = zf
+    let pd: PlainDate = time.date(2024, 2, 29)?
+    let pd2: PlainDate = time.date_parse("2024-02-29")?
+    print(time.date_year(pd))
+    print(time.date_month(pd))
+    print(time.date_day(pd))
+    print(time.date_weekday(pd))
+    print(time.date_format(pd))
+    let _pd3: PlainDate = time.date_add_days(pd, 1)?
+    print(time.date_diff_days(pd, pd2))
+    let pt: PlainTime = time.plain_time(12, 34, 56, 789)?
+    let _pt2: PlainTime = time.plain_time_parse("12:34:56.789")?
+    print(time.plain_time_hour(pt))
+    print(time.plain_time_minute(pt))
+    print(time.plain_time_second(pt))
+    print(time.plain_time_ms(pt))
+    print(time.plain_time_format(pt))
+    let _pt3: PlainTime = time.plain_time_add_ms(pt, 0)?
+    let pdt: PlainDateTime = time.plain_datetime(pd, pt)
+    let _pdt2: PlainDateTime = time.plain_datetime_parts(2024, 2, 29, 12, 34, 56, 789)?
+    let _pdt3: PlainDateTime = time.plain_datetime_parse("2024-02-29T12:34:56.789")?
+    print(time.date_format(time.plain_datetime_date(pdt)))
+    print(time.plain_time_format(time.plain_datetime_time(pdt)))
+    print(time.plain_datetime_weekday(pdt))
+    print(time.plain_datetime_format(pdt))
+    let _pdt4: PlainDateTime = time.plain_datetime_add_ms(pdt, 0)?
+    let _d3: DateTime = time.plain_datetime_at_offset(pdt, 420)?
+    print(time.plain_datetime_ms(pdt)?)
+    let _pdt5: PlainDateTime = time.plain_datetime_from_ms(1797666840123)?
+    Ok(())
+
+fn main():
+    match chay():
+        Ok(_): print("time-types-host-ok")
+        Err(e): print("loi: {e}")
+"#;
+
 /// **ST-732a (VD-766)** — chỉ để **quét tên** trong test phủ host (không chạy: server cần client).
 const SRC_HTTP_SERVER: &str = r#"use std/http
 
@@ -534,6 +677,17 @@ fn main():
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.
+/// **ST-1393 (0.14-1)** — parity interp ≡ VM cho 63 hàm kiểu thời gian hạng nhất.
+#[test]
+fn time_kieu_hang_nhat_parity() {
+    let d = tam("time-types");
+    let (out, err) = hai_duong(&d, "time-types", SRC_TIME_TYPES);
+    assert!(
+        out.ends_with("time-types-host-ok\n"),
+        "time-types phải in dấu kết thúc: out={out:?} err={err}"
+    );
+}
+
 #[test]
 fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");

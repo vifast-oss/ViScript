@@ -57,7 +57,10 @@ name = "banana"
             print(s.contains("port = 8080"))
         Err(e): print("encode err")
     match toml.decode("x = 1979-05-27"):
-        Ok(v): print("bad date")
+        Ok(v):
+            match json.as_str(lay(v, "x")):
+                Some(s): print(s)
+                None: print("no date")
         Err(e): print("date err")
     let d1 = match toml.decode("when = 1979-05-27T07:32:00Z"):
         Ok(v): v
@@ -72,7 +75,10 @@ name = "banana"
         Some(s): print(s)
         None: print("no when")
     match toml.decode("when = 1979-05-27T07:32:00"):
-        Ok(_): print("bad missing offset")
+        Ok(v):
+            match json.as_str(lay(v, "when")):
+                Some(s): print(s)
+                None: print("no local dt")
         Err(e): print("missing offset err")
     let obj = match json.encode({when: "1979-05-27T07:32:00Z"}):
         Ok(s):
@@ -115,7 +121,7 @@ fn toml_decode_encode_parity() {
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(
         i.1,
-        "ViScript\n8080\nfalse\nbanana\n2\ntrue\ntrue\ntrue\ntrue\ndate err\n1979-05-27T07:32:00Z\n1979-05-27T00:32:00.123-07:00\nmissing offset err\ntrue\nnull err\n",
+        "ViScript\n8080\nfalse\nbanana\n2\ntrue\ntrue\ntrue\ntrue\n1979-05-27\n1979-05-27T07:32:00Z\n1979-05-27T00:32:00.123-07:00\n1979-05-27T07:32:00\ntrue\nnull err\n",
         "stdout không khớp"
     );
 }

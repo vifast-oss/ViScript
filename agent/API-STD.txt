@@ -484,6 +484,25 @@ text.normalize	(str, str) -> Result[str, Error]
 text.word_count	(str) -> int
 time.add_days	(int, int) -> Result[int, Error]
 time.add_ms	(int, int) -> Result[int, Error]
+time.date	(int, int, int) -> Result[PlainDate, Error]
+time.date_add_days	(PlainDate, int) -> Result[PlainDate, Error]
+time.date_day	(PlainDate) -> int
+time.date_diff_days	(PlainDate, PlainDate) -> int
+time.date_format	(PlainDate) -> str
+time.date_month	(PlainDate) -> int
+time.date_parse	(str) -> Result[PlainDate, Error]
+time.date_weekday	(PlainDate) -> int
+time.date_year	(PlainDate) -> int
+time.datetime_add_ms	(DateTime, int) -> Result[DateTime, Error]
+time.datetime_format	(DateTime) -> Result[str, Error]
+time.datetime_from_ms	(int, int) -> Result[DateTime, Error]
+time.datetime_instant	(DateTime) -> Instant
+time.datetime_ms	(DateTime) -> int
+time.datetime_now	() -> DateTime
+time.datetime_offset	(DateTime) -> int
+time.datetime_parse	(str) -> Result[DateTime, Error]
+time.datetime_plain	(DateTime) -> Result[PlainDateTime, Error]
+time.datetime_weekday	(DateTime) -> Result[int, Error]
 time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]
 time.format_rfc3339	(int) -> Result[str, Error]
@@ -491,6 +510,13 @@ time.format_rfc3339_offset	(int, int) -> Result[str, Error]
 time.format_rfc3339_zone	(int, str) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
 time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
+time.in_zone	(Instant, TimeZone) -> Result[ZonedDateTime, Error]
+time.instant_add_ms	(Instant, int) -> Result[Instant, Error]
+time.instant_diff_ms	(Instant, Instant) -> int
+time.instant_format_utc	(Instant) -> Result[str, Error]
+time.instant_from_ms	(int) -> Result[Instant, Error]
+time.instant_ms	(Instant) -> int
+time.instant_now	() -> Instant
 time.monotonic_ms	() -> int
 time.monotonic_ns	() -> int
 time.now_ms	() -> int
@@ -500,10 +526,47 @@ time.parse_rfc3339	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
 time.parse_with	(str, str) -> Result[int, Error]
 time.parts	(int) -> Result[map[str, int], Error]
+time.plain_datetime	(PlainDate, PlainTime) -> PlainDateTime
+time.plain_datetime_add_ms	(PlainDateTime, int) -> Result[PlainDateTime, Error]
+time.plain_datetime_at_offset	(PlainDateTime, int) -> Result[DateTime, Error]
+time.plain_datetime_date	(PlainDateTime) -> PlainDate
+time.plain_datetime_format	(PlainDateTime) -> str
+time.plain_datetime_from_ms	(int) -> Result[PlainDateTime, Error]
+time.plain_datetime_ms	(PlainDateTime) -> Result[int, Error]
+time.plain_datetime_parse	(str) -> Result[PlainDateTime, Error]
+time.plain_datetime_parts	(int, int, int, int, int, int, int) -> Result[PlainDateTime, Error]
+time.plain_datetime_time	(PlainDateTime) -> PlainTime
+time.plain_datetime_weekday	(PlainDateTime) -> int
+time.plain_time	(int, int, int, int) -> Result[PlainTime, Error]
+time.plain_time_add_ms	(PlainTime, int) -> Result[PlainTime, Error]
+time.plain_time_format	(PlainTime) -> str
+time.plain_time_hour	(PlainTime) -> int
+time.plain_time_minute	(PlainTime) -> int
+time.plain_time_ms	(PlainTime) -> int
+time.plain_time_parse	(str) -> Result[PlainTime, Error]
+time.plain_time_second	(PlainTime) -> int
 time.sleep_ms	(int) -> Result[(), Error]
 time.start_of_day	(int) -> Result[int, Error]
 time.weekday	(int) -> int
+time.zone	(str) -> Result[TimeZone, Error]
+time.zone_fixed	(int) -> Result[TimeZone, Error]
+time.zone_is_fixed	(TimeZone) -> bool
+time.zone_name	(TimeZone) -> str
 time.zone_offset	(int, str) -> Result[int, Error]
+time.zone_offset_at	(TimeZone, Instant) -> Result[int, Error]
+time.zone_utc	() -> TimeZone
+time.zoned_add_ms	(ZonedDateTime, int) -> Result[ZonedDateTime, Error]
+time.zoned_datetime	(ZonedDateTime) -> DateTime
+time.zoned_format	(ZonedDateTime) -> Result[str, Error]
+time.zoned_from_ms	(int, TimeZone) -> Result[ZonedDateTime, Error]
+time.zoned_from_plain	(PlainDateTime, TimeZone, str) -> Result[ZonedDateTime, Error]
+time.zoned_instant	(ZonedDateTime) -> Instant
+time.zoned_ms	(ZonedDateTime) -> int
+time.zoned_offset	(ZonedDateTime) -> int
+time.zoned_plain	(ZonedDateTime) -> Result[PlainDateTime, Error]
+time.zoned_start_of_day	(ZonedDateTime) -> Result[ZonedDateTime, Error]
+time.zoned_with_zone	(ZonedDateTime, TimeZone) -> Result[ZonedDateTime, Error]
+time.zoned_zone	(ZonedDateTime) -> TimeZone
 toml.decode	(str) -> Result[Json, Error]
 toml.encode	(Json) -> Result[str, Error]
 url.build_query	(map[str, str]) -> str

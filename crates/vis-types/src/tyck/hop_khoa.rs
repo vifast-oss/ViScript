@@ -24,6 +24,13 @@ fn khoa_hop_le_rec(t: &Type, types: &TypeTable, da_tham: &mut Vec<(u8, u32)>) ->
         | Type::Bool
         | Type::Bytes
         | Type::Path
+        | Type::Instant
+        | Type::DateTime
+        | Type::TimeZone
+        | Type::ZonedDateTime
+        | Type::PlainDate
+        | Type::PlainTime
+        | Type::PlainDateTime
         | Type::Char
         | Type::Unit
         | Type::Error

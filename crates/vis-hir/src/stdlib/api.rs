@@ -65,6 +65,60 @@ pub fn module_sugar(module: &str, ten: &str) -> Option<&'static str> {
     }
 }
 
+/// **ST-1393 (0.14-1, VD-1010)** — bí danh phương thức ngắn cho bảy kiểu thời gian hạng nhất.
+/// Trả tên hàm `std/time.<tên>` (không kèm module); typechecker và runtime dùng chung một bảng
+/// để `d.format()` ≡ `time.datetime_format(d)`, `zdt.epoch_ms()` ≡ `time.zoned_ms(zdt)`…
+pub fn time_method_alias(recv_kind: &str, ten: &str) -> Option<&'static str> {
+    Some(match (recv_kind, ten) {
+        ("instant", "epoch_ms") => "instant_ms",
+        ("instant", "add_ms") => "instant_add_ms",
+        ("instant", "diff_ms") => "instant_diff_ms",
+        ("instant", "format_utc") => "instant_format_utc",
+        ("datetime", "format") => "datetime_format",
+        ("datetime", "instant") => "datetime_instant",
+        ("datetime", "epoch_ms") => "datetime_ms",
+        ("datetime", "offset") => "datetime_offset",
+        ("datetime", "plain") => "datetime_plain",
+        ("datetime", "add_ms") => "datetime_add_ms",
+        ("datetime", "weekday") => "datetime_weekday",
+        ("timezone", "name") => "zone_name",
+        ("timezone", "is_fixed") => "zone_is_fixed",
+        ("timezone", "offset_at") => "zone_offset_at",
+        ("zoned", "instant") => "zoned_instant",
+        ("zoned", "epoch_ms") => "zoned_ms",
+        ("zoned", "zone") => "zoned_zone",
+        ("zoned", "offset") => "zoned_offset",
+        ("zoned", "format") => "zoned_format",
+        ("zoned", "plain") => "zoned_plain",
+        ("zoned", "to_datetime") => "zoned_datetime",
+        ("zoned", "with_zone") => "zoned_with_zone",
+        ("zoned", "add_ms") => "zoned_add_ms",
+        ("zoned", "start_of_day") => "zoned_start_of_day",
+        ("date", "year") => "date_year",
+        ("date", "month") => "date_month",
+        ("date", "day") => "date_day",
+        ("date", "weekday") => "date_weekday",
+        ("date", "format") => "date_format",
+        ("date", "add_days") => "date_add_days",
+        ("date", "diff_days") => "date_diff_days",
+        ("plain_time", "hour") => "plain_time_hour",
+        ("plain_time", "minute") => "plain_time_minute",
+        ("plain_time", "second") => "plain_time_second",
+        ("plain_time", "millisecond") => "plain_time_ms",
+        ("plain_time", "format") => "plain_time_format",
+        ("plain_time", "add_ms") => "plain_time_add_ms",
+        ("plain_datetime", "date") => "plain_datetime_date",
+        ("plain_datetime", "time") => "plain_datetime_time",
+        ("plain_datetime", "weekday") => "plain_datetime_weekday",
+        ("plain_datetime", "format") => "plain_datetime_format",
+        ("plain_datetime", "add_ms") => "plain_datetime_add_ms",
+        ("plain_datetime", "at_offset") => "plain_datetime_at_offset",
+        ("plain_datetime", "epoch_ms") => "plain_datetime_ms",
+        ("plain_datetime", "in_zone") => "zoned_from_plain",
+        _ => return None,
+    })
+}
+
 /// Mọi hàm thuộc module `m` (tên đầy đủ), theo thứ tự khai.
 pub fn funcs_cua(m: &str) -> impl Iterator<Item = &'static StdFn> {
     let tien = format!("{m}.");

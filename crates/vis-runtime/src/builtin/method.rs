@@ -78,6 +78,8 @@ pub fn method(
         // **ST-1300 (VD-952)**: `path` không có phương thức lõi ⇒ R5c tới `std/path.<name>`
         // (`p.basename()`, `p.join("b")`, `p.normalize()`, ...); `show()` vẫn ưu tiên ở đầu hàm.
         Value::Path(_) => ("path", false),
+        // **ST-1393** — sugar R5c tới `std/time.<method>` cho giá trị thời gian.
+        Value::Time(_) => ("time", false),
         _ => ("", false),
     };
     // **ST-822**: `xs[a..=b]` — cận trên **bao gồm**; chuẩn hoá âm/kẹp dài như `slice` rồi gọi
@@ -127,7 +129,22 @@ pub fn method(
     if !m.is_empty() && !la_loi {
         // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`.
         let m = vis_hir::stdlib::module_sugar(m, name).unwrap_or(m);
-        let ngan = format!("{m}.{name}");
+        // **ST-1393**: bí danh phương thức ngắn cho giá trị thời gian (`d.format()`, `i.epoch_ms()`…).
+        let ten_tra: &str = if let Value::Time(t) = &recv {
+            let kind = match &**t {
+                vis_core::value::TimeValue::Instant(_) => "instant",
+                vis_core::value::TimeValue::DateTime(_) => "datetime",
+                vis_core::value::TimeValue::TimeZone(_) => "timezone",
+                vis_core::value::TimeValue::ZonedDateTime(_) => "zoned",
+                vis_core::value::TimeValue::PlainDate(_) => "date",
+                vis_core::value::TimeValue::PlainTime(_) => "plain_time",
+                vis_core::value::TimeValue::PlainDateTime(_) => "plain_datetime",
+            };
+            vis_hir::stdlib::time_method_alias(kind, name).unwrap_or(name)
+        } else {
+            name
+        };
+        let ngan = format!("{m}.{ten_tra}");
         if vis_hir::stdlib::sig_of(&ngan).is_some() {
             // **Sóng 163 (VD-561)** — **move** `recv`/`args` thay vì clone: nhánh này `return`,
             // nên không còn ai giữ handle thứ hai; VM `tach_dich` (và interp `tach_o`) đã tách

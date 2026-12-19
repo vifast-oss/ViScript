@@ -30,8 +30,11 @@ pub mod reactor;
 pub mod rfc3339;
 pub mod run;
 pub mod semver;
+pub mod timeval;
 pub mod toml;
 pub mod trap;
+#[cfg(not(target_arch = "wasm32"))]
+mod tzdata_nhung;
 pub mod tzif;
 pub mod value;
 

@@ -795,8 +795,34 @@ pub fn zone_offset_minutes(ms: i64, tz: &str) -> Result<i64, String> {
         return Ok(0);
     }
     validate_tz_name(tz)?;
-    let root = tz_root()?;
-    offset_in_root(&root, ms, tz)
+    let kq = match tz_root() {
+        Ok(root) => offset_in_root(&root, ms, tz),
+        Err(e) => Err(e),
+    };
+    match kq {
+        Ok(v) => Ok(v),
+        Err(e_sys) => {
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(buf) = crate::tzdata_nhung::tim(tz) {
+                let key = format!("embedded\0{tz}");
+                let zone = match cache_get(&key) {
+                    Some(z) => z,
+                    None => {
+                        let z = Rc::new(
+                            parse_tzif(&buf)
+                                .map_err(|e| format!("không đọc được tz nhúng `{tz}`: {e}"))?,
+                        );
+                        cache_put(key, z.clone());
+                        z
+                    }
+                };
+                return Ok(seconds_to_minutes(
+                    zone.offset_seconds_at(ms.div_euclid(1_000)),
+                ));
+            }
+            Err(e_sys)
+        }
+    }
 }
 
 #[cfg(test)]

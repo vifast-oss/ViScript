@@ -9,6 +9,32 @@ use std::hash::{BuildHasherDefault, Hasher};
 
 use super::*;
 
+fn show_time(t: &TimeValue, out: &mut String) {
+    match t {
+        TimeValue::Instant(i) => match i.format_utc() {
+            Ok(s) => out.push_str(&s),
+            Err(_) => out.push_str(&format!("Instant({})", i.ms)),
+        },
+        TimeValue::DateTime(d) => match d.format() {
+            Ok(s) => out.push_str(&s),
+            Err(_) => out.push_str(&format!("DateTime({}, {})", d.ms, d.offset_min)),
+        },
+        TimeValue::TimeZone(z) => out.push_str(&z.name()),
+        TimeValue::ZonedDateTime(z) => match z.format() {
+            Ok(s) => out.push_str(&s),
+            Err(_) => out.push_str(&format!(
+                "ZonedDateTime({}, {}, {})",
+                z.ms,
+                z.offset_min,
+                z.zone.name()
+            )),
+        },
+        TimeValue::PlainDate(d) => out.push_str(&d.format()),
+        TimeValue::PlainTime(t) => out.push_str(&t.format()),
+        TimeValue::PlainDateTime(p) => out.push_str(&p.format()),
+    }
+}
+
 impl Value {
     /// `Show` — `str(x)` = `x.show()` (§3.5).
     pub fn show(&self) -> String {
@@ -32,6 +58,7 @@ impl Value {
             Value::Bytes(b) => out.push_str(&show_bytes(b)),
             Value::Char(c) => out.push_str(&show_char(*c)),
             Value::Path(p) => out.push_str(p),
+            Value::Time(t) => show_time(t, out),
             Value::List(xs) => {
                 out.push('[');
                 for (i, x) in xs.iter().enumerate() {
@@ -189,6 +216,7 @@ impl Value {
             (Value::Percent(a), Value::Percent(b)) => a == b,
             (Value::Str(a), Value::Str(b)) => a == b,
             (Value::Path(a), Value::Path(b)) => a == b,
+            (Value::Time(a), Value::Time(b)) => a == b,
             (Value::Bool(a), Value::Bool(b)) => a == b,
             (Value::Char(a), Value::Char(b)) => a == b,
             (Value::Bytes(a), Value::Bytes(b)) => a == b,
@@ -273,6 +301,7 @@ impl Value {
             }
             (Value::Percent(a), Value::Percent(b)) => a.partial_cmp(b),
             (Value::Str(a), Value::Str(b)) | (Value::Path(a), Value::Path(b)) => Some(a.cmp(b)),
+            (Value::Time(a), Value::Time(b)) => Some(a.cmp(b)),
             (Value::Char(a), Value::Char(b)) => Some(a.cmp(b)),
             (Value::Bytes(a), Value::Bytes(b)) => Some(a.cmp(b)),
             (Value::Bool(a), Value::Bool(b)) => Some(a.cmp(b)),
@@ -430,6 +459,11 @@ pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
         Value::Bool(b) => bam_raw(6, &[u8::from(*b)]),
         Value::Char(c) => bam_raw(7, &(*c as u32).to_ne_bytes()),
         Value::Bytes(b) => bam_raw(8, b),
+        Value::Time(t) => {
+            let mut s = String::new();
+            show_time(t, &mut s);
+            bam_raw(15, s.as_bytes())
+        }
         _ => return None,
     })
 }

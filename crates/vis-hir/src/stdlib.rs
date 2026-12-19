@@ -13,7 +13,7 @@ mod ty;
 
 pub use api::{
     chu_ky, funcs_cua, hoan, la_std, module_ho_tro, module_sugar, sig_builtin, sig_of,
-    HA_CHUA_HO_TRO,
+    time_method_alias, HA_CHUA_HO_TRO,
 };
 pub use builtin::BUILTIN_FUNCS;
 pub use dinh_nghia::StdFn;

@@ -224,6 +224,10 @@ impl Enc<'_> {
             // `percent` lưu dưới dạng `f64` ⇒ cùng quy ước giữ dấu float (#173).
             Value::Percent(p) => self.so_float(*p)?,
             Value::Str(s) | Value::Path(s) => self.chuoi(s),
+            Value::Time(_) => {
+                let s = v.show();
+                self.chuoi(&s);
+            }
             Value::Char(c) => {
                 let mut buf = [0u8; 4];
                 self.chuoi(c.encode_utf8(&mut buf));

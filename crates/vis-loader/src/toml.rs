@@ -4,7 +4,7 @@
 //!
 //! Giữ kiểu [`Val`]/[`Table`] hẹp của tầng loader/pkg (không có `Float`): `vis_core::toml` hỗ
 //! trợ float/hex/oct/bin theo TOML 1.0, nhưng cấu hình ViScript từ chối float (giữ bất biến
-//! `Val` không Float) và date/time (core cũng từ chối). Hỗ trợ bảng `[a.b]`, mảng bảng
+//! `Val` không Float); date/time (từ `ST-1393` core decode thành chuỗi canonical) nhận như `Str`. Hỗ trợ bảng `[a.b]`, mảng bảng
 //! `[[package]]`, mảng nhiều dòng, bảng nội tuyến, chuỗi basic/literal/multiline có escape,
 //! bool và số nguyên; comment cuối dòng ngoài chuỗi.
 
@@ -144,7 +144,11 @@ mod tests {
         assert!(parse("a = 1\na = 2\n").is_err());
         assert!(parse("[a\n").is_err());
         assert!(parse("x = 1.5\n").is_err(), "loader không hỗ trợ float");
-        assert!(parse("x = 1979-05-27\n").is_err(), "date/time bị từ chối");
+        assert_eq!(
+            parse("x = 1979-05-27\n").unwrap().get("x"),
+            Some(&Val::Str("1979-05-27".to_string())),
+            "date local decode thành chuỗi canonical (ST-1393)"
+        );
     }
 
     #[test]

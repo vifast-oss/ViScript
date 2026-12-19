@@ -38,5 +38,6 @@ pub(crate) mod testing;
 pub(crate) mod text;
 pub(crate) mod time_json;
 pub(crate) mod time_sleep;
+pub(crate) mod time_types;
 pub(crate) mod toml;
 pub(crate) mod url;

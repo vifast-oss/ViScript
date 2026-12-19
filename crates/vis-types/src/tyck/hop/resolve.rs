@@ -16,6 +16,13 @@ impl<'a> Checker<'a> {
             | Type::Bool
             | Type::Bytes
             | Type::Path
+            | Type::Instant
+            | Type::DateTime
+            | Type::TimeZone
+            | Type::ZonedDateTime
+            | Type::PlainDate
+            | Type::PlainTime
+            | Type::PlainDateTime
             | Type::Char
             | Type::Unit
             | Type::Never

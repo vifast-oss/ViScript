@@ -303,6 +303,16 @@ pub(crate) fn kiem_std_method(
     args: &[vis_hir::hir::HExpr],
     span: vis_syntax::Span,
 ) -> Option<Type> {
+    let kind_time = match recv {
+        Type::Instant => Some("instant"),
+        Type::DateTime => Some("datetime"),
+        Type::TimeZone => Some("timezone"),
+        Type::ZonedDateTime => Some("zoned"),
+        Type::PlainDate => Some("date"),
+        Type::PlainTime => Some("plain_time"),
+        Type::PlainDateTime => Some("plain_datetime"),
+        _ => None,
+    };
     let m = match recv {
         Type::Str => "str",
         Type::List(_) => "list",
@@ -312,11 +322,25 @@ pub(crate) fn kiem_std_method(
         // **ST-1300 (VD-952)**: `p.basename()/dirname()/ext()/stem()/normalize()/...`
         // là sugar R5c của `std/path.*` trên giá trị `path`.
         Type::Path => "path",
+        // **ST-1393** — sugar R5c của `std/time.*` trên bảy kiểu thời gian hạng nhất.
+        Type::Instant
+        | Type::DateTime
+        | Type::TimeZone
+        | Type::ZonedDateTime
+        | Type::PlainDate
+        | Type::PlainTime
+        | Type::PlainDateTime => "time",
         _ => return None,
     };
     // **ST-822**: `[a..=b]` hạ thành Field nội bộ `$slice_incl` — tra **cùng** chữ ký `slice`
     // (runtime tự chuẩn hoá cận trên bao gồm). Người dùng không gõ được tên `$…`.
-    let ten_tra = if name == "$slice_incl" { "slice" } else { name };
+    let ten_tra: &str = if let Some(kind) = kind_time {
+        vis_hir::stdlib::time_method_alias(kind, name).unwrap_or(name)
+    } else if name == "$slice_incl" {
+        "slice"
+    } else {
+        name
+    };
     // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`, không phải `str`.
     let m = vis_hir::stdlib::module_sugar(m, ten_tra).unwrap_or(m);
     let full = format!("{m}.{ten_tra}");

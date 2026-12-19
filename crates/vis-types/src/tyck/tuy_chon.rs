@@ -33,6 +33,13 @@ fn du_dieukien_user(ty: &Type) -> bool {
             | Type::Bool
             | Type::Bytes
             | Type::Path
+            | Type::Instant
+            | Type::DateTime
+            | Type::TimeZone
+            | Type::ZonedDateTime
+            | Type::PlainDate
+            | Type::PlainTime
+            | Type::PlainDateTime
             | Type::Char
             | Type::Size
             | Type::Duration

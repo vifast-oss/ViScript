@@ -118,6 +118,19 @@ impl Closure {
     }
 }
 
+/// **ST-1393 (0.14-1, VD-1010)** — giá trị của bảy kiểu thời gian hạng nhất. Bọc trong
+/// `Rc<TimeValue>` ở [`Value::Time`] để giữ `size_of::<Value>() == 32`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum TimeValue {
+    Instant(crate::timeval::Instant),
+    DateTime(crate::timeval::DateTime),
+    TimeZone(crate::timeval::TimeZone),
+    ZonedDateTime(crate::timeval::ZonedDateTime),
+    PlainDate(crate::timeval::PlainDate),
+    PlainTime(crate::timeval::PlainTime),
+    PlainDateTime(crate::timeval::PlainDateTime),
+}
+
 /// Giá trị lúc chạy của VS0.
 #[derive(Debug, Clone)]
 pub enum Value {
@@ -189,6 +202,9 @@ pub enum Value {
     Ref(Rc<RefCell<Value>>),
     /// **ST-1369 (ADR-035 hướng A)**: `weak[T]` — không giữ ô nhớ sống; `Show` in `<weak>`.
     Weak(Weak<RefCell<Value>>),
+    /// **ST-1393 (VD-1010)**: giá trị thời gian hạng nhất (`Instant`/`DateTime`/`TimeZone`/
+    /// `ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`), bọc `Rc` giữ `Value` 32B.
+    Time(Rc<TimeValue>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///

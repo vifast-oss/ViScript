@@ -11,11 +11,11 @@ pub const MAX_UTC_MS: i64 = 253_402_300_799_999; // 9999-12-31T23:59:59.999Z
 /// RFC 3339 `time-hour`/`time-minute` cho phép tới `23:59`.
 pub const MAX_OFFSET_MINUTES: i64 = 23 * 60 + 59;
 
-fn la_nam_nhuan(y: i64) -> bool {
+pub(crate) fn la_nam_nhuan(y: i64) -> bool {
     y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
 }
 
-fn ngay_trong_thang(y: i64, m: i64) -> i64 {
+pub(crate) fn ngay_trong_thang(y: i64, m: i64) -> i64 {
     match m {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
@@ -31,7 +31,7 @@ fn ngay_trong_thang(y: i64, m: i64) -> i64 {
 }
 
 // Howard Hinnant civil_from_days / days_from_civil (i128 nội bộ).
-fn civil_from_days(z: i64) -> (i64, i64, i64) {
+pub(crate) fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let z = z as i128 + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
     let doe = z - era * 146_097;
@@ -45,7 +45,7 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (y as i64, m as i64, d as i64)
 }
 
-fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+pub(crate) fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     let y = y as i128 - if m <= 2 { 1 } else { 0 };
     let era = if y >= 0 { y } else { y - 399 } / 400;
     let yoe = y - era * 400;

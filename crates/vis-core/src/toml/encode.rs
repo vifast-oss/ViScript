@@ -143,10 +143,11 @@ fn scalar(v: &Value) -> Result<String, String> {
     let (variant, args) = json_parts(v).ok_or("toml.encode: cần Json")?;
     match (variant, args.first()) {
         ("Str", Some(Value::Str(s))) => {
-            // **ST-1375**: chuỗi RFC 3339 hợp lệ ⇒ offset date-time TOML không quote.
-            match crate::rfc3339::normalize_offset_datetime(s) {
-                Ok(canon) => Ok(canon),
-                Err(_) => Ok(quote(s)),
+            // **ST-1393**: chuỗi date/time hợp lệ (offset/local date-time/date/time) ⇒ TOML
+            // không quote; chuỗi thường hoặc date/time hỏng ⇒ quote như chuỗi.
+            match crate::timeval::normalize_toml_datetime(s) {
+                Some(Ok(canon)) => Ok(canon),
+                _ => Ok(quote(s)),
             }
         }
         ("Bool", Some(Value::Bool(b))) => Ok(if *b { "true" } else { "false" }.to_string()),

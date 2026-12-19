@@ -454,6 +454,13 @@ impl<'a> Checker<'a> {
             | Type::Char
             | Type::Bytes
             | Type::Path
+            | Type::Instant
+            | Type::DateTime
+            | Type::TimeZone
+            | Type::ZonedDateTime
+            | Type::PlainDate
+            | Type::PlainTime
+            | Type::PlainDateTime
             | Type::Size
             | Type::Duration
             | Type::Percent
@@ -491,6 +498,13 @@ impl<'a> Checker<'a> {
             | Type::Char
             | Type::Bytes
             | Type::Path
+            | Type::Instant
+            | Type::DateTime
+            | Type::TimeZone
+            | Type::ZonedDateTime
+            | Type::PlainDate
+            | Type::PlainTime
+            | Type::PlainDateTime
             | Type::Size
             | Type::Duration
             | Type::Percent

@@ -156,6 +156,14 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::List(_) => true,
         Ty::Int => matches!(a, Value::Int(_)),
         Ty::Str => matches!(a, Value::Str(_)),
+        // **ST-1393 (VD-1010)**: bảy kiểu thời gian hạng nhất — kiểm đúng loại trong `Value::Time`.
+        Ty::Instant => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::Instant(_))),
+        Ty::DateTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::DateTime(_))),
+        Ty::TimeZone => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::TimeZone(_))),
+        Ty::ZonedDateTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::ZonedDateTime(_))),
+        Ty::PlainDate => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainDate(_))),
+        Ty::PlainTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainTime(_))),
+        Ty::PlainDateTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainDateTime(_))),
         // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
         Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
         // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all`.
@@ -247,7 +255,14 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         // **Sóng 139 (VD-537)**: captures trả `Result[list[str?]/list[list[str?]], Error]`.
         | Ty::ResultOptStrErr
         | Ty::ResultListOptStrErr
-        | Ty::ResultListListOptStrErr => true,
+        | Ty::ResultListListOptStrErr
+        | Ty::ResultInstantErr
+        | Ty::ResultDateTimeErr
+        | Ty::ResultTimeZoneErr
+        | Ty::ResultZonedDateTimeErr
+        | Ty::ResultPlainDateErr
+        | Ty::ResultPlainTimeErr
+        | Ty::ResultPlainDateTimeErr => true,
         // **VD-241**: `SqlValue` tham số (chưa dùng ở vị trí đối số)/`RowSet` — kiểm runtime nếu đi qua.
         Ty::SqlValue => matches!(a.as_enum(), Some((e, _, _)) if e == "SqlValue"),
         Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),

@@ -370,6 +370,11 @@ impl<'a> Parser<'a> {
         }
         self.dem_node()?;
         self.skip_ws_nl_comments();
+        if self.peek().is_ascii_digit() {
+            if let Some(kq) = self.thu_ngay_gio_toml()? {
+                return Ok(Node::Str(kq));
+            }
+        }
         match self.peek() {
             b'"' => {
                 if self.starts_with(b"\"\"\"") {
@@ -400,6 +405,86 @@ impl<'a> Parser<'a> {
                 Ok(Node::Bool(false))
             }
             _ => self.parse_number(),
+        }
+    }
+    /// **ST-1393**: đọc scalar ngày/giờ TOML (kể cả local date-time có dấu cách giữa ngày và giờ)
+    /// trước khi rơi xuống `parse_number`; trả `None` nếu không khớp dạng ngày/giờ.
+    fn thu_ngay_gio_toml(&mut self) -> Result<Option<String>, String> {
+        let b = self.s;
+        let start = self.i;
+        let has =
+            |at: usize, pat: &[u8]| b.len() >= at + pat.len() && &b[at..at + pat.len()] == pat;
+        let digit = |at: usize| b.get(at).is_some_and(u8::is_ascii_digit);
+        let la_ngay = has(start, b"")
+            && digit(start)
+            && digit(start + 1)
+            && digit(start + 2)
+            && digit(start + 3)
+            && b.get(start + 4) == Some(&b'-')
+            && digit(start + 5)
+            && digit(start + 6)
+            && b.get(start + 7) == Some(&b'-')
+            && digit(start + 8)
+            && digit(start + 9);
+        let la_gio = digit(start)
+            && digit(start + 1)
+            && b.get(start + 2) == Some(&b':')
+            && digit(start + 3)
+            && digit(start + 4)
+            && b.get(start + 5) == Some(&b':')
+            && digit(start + 6)
+            && digit(start + 7);
+        let mut end;
+        if la_ngay {
+            end = start + 10;
+            let co_gio = self
+                .s
+                .get(end)
+                .is_some_and(|c| matches!(c, b'T' | b't' | b' '))
+                && digit(end + 1)
+                && digit(end + 2)
+                && self.s.get(end + 3) == Some(&b':');
+            if co_gio {
+                end += 1;
+                end += 8;
+                if self.s.get(end) == Some(&b'.') && digit(end + 1) {
+                    end += 1;
+                    while digit(end) {
+                        end += 1;
+                    }
+                }
+                if self.s.get(end).is_some_and(|c| matches!(c, b'Z' | b'z')) {
+                    end += 1;
+                } else if self.s.get(end).is_some_and(|c| matches!(c, b'+' | b'-'))
+                    && digit(end + 1)
+                    && digit(end + 2)
+                    && self.s.get(end + 3) == Some(&b':')
+                    && digit(end + 4)
+                    && digit(end + 5)
+                {
+                    end += 6;
+                }
+            }
+        } else if la_gio {
+            end = start + 8;
+            if self.s.get(end) == Some(&b'.') && digit(end + 1) {
+                end += 1;
+                while digit(end) {
+                    end += 1;
+                }
+            }
+        } else {
+            return Ok(None);
+        }
+        let raw = std::str::from_utf8(&self.s[start..end])
+            .map_err(|_| self.err("ngày/giờ không UTF-8"))?;
+        match crate::timeval::normalize_toml_datetime(raw) {
+            Some(Ok(canon)) => {
+                self.i = end;
+                Ok(Some(canon))
+            }
+            Some(Err(e)) => Err(self.err(&format!("date/time không hợp lệ ({e})"))),
+            None => Ok(None),
         }
     }
     fn word(&mut self, w: &str) -> Result<(), String> {
@@ -524,17 +609,7 @@ impl<'a> Parser<'a> {
             };
             return Ok(Node::Float(if neg { -f } else { f }));
         }
-        // **ST-1375**: offset date-time RFC 3339 ⇒ chuỗi chuẩn hoá; local date/time vẫn từ chối.
-        if raw.contains(':') {
-            return crate::rfc3339::normalize_offset_datetime(raw)
-                .map(Node::Str)
-                .map_err(|e| self.err(&format!("date/time không hợp lệ ({e})")));
-        }
-        if body.contains('-') && !body.contains(['e', 'E']) {
-            return Err(
-                self.err("date/time cục bộ chưa hỗ trợ (chỉ nhận offset date-time RFC 3339)")
-            );
-        }
+        // **ST-1393**: ngày/giờ TOML đã được `thu_ngay_gio_toml` xử lý ở `parse_value`.
         // **ST-1157**: from_str_radix nhận dấu `+`; kiểm đúng tập chữ số của cơ số.
         if let Some(rest) = body.strip_prefix("0x") {
             if rest.is_empty() || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {

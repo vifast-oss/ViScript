@@ -776,6 +776,15 @@ fn ten_kieu_value(v: &Value) -> String {
         Value::Bytes(_) => "bytes".into(),
         Value::Char(_) => "char".into(),
         Value::Path(_) => "path".into(),
+        Value::Time(t) => match &**t {
+            vis_core::value::TimeValue::Instant(_) => "Instant".into(),
+            vis_core::value::TimeValue::DateTime(_) => "DateTime".into(),
+            vis_core::value::TimeValue::TimeZone(_) => "TimeZone".into(),
+            vis_core::value::TimeValue::ZonedDateTime(_) => "ZonedDateTime".into(),
+            vis_core::value::TimeValue::PlainDate(_) => "PlainDate".into(),
+            vis_core::value::TimeValue::PlainTime(_) => "PlainTime".into(),
+            vis_core::value::TimeValue::PlainDateTime(_) => "PlainDateTime".into(),
+        },
         Value::Unit => "()".into(),
         Value::Stream(_) => "stream".into(),
         // **ST-1369**: danh tính kiểu cho dispatch động/trait.

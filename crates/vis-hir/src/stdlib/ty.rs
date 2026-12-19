@@ -140,6 +140,21 @@ pub enum Ty {
     ResultMapStrErr,
     /// **ST-731a (VD-765)** — `Result[map[str, int], Error]` (`std.time.parts`).
     ResultMapStrIntErr,
+    // ----- ST-1393 (0.14-1, VD-1010): kiểu thời gian hạng nhất -----
+    Instant,
+    DateTime,
+    TimeZone,
+    ZonedDateTime,
+    PlainDate,
+    PlainTime,
+    PlainDateTime,
+    ResultInstantErr,
+    ResultDateTimeErr,
+    ResultTimeZoneErr,
+    ResultZonedDateTimeErr,
+    ResultPlainDateErr,
+    ResultPlainTimeErr,
+    ResultPlainDateTimeErr,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -284,6 +299,37 @@ impl Ty {
             ),
             Ty::ResultMapStrIntErr => Type::Result(
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Int))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **ST-1393** — kiểu thời gian hạng nhất + Result tương ứng.
+            Ty::Instant => Type::Instant,
+            Ty::DateTime => Type::DateTime,
+            Ty::TimeZone => Type::TimeZone,
+            Ty::ZonedDateTime => Type::ZonedDateTime,
+            Ty::PlainDate => Type::PlainDate,
+            Ty::PlainTime => Type::PlainTime,
+            Ty::PlainDateTime => Type::PlainDateTime,
+            Ty::ResultInstantErr => {
+                Type::Result(Box::new(Type::Instant), Box::new(Self::Error.sang_type()))
+            }
+            Ty::ResultDateTimeErr => {
+                Type::Result(Box::new(Type::DateTime), Box::new(Self::Error.sang_type()))
+            }
+            Ty::ResultTimeZoneErr => {
+                Type::Result(Box::new(Type::TimeZone), Box::new(Self::Error.sang_type()))
+            }
+            Ty::ResultZonedDateTimeErr => Type::Result(
+                Box::new(Type::ZonedDateTime),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultPlainDateErr => {
+                Type::Result(Box::new(Type::PlainDate), Box::new(Self::Error.sang_type()))
+            }
+            Ty::ResultPlainTimeErr => {
+                Type::Result(Box::new(Type::PlainTime), Box::new(Self::Error.sang_type()))
+            }
+            Ty::ResultPlainDateTimeErr => Type::Result(
+                Box::new(Type::PlainDateTime),
                 Box::new(Self::Error.sang_type()),
             ),
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
@@ -441,6 +487,21 @@ impl Ty {
             Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             Ty::ResultMapStrErr => "Result[map[str, str], Error]",
             Ty::ResultMapStrIntErr => "Result[map[str, int], Error]",
+            // **ST-1393**
+            Ty::Instant => "Instant",
+            Ty::DateTime => "DateTime",
+            Ty::TimeZone => "TimeZone",
+            Ty::ZonedDateTime => "ZonedDateTime",
+            Ty::PlainDate => "PlainDate",
+            Ty::PlainTime => "PlainTime",
+            Ty::PlainDateTime => "PlainDateTime",
+            Ty::ResultInstantErr => "Result[Instant, Error]",
+            Ty::ResultDateTimeErr => "Result[DateTime, Error]",
+            Ty::ResultTimeZoneErr => "Result[TimeZone, Error]",
+            Ty::ResultZonedDateTimeErr => "Result[ZonedDateTime, Error]",
+            Ty::ResultPlainDateErr => "Result[PlainDate, Error]",
+            Ty::ResultPlainTimeErr => "Result[PlainTime, Error]",
+            Ty::ResultPlainDateTimeErr => "Result[PlainDateTime, Error]",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -552,6 +613,20 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
         Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
         Ty::ResultMapStrIntErr => "Result[map[str, int], Error]".to_string(),
+        Ty::Instant => "Instant".to_string(),
+        Ty::DateTime => "DateTime".to_string(),
+        Ty::TimeZone => "TimeZone".to_string(),
+        Ty::ZonedDateTime => "ZonedDateTime".to_string(),
+        Ty::PlainDate => "PlainDate".to_string(),
+        Ty::PlainTime => "PlainTime".to_string(),
+        Ty::PlainDateTime => "PlainDateTime".to_string(),
+        Ty::ResultInstantErr => "Result[Instant, Error]".to_string(),
+        Ty::ResultDateTimeErr => "Result[DateTime, Error]".to_string(),
+        Ty::ResultTimeZoneErr => "Result[TimeZone, Error]".to_string(),
+        Ty::ResultZonedDateTimeErr => "Result[ZonedDateTime, Error]".to_string(),
+        Ty::ResultPlainDateErr => "Result[PlainDate, Error]".to_string(),
+        Ty::ResultPlainTimeErr => "Result[PlainTime, Error]".to_string(),
+        Ty::ResultPlainDateTimeErr => "Result[PlainDateTime, Error]".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),

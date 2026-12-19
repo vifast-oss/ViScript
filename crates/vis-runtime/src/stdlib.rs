@@ -216,6 +216,69 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathWithExtension
         | StdId::PathWithFileName
         | StdId::PathWithStem) => path_d::goi(id, args, span),
+        id @ (StdId::TimeInstantNow
+        | StdId::TimeInstantFromMs
+        | StdId::TimeInstantMs
+        | StdId::TimeInstantAddMs
+        | StdId::TimeInstantDiffMs
+        | StdId::TimeInstantFormatUtc
+        | StdId::TimeDateTimeNow
+        | StdId::TimeDateTimeFromMs
+        | StdId::TimeDateTimeParse
+        | StdId::TimeDateTimeFormat
+        | StdId::TimeDateTimeInstant
+        | StdId::TimeDateTimeMs
+        | StdId::TimeDateTimeOffset
+        | StdId::TimeDateTimePlain
+        | StdId::TimeDateTimeAddMs
+        | StdId::TimeDateTimeWeekday
+        | StdId::TimeZoneParse
+        | StdId::TimeZoneUtc
+        | StdId::TimeZoneFixed
+        | StdId::TimeZoneName
+        | StdId::TimeZoneIsFixed
+        | StdId::TimeZoneOffsetAt
+        | StdId::TimeInZone
+        | StdId::TimeZonedFromMs
+        | StdId::TimeZonedFromPlain
+        | StdId::TimeZonedInstant
+        | StdId::TimeZonedMs
+        | StdId::TimeZonedZone
+        | StdId::TimeZonedOffset
+        | StdId::TimeZonedFormat
+        | StdId::TimeZonedPlain
+        | StdId::TimeZonedDateTime
+        | StdId::TimeZonedWithZone
+        | StdId::TimeZonedAddMs
+        | StdId::TimeZonedStartOfDay
+        | StdId::TimeDate
+        | StdId::TimeDateParse
+        | StdId::TimeDateYear
+        | StdId::TimeDateMonth
+        | StdId::TimeDateDay
+        | StdId::TimeDateWeekday
+        | StdId::TimeDateFormat
+        | StdId::TimeDateAddDays
+        | StdId::TimeDateDiffDays
+        | StdId::TimePlainTime
+        | StdId::TimePlainTimeParse
+        | StdId::TimePlainTimeHour
+        | StdId::TimePlainTimeMinute
+        | StdId::TimePlainTimeSecond
+        | StdId::TimePlainTimeMs
+        | StdId::TimePlainTimeFormat
+        | StdId::TimePlainTimeAddMs
+        | StdId::TimePlainDateTime
+        | StdId::TimePlainDateTimeParts
+        | StdId::TimePlainDateTimeParse
+        | StdId::TimePlainDateTimeDate
+        | StdId::TimePlainDateTimeTime
+        | StdId::TimePlainDateTimeWeekday
+        | StdId::TimePlainDateTimeFormat
+        | StdId::TimePlainDateTimeAddMs
+        | StdId::TimePlainDateTimeAtOffset
+        | StdId::TimePlainDateTimeMs
+        | StdId::TimePlainDateTimeFromMs) => dispatch::time_types::goi(id, args, span),
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeMonotonicNs | StdId::TimeFormatUtc | StdId::TimeFormat
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseWith | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::TimeWeekday | StdId::TimeAddDays

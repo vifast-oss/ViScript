@@ -116,7 +116,7 @@ fn payload_bytes(v: &SendValue) -> usize {
             args.len() * std::mem::size_of::<SendValue>()
                 + args.iter().map(payload_bytes).sum::<usize>()
         }
-        SendValue::Chan(_) => std::mem::size_of::<SendValue>(),
+        SendValue::Time(_) | SendValue::Chan(_) => std::mem::size_of::<SendValue>(),
     }
 }
 

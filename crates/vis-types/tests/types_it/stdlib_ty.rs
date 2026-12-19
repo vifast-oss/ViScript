@@ -79,8 +79,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // `proc.run_out`, `proc.run_with_out`); ST-1214: 462→461 (xoá `path.is_abs`);
         // ST-1373/VD-1007 + ST-1375 + ST-1376 + ST-1379 + ST-1380 + ST-1382: 461→500 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +shell 6, +blake3 2; module 34).
         // ST-1385 (0.13-4a/ADR-037): 500→502 (+time.zone_offset, time.format_rfc3339_zone; module 34).
-        502,
-        "bảng chữ ký phải đủ 502 hàm (ST-1385)"
+        // ST-1393 (0.14-1/VD-1010): 502→565 (+63 hàm kiểu thời gian hạng nhất; module 34).
+        565,
+        "bảng chữ ký phải đủ 565 hàm (ST-1393)"
     );
 }
 

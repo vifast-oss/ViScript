@@ -852,6 +852,13 @@ pub(super) fn kiem_lambda_ret(
                         | Type::Char
                         | Type::Bytes
                         | Type::Path
+                        | Type::Instant
+                        | Type::DateTime
+                        | Type::TimeZone
+                        | Type::ZonedDateTime
+                        | Type::PlainDate
+                        | Type::PlainTime
+                        | Type::PlainDateTime
                 ),
                 "khoá phải so sánh được (`int`/`float`/`str`/…)",
             ),

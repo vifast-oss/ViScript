@@ -4,9 +4,8 @@
 //! Hỗ trợ: bảng `[a.b]`, mảng bảng `[[a]]`, dotted key, key trần/chuỗi, string
 //! basic/literal + multiline cơ bản, integer thập phân/hex/oct/bin có `_`, float
 //! (kể cả `inf`/`nan`), bool, array (trailing comma), inline table, comment.
-//! **ST-1375**: hỗ trợ offset date-time RFC 3339 dưới dạng chuỗi chuẩn hoá
-//! `YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)` (decode thành `Json.Str`; encode chuỗi
-//! RFC 3339 thành phần date-time không quote). Local date/time chưa hỗ trợ (báo lỗi).
+//! **ST-1375/ST-1393**: hỗ trợ offset date-time RFC 3339, local date-time, local date, local
+//! time TOML dưới dạng chuỗi chuẩn hoá (`Json.Str`); encode chuỗi ngày/giờ hợp lệ không quote.
 //! Decode trả enum dựng sẵn `Json`; encode chỉ nhận root `Obj`, `Null` ⇒ lỗi.
 
 mod encode;
@@ -151,7 +150,7 @@ world"""
         assert!(decode("# chi co comment\n").is_ok());
         assert!(decode("a = 1\na = 2\n").is_err());
         assert!(decode("a = 1\n[a]\nb = 2\n").is_err());
-        assert!(decode("a = 1979-05-27\n").is_err());
+        assert!(decode("a = 1979-02-29\n").is_err());
         assert!(decode("a = \"chua dong\n").is_err());
     }
 
@@ -312,15 +311,13 @@ world"""
         );
         assert!(s.contains("\"end\": Str(1979-05-27T00:32:00.123Z)"), "{s}");
         for bad in [
-            "when = 1979-05-27T07:32:00\n",
             "when = 2023-02-29T00:00:00Z\n",
             "when = 1979-05-27T07:32:00+0700\n",
-            "when = 1979-05-27\n",
-            "when = 07:32:00\n",
+            "when = 1979-02-29\n",
+            "when = 07:61:00\n",
         ] {
             assert!(decode(bad).is_err(), "phải từ chối {bad:?}");
         }
-
         let o = |k: &str, s: &str| {
             Value::enum_val(
                 "Json",
@@ -331,6 +328,20 @@ world"""
                 )])],
             )
         };
+        // **ST-1393**: local date-time/date/time hợp lệ ⇒ chuẩn hoá chuỗi (T giữa ngày-giờ).
+        let loc = dec("dt = 1979-05-27 07:32:00.123\nd = 1979-05-27\nt = 07:32:00\n");
+        let ls = show(&loc);
+        assert!(ls.contains("\"dt\": Str(1979-05-27T07:32:00.123)"), "{ls}");
+        assert!(ls.contains("\"d\": Str(1979-05-27)"), "{ls}");
+        assert!(ls.contains("\"t\": Str(07:32:00)"), "{ls}");
+        let loc_val = o("dt", "1979-05-27T07:32:00.123");
+        let loc_out = encode(&loc_val).expect("encode local date-time");
+        assert_eq!(loc_out, "dt = 1979-05-27T07:32:00.123\n");
+        let d_val = o("d", "1979-05-27");
+        assert_eq!(encode(&d_val).unwrap(), "d = 1979-05-27\n");
+        let t_val = o("t", "07:32:00");
+        assert_eq!(encode(&t_val).unwrap(), "t = 07:32:00\n");
+
         let dt = o("when", "1979-05-27T07:32:00Z");
         let out = encode(&dt).expect("encode date-time");
         assert_eq!(out, "when = 1979-05-27T07:32:00Z\n");

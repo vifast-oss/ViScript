@@ -30,6 +30,17 @@ pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
     } else if k == "path" {
         // **ST-1301 (VD-952)**: giá trị `path` có method sugar của `std/path` (`path.*`, ST-1300).
         Some("path")
+    } else if matches!(
+        k,
+        "Instant"
+            | "DateTime"
+            | "TimeZone"
+            | "ZonedDateTime"
+            | "PlainDate"
+            | "PlainTime"
+            | "PlainDateTime"
+    ) {
+        Some("time")
     } else if k == "list" || k.starts_with("list[") {
         Some("list")
     } else if k == "map" || k.starts_with("map[") {

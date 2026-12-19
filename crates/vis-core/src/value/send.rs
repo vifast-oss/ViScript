@@ -30,6 +30,7 @@ pub enum SendValue {
     Map(Vec<(SendValue, SendValue)>),
     Record(String, Vec<(String, SendValue)>),
     Enum(String, String, Vec<SendValue>),
+    Time(super::TimeValue),
     Chan(Arc<SharedChan>),
 }
 
@@ -74,6 +75,7 @@ impl SendValue {
                 super::Name::new(b),
                 args.iter().map(SendValue::to_value).collect(),
             ),
+            SendValue::Time(t) => super::Value::Time(std::rc::Rc::new(t.clone())),
             SendValue::Chan(sh) => super::Value::Chan(std::rc::Rc::new(std::cell::RefCell::new(
                 super::runtime::Chan::from_shared(std::sync::Arc::clone(sh)),
             ))),
@@ -100,6 +102,7 @@ impl PartialEq for SendValue {
             (Self::Map(a), Self::Map(b)) => a == b,
             (Self::Record(an, af), Self::Record(bn, bf)) => an == bn && af == bf,
             (Self::Enum(ae, av, aa), Self::Enum(be, bv, ba)) => ae == be && av == bv && aa == ba,
+            (Self::Time(a), Self::Time(b)) => a == b,
             (Self::Chan(a), Self::Chan(b)) => Arc::ptr_eq(a, b),
             _ => false,
         }
