@@ -237,6 +237,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "-e",
             "--no-extern",
             "--time",
+            "--profile",
             "--max-budget",
             "--unlimited-budget",
             "--dump-bytecode",

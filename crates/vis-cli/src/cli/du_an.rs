@@ -236,6 +236,7 @@ pub fn chuan_bi_run(rest: &[String]) -> Result<Vec<String>, String> {
         &[
             "--workers",
             "--max-budget",
+            "--profile",
             "--grant",
             "--lang",
             "--fs-mock",

@@ -208,6 +208,9 @@ impl<'a> Vm<'a> {
             .funcs
             .get(f.idx as usize)
             .ok_or_else(|| self.hong(super::VmError::BadIdx(f.idx), span))?;
+        if self.profile_on {
+            vis_core::profile::ghi_nhan_goi(&fc.name);
+        }
         let nlocals = fc.nlocals.max(1) as usize;
         let (captured, writeback) = self.prepare_closure_env(f);
         let mut th = match self.reusable_th.pop() {
@@ -272,6 +275,9 @@ impl<'a> Vm<'a> {
             .funcs
             .get(f.idx as usize)
             .ok_or_else(|| self.hong(super::VmError::BadIdx(f.idx), span))?;
+        if self.profile_on {
+            vis_core::profile::ghi_nhan_goi(&fc.name);
+        }
         let nlocals = fc.nlocals.max(1) as usize;
         let (captured, writeback) = self.prepare_closure_env(f);
         let mut th = match self.reusable_th.pop() {
@@ -364,6 +370,11 @@ impl<'a> Vm<'a> {
                 val.clone()
             }
         };
+        if self.profile_on {
+            if let Some(fc) = self.m.funcs.get(fi as usize) {
+                vis_core::profile::ghi_nhan_goi(&fc.name);
+            }
+        }
         self.steps += len;
         if self.budget_fast_ok {
             self.budget_remaining -= w;

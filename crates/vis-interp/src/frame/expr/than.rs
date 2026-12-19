@@ -90,6 +90,9 @@ pub(crate) fn call_value<'a>(
                     span,
                 )));
             }
+            if it.profile_on {
+                vis_core::profile::ghi_nhan_goi(&c.name);
+            }
             // **ST-319c2 (#206)**: lambda (`name` rỗng, tạo bởi `MakeLambda`) chụp biến theo
             // **giá trị** — mỗi lần gọi có env riêng từ snapshot `c.env`, gộp thay đổi về
             // `c.env` khi khung xong (không đụng `globals`).

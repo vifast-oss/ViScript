@@ -128,6 +128,8 @@ mod vd270_vistest_shuffle;
 mod vd270_vistest_timeout;
 #[path = "cli_it/vis_check_stdin.rs"]
 mod vis_check_stdin;
+#[path = "cli_it/vis_run_profile.rs"]
+mod vis_run_profile;
 #[path = "cli_it/vis_run_stdin.rs"]
 mod vis_run_stdin;
 #[path = "cli_it/vis_test.rs"]

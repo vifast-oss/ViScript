@@ -269,6 +269,9 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn call_closure(&mut self, c: &Closure, pos: Vec<Value>, span: Span) -> R<Value> {
+        if self.profile_on {
+            vis_core::profile::ghi_nhan_goi(&c.name);
+        }
         self.depth += 1;
         if self.depth > MAX_CALL_DEPTH {
             self.depth -= 1;
@@ -360,6 +363,9 @@ impl<'a> Interp<'a> {
         named: Vec<(String, Value)>,
         span: Span,
     ) -> R<Value> {
+        if self.profile_on {
+            vis_core::profile::ghi_nhan_goi(&f.name);
+        }
         self.depth += 1;
         if self.depth > MAX_CALL_DEPTH {
             self.depth -= 1;

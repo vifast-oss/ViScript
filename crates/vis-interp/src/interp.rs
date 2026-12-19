@@ -76,6 +76,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) mutable: HashSet<u32>,
     pub(crate) out: String,
     pub steps: usize,
+    /// **ST-1390 (ADR-040)**: đang thu thập hồ sơ lời gọi hàm (`vis run --profile <tệp>`).
+    /// Chốt từ thread-local lúc dựng `Interp` ⇒ mặc định `false`, không đụng đường nóng.
+    pub(crate) profile_on: bool,
     /// **VS3-3b/W5 (P2)** — `sym` binding cấp tệp để snapshot worker (không lấy local `main`).
     pub(crate) top_syms: Vec<u32>,
     /// **VS3-3b/W5 (P2)** — cờ huỷ hợp tác do worker pool gắn; `None` ở runtime thường.
@@ -211,6 +214,7 @@ impl<'a> Interp<'a> {
             mutable: HashSet::new(),
             out: String::new(),
             steps: 0,
+            profile_on: vis_core::profile::dang_thu_goi(),
             top_syms: crate::interp::worker::top_syms(&hir.stmts),
             worker_cancel: None,
             worker_cancel_deadline: None,

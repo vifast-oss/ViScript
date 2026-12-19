@@ -2,6 +2,7 @@
 //! **ST-300b (VD-283)** — lệnh `vis run` và host FS của nó, tách khỏi `main.rs` (R1).
 
 mod ket_qua;
+mod profile;
 use crate::cli::run::{
     ap_ngan_sach, doc_gioi_han, doc_stdin, in_sandbox_check, in_thoi_gian, ma_thoat_khi_loi,
     run_dry, usage_run, NganSach,
@@ -60,6 +61,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         nguon_chuoi,
         ma_nguon,
         do_thoi_gian,
+        ho_so,
         ngan_sach,
         tep,
         tep_i,
@@ -74,6 +76,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         Ok(c) => c,
         Err(e) => return e,
     };
+    let co_ho_so = ho_so.is_some();
     // **ST-711 (VD-762)**: gói `.visb` ⇒ giải nén ra thư mục tạm rồi chạy lại chính binary này
     // với **nguyên** `rest` (thay token tệp gói bằng tệp chính đã giải nén) — giữ cwd/stdio/mọi cờ.
     if tep.ends_with(".visb") {
@@ -335,8 +338,9 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **VD-270**: phần tử thứ 6 = số **micro-giây** quanh lời gọi runtime (`None` nếu không xin
     // `--time`, hoặc runtime chưa từng chạy vì codegen lỗi).
     let la_async = hir_can_frame(&h.hir);
-    let (stdout, diags, steps, loi_codegen, exit_val, thoi_gian_us) = std::thread::scope(|scope| {
-        std::thread::Builder::new()
+    let (stdout, diags, steps, loi_codegen, exit_val, thoi_gian_us, ham_goi) = std::thread::scope(
+        |scope| {
+            std::thread::Builder::new()
             .name("vis-run".into())
             // 256 MiB: đo được ~8 KiB/khung ⇒ 10^4 khung ≈ 80 MiB, còn dư.
             .stack_size(256 * 1024 * 1024)
@@ -390,7 +394,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     Err(e) => {
                         eprintln!("vis: không khởi tạo được mạng async: {e}");
                         // Closure scoped trả tuple; `loi_codegen=true` ⇒ CLI exit 1 (không 101).
-                        return (String::new(), Vec::new(), 0, true, 1, None);
+                        return (String::new(), Vec::new(), 0, true, 1, None, Vec::new());
                     }
                 };
                 #[cfg(any(unix, windows))]
@@ -441,7 +445,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     // **ST-56b (VD-97 (5))**: in chẩn đoán **và** báo hiệu
                                     // lỗi để CLI **exit ≠ 0** (trước: in rồi exit 0 — im lặng).
                                     eprintln!("vis run: codegen lỗi: {e}");
-                                    return (String::new(), Vec::new(), 0, true, 1, None);
+                                    return (String::new(), Vec::new(), 0, true, 1, None, Vec::new());
                                 }
                             }
                         }
@@ -453,7 +457,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     }
                     let ngoai_host: Option<&mut dyn vis_core::host::Ngoai> =
                         if co_ngoai { Some(&mut runner) } else { None };
-                    do_luong_chay(do_thoi_gian, || {
+                    do_luong_chay(do_thoi_gian, co_ho_so, || {
                         if la_async {
                             #[cfg(any(unix, windows))]
                             {
@@ -552,7 +556,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     })
                 } else if co_ngoai {
                     // ST-27: `.vish` với runner chương trình ngoài (chỉ CLI biết OS).
-                    do_luong_chay(do_thoi_gian, || {
+                    do_luong_chay(do_thoi_gian, co_ho_so, || {
                         if la_async {
                             #[cfg(any(unix, windows))]
                             {
@@ -668,7 +672,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     })
                 } else {
                     // ST-33: `.vis` cũng có `std.fs` (không có chương trình ngoài).
-                    do_luong_chay(do_thoi_gian, || {
+                    do_luong_chay(do_thoi_gian, co_ho_so, || {
                         if la_async {
                             #[cfg(any(unix, windows))]
                             {
@@ -784,7 +788,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     })
                 };
                 // **VD-270**: tách kết quả đo khỏi `RunOutput` để xử lý như cũ.
-                let (out, thoi_gian_us) = out;
+                let (out, thoi_gian_us, ham_goi) = out;
                 // **ST-290 (VD-273)** — hook **đo** cho quy trình nghiệm thu ngân sách: in số
                 // đơn vị đã dùng **trên đúng luồng chạy** (thread-local). Bật `VIS_BUDGET_REPORT=1`.
                 if std::env::var_os("VIS_BUDGET_REPORT").is_some() {
@@ -827,13 +831,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                         )
                     })
                     .collect();
-                (out.stdout, d, out.steps, false, out.exit, thoi_gian_us)
+                (out.stdout, d, out.steps, false, out.exit, thoi_gian_us, ham_goi)
             })
             .expect("không tạo được luồng chạy")
             .join()
             .expect("luồng chạy lỗi")
-    });
-    ket_qua::xuat_cuoi(
+        },
+    );
+    let ma = ket_qua::xuat_cuoi(
         loi_codegen,
         tap,
         &tep,
@@ -843,7 +848,24 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         exit_val,
         thoi_gian_us,
         do_thoi_gian,
-    )
+    );
+    if !loi_codegen {
+        if let Some(duong) = &ho_so {
+            let bao_cao = profile::BaoCao::tu_ket_qua(
+                if dung_vm { "vm" } else { "interp" },
+                steps,
+                thoi_gian_us,
+                &stdout,
+                &diags,
+                exit_val,
+                ham_goi,
+            );
+            if !profile::ghi_ho_so(duong, &bao_cao) {
+                return ExitCode::from(2);
+            }
+        }
+    }
+    ma
 }
 
 #[cfg(test)]

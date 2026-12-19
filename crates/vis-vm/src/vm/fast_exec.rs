@@ -447,6 +447,11 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                             sb
                         }
                     };
+                    if vm.profile_on {
+                        if let Some(f) = vm.m.funcs.get(callee as usize) {
+                            vis_core::profile::ghi_nhan_goi(&f.name);
+                        }
+                    }
                     push_frame_goi(th, callee, new_lb, nl, new_st_base, iter_base, scope_base);
                     fi = callee as usize;
                     pc = 0;
@@ -515,6 +520,11 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                         sb
                     }
                 };
+                if vm.profile_on {
+                    if let Some(f) = vm.m.funcs.get(callee as usize) {
+                        vis_core::profile::ghi_nhan_goi(&f.name);
+                    }
+                }
                 push_frame_goi(th, callee, new_lb, nl, new_st_base, iter_base, scope_base);
                 fi = callee as usize;
                 pc = 0;

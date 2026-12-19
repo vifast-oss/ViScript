@@ -27,6 +27,8 @@ pub(super) struct Co {
     pub(super) nguon_chuoi: bool,
     pub(super) ma_nguon: Option<String>,
     pub(super) do_thoi_gian: bool,
+    /// **ST-1390 (ADR-040)**: đường dẫn báo cáo JSON của `--profile <tệp>`.
+    pub(super) ho_so: Option<String>,
     pub(super) ngan_sach: NganSach,
     pub(super) tep: String,
     pub(super) tep_i: Option<usize>,
@@ -85,6 +87,8 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
     let mut ma_nguon: Option<String> = None;
     // **VD-270**: `--time` — in một dòng đồng hồ tường quanh **đúng lời gọi runtime** ra stderr.
     let mut do_thoi_gian = false;
+    // **ST-1390 (ADR-040)**: `--profile <tệp>` — ghi báo cáo hồ sơ JSON sau khi runtime chạy.
+    let mut ho_so: Option<String> = None;
     // **ST-290 (VD-273)**: ngân sách thực thi ngữ nghĩa — mặc định 40M, đổi bằng một trong hai cờ.
     let mut ngan_sach = NganSach::MacDinh;
     let mut da_chon_budget = false;
@@ -220,6 +224,35 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
             }
             // **VD-270**: đo đồng hồ tường quanh lời gọi runtime (xem `usage_run`/`in_thoi_gian`).
             "--time" => do_thoi_gian = true,
+            // **ST-1390 (ADR-040)**: ghi hồ sơ JSON một dòng sau khi runtime chạy.
+            "--profile" => {
+                if ho_so.is_some() {
+                    eprintln!("vis run: chỉ nhận **một** `--profile`");
+                    return Err(usage_run());
+                }
+                i += 1;
+                let Some(v) = rest.get(i) else {
+                    eprintln!("vis run: `--profile` cần đường dẫn tệp");
+                    return Err(usage_run());
+                };
+                if v.is_empty() || v.starts_with("--") {
+                    eprintln!("vis run: `--profile` cần đường dẫn tệp");
+                    return Err(usage_run());
+                }
+                ho_so = Some(v.clone());
+            }
+            a if a.starts_with("--profile=") => {
+                if ho_so.is_some() {
+                    eprintln!("vis run: chỉ nhận **một** `--profile`");
+                    return Err(usage_run());
+                }
+                let v = &a["--profile=".len()..];
+                if v.is_empty() {
+                    eprintln!("vis run: `--profile` cần đường dẫn tệp không rỗng");
+                    return Err(usage_run());
+                }
+                ho_so = Some(v.to_string());
+            }
             // **ST-290 (VD-273)**: ngân sách ngữ nghĩa của lần chạy.
             "--max-budget" => {
                 if da_chon_budget {
@@ -299,6 +332,20 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         }
         i += 1;
     }
+    // **ST-1390 (ADR-040)**: `--profile` chỉ có nghĩa khi runtime chạy ⇒ không đi với các cờ
+    // chỉ in/chẩn đoán rồi thoát (`--dry`, `--dump-bytecode`, `--dump-deps`).
+    if ho_so.is_some() {
+        for (bat, ten) in [
+            (dump, "--dump-bytecode"),
+            (dump_deps, "--dump-deps"),
+            (dry, "--dry"),
+        ] {
+            if bat {
+                eprintln!("vis run: `--profile` không đi với `{ten}`");
+                return Err(usage_run());
+            }
+        }
+    }
     // **VD-270/ST-426**: `--stdin`/`-e` là nguồn chương trình **riêng** — không lẫn với tệp.
     let nguon_chuoi = stdin_ra || ma_nguon.is_some();
     if stdin_ra && ma_nguon.is_some() {
@@ -356,6 +403,7 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         nguon_chuoi,
         ma_nguon,
         do_thoi_gian,
+        ho_so,
         ngan_sach,
         tep,
         tep_i,

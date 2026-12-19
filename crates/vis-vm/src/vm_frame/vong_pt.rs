@@ -60,6 +60,11 @@ impl<'m> Th<'m> {
                 std::slice::from_ref(&(MAX_FRAMES).to_string()),
             )));
         }
+        if vm.profile_on {
+            if let Some(f) = vm.m.funcs.get(fi as usize) {
+                vis_core::profile::ghi_nhan_goi(&f.name);
+            }
+        }
         let (captured, writeback) = vm.prepare_closure_env(vf);
         let local_base = self.locals.len();
         let copy_n = args.len().min(nlocals);

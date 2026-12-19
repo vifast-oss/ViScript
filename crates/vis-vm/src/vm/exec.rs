@@ -248,6 +248,9 @@ impl<'m> Th<'m> {
                         extras: None,
                         scope_base,
                     });
+                    if vm.profile_on {
+                        vis_core::profile::ghi_nhan_goi(&cf.name);
+                    }
                 }
                 Instr::CallBuiltin(i, n) => {
                     let sp = span_at(f, pc);

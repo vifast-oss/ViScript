@@ -789,6 +789,9 @@ pub(super) fn dispatch<'a>(
                     ),
                 ));
             }
+            if it.profile_on {
+                vis_core::profile::ghi_nhan_goi(ten);
+            }
             // **VD-258**: env của hàm tên phải thấy hằng cấp tệp (const/default) — trước
             // đây dựng `HashMap::new()` rỗng nên `const K` trong thân báo "chưa định nghĩa".
             // **VD-259**: binding + default đi qua helper dùng chung (`env_for_params`).

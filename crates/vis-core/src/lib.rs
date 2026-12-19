@@ -25,6 +25,7 @@ pub mod limits;
 pub mod log;
 pub mod mathint;
 pub mod parse;
+pub mod profile;
 pub mod reactor;
 pub mod rfc3339;
 pub mod run;

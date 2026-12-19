@@ -95,6 +95,9 @@ pub struct Vm<'a> {
     /// **ST-311a (#195)**: deadline wall-clock monotonic tuỳ chọn (mặc định `None`).
     pub(crate) deadline: Option<std::time::Instant>,
     pub(crate) depth: usize,
+    /// **ST-1390 (ADR-040)**: đang thu thập hồ sơ lời gọi hàm (`vis run --profile <tệp>`).
+    /// Chốt từ thread-local lúc dựng `Vm` ⇒ mặc định `false`, đường chạy không bật không đụng bộ đếm.
+    pub(crate) profile_on: bool,
     /// Độ sâu ngăn xếp giá trị **lớn nhất đã dùng** (bất biến của fuzz ST-21).
     pub(crate) dinh: usize,
     /// Host hệ thống tệp (ST-33); `None` ⇒ `VS0604` — VM **không** biết `std::fs`.
@@ -225,6 +228,7 @@ impl<'a> Vm<'a> {
             safety_fuel: SAFETY_FUEL,
             deadline: None,
             depth: 0,
+            profile_on: vis_core::profile::dang_thu_goi(),
             dinh: 0,
             fs: None,
             net: None,

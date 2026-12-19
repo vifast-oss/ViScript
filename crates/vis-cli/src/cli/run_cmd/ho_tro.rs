@@ -123,18 +123,33 @@ pub(crate) fn kiem_cu_phap_probe(
     Some(ExitCode::from(2))
 }
 
-/// **VD-270**: đo **đồng hồ tường** quanh **đúng một** lời gọi runtime (`f`).
+/// **VD-270 / ST-1390**: đo **đồng hồ tường** quanh **đúng một** lời gọi runtime (`f`), và
+/// (khi `ho_so`) bật/tắt bộ đếm lời gọi hàm của `vis-core`.
 ///
-/// Trả `(kết quả, Some(µs))` khi `bat` (`--time`); `(kết quả, None)` khi không xin (không đo).
-/// Ranh giới: từ ngay **trước** lời gọi interp/VM (sau nạp–parse–tyck–codegen–cache) tới ngay
-/// **sau** khi runtime trả về; **không** tính in stdout/TAP/chẩn đoán hay dọn phiên DB.
-pub(super) fn do_luong_chay<T>(bat: bool, f: impl FnOnce() -> T) -> (T, Option<u128>) {
-    if !bat {
-        return (f(), None);
+/// Trả `(kết quả, Some(µs), lời gọi)` khi `bat` (`--time`) **hoặc** `ho_so` (`--profile`);
+/// `(kết quả, None, rỗng)` khi không xin cả hai (đường cũ, không đo). Ranh giới: từ ngay **trước**
+/// lời gọi interp/VM (sau nạp–parse–tyck–codegen–cache) tới ngay **sau** khi runtime trả về;
+/// **không** tính in stdout/TAP/chẩn đoán hay dọn phiên DB.
+pub(super) fn do_luong_chay<T>(
+    bat: bool,
+    ho_so: bool,
+    f: impl FnOnce() -> T,
+) -> (T, Option<u128>, Vec<(String, u64)>) {
+    if !bat && !ho_so {
+        return (f(), None, Vec::new());
+    }
+    if ho_so {
+        vis_core::profile::bat_dau_thu_goi();
     }
     let t0 = std::time::Instant::now();
     let kq = f();
-    (kq, Some(t0.elapsed().as_micros()))
+    let us = Some(t0.elapsed().as_micros());
+    let goi = if ho_so {
+        vis_core::profile::ket_thuc_thu_goi()
+    } else {
+        Vec::new()
+    };
+    (kq, us, goi)
 }
 
 /// **VS3-1d (VD-271)** — chọn frame runtime khi HIR cần frame driver. Chương trình sync không có
