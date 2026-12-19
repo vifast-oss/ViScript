@@ -10,5 +10,5 @@
 ViScript-thiet-ke.md:327 `...` ở 334-338 (`for i in 0..10: ...`) — QD §7.4 cấm `...` trong fixture, đây là ví dụ lược thân
 ViScript-thiet-ke.md:472 `...` ở 476 (`fn max_by[...] -> T?: ...`) — thân hàm lược, không phải chương trình
 ViScript-thiet-ke.md:485 `...` ở 490 (`fn show(self) -> str: ...`) — thân hàm lược
-ViScript-thiet-ke.md:663 `...` ở 666 (`pub cmd ls(...): ...`) — thân hàm lược
-ViScript-thiet-ke.md:794 `...` ở 796 (`fn main(...): ...`) — thân hàm lược
+ViScript-thiet-ke.md:666 `...` ở 669 (`pub cmd ls(...): ...`) — thân hàm lược
+ViScript-thiet-ke.md:797 `...` ở 799 (`fn main(...): ...`) — thân hàm lược
