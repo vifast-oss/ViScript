@@ -13962,3 +13962,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `ADR-040` (`vis lint` `--fix` rule an toàn); `ST-1371`.
 - **Quyết định**: gợi ý sửa L001 đổi tên định danh thành `_tên` (tên `_*` được bỏ qua bởi L001; `let`/`var`/destructuring đều an toàn vì biến chưa dùng); span tên `var` tìm trong câu lệnh vì HIR `Var` giữ span cả câu; `ap_dung_fix` chỉ áp khi văn bản hiện tại khớp đúng (khoảng trắng/tab cho L004 hoặc định danh `replacement == "_" + cũ` cho L001); `--fix` áp cả `L001` + `L004` rồi lint lại.
 - **Kiểm chứng**: `vis-cli --bin vis cli::lint` 10/10; `cli_it lint` 7/7 (`st1431_lint_fix_unused_var`); docs CLI 5 ngữ/SPEC; gate ghi journal.
+
+### VD-1028 — Guard SSRF/DNS-pinning tùy chọn `VIS_SSRF_GUARD` — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2E`; `ADR-039` (DNS pinning/SSRF cho `cap[Net]`).
+- **Quyết định**: thêm `vis-host-native/src/net/ssrf.rs` (`bat_tu_gia_tri`/`bat_guard`, `ip_bi_chan`, `loc_dia_chi`, `loc_dns`); env `VIS_SSRF_GUARD` tắt mặc định, bật fail-closed chặn loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu/IPv4-mapped IPv6; hook `Net::connect`/`AsyncNet::connect` loopback (`chi_loopback`/`loopback_addr`), TLS sync/async (kiểm sau phân giải, nối đúng `SocketAddr` đã duyệt, giữ SNI), `Net::resolve`/`AsyncNet::resolve` (fail-closed khi guard bật); không đổi API/`VBC1`/cache, mặc định tắt tương thích loopback.
+- **Kiểm chứng**: `vis-host-native` `net::ssrf` 4/4 (kể cả feature tls), `cli_it net_pkg_it http::st1432_ssrf_guard_chan_loopback_http_va_https` PASS (interp+VM); gate ghi journal.

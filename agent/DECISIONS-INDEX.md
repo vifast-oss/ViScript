@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1027`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1016** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1017** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1030,3 +1030,4 @@
 | VD-1025 | Mở rộng `bin/vis-bench` lên 11 chương trình (thêm stream/sync/ref) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13948 |
 | VD-1026 | `std/crypto` thêm BLAKE3 keyed (`blake3_keyed`/`blake3_keyed_bytes`); `API-STD = 593/35` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13954 |
 | VD-1027 | `vis lint --fix` sửa thêm `L001 unused-var` (đổi tên `_tên`) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13960 |
+| VD-1028 | Guard SSRF/DNS-pinning tùy chọn `VIS_SSRF_GUARD` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13966 |
