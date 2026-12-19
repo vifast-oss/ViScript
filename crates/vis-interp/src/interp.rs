@@ -86,6 +86,8 @@ pub(crate) struct Interp<'a> {
     pub(crate) worker_budget: Option<crate::rt::fee::BudgetLease>,
     /// Giá trị của câu lệnh `Expr` **vừa chạy** (để `value` cấp tệp, không eval hai lần).
     last: Option<Value>,
+    /// **0.13-1c**: các `defer` đang treo theo từng khối lexical (closure snapshot + span).
+    pub(crate) defer_scopes: Vec<Vec<(Value, Span)>>,
     /// **ST-839 (`ST-824b`)** — byte cuối của prefix REPL đã chạy ở lượt trước. Câu lệnh
     /// cấp tệp kết thúc trước mốc này **không chạy lại** (env đã được khôi phục).
     bo_qua_truoc: usize,
@@ -214,6 +216,7 @@ impl<'a> Interp<'a> {
             worker_cancel_deadline: None,
             worker_budget: None,
             last: None,
+            defer_scopes: Vec::new(),
             bo_qua_truoc: 0,
             gan_tai_cho: None,
             push_cau_lenh: None,
@@ -379,6 +382,9 @@ impl<'a> Interp<'a> {
         }
         let n = self.stmts.len();
         let mut last = None;
+        // **0.13-1c**: cấp tệp là phạm vi `defer` ngoài cùng — chạy khi kết thúc bình thường/`?`.
+        self.defer_scopes.push(Vec::new());
+        let mut kq: R<Option<Value>> = Ok(None);
         for (i, s) in self.stmts.iter().enumerate() {
             // **ST-839 (`ST-824b`)**: lệnh cấp tệp thuộc prefix của lượt trước — env đã
             // khôi phục nên không chạy lại (tránh `c = c + 1` cộng đôi, `var` reset).
@@ -391,40 +397,94 @@ impl<'a> Interp<'a> {
                 continue;
             }
             self.last = None;
-            match self.exec_stmt(s)? {
-                Ctrl::Normal => {
+            match self.exec_stmt(s) {
+                Ok(Ctrl::Normal) => {
                     if i + 1 == n {
                         last = self.last.take();
                     }
                 }
-                Ctrl::Break | Ctrl::Continue => {
-                    return Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])))
+                Ok(Ctrl::Break | Ctrl::Continue) => {
+                    kq = Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])));
+                    break;
                 }
+                Err(e) => match Self::tach_ctrl(e) {
+                    Ok(Ctrl::Normal) => {}
+                    Ok(_) => {
+                        kq = Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])));
+                        break;
+                    }
+                    Err(e) => {
+                        kq = Err(e);
+                        break;
+                    }
+                },
             }
         }
-        Ok(last)
+        let ds = self.defer_scopes.pop().unwrap_or_default();
+        let chay = matches!(&kq, Ok(_) | Err(Abort::Ret(_)));
+        if chay && !ds.is_empty() {
+            self.chay_defer(ds)?;
+        }
+        match kq {
+            Ok(_) => Ok(last),
+            Err(e) => Err(e),
+        }
     }
 
     // ---------------------------------------------------------------------
     // Câu lệnh
     // ---------------------------------------------------------------------
 
-    fn exec_block(&mut self, body: &[HStmt]) -> R<Ctrl> {
+    pub(crate) fn exec_block(&mut self, body: &[HStmt]) -> R<Ctrl> {
+        // **0.13-1c**: mỗi khối lexical là một phạm vi `defer`; chạy LIFO khi rời khối
+        // (thường/`break`/`continue`/`return`/`?`) — trap/pending không chạy (giới hạn ghi rõ).
+        self.defer_scopes.push(Vec::new());
+        let mut kq: R<Ctrl> = Ok(Ctrl::Normal);
         for s in body {
             // VD-47: giá trị của khối = giá trị câu lệnh **cuối** (`Expr`/`if`/`match`/khối con).
             self.last = None;
             match self.exec_stmt(s) {
                 Ok(Ctrl::Normal) => {}
-                Ok(c) => return Ok(c),
+                Ok(c) => {
+                    kq = Ok(c);
+                    break;
+                }
                 // **VD-263**: `break`/`continue` phát ra từ **biểu thức con** (`if`/`match` ở vị
                 // trí giá trị, đối số, toán hạng, …) — đổi lại thành `Ctrl` tại biên câu lệnh.
-                Err(e) => {
-                    let c = Self::tach_ctrl(e)?;
-                    return Ok(c);
+                Err(e) => match Self::tach_ctrl(e) {
+                    Ok(c) => {
+                        kq = Ok(c);
+                        break;
+                    }
+                    Err(e) => {
+                        kq = Err(e);
+                        break;
+                    }
+                },
+            }
+        }
+        let ds = self.defer_scopes.pop().unwrap_or_default();
+        let chay = matches!(&kq, Ok(_) | Err(Abort::Ret(_)));
+        if chay && !ds.is_empty() {
+            self.chay_defer(ds)?;
+        }
+        kq
+    }
+
+    /// **0.13-1c**: chạy danh sách `defer` theo LIFO, giữ nguyên `last` của khối/giá trị trả.
+    pub(crate) fn chay_defer(&mut self, ds: Vec<(Value, Span)>) -> R<()> {
+        let luu = self.last.take();
+        let mut kq = Ok(());
+        for (v, sp) in ds.into_iter().rev() {
+            if let Value::Fn(c) = v {
+                if let Err(e) = self.call_closure(&c, Vec::new(), sp) {
+                    kq = Err(e);
+                    break;
                 }
             }
         }
-        Ok(Ctrl::Normal)
+        self.last = luu;
+        kq
     }
 
     /// **B′**: gắn bảng ghi ngược literal→đích từ tyck (đổi `RecId` sang số).

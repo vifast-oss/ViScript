@@ -41,7 +41,7 @@ fn quet_stmt(s: &HStmt, ra: &mut BTreeSet<u32>) {
             quet_expr(target, ra);
             quet_expr(value, ra);
         }
-        HStmt::Expr(e) => quet_expr(e, ra),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => quet_expr(e, ra),
         HStmt::If {
             cond,
             then,
@@ -99,7 +99,7 @@ fn quet_arms(arms: &[vis_hir::HArm], ra: &mut BTreeSet<u32>) {
     }
 }
 
-fn quet_expr(e: &HExpr, ra: &mut BTreeSet<u32>) {
+pub(super) fn quet_expr(e: &HExpr, ra: &mut BTreeSet<u32>) {
     match e {
         HExpr::Lit { .. } | HExpr::CmdBlock { .. } | HExpr::Error { .. } => {}
         HExpr::Var { sym, .. } => {

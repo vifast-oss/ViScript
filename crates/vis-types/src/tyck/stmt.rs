@@ -283,6 +283,27 @@ impl<'a> Checker<'a> {
                 self.kiem_canh_bao_must_use(e, &t);
                 t
             }
+            // **0.13-1c**: `defer expr` kiểm kiểu như câu lệnh thường, bỏ giá trị.
+            // Cấm `return`/`break`/`continue`/`?` bên trong biểu thức (kể cả trong nhánh
+            // `if`/`match` của biểu thức defer; lambda lồng là hàm riêng nên hợp lệ).
+            HStmt::Defer { expr, span } => {
+                let _t = self.kiem_expr(expr);
+                if let Some(sp) = defer_co_dieu_khien_cam(expr) {
+                    self.diags.push(vis_syntax::Diagnostic {
+                        code: MISMATCH,
+                        message: "`return`/`break`/`continue`/`?` không được dùng trong biểu thức `defer`"
+                            .to_string(),
+                        span: sp,
+                        line: 0,
+                        col: 0,
+                        suggestion: None,
+                        msg_id: None,
+                        args: Vec::new(),
+                    });
+                }
+                let _ = span;
+                Type::Unit
+            }
             HStmt::If {
                 cond,
                 then,
@@ -432,4 +453,116 @@ impl<'a> Checker<'a> {
     pub(crate) fn kiem_than_bo(&mut self, body: &[HStmt]) {
         let _ = self.kiem_than_ngu_canh(body, false);
     }
+}
+
+/// **0.13-1c**: tìm `return`/`break`/`continue`/`?` trong biểu thức `defer` (không đi vào
+/// thân `lambda` lồng — đó là hàm riêng). Trả span đầu tiên vi phạm.
+fn defer_co_dieu_khien_cam(e: &vis_hir::hir::HExpr) -> Option<Span> {
+    use vis_hir::hir::{HCond, HExpr, HStmt};
+    fn than(ss: &[HStmt]) -> Option<Span> {
+        ss.iter().find_map(stmt)
+    }
+    fn cond(c: &HCond) -> Option<Span> {
+        match c {
+            HCond::Expr(e) => expr(e),
+            HCond::Let { value, .. } => expr(value),
+        }
+    }
+    fn stmt(s: &HStmt) -> Option<Span> {
+        match s {
+            HStmt::Return { span, .. } | HStmt::Break { span } | HStmt::Continue { span } => {
+                Some(*span)
+            }
+            HStmt::Let { init, else_, .. } => {
+                expr(init).or_else(|| else_.as_ref().and_then(|e| than(&e.body)))
+            }
+            HStmt::Var { init, .. } => expr(init),
+            HStmt::Assign { target, value, .. } => expr(target).or_else(|| expr(value)),
+            HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => expr(e),
+            HStmt::If {
+                cond: c,
+                then,
+                elifs,
+                else_,
+                ..
+            } => cond(c)
+                .or_else(|| than(then))
+                .or_else(|| elifs.iter().find_map(|(c, b)| cond(c).or_else(|| than(b))))
+                .or_else(|| else_.as_deref().and_then(than)),
+            HStmt::For { iter, body, .. } => expr(iter).or_else(|| than(body)),
+            HStmt::While { cond: c, body, .. } => cond(c).or_else(|| than(body)),
+            HStmt::Loop { body, .. } | HStmt::Scope { body, .. } | HStmt::Block { body, .. } => {
+                than(body)
+            }
+            HStmt::Match { subject, arms, .. } => expr(subject).or_else(|| {
+                arms.iter()
+                    .find_map(|a| a.guard.as_ref().and_then(expr).or_else(|| than(&a.body)))
+            }),
+        }
+    }
+    fn expr(e: &HExpr) -> Option<Span> {
+        match e {
+            HExpr::Try { span, .. } => Some(*span),
+            HExpr::Lit { .. }
+            | HExpr::Var { .. }
+            | HExpr::CmdBlock { .. }
+            | HExpr::Error { .. } => None,
+            HExpr::Bin { lhs, rhs, .. } => expr(lhs).or_else(|| expr(rhs)),
+            HExpr::Un { expr: x, .. }
+            | HExpr::Field { base: x, .. }
+            | HExpr::Ref { expr: x, .. }
+            | HExpr::Await { expr: x, .. }
+            | HExpr::Opt { value: Some(x), .. }
+            | HExpr::ChanNew { cap: x, .. } => expr(x),
+            HExpr::Opt { value: None, .. } => None,
+            HExpr::Call {
+                callee,
+                args,
+                named,
+                ..
+            }
+            | HExpr::Spawn {
+                callee,
+                args,
+                named,
+                ..
+            } => expr(callee)
+                .or_else(|| args.iter().find_map(expr))
+                .or_else(|| named.iter().find_map(|(_, a)| expr(a))),
+            HExpr::Index { base, index, .. } => expr(base).or_else(|| expr(index)),
+            HExpr::List { items, .. }
+            | HExpr::Set { items, .. }
+            | HExpr::Tuple { items, .. }
+            | HExpr::EnumLit { args: items, .. } => items.iter().find_map(expr),
+            HExpr::Map { entries, .. } => entries
+                .iter()
+                .find_map(|(k, v)| expr(k).or_else(|| expr(v))),
+            HExpr::Record { fields, .. } => fields.iter().find_map(|(_, v)| expr(v)),
+            HExpr::With { base, fields, .. } => {
+                expr(base).or_else(|| fields.iter().find_map(|(_, v)| expr(v)))
+            }
+            HExpr::If {
+                cond: c,
+                then,
+                elifs,
+                else_,
+                ..
+            } => cond(c)
+                .or_else(|| than(then))
+                .or_else(|| elifs.iter().find_map(|(c, b)| cond(c).or_else(|| than(b))))
+                .or_else(|| than(else_)),
+            HExpr::Match { subject, arms, .. } => expr(subject).or_else(|| {
+                arms.iter()
+                    .find_map(|a| a.guard.as_ref().and_then(expr).or_else(|| than(&a.body)))
+            }),
+            // Lambda là hàm riêng — `return`/`?` bên trong thuộc lambda đó, không phải defer.
+            HExpr::Lambda { .. } => None,
+            HExpr::Interp { parts, .. } => parts.iter().find_map(|p| match p {
+                vis_hir::hir::InterpPart::Str(_) => None,
+                vis_hir::hir::InterpPart::Expr(x)
+                | vis_hir::hir::InterpPart::ExprSpec { expr: x, .. } => expr(x),
+            }),
+        }
+    }
+    expr(e)
 }

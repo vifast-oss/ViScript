@@ -484,7 +484,7 @@ fn quet_stmt(s: &HStmt, self_sym: u32, ra: &mut Vec<String>) {
             quet_expr(target, self_sym, ra);
             quet_expr(value, self_sym, ra);
         }
-        HStmt::Expr(x) => quet_expr(x, self_sym, ra),
+        HStmt::Expr(x) | HStmt::Defer { expr: x, .. } => quet_expr(x, self_sym, ra),
         HStmt::If {
             cond,
             then,

@@ -279,7 +279,7 @@ fn thu_stmt(s: &HStmt, v: &mut Vec<Nut>) {
             thu_expr(target, v);
             thu_expr(value, v);
         }
-        HStmt::Expr(e) => thu_expr(e, v),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => thu_expr(e, v),
         HStmt::If {
             cond,
             then,

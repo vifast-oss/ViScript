@@ -104,6 +104,8 @@ pub(crate) struct Vong {
     pub(crate) continue_t: usize,
     /// **ST-844b**: số `scope:` đang mở khi vào vòng — `break`/`continue` huỷ phần mở thêm.
     pub(crate) scope_depth: usize,
+    /// **0.13-1c**: số `defer` đang treo khi vào vòng — `break`/`continue` chạy phần trong vòng.
+    pub(crate) defer_base: usize,
 }
 
 /// **ST-238 (VD-242, ca 3)** — gom mọi `sym` được bind bởi một pattern (đăng ký biến cấp tệp).

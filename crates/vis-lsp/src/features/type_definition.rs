@@ -220,7 +220,7 @@ impl Gom<'_> {
                 self.expr(target);
                 self.expr(value);
             }
-            HStmt::Expr(e) => self.expr(e),
+            HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => self.expr(e),
             HStmt::If {
                 cond,
                 then,

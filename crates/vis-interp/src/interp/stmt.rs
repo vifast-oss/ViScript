@@ -694,6 +694,27 @@ impl<'a> Interp<'a> {
                 Ok(r)
             }
             HStmt::Block { body, .. } => self.exec_block(body),
+            // **0.13-1c**: đăng ký closure 0 tham số chụp snapshot env; chạy LIFO khi rời khối.
+            HStmt::Defer { expr, span } => {
+                let env = Rc::new(RefCell::new(self.env.borrow().clone()));
+                vis_core::value::gc::track_env(&env);
+                let c = Closure {
+                    name: String::new(),
+                    params: Vec::new(),
+                    param_depths: Vec::new(),
+                    body: HBody::Expr(Box::new(expr.clone())),
+                    env,
+                    ret_depth: 0,
+                    frame_body: std::cell::OnceCell::new(),
+                };
+                let v = Value::Fn(Rc::new(c));
+                if let Some(top) = self.defer_scopes.last_mut() {
+                    top.push((v, *span));
+                } else {
+                    return Err(Abort::Trap(Trap::mau(RT, "t0578", *span, &[])));
+                }
+                Ok(Ctrl::Normal)
+            }
         }
     }
 }

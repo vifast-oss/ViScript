@@ -139,7 +139,7 @@ fn thu_bien_stmt(st: &HStmt, text: &str, out: &mut Vec<BienHir>) {
             thu_bien_expr(target, text, out);
             thu_bien_expr(value, text, out);
         }
-        HStmt::Expr(e) => thu_bien_expr(e, text, out),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => thu_bien_expr(e, text, out),
         HStmt::If {
             cond,
             then,
@@ -485,6 +485,7 @@ fn thu_sym_binder_stmt(st: &HStmt, out: &mut Vec<u32>) {
         }
         HStmt::Assign { .. }
         | HStmt::Expr(_)
+        | HStmt::Defer { .. }
         | HStmt::Return { .. }
         | HStmt::Break { .. }
         | HStmt::Continue { .. } => {}

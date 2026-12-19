@@ -148,6 +148,8 @@ mod st592_chan_doan;
 #[path = "lang_it/st590_kieu_hop.rs"]
 mod st590_kieu_hop;
 
+#[path = "lang_it/defer_it.rs"]
+mod defer_it;
 #[path = "lang_it/st549_ctor_infer.rs"]
 mod st549_ctor_infer;
 #[path = "lang_it/st821_toantu_in.rs"]

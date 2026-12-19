@@ -420,6 +420,8 @@ pub fn compile_with_fee_voi_bang_va_ghi(
                 ret_depth: than::opt_depth(&f.ret),
                 push_stmt: None,
                 scope_depth: 0,
+                defer_pending: Vec::new(),
+                defer_bases: Vec::new(),
             };
             st.f.arity = f.params.iter().filter(|p| !p.named).count() as u16;
             st.f.nparams = f.params.len() as u16;
@@ -463,6 +465,8 @@ pub fn compile_with_fee_voi_bang_va_ghi(
             ret_depth: 0,
             push_stmt: None,
             scope_depth: 0,
+            defer_pending: Vec::new(),
+            defer_bases: Vec::new(),
         };
         // ST-28: **cùng** ngữ nghĩa với interp — nếu tệp khai `fn main` thì chạy **hàm đó**
         // (trước đây VM bỏ qua `main` ⇒ lệch interp; phát hiện khi làm generic).
@@ -473,6 +477,8 @@ pub fn compile_with_fee_voi_bang_va_ghi(
             st.f.push(Instr::Halt, hir.span, 0);
         } else {
             // Giá trị chương trình: interp trả giá trị **câu lệnh cuối nếu là biểu thức**, còn lại `()`.
+            // **0.13-1c**: cấp tệp cũng là một khối lexical — `defer` chạy khi chương trình kết thúc.
+            st.defer_vao();
             match hir.stmts.split_last() {
                 Some((last, rest)) => {
                     for s in rest {
@@ -483,13 +489,18 @@ pub fn compile_with_fee_voi_bang_va_ghi(
                         // E_STMT tại đây để khớp interp.
                         st.f.charge(FeeKind::Stmt, e.span());
                         st.expr(e)?;
+                        st.defer_ra();
                         st.f.push(Instr::Return, e.span(), 0);
                     } else {
                         st.cau(last)?;
+                        st.defer_ra();
                         st.f.push(Instr::Halt, hir.span, 0);
                     }
                 }
-                None => st.f.push(Instr::Halt, hir.span, 0),
+                None => {
+                    st.defer_ra();
+                    st.f.push(Instr::Halt, hir.span, 0);
+                }
             }
         }
         let (done, fee) = st.f.finish()?;
@@ -506,6 +517,8 @@ pub fn compile_with_fee_voi_bang_va_ghi(
             ret_depth: c.ret_depth,
             push_stmt: None,
             scope_depth: 0,
+            defer_pending: Vec::new(),
+            defer_bases: Vec::new(),
         };
         st.f.arity = c.params.iter().filter(|p| !p.named).count() as u16;
         st.f.nparams = c.params.len() as u16;
@@ -568,6 +581,10 @@ struct Emit<'g> {
     push_stmt: Option<u32>,
     /// **ST-844b (ADR-022 §3)**: số `scope:` đang mở trong **hàm hiện tại** (reset mỗi hàm).
     scope_depth: usize,
+    /// **0.13-1c**: `defer` đang treo trong hàm hiện tại (slot closure, span) theo thứ tự đăng ký.
+    defer_pending: Vec<(u16, Span)>,
+    /// **0.13-1c**: đáy của từng khối lexical đang mở — `defer` trong khối chạy khi rời khối.
+    defer_bases: Vec<usize>,
 }
 
 /// `binop_tag` của lệnh `Bin` — tiện cho test.

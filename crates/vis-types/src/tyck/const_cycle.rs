@@ -177,7 +177,7 @@ fn thu_stmt(s: &HStmt, chi_so: &HashMap<u32, usize>, ra: &mut Vec<usize>) {
             thu_expr(target, chi_so, ra);
             thu_expr(value, chi_so, ra);
         }
-        HStmt::Expr(e) => thu_expr(e, chi_so, ra),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => thu_expr(e, chi_so, ra),
         HStmt::If {
             cond,
             then,

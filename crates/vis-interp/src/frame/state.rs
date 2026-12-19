@@ -14,6 +14,10 @@ pub(super) struct LoopState<'a> {
     /// **ST-844b**: số scope của call-frame khi vào vòng — `break`/`continue` huỷ mọi
     /// scope mở **bên trong** vòng.
     pub(super) scope_base: usize,
+    /// **0.13-1c**: đáy `cf.defers` khi vào vòng — `break`/`continue` chạy `defer` bên trong.
+    pub(super) defer_base: usize,
+    /// **0.13-1c**: đáy `cf.defer_marks` khi vào vòng.
+    pub(super) defer_mark_base: usize,
 }
 
 pub(super) enum LoopKindState<'a> {
@@ -55,6 +59,10 @@ pub(super) struct CallFrame<'a> {
     pub(super) push_stmt: Option<u32>,
     /// **ST-844b (ADR-022 §3)**: handle `scope:` đang mở trong call-frame này (dưới → trên).
     pub(super) scopes: Vec<u32>,
+    /// **0.13-1c**: `defer` đã đăng ký trong các khối đang mở (theo thứ tự đăng ký).
+    pub(super) defers: Vec<Value>,
+    /// **0.13-1c**: đáy `defers` của từng khối lexical đang mở.
+    pub(super) defer_marks: Vec<usize>,
 }
 
 /// **Frame thật của interp trên heap** (đối trọng với `Th` của VM).
@@ -109,6 +117,8 @@ impl<'a> IFrame<'a> {
                 by_value,
                 push_stmt: None,
                 scopes: Vec::new(),
+                defers: Vec::new(),
+                defer_marks: Vec::new(),
             }],
             vals: Vec::new(),
             mutable,
@@ -130,6 +140,8 @@ impl<'a> IFrame<'a> {
                 by_value: false,
                 push_stmt: None,
                 scopes: Vec::new(),
+                defers: Vec::new(),
+                defer_marks: Vec::new(),
             }],
             vals: Vec::new(),
             mutable,

@@ -71,6 +71,12 @@ pub enum HStmt {
     Continue {
         span: Span,
     },
+    /// **0.13-1c**: `defer <expr>` — thực thi biểu thức (theo snapshot môi trường) khi rời
+    /// phạm vi khối theo LIFO.
+    Defer {
+        expr: HExpr,
+        span: Span,
+    },
     Match {
         subject: HExpr,
         arms: Vec<HArm>,
@@ -97,6 +103,7 @@ impl HStmt {
             | HStmt::Return { span, .. }
             | HStmt::Break { span }
             | HStmt::Continue { span }
+            | HStmt::Defer { span, .. }
             | HStmt::Match { span, .. }
             | HStmt::Block { span, .. } => *span,
             HStmt::Expr(e) => e.span(),
@@ -125,6 +132,7 @@ impl HStmt {
             },
             HStmt::Break { .. } => "(break)".into(),
             HStmt::Continue { .. } => "(continue)".into(),
+            HStmt::Defer { expr, .. } => format!("(defer {})", expr.sexp()),
             HStmt::Match { subject, .. } => format!("(match {})", subject.sexp()),
             HStmt::Block { .. } => "(block)".into(),
         }

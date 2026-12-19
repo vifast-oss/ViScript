@@ -229,6 +229,12 @@ fn phan_loai(idx: u32, cha: &[Khung], toks: &[Token]) -> Option<u8> {
                     return Some(KW);
                 }
             }
+            // **0.13-1c**: `defer` là soft keyword đầu câu.
+            NodeKind::DeferStmt => {
+                if k.ten_dau == Some(idx) {
+                    return Some(KW);
+                }
+            }
             // Tên khai báo kiểu + tham số generic + biến thể enum.
             NodeKind::TypeDecl
             | NodeKind::EnumDecl

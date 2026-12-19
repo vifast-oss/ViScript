@@ -19,9 +19,10 @@ pub(super) fn quet_spawn(
                     quet_spawn(&e.body, lams, symbols, diags, seen);
                 }
             }
-            HStmt::Var { init, .. } | HStmt::Assign { value: init, .. } | HStmt::Expr(init) => {
-                quet_spawn_expr(init, lams, symbols, diags, seen)
-            }
+            HStmt::Var { init, .. }
+            | HStmt::Assign { value: init, .. }
+            | HStmt::Expr(init)
+            | HStmt::Defer { expr: init, .. } => quet_spawn_expr(init, lams, symbols, diags, seen),
             HStmt::If {
                 cond,
                 then,
@@ -266,7 +267,9 @@ pub(super) fn quet_assign(body: &[HStmt], declared: &Declared, out: &mut Vec<(u3
                     quet_assign(&e.body, declared, out);
                 }
             }
-            HStmt::Var { init, .. } | HStmt::Expr(init) => quet_assign_expr(init, declared, out),
+            HStmt::Var { init, .. } | HStmt::Expr(init) | HStmt::Defer { expr: init, .. } => {
+                quet_assign_expr(init, declared, out)
+            }
             HStmt::If {
                 cond,
                 then,

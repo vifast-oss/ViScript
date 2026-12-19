@@ -6,7 +6,15 @@ use super::*;
 
 impl Emit<'_> {
     /// Nhánh "có giá trị": câu lệnh cuối là `Expr` ⇒ **giữ** giá trị trên ngăn xếp.
+    /// **0.13-1c**: mỗi khối lexical mở/đóng phạm vi `defer` (cleanup giữ nguyên giá trị đỉnh).
     pub(super) fn nhanh_gia_tri(&mut self, body: &[HStmt]) -> Result<(), CodegenError> {
+        self.defer_vao();
+        let kq = self.nhanh_gia_tri_than(body);
+        self.defer_ra();
+        kq
+    }
+
+    fn nhanh_gia_tri_than(&mut self, body: &[HStmt]) -> Result<(), CodegenError> {
         if let Some((last, rest)) = body.split_last() {
             for s in rest {
                 self.cau(s)?;

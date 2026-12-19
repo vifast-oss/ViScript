@@ -228,6 +228,7 @@ impl Emit<'_> {
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
+                    defer_base: self.defer_pending.len(),
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -252,6 +253,7 @@ impl Emit<'_> {
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
+                    defer_base: self.defer_pending.len(),
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -288,6 +290,7 @@ impl Emit<'_> {
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
+                    defer_base: self.defer_pending.len(),
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -323,7 +326,9 @@ impl Emit<'_> {
                     None => self.f.push(Instr::PushUnit, *span, 1),
                 }
                 self.lift_ret_opt(*span)?; // VD-228: nâng ở biên return sớm
-                                           // **ST-844b**: `return` xuyên scope ⇒ huỷ anh em còn sống trước khi thoát.
+                                           // **0.13-1c**: chạy mọi `defer` đang treo trong hàm trước khi thoát.
+                self.phat_defer_den(0);
+                // **ST-844b**: `return` xuyên scope ⇒ huỷ anh em còn sống trước khi thoát.
                 let n = self.scope_depth;
                 self.scope_huy_mo(*span, n);
                 self.f.push(Instr::Return, *span, -1);
@@ -333,6 +338,9 @@ impl Emit<'_> {
                 let Some(base) = self.loops.last().map(|v| v.scope_depth) else {
                     return Err(CodegenError::Unsupported("break", *span));
                 };
+                // **0.13-1c**: `break` chạy `defer` của các khối bên trong vòng (LIFO).
+                let dbase = self.loops.last().map(|v| v.defer_base).unwrap_or(0);
+                self.phat_defer_den(dbase);
                 // **ST-844b**: `break` xuyên scope ⇒ huỷ scope mở bên trong vòng.
                 let n = self.scope_depth.saturating_sub(base);
                 self.scope_huy_mo(*span, n);
@@ -348,12 +356,24 @@ impl Emit<'_> {
                 else {
                     return Err(CodegenError::Unsupported("continue", *span));
                 };
+                // **0.13-1c**: `continue` chạy `defer` của các khối bên trong vòng (LIFO).
+                let dbase = self.loops.last().map(|v| v.defer_base).unwrap_or(0);
+                self.phat_defer_den(dbase);
                 // **ST-844b**: `continue` xuyên scope ⇒ huỷ scope mở trong thân vòng.
                 let n = self.scope_depth.saturating_sub(base);
                 self.scope_huy_mo(*span, n);
                 self.f.push(Instr::Jump(0), *span, 0);
                 let at = self.f.code.len() - 1;
                 self.f.patch(at, t);
+                Ok(())
+            }
+            // **0.13-1c**: `defer expr` — chụp snapshot môi trường vào closure 0 tham số, cất vào
+            // ô tạm; chạy khi rời khối (thường/`return`/`break`/`continue`/`?`).
+            HStmt::Defer { expr, span } => {
+                self.defer_tao_closure(expr, *span)?;
+                let slot = self.f.tam()?;
+                self.f.push(Instr::StoreLocal(slot), *span, -1);
+                self.defer_pending.push((slot, *span));
                 Ok(())
             }
             HStmt::Match {
@@ -457,11 +477,80 @@ impl Emit<'_> {
     }
 
     /// Khối câu lệnh: giá trị của `HStmt::Expr` cuối **vẫn** nằm trên ngăn xếp (nếu khối "có giá trị").
+    /// **0.13-1c**: mỗi khối lexical là một phạm vi `defer` — vào ghi đáy, ra chạy phần đã đăng ký.
     pub(super) fn khoi(&mut self, body: &[HStmt]) -> Result<(), CodegenError> {
+        self.defer_vao();
+        let mut kq = Ok(());
         for s in body {
-            self.cau(s)?;
+            if let Err(e) = self.cau(s) {
+                kq = Err(e);
+                break;
+            }
         }
-        Ok(())
+        self.defer_ra();
+        kq
+    }
+
+    /// **0.13-1c**: mở phạm vi `defer` cho một khối lexical.
+    pub(super) fn defer_vao(&mut self) {
+        self.defer_bases.push(self.defer_pending.len());
+    }
+
+    /// **0.13-1c**: đóng phạm vi `defer` — chạy LIFO các `defer` của riêng khối này.
+    pub(super) fn defer_ra(&mut self) {
+        let base = self.defer_bases.pop().unwrap_or(0);
+        self.phat_defer_den(base);
+        self.defer_pending.truncate(base);
+    }
+
+    /// **0.13-1c**: phát lời gọi LIFO các `defer` từ `base..` (không đụng giá trị đang trên ngăn xếp).
+    pub(super) fn phat_defer_den(&mut self, base: usize) {
+        let ds: Vec<(u16, Span)> =
+            self.defer_pending[base.min(self.defer_pending.len())..].to_vec();
+        for (slot, span) in ds.into_iter().rev() {
+            self.f.push(Instr::LoadLocal(slot), span, 1);
+            self.f.push(Instr::CallValue(0), span, 0);
+            self.f.push(Instr::Pop, span, -1);
+        }
+    }
+
+    /// **0.13-1c**: biên dịch biểu thức `defer` thành closure 0 tham số (snapshot biến như lambda).
+    fn defer_tao_closure(&mut self, expr: &HExpr, span: Span) -> Result<(), CodegenError> {
+        let idx = self.g.funcs.len() as u32;
+        self.g.funcs.push(Func {
+            name: "<defer>".to_string(),
+            ..Func::default()
+        });
+        self.g.fees.push(Vec::new());
+        let mut pair: Vec<(u32, u16)> = self.f.locals.iter().map(|(k, v)| (*k, *v)).collect();
+        let mut tham_chieu = std::collections::BTreeSet::new();
+        super::bien_tu_do::quet_expr(expr, &mut tham_chieu);
+        let mut da_co: std::collections::HashSet<u32> = pair.iter().map(|(s, _)| *s).collect();
+        for sym in tham_chieu {
+            if let Some(s) = self.g.globals.get(&sym).copied() {
+                if da_co.insert(sym) {
+                    pair.push((sym, s));
+                }
+            }
+        }
+        pair.sort_by_key(|(_, v)| *v);
+        for (_sym, slot) in &pair {
+            self.f.push(Instr::LoadLocal(*slot), span, 1);
+        }
+        self.g.cho.push(Cho {
+            idx,
+            params: Vec::new(),
+            body: HBody::Expr(Box::new(expr.clone())),
+            captured: pair.clone(),
+            name: "<defer>".to_string(),
+            ret_depth: 0,
+        });
+        self.f.push(
+            Instr::MakeClosure(idx, pair.len() as u16),
+            span,
+            1 - pair.len() as i32,
+        );
+        self.net_stack(span)
     }
 
     /// Điều kiện: phát biểu thức rồi trả **chỉ số lệnh nhảy-khi-sai** cần vá.

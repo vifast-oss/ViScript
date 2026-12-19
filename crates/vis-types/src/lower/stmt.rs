@@ -72,6 +72,17 @@ impl<'a> Lowerer<'a> {
             }
             NodeKind::BreakStmt => Some(HStmt::Break { span: node.span }),
             NodeKind::ContinueStmt => Some(HStmt::Continue { span: node.span }),
+            NodeKind::DeferStmt => {
+                let expr = node
+                    .children()
+                    .next()
+                    .map(|c| self.lower_expr(c))
+                    .unwrap_or(HExpr::Error { span: node.span });
+                Some(HStmt::Defer {
+                    expr,
+                    span: node.span,
+                })
+            }
             NodeKind::ForStmt => {
                 let iter = node
                     .children()

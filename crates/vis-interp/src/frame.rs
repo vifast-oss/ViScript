@@ -156,4 +156,52 @@ mod tests {
             other => panic!("không phải trap: {other:?}"),
         }
     }
+
+    /// **0.13-1c**: frame evaluator cũng chạy `defer` LIFO khi rời khối/return/break/continue/`?`.
+    #[test]
+    fn defer_frame_lifo_return_loop_try() {
+        let src = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+fn f() -> int:
+    defer print("f1")
+    if true:
+        defer print("f2")
+        return 7
+    return 0
+
+fn lop() -> int:
+    var s = 0
+    for i in [1, 2, 3]:
+        defer print("d{i}")
+        if i == 1:
+            continue
+        if i == 2:
+            break
+        s = s + i
+    return s
+
+fn g() -> Result[int, str]:
+    defer print("g")
+    let r: Result[int, str] = Err("e")
+    return Ok(r?)
+
+fn main():
+    defer print("m")
+    print(f())
+    print(lop())
+    print(g())
+"#;
+        let p = vis_syntax::parse(src, vis_syntax::Mode::Script);
+        assert!(p.diagnostics.is_empty(), "parse: {:?}", p.diagnostics);
+        let h = vis_types::lower(&p.cst, &vis_syntax::lex(src, vis_syntax::Mode::Script));
+        let fo = run_frame_for_test(
+            src,
+            &h.hir,
+            &h.symbols,
+            &h.types,
+            &[],
+            FrameConfig::default(),
+        );
+        assert_eq!(fo.exit, 0, "diags: {:?}", fo.diagnostics);
+        assert_eq!(fo.stdout, "f2\nf1\n7\nd1\nd2\n0\ng\nErr(e)\nm\n");
+    }
 }

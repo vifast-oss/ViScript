@@ -123,6 +123,18 @@ pub fn call(
         if kieu == "lift-opt" {
             return Ok(crate::lift::lift_opt_args(args));
         }
+        // **0.13-1c** — nội bộ: kiểm giá trị có phải nhánh lỗi của `?` (Option.None /
+        // Result.Err) để codegen chạy cleanup `defer` trước khi `Instr::Try` trả sớm.
+        if kieu == "la_loi" {
+            let la_loi = match args.as_slice() {
+                [Value::Enum(e)] => {
+                    (e.enum_name == "Option" && e.variant == "None")
+                        || (e.enum_name == "Result" && e.variant == "Err")
+                }
+                _ => false,
+            };
+            return Ok(Value::Bool(la_loi));
+        }
         // **ST-844c (ADR-022 §4)**: `$spawnfn(callee, args…)` — spawn closure/giá trị hàm.
         // Không Sendable qua pool ⇒ `VS0508` trước khi tạo task.
         if kieu == "spawnfn" {

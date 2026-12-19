@@ -485,7 +485,7 @@ impl<'a> Suy<'a> {
                     self.stmts(&a.body);
                 }
             }
-            HStmt::Expr(e) => self.duyet_expr(e),
+            HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => self.duyet_expr(e),
             HStmt::Assign { value, .. } => self.duyet_expr(value),
             HStmt::Return { value, .. } => {
                 if let Some(v) = value {

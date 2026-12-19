@@ -107,7 +107,7 @@ fn gom_lambda<'a>(body: &'a [HStmt], out: &mut HashMap<u32, Lam<'a>>) {
                 }
                 gom_lambda_expr(value, out);
             }
-            HStmt::Expr(value) => gom_lambda_expr(value, out),
+            HStmt::Expr(value) | HStmt::Defer { expr: value, .. } => gom_lambda_expr(value, out),
             HStmt::If {
                 then,
                 elifs,
@@ -300,7 +300,9 @@ fn collect_declared_stmt(body: &[HStmt], set: &mut Declared) {
                 set.insert(*sym);
                 collect_declared_expr(init, set);
             }
-            HStmt::Assign { value, .. } | HStmt::Expr(value) => collect_declared_expr(value, set),
+            HStmt::Assign { value, .. } | HStmt::Expr(value) | HStmt::Defer { expr: value, .. } => {
+                collect_declared_expr(value, set)
+            }
             HStmt::If {
                 cond,
                 then,

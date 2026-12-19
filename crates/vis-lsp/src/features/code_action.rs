@@ -245,7 +245,7 @@ fn quet_stmt(st: &HStmt, out: &mut BTreeSet<String>) {
             quet_expr(target, out);
             quet_expr(value, out);
         }
-        HStmt::Expr(e) => quet_expr(e, out),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => quet_expr(e, out),
         HStmt::Return { value, .. } => {
             if let Some(e) = value {
                 quet_expr(e, out);

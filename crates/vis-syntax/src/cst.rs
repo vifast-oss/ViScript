@@ -66,6 +66,8 @@ pub enum NodeKind {
     ReturnStmt,
     BreakStmt,
     ContinueStmt,
+    /// `defer <expr>` (soft keyword đầu câu, 0.13-1c).
+    DeferStmt,
     ForStmt,
     WhileStmt,
     LoopStmt,
@@ -170,6 +172,7 @@ impl NodeKind {
             NodeKind::ReturnStmt => "return",
             NodeKind::BreakStmt => "break",
             NodeKind::ContinueStmt => "continue",
+            NodeKind::DeferStmt => "defer_stmt",
             NodeKind::ForStmt => "for",
             NodeKind::WhileStmt => "while",
             NodeKind::LoopStmt => "loop",

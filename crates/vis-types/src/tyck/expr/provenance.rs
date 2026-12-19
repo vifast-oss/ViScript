@@ -176,6 +176,7 @@ impl<'a> super::super::Checker<'a> {
                 self.expr_co_gen(subject) || arms.iter().any(|a| self.than_co_gen(&a.body))
             }
             HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_co_gen(body),
+            HStmt::Defer { .. } => false,
             HStmt::Let { .. }
             | HStmt::Var { .. }
             | HStmt::Assign { .. }
@@ -207,6 +208,7 @@ impl<'a> super::super::Checker<'a> {
             }
             HStmt::Match { arms, .. } => arms.iter().all(|a| self.than_rong_sym(&a.body)),
             HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_rong_sym(body),
+            HStmt::Defer { .. } => false,
             HStmt::Let { .. }
             | HStmt::Var { .. }
             | HStmt::Assign { .. }
@@ -325,6 +327,7 @@ impl<'a> super::super::Checker<'a> {
                 self.expr_pat_err(subject) || arms.iter().any(|a| self.than_pat_err(&a.body))
             }
             HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_pat_err(body),
+            HStmt::Defer { .. } => false,
             HStmt::Let { .. }
             | HStmt::Var { .. }
             | HStmt::Assign { .. }

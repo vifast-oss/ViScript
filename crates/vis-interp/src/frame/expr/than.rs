@@ -139,6 +139,8 @@ pub(crate) fn call_value<'a>(
                 by_value: la_closure,
                 push_stmt: None,
                 scopes: Vec::new(),
+                defers: Vec::new(),
+                defer_marks: Vec::new(),
             });
             Ok(())
         }

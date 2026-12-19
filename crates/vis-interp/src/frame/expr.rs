@@ -630,6 +630,14 @@ pub(super) fn exec_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, s: &'a 
             frame.cur().work.push(Work::Eval(subject));
             Ok(())
         }
+        // **0.13-1c**: đăng ký `defer` — closure chụp snapshot env, chạy khi rời khối.
+        HStmt::Defer { expr, span } => {
+            frame
+                .cur()
+                .work
+                .push(Work::DeferRegister { expr, span: *span });
+            Ok(())
+        }
     }
 }
 
@@ -801,6 +809,8 @@ pub(super) fn dispatch<'a>(
                 by_value: false,
                 push_stmt: None,
                 scopes: Vec::new(),
+                defers: Vec::new(),
+                defer_marks: Vec::new(),
             });
             Ok(())
         }

@@ -120,9 +120,75 @@ impl<'a> Parser<'a> {
     fn expr_or_assert(&mut self) -> PResult<Node> {
         if self.at_assert() {
             self.assert_stmt()
+        } else if self.at_defer() {
+            self.defer_stmt()
         } else {
             self.expr_stmt()
         }
+    }
+
+    /// **0.13-1c**: `defer` là **từ khoá mềm** ở đầu câu; `defer(...)`, `defer.x`, `defer = …`
+    /// giữ đường biểu thức để `defer` vẫn là identifier ở chỗ khác.
+    fn at_defer(&self) -> bool {
+        if self.tok().kind != Kind::Ident || self.tok().text != "defer" {
+            return false;
+        }
+        let n = self.tok_at(1);
+        if matches!(
+            n.kind,
+            Kind::Newline | Kind::Eof | Kind::Dedent | Kind::Indent
+        ) {
+            return false;
+        }
+        if n.kind == Kind::Punct
+            && matches!(
+                n.text.as_str(),
+                "(" | ")"
+                    | "."
+                    | "["
+                    | "]"
+                    | "{"
+                    | "}"
+                    | ","
+                    | ":"
+                    | "="
+                    | "+"
+                    | "-"
+                    | "*"
+                    | "/"
+                    | "//"
+                    | "%"
+                    | "<"
+                    | ">"
+                    | "=="
+                    | "!="
+                    | "<="
+                    | ">="
+                    | "&&"
+                    | "||"
+                    | "??"
+                    | "|>"
+                    | "?"
+            )
+        {
+            return false;
+        }
+        if n.kind == Kind::Kw
+            && matches!(
+                n.text.as_str(),
+                "and" | "or" | "in" | "is" | "as" | "else" | "elif"
+            )
+        {
+            return false;
+        }
+        true
+    }
+
+    fn defer_stmt(&mut self) -> PResult<Node> {
+        let mut elems = vec![self.bump()];
+        let e = self.expr()?;
+        Self::push_node(&mut elems, e);
+        Ok(self.node(NodeKind::DeferStmt, elems))
     }
 
     fn at_assert(&self) -> bool {

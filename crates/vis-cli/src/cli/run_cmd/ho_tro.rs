@@ -178,7 +178,7 @@ fn can_frame_stmt(st: &vis_hir::hir::HStmt) -> bool {
         }
         HStmt::Var { init, .. } => can_frame_expr(init),
         HStmt::Assign { target, value, .. } => can_frame_expr(target) || can_frame_expr(value),
-        HStmt::Expr(e) => can_frame_expr(e),
+        HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => can_frame_expr(e),
         HStmt::If {
             cond,
             then,

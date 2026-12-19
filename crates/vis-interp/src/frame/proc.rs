@@ -227,17 +227,86 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         }
         Work::DoReturn => {
             let v = frame.pop_val()?;
-            // **ST-844b**: `return` xuyên scope ⇒ huỷ mọi scope còn mở của call-frame này.
-            let hs: Vec<u32> = {
-                let cf = frame.cur();
-                cf.last = Some(v);
-                cf.work.clear();
-                cf.loops.clear();
-                cf.scopes.split_off(0)
-            };
-            for h in hs.into_iter().rev() {
-                crate::rt::scope_abort_handle(it, h, Span::new(0, 0));
+            let cf = frame.cur();
+            cf.last = Some(v);
+            let defers = std::mem::take(&mut cf.defers);
+            cf.defer_marks.clear();
+            if !defers.is_empty() {
+                cf.work.push(Work::FinishReturn);
+                cf.work.push(Work::RunDefers {
+                    defers,
+                    span: Span::new(0, 0),
+                });
+            } else {
+                finish_return(it, frame)?;
             }
+            Ok(())
+        }
+        // **0.13-1c**: phạm vi `defer` theo khối lexical.
+        Work::DeferScopeEnter => {
+            let cf = frame.cur();
+            let n = cf.defers.len();
+            cf.defer_marks.push(n);
+            Ok(())
+        }
+        Work::DeferScopeExit => {
+            let cf = frame.cur();
+            let base = cf.defer_marks.pop().unwrap_or(0);
+            let defers = cf.defers.split_off(base.min(cf.defers.len()));
+            if !defers.is_empty() {
+                cf.work.push(Work::RunDefers {
+                    defers,
+                    span: Span::new(0, 0),
+                });
+            }
+            Ok(())
+        }
+        Work::DeferRegister { expr, span } => {
+            let env = Rc::new(RefCell::new(frame.cur().env.borrow().clone()));
+            let c = crate::value::Closure {
+                name: String::new(),
+                params: Vec::new(),
+                param_depths: Vec::new(),
+                body: HBody::Expr(Box::new(expr.clone())),
+                env,
+                ret_depth: 0,
+                frame_body: std::cell::OnceCell::new(),
+            };
+            frame.cur().defers.push(Value::Fn(Rc::new(c)));
+            let _ = span;
+            Ok(())
+        }
+        Work::RunDefers { mut defers, span } => {
+            let Some(f) = defers.pop() else {
+                return Ok(());
+            };
+            let cf = frame.cur();
+            if !defers.is_empty() {
+                cf.work.push(Work::RunDefers { defers, span });
+            }
+            cf.work.push(Work::DropVal);
+            expr::call_value(it, frame, f, Vec::new(), Vec::new(), span)
+        }
+        Work::DropVal => {
+            let _ = frame.pop_val()?;
+            Ok(())
+        }
+        Work::FinishReturn => finish_return(it, frame),
+        Work::FinishTry { span } => finish_try(it, frame, span),
+        Work::FinishBreak {
+            id,
+            scope_base,
+            span,
+        } => {
+            finish_break(it, frame, id, scope_base, span);
+            Ok(())
+        }
+        Work::FinishContinue {
+            id,
+            scope_base,
+            span,
+        } => {
+            finish_continue(it, frame, id, scope_base, span);
             Ok(())
         }
         Work::Redispatch {
@@ -481,11 +550,15 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             };
             let id = frame.cur().loops.len();
             let scope_base = frame.cur().scopes.len();
+            let defer_base = frame.cur().defers.len();
+            let defer_mark_base = frame.cur().defer_marks.len();
             frame.cur().loops.push(LoopState {
                 kind: k,
                 body,
                 span,
                 scope_base,
+                defer_base,
+                defer_mark_base,
             });
             frame.cur().work.push(Work::LoopStep { id });
             Ok(())
@@ -592,15 +665,19 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             }
             let id = cf.loops.len() - 1;
             let scope_base = cf.loops[id].scope_base;
-            let hs: Vec<u32> = cf.scopes.split_off(scope_base);
-            while let Some(w) = cf.work.pop() {
-                if matches!(w, Work::LoopMark { id: m } if m == id) {
-                    break;
-                }
-            }
-            cf.work.push(Work::LoopExit { id });
-            for h in hs.into_iter().rev() {
-                crate::rt::scope_abort_handle(it, h, span);
+            let defer_base = cf.loops[id].defer_base;
+            let defer_mark_base = cf.loops[id].defer_mark_base;
+            let defers = cf.defers.split_off(defer_base.min(cf.defers.len()));
+            cf.defer_marks.truncate(defer_mark_base);
+            if !defers.is_empty() {
+                cf.work.push(Work::FinishBreak {
+                    id,
+                    scope_base,
+                    span,
+                });
+                cf.work.push(Work::RunDefers { defers, span });
+            } else {
+                finish_break(it, frame, id, scope_base, span);
             }
             Ok(())
         }
@@ -611,23 +688,93 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             }
             let id = cf.loops.len() - 1;
             let scope_base = cf.loops[id].scope_base;
-            let hs: Vec<u32> = cf.scopes.split_off(scope_base);
-            loop {
-                match cf.work.last() {
-                    Some(Work::LoopMark { id: m }) if *m == id => break,
-                    Some(_) => {
-                        cf.work.pop();
-                    }
-                    None => break,
-                }
-            }
-            for h in hs.into_iter().rev() {
-                crate::rt::scope_abort_handle(it, h, span);
+            let defer_base = cf.loops[id].defer_base;
+            let defer_mark_base = cf.loops[id].defer_mark_base;
+            let defers = cf.defers.split_off(defer_base.min(cf.defers.len()));
+            cf.defer_marks.truncate(defer_mark_base);
+            if !defers.is_empty() {
+                cf.work.push(Work::FinishContinue {
+                    id,
+                    scope_base,
+                    span,
+                });
+                cf.work.push(Work::RunDefers { defers, span });
+            } else {
+                finish_continue(it, frame, id, scope_base, span);
             }
             Ok(())
         }
 
         w => proc_expr::process(it, frame, w),
+    }
+}
+
+fn finish_return<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>) -> R<()> {
+    let hs: Vec<u32> = {
+        let cf = frame.cur();
+        cf.work.clear();
+        cf.loops.clear();
+        cf.scopes.split_off(0)
+    };
+    for h in hs.into_iter().rev() {
+        crate::rt::scope_abort_handle(it, h, Span::new(0, 0));
+    }
+    Ok(())
+}
+
+fn finish_try<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, span: Span) -> R<()> {
+    let hs: Vec<u32> = {
+        let cf = frame.cur();
+        cf.work.clear();
+        cf.loops.clear();
+        cf.scopes.split_off(0)
+    };
+    for h in hs.into_iter().rev() {
+        crate::rt::scope_abort_handle(it, h, span);
+    }
+    Ok(())
+}
+
+fn finish_break<'a>(
+    it: &mut Interp<'a>,
+    frame: &mut IFrame<'a>,
+    id: usize,
+    scope_base: usize,
+    span: Span,
+) {
+    let cf = frame.cur();
+    let hs: Vec<u32> = cf.scopes.split_off(scope_base.min(cf.scopes.len()));
+    while let Some(w) = cf.work.pop() {
+        if matches!(w, Work::LoopMark { id: m } if m == id) {
+            break;
+        }
+    }
+    cf.work.push(Work::LoopExit { id });
+    for h in hs.into_iter().rev() {
+        crate::rt::scope_abort_handle(it, h, span);
+    }
+}
+
+fn finish_continue<'a>(
+    it: &mut Interp<'a>,
+    frame: &mut IFrame<'a>,
+    id: usize,
+    scope_base: usize,
+    span: Span,
+) {
+    let cf = frame.cur();
+    let hs: Vec<u32> = cf.scopes.split_off(scope_base.min(cf.scopes.len()));
+    loop {
+        match cf.work.last() {
+            Some(Work::LoopMark { id: m }) if *m == id => break,
+            Some(_) => {
+                cf.work.pop();
+            }
+            None => break,
+        }
+    }
+    for h in hs.into_iter().rev() {
+        crate::rt::scope_abort_handle(it, h, span);
     }
 }
 

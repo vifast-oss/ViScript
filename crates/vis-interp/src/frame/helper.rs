@@ -9,11 +9,14 @@ use super::*;
 /// Trả work của một khối theo **thứ tự thực thi**: ResetLast rồi Exec cho mỗi câu.
 /// `append_work` chạy theo đúng thứ tự phần tử trong vec (phần tử đầu chạy trước).
 pub(super) fn block_works<'a>(body: &'a [HStmt]) -> Vec<Work<'a>> {
-    let mut w = Vec::with_capacity(body.len() * 2);
+    let mut w = Vec::with_capacity(body.len() * 2 + 2);
+    // **0.13-1c**: mỗi khối lexical mở/đóng phạm vi `defer`.
+    w.push(Work::DeferScopeEnter);
     for s in body.iter() {
         w.push(Work::ResetLast);
         w.push(Work::Exec(s));
     }
+    w.push(Work::DeferScopeExit);
     w
 }
 

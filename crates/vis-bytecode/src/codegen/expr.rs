@@ -463,6 +463,18 @@ impl<'g> Emit<'g> {
                     return Ok(());
                 }
                 self.expr(expr)?;
+                // **0.13-1c**: `?` trả sớm khỏi hàm ⇒ phải chạy `defer` đang treo trước khi thoát.
+                // Dùng builtin nội bộ `$la_loi` kiểm Err/None trên bản `Dup`, không đổi VBC1.
+                if !self.defer_pending.is_empty() {
+                    self.f.push(Instr::Dup, *span, 1);
+                    let c = self.g.cst_str("$la_loi");
+                    self.f.push(Instr::CallBuiltin(c, 1), *span, 0);
+                    let jok = self.f.here();
+                    self.f.push(Instr::JumpIfFalse(0), *span, -1);
+                    self.phat_defer_den(0);
+                    let ok = self.f.here();
+                    self.f.patch(jok, ok);
+                }
                 self.f.push(Instr::Try, *span, 0);
                 Ok(())
             }

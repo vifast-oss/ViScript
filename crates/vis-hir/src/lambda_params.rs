@@ -59,7 +59,7 @@ fn quet_stmts(body: &[HStmt], out: &mut HashMap<u32, Vec<HParam>>) {
                 }
                 quet_expr(value, out);
             }
-            HStmt::Expr(value) => quet_expr(value, out),
+            HStmt::Expr(value) | HStmt::Defer { expr: value, .. } => quet_expr(value, out),
             HStmt::If {
                 cond,
                 then,

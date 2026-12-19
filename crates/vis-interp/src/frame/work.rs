@@ -111,6 +111,39 @@ pub(super) enum Work<'a> {
     PushLast,
     /// `return <value>`: đặt `last` rồi kết thúc thân khung hiện tại.
     DoReturn,
+    /// **0.13-1c**: vào/ra phạm vi `defer` của một khối lexical.
+    DeferScopeEnter,
+    DeferScopeExit,
+    /// **0.13-1c**: `defer <expr>` — chụp closure 0 tham số vào `defers` của khung hiện tại.
+    DeferRegister {
+        expr: &'a HExpr,
+        span: Span,
+    },
+    /// **0.13-1c**: chạy danh sách closure theo LIFO (phần tử cuối chạy trước).
+    RunDefers {
+        defers: Vec<Value>,
+        span: Span,
+    },
+    /// Bỏ giá trị vừa trả về của một closure `defer`.
+    DropVal,
+    /// **0.13-1c**: kết thúc `return` sau khi đã chạy xong `defer`.
+    FinishReturn,
+    /// **0.13-1c**: kết thúc `?` (Err/None) sau khi đã chạy xong `defer`.
+    FinishTry {
+        span: Span,
+    },
+    /// **0.13-1c**: kết thúc `break` sau khi đã chạy xong `defer` trong vòng.
+    FinishBreak {
+        id: usize,
+        scope_base: usize,
+        span: Span,
+    },
+    /// **0.13-1c**: kết thúc `continue` sau khi đã chạy xong `defer` trong vòng.
+    FinishContinue {
+        id: usize,
+        scope_base: usize,
+        span: Span,
+    },
 
     // ---- Lát 2: retry builtin mà reactor báo Pending ----
     Redispatch {

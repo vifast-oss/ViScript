@@ -144,7 +144,7 @@ fn stmts_syms(ss: &[HStmt], out: &mut BTreeSet<u32>) {
                 expr_syms(target, out);
                 expr_syms(value, out);
             }
-            HStmt::Expr(e) => expr_syms(e, out),
+            HStmt::Expr(e) | HStmt::Defer { expr: e, .. } => expr_syms(e, out),
             HStmt::If {
                 cond,
                 then,
