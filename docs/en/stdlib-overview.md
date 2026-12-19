@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-As of `main` (public release `v0.12.0`; unreleased `0.13.0` in development): the published `v0.12.0` surface had **461 functions across 29 modules**, while `main` now comprises **486 functions across 33 modules**. Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+As of `main` (public release `v0.12.0`; unreleased `0.13.0` in development): the published `v0.12.0` surface had **461 functions across 29 modules**, while `main` now comprises **500 functions across 34 modules**. Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
 
 ## New on `main` (0.13.0 in development, not yet released)
 
