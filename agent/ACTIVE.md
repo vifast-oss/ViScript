@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1029` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 594/35 module · `1831` QUEUE (cuối `ST-1433`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1030` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 594/35 module · `1832` QUEUE (cuối `ST-1434`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -61,5 +61,6 @@
 | `0.15-4C` lint fix L001 | DONE `ST-1431` — `vis lint --fix` đổi `L001` thành `_tên` (let/var/destructuring), áp cả L001+L004 an toàn | `vis-cli/src/cli/lint/{rule.rs,mod.rs}`; `lint.rs` |
 | `0.15-2E` SSRF guard | DONE `ST-1432` — `VIS_SSRF_GUARD` opt-in: chặn IP nội bộ/IPv4-mapped, kiểm sau phân giải + DNS pinning cho TCP/TLS sync+async/`resolve` | `vis-host-native/src/net/ssrf.rs`; `net/{mod,tls,dia_chi}.rs`; `async_net/*`; `net_pkg_it/http.rs` |
 | `0.15-3A` HTTP SSE | DONE `ST-1433` — `http.sse(stream[str]) -> HttpResp`: SSE chunked (HTTP/1.1)/thô (HTTP/1.0), kéo lười từng sự kiện + backpressure, `HEAD` không kéo stream; `API-STD = 594/35` | `vis-runtime/stdlib/{http_sse.rs,http_server.rs}`; `vis-http/src/server.rs`; `net_pkg_it/http_sse.rs` |
+| `0.15-3A` HTTP graceful drain | DONE `ST-1434` — handler `X-Vis-Shutdown: 1` (strip khỏi đáp): ngừng accept, đóng keep-alive nhàn rỗi, drain request đang xử lý tối đa 5 s rồi `Ok(())`; không đổi API/`API-STD` | `vis-runtime/stdlib/http_server.rs`; `net_pkg_it/http_shutdown.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
