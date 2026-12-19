@@ -14016,3 +14016,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm test tích hợp `st1439_stress_100_plugin_ac_y` (không đổi API/ngữ nghĩa): 80 lượt plugin loop vô hạn patch `timeout_ms=025` (kill theo hạn, `VS0501`) + 20 lượt plugin `phinh` 128 MiB với `memory_max=32 MiB` (runtime chặn, `VS0501`); sau đó plugin lành `cong(7,8)` vẫn chạy; đo Linux `/proc/self/fd` `4 → 4`, thời gian 3,21 s, driver tạm RAII dọn. Ghi chú audit vào `docs/vi/xu-ly-bao-mat.md`. Không cần sửa mã sản phẩm.
 - **Giới hạn**: đo thực tế trên nền hiện có (Node `node:wasi` trên Linux); `fuel` vẫn fail-closed với Node theo ADR-040; stress 3-OS đầy đủ cần CI đa nền riêng.
 - **Kiểm chứng**: `vis-plugin-host --test plugin_it st1439_stress_100_plugin_ac_y` PASS; đồng thời thống nhất khoá cổng test HTTP (`http_sse`/`http_shutdown`/`http_signal` dùng chung `vis-http-srv-{cand}.lock` với `http_server`, sửa flake trùng cổng khi chạy song song); gate ghi journal.
+
+### VD-1036 — Nhịp nghỉ thích nghi HTTP server (100 µs trong 20 ms sau hoạt động, 1 ms khi nhàn rỗi) — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-3A`/`0.15-4A` (hiệu năng HTTP server đo được); `ADR-020` (cập nhật `ST-1440`).
+- **Quyết định**: `vong` ghi `lan_tien` khi có tiến triển; nếu lượt không tiến triển, trong `CUA_SOM=20 ms` kể từ hoạt động gần nhất ngủ `NHIP_SOM=100 µs`, quá cửa sổ về `NHIP_IDLE=1 ms`. Giữ hành vi tiến triển `ST-1435`; không đổi API/`API-STD` 594/35, `VBC1`, cache, `Value` 32B, 0 `unsafe`, 0 dependency.
+- **Đo**: debug `cargo build -p vis-cli --bin vis`, 200 request keep-alive `/ok` tuần tự (warm 5): trước median `244,9 ms`/`1224,5 µs/req`, sau `48,4 ms`/`241,8 µs/req` (~−80%).
+- **Kiểm chứng**: `net_pkg_it` 231/231 PASS; docs `xu-ly-http.md`/ADR-020; gate ghi journal.
