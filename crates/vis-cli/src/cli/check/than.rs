@@ -53,6 +53,7 @@ pub(super) fn run_check_stdin(
     cho_ngoai: bool,
     kiem_kieu: bool,
     json_ra: bool,
+    sarif_ra: bool,
     with_help: bool,
     lang: Lang,
 ) -> ExitCode {
@@ -78,8 +79,11 @@ pub(super) fn run_check_stdin(
             return ExitCode::from(2);
         }
     };
-    if json_ra {
+    if json_ra || sarif_ra {
         let kq = check_all_stdin(&src, cho_ngoai, kiem_kieu);
+        if sarif_ra {
+            return xuat_check_sarif(&[kq], lang);
+        }
         return xuat_check_json(&[kq], with_help, lang);
     }
     let mut tap = String::from("TAP version 13\n1..1\n");

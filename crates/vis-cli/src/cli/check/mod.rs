@@ -10,7 +10,7 @@ use vis_diag::{long_help, Lang};
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--format text|json|sarif] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--format text|json|sarif] [--lang vi|en|ja|zh|ko]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
@@ -19,6 +19,8 @@ fn usage_check_text() -> String {
     );
     s.push('\n');
     s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
+    s.push('\n');
+    s.push_str("  --format text|json|sarif: chọn định dạng đầu ra; `json` tương đương `--json`; `sarif` xuất SARIF 2.1.0 (một dòng JSON) cho CI/IDE; không đi với --json khác định dạng, --with-help hoặc --fix");
     s.push('\n');
     s
 }
@@ -602,6 +604,114 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
     }
 }
 
+/// **ST-1378 (0.13-6d)** — `vis check --format sarif`: SARIF 2.1.0 một dòng JSON trên stdout,
+/// cùng quy ước dedup tệp/chẩn đoán và exit như `--json`. `rules` = mã chẩn đoán duy nhất theo
+/// thứ tự gặp; mỗi kết quả có `ruleId`/`level`/`message`/`locations` và `fixes` nếu có gợi ý.
+fn xuat_check_sarif(kqs: &[KetQuaCheck], lang: Lang) -> ExitCode {
+    let mut ok = true;
+    for kq in kqs {
+        let co_loi = kq
+            .diags
+            .iter()
+            .any(|d| !(d.severity == "warning" && d.ma != "VS0107"));
+        if co_loi {
+            ok = false;
+        }
+    }
+    let mut cac_tep: Vec<(&TepJson, &KetQuaCheck)> = Vec::new();
+    let mut thay = std::collections::BTreeSet::new();
+    for kq in kqs {
+        for tep in &kq.files {
+            if thay.insert(tep.rel.as_str()) {
+                cac_tep.push((tep, kq));
+            }
+        }
+    }
+    let mut results = String::new();
+    let mut rules: Vec<&'static str> = Vec::new();
+    let mut first = true;
+    for (tep, kq) in &cac_tep {
+        let cua = kq
+            .diags
+            .iter()
+            .filter(|x| (tep.rel == kq.files[0].rel && x.phu.is_empty()) || x.phu == tep.rel);
+        for x in cua {
+            if !rules.contains(&x.ma) {
+                rules.push(x.ma);
+            }
+            if !first {
+                results.push(',');
+            }
+            first = false;
+            let msg = dich_ma_theo_lang(
+                x.ma,
+                x.msg_id,
+                x.args.as_deref().unwrap_or(&[]),
+                lang,
+                &x.msg,
+            );
+            let level = if x.severity == "warning" {
+                "warning"
+            } else {
+                "error"
+            };
+            results.push_str(&format!(
+                "{{\"ruleId\":\"{}\",\"level\":\"{}\",\"message\":{{\"text\":\"{}\"}},\"locations\":[{{\"physicalLocation\":{{\"artifactLocation\":{{\"uri\":\"{}\"}},\"region\":{{\"startLine\":{},\"startColumn\":{}}}}}",
+                json_esc::esc(x.ma),
+                level,
+                json_esc::esc(&msg),
+                json_esc::esc(&tep.hien),
+                x.line.max(1),
+                x.col.max(1)
+            ));
+            if let Some(g) = &x.suggestion {
+                results.push_str(&format!(
+                    "}},\"fixes\":[{{\"description\":{{\"text\":\"{}\"}},\"artifactChanges\":[{{\"artifactLocation\":{{\"uri\":\"{}\"}},\"replacements\":[{{\"deletedRegion\":{{\"startLine\":{},\"startColumn\":{},\"endLine\":{},\"endColumn\":{}}},\"insertedContent\":{{\"text\":\"{}\"}}}}]}}]}}",
+                    json_esc::esc(&vis_diag::dich_tieu_de_goi_y(&g.title, lang)),
+                    json_esc::esc(&tep.hien),
+                    g.line.max(1),
+                    g.col.max(1),
+                    g.end_line.max(1),
+                    g.end_col.max(1),
+                    json_esc::esc(&g.replacement)
+                ));
+            } else {
+                results.push('}');
+            }
+            results.push_str("]}");
+        }
+    }
+    let mut rules_json = String::new();
+    for (i, ma) in rules.iter().enumerate() {
+        if i > 0 {
+            rules_json.push(',');
+        }
+        let title = vis_diag::lookup_str(ma)
+            .map(|c| c.message(lang).to_string())
+            .unwrap_or_else(|| ma.to_string());
+        rules_json.push_str(&format!(
+            "{{\"id\":\"{}\",\"shortDescription\":{{\"text\":\"{}\"}}}}",
+            json_esc::esc(ma),
+            json_esc::esc(&title)
+        ));
+    }
+    let version = env!("CARGO_PKG_VERSION");
+    let body = format!(
+        "{{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"version\":\"2.1.0\",\"runs\":[{{\"tool\":{{\"driver\":{{\"name\":\"vis\",\"version\":\"{}\",\"informationUri\":\"https://viscript.vifast.org\",\"rules\":[{}]}}}},\"results\":[{}]}}]}}\n",
+        json_esc::esc(version),
+        rules_json,
+        results
+    );
+    if !xuat_stdout(&body) {
+        return ExitCode::from(2);
+    }
+    if ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    }
+}
+
 /// `vis check <tệp…>` — in TAP 13. Thoát 0 (sạch) / 1 (có tệp hỏng) / 2 (dùng sai, `.vish`).
 pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let args_vec;
@@ -624,7 +734,63 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     // **parse** được" (QD §7.4).
     let kiem_kieu = !args.iter().any(|a| a == "--syntax");
     // **ST-101**: `--json` — đầu ra máy đọc, một dòng, stderr rỗng.
-    let json_ra = args.iter().any(|a| a == "--json");
+    let json_flag = args.iter().any(|a| a == "--json");
+    // **ST-1378 (0.13-6d)**: `--format text|json|sarif` — `json` tương đương `--json`, `sarif`
+    // xuất SARIF 2.1.0; xung đột với `--json` khác định dạng hoặc giá trị lạ ⇒ exit 2.
+    let mut fmt: Option<String> = None;
+    {
+        let mut i = 0;
+        while i < args.len() {
+            let a = args[i].as_str();
+            if a == "--format" {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis check: `--format` cần text|json|sarif");
+                    return usage_check();
+                };
+                if !matches!(v.as_str(), "text" | "json" | "sarif") {
+                    eprintln!("vis check: `--format` không hợp lệ: `{v}` (text|json|sarif)");
+                    return usage_check();
+                }
+                if fmt.is_some() {
+                    eprintln!("vis check: `--format` lặp lại");
+                    return usage_check();
+                }
+                fmt = Some(v.clone());
+                i += 1;
+            } else if let Some(v) = a.strip_prefix("--format=") {
+                if !matches!(v, "text" | "json" | "sarif") {
+                    eprintln!("vis check: `--format` không hợp lệ: `{v}` (text|json|sarif)");
+                    return usage_check();
+                }
+                if fmt.is_some() {
+                    eprintln!("vis check: `--format` lặp lại");
+                    return usage_check();
+                }
+                fmt = Some(v.to_string());
+            }
+            i += 1;
+        }
+    }
+    let json_ra = match fmt.as_deref() {
+        None => json_flag,
+        Some("json") => true,
+        Some("text") => {
+            if json_flag {
+                eprintln!("vis check: `--json` không đi với `--format text`");
+                return usage_check();
+            }
+            false
+        }
+        Some("sarif") => {
+            if json_flag {
+                eprintln!("vis check: `--format sarif` không đi với `--json`");
+                return usage_check();
+            }
+            false
+        }
+        _ => unreachable!("đã lọc --format ở trên"),
+    };
+    let sarif_ra = fmt.as_deref() == Some("sarif");
     // **ST-777a (VD-811)**: `--with-help` chỉ đi với `--json`, thêm `cause`/`fix` (sổ mã).
     let with_help = args.iter().any(|a| a == "--with-help");
     if with_help && !json_ra {
@@ -665,8 +831,11 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         eprintln!("vis check: `--dry-run` chỉ dùng cùng `--fix`");
         return usage_check();
     }
-    if fix && json_ra {
-        eprintln!("vis check: `--fix` không đi với `--json`");
+    if fix && (json_ra || sarif_ra) {
+        eprintln!(
+            "vis check: `--fix` không đi với `{}`",
+            if sarif_ra { "--format sarif" } else { "--json" }
+        );
         return usage_check();
     }
     // **VD-269**: `--stdin` là chế độ riêng — không lẫn với đường tệp.
@@ -677,8 +846,8 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         match args[i].as_str() {
             "--no-extern" | "--syntax" | "--json" | "--with-help" | "--stdin" | "--fix"
             | "--dry-run" => {}
-            "--lang" => i += 1, // bỏ giá trị ngôn ngữ
-            a if a.starts_with("--lang=") => {}
+            "--lang" | "--format" => i += 1, // bỏ giá trị ngôn ngữ/định dạng
+            a if a.starts_with("--lang=") || a.starts_with("--format=") => {}
             _ => loc.push(&args[i]),
         }
         i += 1;
@@ -700,7 +869,9 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: `--fix` không đi với `--stdin`");
             return usage_check();
         }
-        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra, with_help, lang);
+        return run_check_stdin(
+            &args, cho_ngoai, kiem_kieu, json_ra, sarif_ra, with_help, lang,
+        );
     }
     if fix {
         if args.is_empty() {
@@ -712,7 +883,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         }
         return run_check_fix_voi_lang(&args, cho_ngoai, kiem_kieu, dry_run, lang);
     }
-    if json_ra {
+    if json_ra || sarif_ra {
         if args.is_empty() {
             return usage_check();
         }
@@ -721,6 +892,13 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         if let Some(bad) = args.iter().find(|a| a.starts_with('-')) {
             eprintln!("vis check: không hỗ trợ cờ `{bad}`");
             return usage_check();
+        }
+        if sarif_ra {
+            let kqs: Vec<KetQuaCheck> = args
+                .iter()
+                .map(|path| check_all(path.as_str(), cho_ngoai, kiem_kieu))
+                .collect();
+            return xuat_check_sarif(&kqs, lang);
         }
         return run_check_json(&args, cho_ngoai, kiem_kieu, with_help, lang);
     }

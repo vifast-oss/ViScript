@@ -14,6 +14,8 @@ mod chan_doan_da_tep;
 mod cheatsheet;
 #[path = "cli_it/check.rs"]
 mod check;
+#[path = "cli_it/check_sarif.rs"]
+mod check_sarif;
 #[path = "cli_it/cmd_help.rs"]
 mod cmd_help;
 #[path = "cli_it/cmd_run.rs"]
