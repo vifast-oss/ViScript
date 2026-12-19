@@ -302,6 +302,26 @@ fn enumerate_chain_zip_parity_noi_bo() {
     );
     assert_eq!(h.calls, 2);
 
+    // **ST-1409**: zip không kéo thừa phía dài khi ước lượng được (list/range): map bên dài
+    // chỉ được gọi đúng số cặp, dù map ở vế trái hay vế phải.
+    let s = goi(&mut h, nguon(vec![1, 2, 3]), "map", vec![builtin("double")]).expect("map");
+    let s = goi(&mut h, s, "zip", vec![nguon(vec![7, 8])]).expect("zip");
+    h.calls = 0;
+    assert_eq!(
+        goi(&mut h, s, "collect", vec![]).expect("collect").show(),
+        "[[2, 7], [4, 8]]"
+    );
+    assert_eq!(h.calls, 2, "zip không kéo thừa map bên trái dài");
+
+    let phai = goi(&mut h, nguon(vec![1, 2, 3]), "map", vec![builtin("double")]).expect("map");
+    let s = goi(&mut h, nguon(vec![7, 8]), "zip", vec![phai]).expect("zip");
+    h.calls = 0;
+    assert_eq!(
+        goi(&mut h, s, "collect", vec![]).expect("collect").show(),
+        "[[7, 2], [8, 4]]"
+    );
+    assert_eq!(h.calls, 2, "zip không kéo thừa map bên phải dài");
+
     // chain/zip từ chối đối số không phải stream/list.
     let (ma, msg) = trap_msg(goi(&mut h, nguon(vec![1]), "chain", vec![Value::Int(3)]));
     assert_eq!(ma, "VS0501");

@@ -271,6 +271,72 @@ fn csv_feed(st: &mut CsvStreamState, chunk: &str, delim: char) -> Result<(), Str
     Ok(())
 }
 
+/// **ST-1409** — ước lượng **chặn trên** số phần tử còn lại của nguồn (List/Set/Range).
+/// `None` = không đoán được (nguồn lười/lỗi/ops làm phình như `flat_map`).
+fn uoc_luong_src(src: &StreamSrc) -> Option<usize> {
+    match src {
+        StreamSrc::List { items, idx } => Some(items.len().saturating_sub(*idx)),
+        StreamSrc::Set { items, idx } => Some(items.len().saturating_sub(*idx)),
+        StreamSrc::Range {
+            cur,
+            end,
+            inclusive,
+        } => {
+            if *cur > *end || (!*inclusive && *cur == *end) {
+                return Some(0);
+            }
+            let n: i128 = (*end as i128 - *cur as i128) + i128::from(*inclusive);
+            if n <= 0 {
+                Some(0)
+            } else if n > usize::MAX as i128 {
+                None
+            } else {
+                Some(n as usize)
+            }
+        }
+        _ => None,
+    }
+}
+
+fn uoc_luong_ops(src: &StreamSrc, ops: &[StreamOp]) -> Option<usize> {
+    let mut n = uoc_luong_src(src)?;
+    for op in ops {
+        match op {
+            StreamOp::Map(_)
+            | StreamOp::Filter(_)
+            | StreamOp::FilterMap(_)
+            | StreamOp::Enumerate { .. }
+            | StreamOp::TakeWhile { .. }
+            | StreamOp::DropWhile { .. } => {}
+            StreamOp::FlatMap { .. } => return None,
+            StreamOp::Take { left } => n = n.min(*left),
+            StreamOp::Skip { left } => n = n.saturating_sub(*left),
+            StreamOp::Chain {
+                other,
+                upstream_done,
+            } => {
+                let b = uoc_luong_stream(other)?;
+                n = if *upstream_done { b } else { n.checked_add(b)? };
+            }
+            StreamOp::Zip { other, done } => {
+                if *done {
+                    n = 0;
+                } else {
+                    n = n.min(uoc_luong_stream(other)?);
+                }
+            }
+        }
+    }
+    Some(n)
+}
+
+fn uoc_luong_stream(st: &VisStream) -> Option<usize> {
+    if st.done {
+        return Some(0);
+    }
+    uoc_luong_ops(&st.src, &st.ops)
+}
+
 /// Bản rút gọn của `StreamOp` cho một bước kéo: clone `Value` callback (Rc/builtin nhẹ)
 /// hoặc chép cờ đếm, tách khỏi borrow `st` để gọi đệ quy `stream_pull_ops` an toàn borrow.
 enum Buoc {
@@ -331,6 +397,41 @@ pub(super) fn stream_pull_ops(
             };
             if da_done {
                 return Ok(None);
+            }
+            // **ST-1409**: kéo phía **ngắn hơn** trước nếu ước lượng được (Range/List/Set +
+            // Take/Skip/Chain/Zip…). Nhờ vậy khi phía ngắn cạn, phía dài không bị kéo thừa
+            // phần tử (vd `stream(0..1e9).zip([10,20])` chỉ kéo trái 2 lần). Không đoán được
+            // thì giữ thứ tự cũ (trái trước) — trường hợp đó vẫn có thể kéo thừa 1 phần tử.
+            let pull_b_truoc = {
+                let trai = uoc_luong_ops(&st.src, &st.ops[..idx]);
+                let phai = match &st.ops[idx] {
+                    StreamOp::Zip { other, .. } => uoc_luong_stream(other),
+                    _ => None,
+                };
+                match (trai, phai) {
+                    (Some(l), Some(r)) => r < l,
+                    (None, Some(_)) => true,
+                    _ => false,
+                }
+            };
+            if pull_b_truoc {
+                let b_opt = match &mut st.ops[idx] {
+                    StreamOp::Zip { other, .. } => stream_next(host, other, span)?,
+                    _ => unreachable!(),
+                };
+                let Some(b) = b_opt else {
+                    if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
+                        *done = true;
+                    }
+                    return Ok(None);
+                };
+                let Some(a) = stream_pull_ops(host, st, idx, span)? else {
+                    if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
+                        *done = true;
+                    }
+                    return Ok(None);
+                };
+                return Ok(Some(Value::list(vec![a, b])));
             }
             let Some(a) = stream_pull_ops(host, st, idx, span)? else {
                 if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {

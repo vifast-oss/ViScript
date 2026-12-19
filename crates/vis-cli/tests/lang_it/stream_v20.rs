@@ -309,3 +309,31 @@ fn main():
     assert_eq!(oi, "1\n", "chỉ in phần tử 1 trước tràn: {oi:?}");
     assert!(!ov.contains("khong-chay"));
 }
+
+/// **ST-1409** — `zip` không kéo thừa phía dài khi ước lượng được: range vô hạn bên trái +
+/// list bên phải chỉ gọi `map` bên trái đúng số cặp; list ngắn bên trái + map bên phải dài cũng
+/// vậy; parity interp/VM.
+#[test]
+fn stream_zip_khong_keo_thua_phia_dai() {
+    let src = r#"
+var dem = 0
+
+fn tang(x: int) -> int:
+    dem = dem + 1
+    return x
+
+fn main():
+    let a = stream(0..1000000000).map(tang).zip([10, 20]).collect()
+    print(a)
+    print(dem)
+    dem = 0
+    let b = stream([1, 2]).zip(stream(0..1000000000).map(tang)).collect()
+    print(b)
+    print(dem)
+"#;
+    ok_eq(
+        "zip-no-overpull",
+        src,
+        "[[0, 10], [1, 20]]\n2\n[[1, 0], [2, 1]]\n2\n",
+    );
+}
