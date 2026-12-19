@@ -1,252 +1,128 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-307/ST-310c (VD-285)** — giao thức plugin WASI: manifest, kiểm ABI trên byte wasm,
-//! codec văn bản `PluginValue` và phản hồi `ok`/`err`.
+//! **ST-307/ST-310c (VD-285), ST-1384 (ADR-040)** — giao thức plugin WASI: kiểm ABI trên byte
+//! wasm (v1/v2/v3), handshake/thương lượng phiên bản, manifest (xem `manifest.rs`), codec văn
+//! bản `PluginValue` và phản hồi `ok`/`err`.
 //!
 //! Tách nguyên hành vi từ `wasi.rs` cũ; **không** đụng syscall/quyền (phần đó ở `sandbox.rs`
 //! và `runner.rs`). Mọi lỗi dữ liệu người dùng là `VS0501`, không panic.
 
-use vis_plugin_abi::{Error, PluginValue, Result, VIS_PLUGIN_ABI_V1, VIS_PLUGIN_ABI_V2};
+use vis_plugin_abi::{abi_duoc_ho_tro, Error, PluginValue, Result, VIS_PLUGIN_ABI_V3};
 
-/// Tiền tố export marker ABI trên byte wasm.
-pub const ABI_EXPORT_PREFIX: &str = "vis_plugin_abi_v";
+pub(crate) use super::manifest::doc_manifest;
+pub use super::manifest::{HamPlugin, Manifest};
+pub use super::wasm::ABI_EXPORT_PREFIX;
 
 /// Dòng handshake mà plugin phải in ở chế độ `abi`.
 pub const ABI_HANDSHAKE: &str = "VIS_PLUGIN_ABI_V1=";
 /// **ST-412b**: handshake ABI v2.
 pub const ABI_HANDSHAKE_V2: &str = "VIS_PLUGIN_ABI_V2=";
+/// **ST-1384**: handshake ABI v3 (`VIS_PLUGIN_ABI_V3=3`).
+pub const ABI_HANDSHAKE_V3: &str = "VIS_PLUGIN_ABI_V3=";
 
 /// Trần kích thước tệp wasm (64 MiB) — chặn tệp lạ nuốt bộ nhớ.
 pub const MAX_WASM_BYTES: usize = 64 * 1024 * 1024;
 
-/// Một hàm plugin do manifest khai.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HamPlugin {
-    pub name: String,
-    pub params: Vec<String>,
-    pub ret: String,
-}
-
-/// Manifest plugin đọc từ chế độ `manifest`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Manifest {
-    pub module: String,
-    pub abi: u32,
-    pub funcs: Vec<HamPlugin>,
-    pub caps: Vec<(String, bool)>,
-}
-
-impl Manifest {
-    /// Tìm hàm theo tên.
-    pub fn tim(&self, ten: &str) -> Option<&HamPlugin> {
-        self.funcs.iter().find(|f| f.name == ten)
-    }
-}
-
-/// Kiểm **trên byte wasm** trước khi chạy: magic/version, export `_start`, đúng một marker ABI.
-pub(crate) fn kiem_wasm_abi(wasm: &[u8]) -> Result<u32> {
-    let exports = doc_export(wasm)?;
-    let mut abi: Option<u32> = None;
-    let mut co_start = false;
-    for (ten, kind) in exports {
-        if ten == "_start" && kind == 0 {
-            co_start = true;
-        }
-        if let Some(rest) = ten.strip_prefix(ABI_EXPORT_PREFIX) {
-            if let Ok(n) = rest.parse::<u32>() {
-                if abi.is_some() {
-                    return Err(Error::new(
-                        "VS0501",
-                        format!("plugin có nhiều export `{ABI_EXPORT_PREFIX}*` — không rõ ABI"),
-                    ));
-                }
-                abi = Some(n);
-            }
-        }
-    }
-    if !co_start {
-        return Err(Error::new(
-            "VS0501",
-            "không phải plugin WASI: thiếu export `_start` (WASI command)",
-        ));
-    }
-    let abi = abi.ok_or_else(|| {
-        Error::new(
-            "VS0501",
-            format!("không phải plugin ViScript: thiếu export `{ABI_EXPORT_PREFIX}1` hoặc `{ABI_EXPORT_PREFIX}2`"),
-        )
-    })?;
-    if abi != VIS_PLUGIN_ABI_V1 && abi != VIS_PLUGIN_ABI_V2 {
-        return Err(Error::new(
-            "VS0501",
-            format!("ABI plugin v{abi} không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={VIS_PLUGIN_ABI_V2}` hoặc v1 tương thích)"),
-        ));
-    }
-    Ok(abi)
-}
-
-/// Đọc bảng export của wasm (section 7) — LEB128 có kiểm biên, không panic.
-fn doc_export(wasm: &[u8]) -> Result<Vec<(String, u8)>> {
-    if wasm.len() < 8 || &wasm[0..4] != b"\0asm" {
-        return Err(Error::new(
-            "VS0501",
-            "không phải tệp wasm (thiếu magic `\\0asm`)",
-        ));
-    }
-    let version = u32::from_le_bytes([wasm[4], wasm[5], wasm[6], wasm[7]]);
-    if version != 1 {
-        return Err(Error::new(
-            "VS0501",
-            format!("phiên bản wasm {version} không hỗ trợ (cần 1)"),
-        ));
-    }
-    let mut i = 8usize;
-    let mut ra = Vec::new();
-    while i < wasm.len() {
-        let id = wasm[i];
-        i += 1;
-        let (size, ni) = leb(wasm, i)?;
-        i = ni;
-        let end = i
-            .checked_add(size)
-            .ok_or_else(|| Error::new("VS0501", "wasm hỏng: kích thước section tràn"))?;
-        if end > wasm.len() {
-            return Err(Error::new("VS0501", "wasm hỏng: section vượt quá tệp"));
-        }
-        if id == 7 {
-            let mut j = i;
-            let (count, nj) = leb(wasm, j)?;
-            j = nj;
-            for _ in 0..count {
-                let (nlen, nj2) = leb(wasm, j)?;
-                j = nj2;
-                let ten_end = j
-                    .checked_add(nlen)
-                    .ok_or_else(|| Error::new("VS0501", "wasm hỏng: tên export tràn"))?;
-                if ten_end > end {
-                    return Err(Error::new("VS0501", "wasm hỏng: tên export vượt section"));
-                }
-                let ten = std::str::from_utf8(&wasm[j..ten_end])
-                    .map_err(|_| Error::new("VS0501", "wasm hỏng: tên export không UTF-8"))?
-                    .to_string();
-                j = ten_end;
-                if j >= end {
-                    return Err(Error::new("VS0501", "wasm hỏng: export thiếu kind"));
-                }
-                let kind = wasm[j];
-                j += 1;
-                let (_, nj3) = leb(wasm, j)?;
-                j = nj3;
-                ra.push((ten, kind));
-            }
-        }
-        i = end;
-    }
-    Ok(ra)
-}
-
-fn leb(b: &[u8], mut i: usize) -> Result<(usize, usize)> {
-    let mut ra = 0usize;
-    let mut shift = 0u32;
-    loop {
-        let x = *b
-            .get(i)
-            .ok_or_else(|| Error::new("VS0501", "wasm hỏng: LEB128 cụt"))?;
-        i += 1;
-        // **ST-1130**: chặn tràn trước khi OR (chunk vượt phần bit còn lại của usize).
-        let chunk = (x & 0x7f) as usize;
-        if shift >= usize::BITS || chunk > (usize::MAX >> shift) {
-            return Err(Error::new("VS0501", "wasm hỏng: LEB128 tràn"));
-        }
-        ra |= chunk << shift;
-        if x & 0x80 == 0 {
-            return Ok((ra, i));
-        }
-        shift += 7;
-        if shift >= usize::BITS {
-            return Err(Error::new("VS0501", "wasm hỏng: LEB128 quá dài"));
-        }
-    }
-}
-
-/// Phân tích manifest dạng dòng `module=/abi=/func=/cap=/ok`.
-pub(crate) fn doc_manifest(ra: &str) -> Result<Manifest> {
-    let mut module = None;
-    let mut abi = None;
-    let mut funcs = Vec::new();
-    let mut caps = Vec::new();
-    let mut ok = false;
+/// Phân tích stdout chế độ `abi`: đúng một dòng `VIS_PLUGIN_ABI_V{1,2,3}=<n>` với marker và
+/// giá trị khớp nhau, `n` được hỗ trợ. Nhiều dòng handshake/lệch/không hỗ trợ ⇒ `VS0501`.
+pub(crate) fn doc_handshake(ra: &str) -> Result<u32> {
+    let mut found: Option<u32> = None;
+    let mut dong_dau = true;
     for dong in ra.lines().map(str::trim) {
         if dong.is_empty() {
             continue;
         }
-        if dong == "ok" {
-            ok = true;
-            continue;
-        }
-        let (khoa, gia) = dong.split_once('=').ok_or_else(|| {
-            Error::new(
-                "VS0501",
-                format!("manifest plugin sai: dòng `{dong}` không có `=`"),
-            )
-        })?;
-        match khoa {
-            "module" => module = Some(gia.to_string()),
-            "abi" => {
-                abi = Some(gia.parse::<u32>().map_err(|_| {
-                    Error::new("VS0501", format!("manifest plugin sai abi `{gia}`"))
-                })?)
-            }
-            "func" => {
-                let mut phan = gia.split(';');
-                let ten = phan.next().unwrap_or("").trim();
-                let params = phan.next().unwrap_or("");
-                let ret = phan.next().unwrap_or("unit").trim();
-                if ten.is_empty() {
-                    return Err(Error::new("VS0501", "manifest plugin: hàm không tên"));
-                }
-                funcs.push(HamPlugin {
-                    name: ten.to_string(),
-                    params: if params.trim().is_empty() {
-                        Vec::new()
-                    } else {
-                        params.split(',').map(|s| s.trim().to_string()).collect()
-                    },
-                    ret: ret.to_string(),
-                });
-            }
-            "cap" => {
-                let (kind, quyen) = gia.split_once(';').unwrap_or((gia, "ro"));
-                let write = match quyen.trim() {
-                    "rw" | "write" => true,
-                    "ro" | "read" => false,
-                    khac => {
-                        return Err(Error::new(
-                            "VS0501",
-                            format!("manifest plugin: quyền cap lạ `{khac}`"),
-                        ))
-                    }
-                };
-                caps.push((kind.trim().to_string(), write));
-            }
-            khac => {
+        if dong.starts_with("VIS_PLUGIN_ABI_V") {
+            let (marker_ver, val_s) = if let Some(v) = dong.strip_prefix(ABI_HANDSHAKE) {
+                (1u32, v)
+            } else if let Some(v) = dong.strip_prefix(ABI_HANDSHAKE_V2) {
+                (2u32, v)
+            } else if let Some(v) = dong.strip_prefix(ABI_HANDSHAKE_V3) {
+                (3u32, v)
+            } else {
+                let marker = dong.split_once('=').map(|(k, _)| k).unwrap_or(dong);
                 return Err(Error::new(
                     "VS0501",
-                    format!("manifest plugin: khoá lạ `{khac}`"),
-                ))
+                    format!(
+                        "handshake plugin: marker `{marker}` không hỗ trợ (hỗ trợ `VIS_PLUGIN_ABI_V1`, `V2`, `V3`; mới nhất `VIS_PLUGIN_ABI_V3={VIS_PLUGIN_ABI_V3}`)"
+                    ),
+                ));
+            };
+            let val: u32 = val_s.trim().parse().map_err(|_| {
+                Error::new(
+                    "VS0501",
+                    format!("handshake plugin sai: `{dong}` không có số ABI hợp lệ"),
+                )
+            })?;
+            if found.is_some() {
+                return Err(Error::new(
+                    "VS0501",
+                    "handshake plugin có nhiều dòng ABI — không rõ phiên bản",
+                ));
             }
+            if val != marker_ver {
+                return Err(Error::new(
+                    "VS0501",
+                    format!(
+                        "handshake plugin không nhất quán: marker v{marker_ver} nhưng giá trị v{val}"
+                    ),
+                ));
+            }
+            if !abi_duoc_ho_tro(val) {
+                return Err(Error::new(
+                    "VS0501",
+                    format!(
+                        "ABI plugin từ handshake v{val} không hỗ trợ (hỗ trợ VIS_PLUGIN_ABI_V1/V2/V3, mới nhất VIS_PLUGIN_ABI_V3={VIS_PLUGIN_ABI_V3})"
+                    ),
+                ));
+            }
+            found = Some(val);
+            dong_dau = false;
+        } else if dong_dau {
+            return Err(Error::new(
+                "VS0501",
+                format!(
+                    "handshake plugin sai: cần `VIS_PLUGIN_ABI_V3={VIS_PLUGIN_ABI_V3}` (hoặc v1/v2 tương thích), nhận `{dong}`"
+                ),
+            ));
         }
     }
-    if !ok {
-        return Err(Error::new("VS0501", "manifest plugin thiếu dòng kết `ok`"));
-    }
-    let module = module.ok_or_else(|| Error::new("VS0501", "manifest plugin thiếu `module=`"))?;
-    let abi = abi.ok_or_else(|| Error::new("VS0501", "manifest plugin thiếu `abi=`"))?;
-    Ok(Manifest {
-        module,
-        abi,
-        funcs,
-        caps,
+    found.ok_or_else(|| {
+        Error::new(
+            "VS0501",
+            format!(
+                "handshake plugin thiếu dòng `VIS_PLUGIN_ABI_V3={VIS_PLUGIN_ABI_V3}` (hoặc v1/v2 tương thích)"
+            ),
+        )
     })
+}
+
+/// Kiểm một cặp khai báo ABI (ví dụ export ↔ handshake) đều được hỗ trợ và bằng nhau.
+pub(crate) fn kiem_abi_khop(ten_a: &str, a: u32, ten_b: &str, b: u32) -> Result<()> {
+    for (ten, v) in [(ten_a, a), (ten_b, b)] {
+        if !abi_duoc_ho_tro(v) {
+            return Err(Error::new(
+                "VS0501",
+                format!(
+                    "ABI plugin v{v} ở {ten} không hỗ trợ (hỗ trợ VIS_PLUGIN_ABI_V1/V2/V3, mới nhất VIS_PLUGIN_ABI_V3={VIS_PLUGIN_ABI_V3})"
+                ),
+            ));
+        }
+    }
+    if a != b {
+        return Err(Error::new(
+            "VS0501",
+            format!("ABI plugin không nhất quán: {ten_a} v{a} ≠ {ten_b} v{b}"),
+        ));
+    }
+    Ok(())
+}
+
+/// Thương lượng ABI cuối cùng từ ba lớp `export`/`handshake`/`manifest`: host chấp nhận đúng
+/// phiên bản plugin khai báo khi được hỗ trợ (v1/v2/v3) và cả ba lớp phải khớp nhau.
+pub(crate) fn chon_abi(export: u32, handshake: u32, manifest: u32) -> Result<u32> {
+    kiem_abi_khop("export", export, "handshake", handshake)?;
+    kiem_abi_khop("export", export, "manifest", manifest)?;
+    Ok(export)
 }
 
 /// Phân tích phản hồi `ok\n<giá trị>` hoặc `err\n<VSxxxx>\n<hex>`.
@@ -691,18 +567,9 @@ mod tests {
     }
 
     #[test]
-    fn manifest_hop_le_va_thieu_ok() {
-        let m = doc_manifest("module=mau\nabi=1\nfunc=cong;int,int;int\ncap=Dir;ro\nok\n")
-            .expect("manifest");
-        assert_eq!(m.module, "mau");
-        assert_eq!(m.funcs[0].params, vec!["int", "int"]);
-        assert_eq!(m.caps, vec![("Dir".to_string(), false)]);
-        assert!(doc_manifest("module=mau\nabi=1\n").is_err());
-    }
-
-    #[test]
     fn abi_v2_hang_va_codec_set_span() {
         assert_eq!(vis_plugin_abi::VIS_PLUGIN_ABI_V2, 2);
+        assert_eq!(vis_plugin_abi::VIS_PLUGIN_ABI_V3, 3);
         // round-trip Set
         let s = PluginValue::Set(vec![PluginValue::Int(1), PluginValue::Int(2)]);
         let ma = ma_hoa(&s);
@@ -729,68 +596,54 @@ mod tests {
         }
     }
 
-    fn wasm_export(names: &[&str]) -> Vec<u8> {
-        // minimal wasm: header + export section
-        let mut b = vec![0x00, b'a', b's', b'm', 1, 0, 0, 0];
-        // build export section payload
-        let mut sec = Vec::new();
-        sec.push(names.len() as u8); // count (small)
-        for (i, n) in names.iter().enumerate() {
-            sec.push(n.len() as u8);
-            sec.extend_from_slice(n.as_bytes());
-            sec.push(0); // kind func
-            sec.push(i as u8); // index (small)
+    #[test]
+    fn handshake_v1_v2_v3_nhan_va_tu_choi_la_lech_da() {
+        assert_eq!(doc_handshake("VIS_PLUGIN_ABI_V1=1\n").unwrap(), 1);
+        assert_eq!(doc_handshake("VIS_PLUGIN_ABI_V2=2\n").unwrap(), 2);
+        assert_eq!(doc_handshake("VIS_PLUGIN_ABI_V3=3\n").unwrap(), 3);
+        assert_eq!(
+            doc_handshake("VIS_PLUGIN_ABI_V3=3\nghi chú thêm\n").unwrap(),
+            3
+        );
+        let xau = [
+            "",
+            "rác",
+            "VIS_PLUGIN_ABI_V4=4\n",
+            "VIS_PLUGIN_ABI_V3=2\n",
+            "VIS_PLUGIN_ABI_V1=1\nVIS_PLUGIN_ABI_V2=2\n",
+            "VIS_PLUGIN_ABI_V3=sai\n",
+            "VIS_PLUGIN_ABI_V3=3\nVIS_PLUGIN_ABI_V3=3\n",
+        ];
+        for ra in xau {
+            let e = doc_handshake(ra).expect_err(ra);
+            assert_eq!(e.code, "VS0501", "{ra}: {e}");
         }
-        b.push(7); // export section id
-        b.push(sec.len() as u8); // section size (small)
-        b.extend_from_slice(&sec);
-        b
+        let e = doc_handshake("VIS_PLUGIN_ABI_V4=4\n").unwrap_err();
+        assert!(e.message.contains("VIS_PLUGIN_ABI_V3"), "{e}");
+        let e = doc_handshake("rác\n").unwrap_err();
+        assert!(e.message.contains("VIS_PLUGIN_ABI_V3"), "{e}");
     }
 
     #[test]
-    fn st1130_leb128_tran_khong_cat_vong() {
-        assert_eq!(super::leb(&[0x05], 0).unwrap(), (5, 1));
-        assert_eq!(super::leb(&[0x81, 0x00], 0).unwrap(), (1, 2));
-        assert!(super::leb(&[0x80], 0).is_err());
-        // 9 byte 0x80 + chunk 2 tại shift 63 => tràn (2^64 + …) phải Err.
-        let mut tran = vec![0x80u8; 9];
-        tran.push(0x02);
-        let e = super::leb(&tran, 0).unwrap_err();
-        assert!(format!("{e}").contains("LEB128"), "{e}");
-        #[cfg(target_pointer_width = "64")]
-        {
-            let mut max = vec![0xFFu8; 9];
-            max.push(0x01);
-            assert_eq!(super::leb(&max, 0).unwrap().0, usize::MAX);
+    fn chon_abi_ba_lop_hop_le_va_tu_choi_lech_la() {
+        for v in 1..=3 {
+            assert_eq!(chon_abi(v, v, v).expect("cùng phiên bản"), v);
         }
+        let e = chon_abi(3, 2, 3).expect_err("export lệch handshake");
+        assert_eq!(e.code, "VS0501", "{e}");
+        assert!(e.message.contains("export v3"), "{e}");
+        assert!(e.message.contains("handshake v2"), "{e}");
+        let e = chon_abi(3, 3, 2).expect_err("manifest lệch export");
+        assert!(e.message.contains("manifest v2"), "{e}");
+        let e = chon_abi(4, 4, 4).expect_err("v4 không hỗ trợ");
+        assert!(e.message.contains("VIS_PLUGIN_ABI_V3"), "{e}");
     }
 
     #[test]
-    fn kiem_wasm_abi_nhan_v2_va_tuong_thich_v1_tu_choi_v3() {
-        let v1 = wasm_export(&["_start", "vis_plugin_abi_v1"]);
-        assert!(kiem_wasm_abi(&v1).is_ok(), "v1 phải tương thích");
-        let v2 = wasm_export(&["_start", "vis_plugin_abi_v2"]);
-        assert!(kiem_wasm_abi(&v2).is_ok(), "v2 phải được nhận");
-        let v3 = wasm_export(&["_start", "vis_plugin_abi_v3"]);
-        let e = kiem_wasm_abi(&v3).expect_err("v3 phải bị từ chối");
-        let msg = format!("{e}");
-        assert!(msg.contains("VS0501"));
-        assert!(msg.contains("VIS_PLUGIN_ABI_V2"));
-        let v99 = wasm_export(&["_start", "vis_plugin_abi_v99"]);
-        assert!(kiem_wasm_abi(&v99).is_err());
-    }
-    #[test]
-    fn st1197_span_tran_u32_va_kiem_abi_tra_so() {
+    fn st1197_span_tran_u32() {
         // Span line = 2^32 phải Err thay vì cắt về 0.
         let s = "r:2:1:78:1:61:4294967296:2:1:2:";
         let e = giai_ma(s).expect_err("line vượt u32 phải lỗi");
         assert!(format!("{e}").contains("line"), "{e}");
-        // kiem_wasm_abi trả số ABI đã đọc, không phải ().
-        let wasm = wasm_export(&["_start", "vis_plugin_abi_v2"]);
-        assert_eq!(kiem_wasm_abi(&wasm).unwrap(), 2);
-        let wasm1 = wasm_export(&["_start", "vis_plugin_abi_v1"]);
-        assert_eq!(kiem_wasm_abi(&wasm1).unwrap(), 1);
-        let trung = wasm_export(&["_start", "vis_plugin_abi_v1", "vis_plugin_abi_v2"]);
-        assert!(kiem_wasm_abi(&trung).is_err());
     }
 }

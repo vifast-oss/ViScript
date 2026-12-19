@@ -17,10 +17,14 @@ use std::time::{Duration, Instant};
 
 use vis_plugin_abi::{Error, Result};
 
+use super::manifest::MAX_TIMEOUT_MS;
 use super::GUEST_CAP_PREFIX;
 
 /// Hạn chờ mặc định cho một lượt chạy plugin (ms).
 pub const HAN_MAC_DINH_MS: u64 = 20_000;
+
+/// Trần cứng hạn chờ một lượt chạy plugin (ms) — khớp `MAX_TIMEOUT_MS` của manifest ABI v3.
+pub const HAN_TOI_DA_MS: u64 = MAX_TIMEOUT_MS;
 
 /// **ST-315c (W3 M2)** — trần output **mỗi luồng** (stdout/stderr) của plugin: 8 MiB.
 /// Vượt trần ⇒ kill tiến trình con và trả `VS0501` (không để plugin bơm bộ nhớ vô hạn).
@@ -284,13 +288,27 @@ fn cat_thong_diep(s: &str) -> String {
     t
 }
 
-/// Chạy một lượt `abi`/`manifest`/`call`; trả stdout, lỗi thoát/hạn chờ là `VS0501`.
+/// Chạy một lượt `abi`/`manifest`/`call` với hạn mặc định (env `VIS_PLUGIN_TIMEOUT_MS` hoặc
+/// [`HAN_MAC_DINH_MS`]); trả stdout, lỗi thoát/hạn chờ là `VS0501`.
 pub(crate) fn chay_mot(
     runtime: &Runtime,
     wasm: &Path,
     preopens: &[PathBuf],
     mode: &str,
     args: &[String],
+) -> Result<String> {
+    chay_mot_voi_han(runtime, wasm, preopens, mode, args, None)
+}
+
+/// Chạy một lượt `abi`/`manifest`/`call` với hạn chờ tuỳ chọn từ manifest ABI v3 (`timeout_ms`).
+/// Có `timeout_ms` ⇒ thay mặc định (kẹp an toàn `1..=HAN_TOI_DA_MS`); không có ⇒ env/mặc định.
+pub(crate) fn chay_mot_voi_han(
+    runtime: &Runtime,
+    wasm: &Path,
+    preopens: &[PathBuf],
+    mode: &str,
+    args: &[String],
+    timeout_ms: Option<u64>,
 ) -> Result<String> {
     let preopens: Vec<(String, String)> = preopens
         .iter()
@@ -372,7 +390,7 @@ pub(crate) fn chay_mot(
         let tran = Arc::clone(&tran);
         move || doc_co_tran(stderr_pipe, tran)
     });
-    let han = Duration::from_millis(han_tu_moi_truong());
+    let han = Duration::from_millis(han_cho_manifest(timeout_ms));
     let bat_dau = Instant::now();
     let trang_thai = loop {
         match child.try_wait() {
@@ -445,6 +463,20 @@ fn han_tu_moi_truong() -> u64 {
         .and_then(|s| s.parse::<u64>().ok())
         .filter(|n| *n > 0)
         .unwrap_or(HAN_MAC_DINH_MS)
+}
+
+/// Hạn chờ hiệu lực cho một lượt gọi: `timeout_ms` từ manifest ABI v3 (nếu khai) thay mặc định,
+/// được kẹp an toàn trong `1..=HAN_TOI_DA_MS`; không khai ⇒ env `VIS_PLUGIN_TIMEOUT_MS` hoặc
+/// [`HAN_MAC_DINH_MS`]. Manifest đã từ chối 0/âm/vượt trần bằng `VS0501` trước khi tới đây.
+pub fn han_cho_manifest(timeout_ms: Option<u64>) -> u64 {
+    han_cho_manifest_voi(timeout_ms, han_tu_moi_truong())
+}
+
+fn han_cho_manifest_voi(timeout_ms: Option<u64>, mac_dinh: u64) -> u64 {
+    match timeout_ms {
+        Some(t) => t.clamp(1, HAN_TOI_DA_MS),
+        None => mac_dinh,
+    }
 }
 
 #[cfg(test)]
@@ -596,6 +628,63 @@ mod tests {
             e.message.contains("vượt trần output"),
             "thông điệp phải nêu vượt trần: {}",
             e.message
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn han_cho_manifest_uu_tien_manifest_va_kep_tran() {
+        assert_eq!(super::han_cho_manifest_voi(None, 20_000), 20_000);
+        assert_eq!(super::han_cho_manifest_voi(Some(500), 20_000), 500);
+        assert_eq!(
+            super::han_cho_manifest_voi(Some(super::HAN_TOI_DA_MS), 20_000),
+            super::HAN_TOI_DA_MS
+        );
+        assert_eq!(
+            super::han_cho_manifest_voi(Some(999_999), 20_000),
+            super::HAN_TOI_DA_MS,
+            "kẹp trần phòng thủ"
+        );
+        assert_eq!(super::han_cho_manifest_voi(Some(0), 20_000), 1);
+        assert_eq!(super::han_cho_manifest(Some(500)), 500);
+        assert_eq!(super::han_cho_manifest(None), super::han_tu_moi_truong());
+    }
+
+    /// **ST-1384 (ADR-040)** — `timeout_ms` từ manifest ABI v3 có hiệu lực thật: runtime giả treo
+    /// bị kill đúng hạn và trả `VS0501` nêu rõ số ms.
+    #[cfg(unix)]
+    #[test]
+    fn chay_mot_voi_han_manifest_kill_dung_han() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::time::{Duration, Instant};
+
+        let d = crate::wasi::tao_thu_muc_tam_rieng("vis-plugin-han").expect("tạo thư mục tạm");
+        let stub = d.join("runtime-ngu.sh");
+        std::fs::write(&stub, "#!/bin/sh\nexec sleep 5\n").expect("ghi runtime giả");
+        let mut quyen = std::fs::metadata(&stub).expect("metadata").permissions();
+        quyen.set_mode(0o700);
+        std::fs::set_permissions(&stub, quyen).expect("chmod runtime giả");
+        let wasm = d.join("gia.wasm");
+        std::fs::write(&wasm, b"\0asm").expect("wasm giả");
+        let bat_dau = Instant::now();
+        let e = super::chay_mot_voi_han(
+            &super::Runtime::Wasmtime(stub),
+            &wasm,
+            &[],
+            "call",
+            &[],
+            Some(50),
+        )
+        .expect_err("quá hạn manifest phải là VS0501");
+        assert_eq!(e.code, "VS0501", "mã sai: {}", e.message);
+        assert!(
+            e.message.contains("quá hạn 50 ms"),
+            "thông điệp phải nêu hạn manifest: {}",
+            e.message
+        );
+        assert!(
+            bat_dau.elapsed() < Duration::from_secs(3),
+            "phải kill nhanh theo hạn manifest"
         );
         let _ = std::fs::remove_dir_all(&d);
     }

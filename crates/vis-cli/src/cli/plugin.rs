@@ -245,6 +245,15 @@ fn run(args: &[String]) -> ExitCode {
                 if *write { "ghi" } else { "đọc" }
             );
         }
+        if let Some(ms) = p.manifest().timeout_ms {
+            println!("timeout_ms: {ms}");
+        }
+        if let Some(bytes) = p.manifest().memory_max {
+            println!("memory_max: {bytes}");
+        }
+        if let Some(fuel) = p.manifest().fuel {
+            println!("fuel: {fuel}");
+        }
         for (i, c) in p.caps().iter().enumerate() {
             println!(
                 "cap trao: {} <- {} ({})",

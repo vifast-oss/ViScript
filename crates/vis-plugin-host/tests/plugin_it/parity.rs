@@ -69,6 +69,11 @@ fn thu_muc_tam(ten: &str) -> PathBuf {
 #[test]
 fn abi_v1_va_chu_ky_macro() {
     assert_eq!(VIS_PLUGIN_ABI_V1, 1);
+    assert_eq!(vis_plugin_abi::VIS_PLUGIN_ABI_V2, 2);
+    assert_eq!(vis_plugin_abi::VIS_PLUGIN_ABI_V3, 3);
+    assert!(vis_plugin_abi::abi_duoc_ho_tro(
+        vis_plugin_abi::VIS_PLUGIN_ABI_V3
+    ));
     let m = mau::__vis_module();
     assert_eq!(m.name, "mau");
     let cong = m.tim("cong").expect("có `cong`");

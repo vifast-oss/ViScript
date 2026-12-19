@@ -3,9 +3,15 @@
 //!
 //! # Hợp đồng
 //!
-//! - Plugin là **WASI command** (`wasm32-wasip1`, export `_start`) và export marker
-//!   `vis_plugin_abi_v1`. Host kiểm marker **trên byte wasm** trước khi chạy, rồi chạy chế độ
-//!   `abi` để đối chiếu `VIS_PLUGIN_ABI_V1` — lệch ABI/không phải plugin ⇒ `VS0501` rõ ràng.
+//! - Plugin là **WASI command** (`wasm32-wasip1`, export `_start`) và đúng một export marker
+//!   `vis_plugin_abi_v{1,2,3}`. Host kiểm marker **trên byte wasm** trước khi chạy, rồi chạy
+//!   chế độ `abi` để đối chiếu handshake `VIS_PLUGIN_ABI_V{1,2,3}=<n>`, rồi chế độ `manifest`
+//!   với `abi=<n>` — **thương lượng ABI v3** (`ST-1384`, ADR-040): host chấp nhận đúng phiên
+//!   bản plugin khai báo (v1/v2/v3) khi cả ba lớp khớp nhau; lệch/không hỗ trợ ⇒ `VS0501`.
+//! - **Manifest ABI v3**: thêm giới hạn tài nguyên tuỳ chọn `timeout_ms`/`memory_max`/`fuel`
+//!   (xem [`manifest`]) và kiểm cấu trúc capability (`Dir|File|Net|Proc|Env|Term`, cấm lạ/trùng).
+//!   Có hiệu lực thật: `timeout_ms` (hạn mỗi lượt `call`), kiểm tĩnh `memory_max` trên wasm.
+//!   Chưa cưỡng chế động: `fuel`, trần bộ nhớ runtime ngoài (ghi rõ là non-goal).
 //! - **Sandbox tự nhiên**: host chỉ preopen đúng các `cap[Dir]` được trao, tại guest `/cap0`,
 //!   `/cap1`… Plugin không có quyền ngầm; đường ngoài preopen bị WASI từ chối (`VS0604`).
 //! - **Tắt cứng** khi [`ChinhSach::strict_caps`] hoặc [`ChinhSach::sandbox`] bật ⇒ `VS0604`
@@ -19,26 +25,32 @@
 //! Host chạy runtime với argv `[abi|manifest|call, …]`; plugin trả **stdout**:
 //!
 //! ```text
-//! abi       → VIS_PLUGIN_ABI_V1=1
-//! manifest  → module=… / abi=1 / func=ten;p1,p2;ret / cap=Dir;ro|rw / ok
+//! abi       → VIS_PLUGIN_ABI_V3=3   (hoặc V1/V2 tương thích)
+//! manifest  → module=… / abi=3 / func=ten;p1,p2;ret / cap=Dir;ro|rw
+//!             / timeout_ms=5000? / memory_max=33554432? / fuel=1000000? / ok
 //! call      → ok\n<giá trị mã hoá>   hoặc   err\n<VSxxxx>\n<hex thông điệp>
 //! ```
 //!
-//! Codec và phân tích phản hồi ở [`protocol`]; dò/chạy runtime ở [`runner`]; chính sách cap ở
-//! [`sandbox`]. Tách ba phần để mỗi tệp < 650 dòng (ST-310c) mà không đổi hành vi.
+//! Codec và thương lượng ABI ở [`protocol`]; manifest/giới hạn ở [`manifest`]; kiểm wasm tĩnh ở
+//! `wasm`; dò/chạy runtime ở [`runner`]; chính sách cap ở [`sandbox`].
 
+pub mod manifest;
 pub mod protocol;
 pub mod runner;
 pub mod sandbox;
+mod wasm;
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vis_plugin_abi::{Cap, Error, PluginValue, Result, VIS_PLUGIN_ABI_V1};
+use vis_plugin_abi::{Cap, Error, PluginValue, Result};
 
+pub use manifest::{HamPlugin, Manifest, MAX_FUEL, MAX_MEMORY_MAX_BYTES, MAX_TIMEOUT_MS};
 pub use protocol::{giai_ma, ma_hoa};
-pub use protocol::{HamPlugin, Manifest, ABI_EXPORT_PREFIX, ABI_HANDSHAKE, MAX_WASM_BYTES};
-pub use runner::{tim_runtime, Runtime, HAN_MAC_DINH_MS};
+pub use protocol::{
+    ABI_EXPORT_PREFIX, ABI_HANDSHAKE, ABI_HANDSHAKE_V2, ABI_HANDSHAKE_V3, MAX_WASM_BYTES,
+};
+pub use runner::{han_cho_manifest, tim_runtime, Runtime, HAN_MAC_DINH_MS, HAN_TOI_DA_MS};
 pub use sandbox::ChinhSach;
 
 pub use vis_core::host::temp::tao_thu_muc_tam_rieng;
@@ -101,72 +113,21 @@ impl PluginWasi {
                     };
                     Error::io(loi)
                 })?;
-        let abi_export = protocol::kiem_wasm_abi(&bytes)?;
+        let abi_export = wasm::kiem_wasm_abi(&bytes)?;
 
         let runtime = tim_runtime()?;
         let (caps, preopens, tam_ro) = sandbox::chuan_hoa_caps(caps)?;
         // Nếu các bước sau lỗi, `giu` dọn bản sao chỉ-đọc; thành công thì chuyển cho `PluginWasi`.
         let mut giu = sandbox::GiuTam(tam_ro);
 
-        let abi = runner::chay_mot(&runtime, &path, &preopens, "abi", &[])?;
-        let dong = abi.lines().next().unwrap_or("").trim();
-        let abi_handshake = if let Some(v) = dong.strip_prefix(protocol::ABI_HANDSHAKE_V2) {
-            v.trim().parse::<u32>().ok()
-        } else if let Some(v) = dong.strip_prefix(ABI_HANDSHAKE) {
-            v.trim().parse::<u32>().ok()
-        } else {
-            None
-        };
-        let Some(abi_handshake) = abi_handshake else {
-            return Err(Error::new(
-                "VS0501",
-                format!(
-                    "handshake plugin sai: cần `{}{}` (hoặc v1 tương thích), nhận `{dong}`",
-                    protocol::ABI_HANDSHAKE_V2,
-                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
-                ),
-            ));
-        };
-        if abi_handshake != VIS_PLUGIN_ABI_V1 && abi_handshake != vis_plugin_abi::VIS_PLUGIN_ABI_V2
-        {
-            return Err(Error::new(
-                "VS0501",
-                format!(
-                    "ABI plugin từ handshake `{abi_handshake}` không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={}` hoặc v1 tương thích)",
-                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
-                ),
-            ));
-        }
-        if abi_export != abi_handshake {
-            return Err(Error::new(
-                "VS0501",
-                format!(
-                    "ABI plugin không nhất quán: export v{abi_export} ≠ handshake v{abi_handshake}"
-                ),
-            ));
-        }
+        let abi_ra = runner::chay_mot(&runtime, &path, &preopens, "abi", &[])?;
+        let abi_handshake = protocol::doc_handshake(&abi_ra)?;
+        protocol::kiem_abi_khop("export", abi_export, "handshake", abi_handshake)?;
 
         let ra = runner::chay_mot(&runtime, &path, &preopens, "manifest", &[])?;
         let manifest = protocol::doc_manifest(&ra)?;
-        if manifest.abi != VIS_PLUGIN_ABI_V1 && manifest.abi != vis_plugin_abi::VIS_PLUGIN_ABI_V2 {
-            return Err(Error::new(
-                "VS0501",
-                format!(
-                    "ABI plugin `{}` không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={}` hoặc v1 tương thích)",
-                    manifest.abi,
-                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
-                ),
-            ));
-        }
-        if manifest.abi != abi_export {
-            return Err(Error::new(
-                "VS0501",
-                format!(
-                    "ABI plugin không nhất quán: manifest abi={} ≠ export v{abi_export}",
-                    manifest.abi
-                ),
-            ));
-        }
+        protocol::chon_abi(abi_export, abi_handshake, manifest.abi)?;
+        wasm::kiem_bo_nho_wasm(&bytes, manifest.memory_max)?;
 
         Ok(Self {
             path,
@@ -238,7 +199,14 @@ impl PluginWasi {
     }
 
     fn chay(&self, mode: &str, args: &[String]) -> Result<String> {
-        runner::chay_mot(&self.runtime, &self.path, &self.preopens, mode, args)
+        runner::chay_mot_voi_han(
+            &self.runtime,
+            &self.path,
+            &self.preopens,
+            mode,
+            args,
+            self.manifest.timeout_ms,
+        )
     }
 }
 

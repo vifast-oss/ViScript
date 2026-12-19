@@ -109,82 +109,118 @@ fn thieu_moi_truong(ly_do: &str) {
     eprintln!("BLOCKED-ENV: {ly_do}");
 }
 
-/// Dựng (một lần) plugin mẫu; `None` ⇒ môi trường thiếu toolchain wasm ⇒ `BLOCKED-ENV`.
+/// Dựng một plugin WASI mẫu bằng `rustc --target wasm32-wasip1`; `None` ⇒ thiếu toolchain wasm.
+fn dung_plugin_wasm_mot_lan(src_rel: &str, out_rel: &str, nhan: &str) -> Option<PathBuf> {
+    let goc = goc_repo();
+    let src = goc.join(src_rel);
+    let out = goc.join(out_rel);
+    let moi_hon = || -> bool {
+        let (Ok(a), Ok(b)) = (std::fs::metadata(&out), std::fs::metadata(&src)) else {
+            return false;
+        };
+        match (a.modified(), b.modified()) {
+            (Ok(a), Ok(b)) => a >= b,
+            _ => false,
+        }
+    };
+    if !moi_hon() {
+        std::fs::create_dir_all(out.parent()?).ok()?;
+        let rustc = match tim_rustc() {
+            Some(r) => r,
+            None => {
+                thieu_moi_truong(
+                    "không tìm thấy rustc (đã dò VIS_RUSTC, CARGO_HOME/bin, \
+                     ~/.cargo/bin, USERPROFILE/.cargo/bin, PATH kể cả rustc.exe)",
+                );
+                return None;
+            }
+        };
+        // VD-489 D4: biên dịch ra tệp tạm duy nhất rồi rename để tránh race trên Windows.
+        let tid = format!("{:?}", std::thread::current().id());
+        let tid: String = tid.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+        let tmp = out.with_file_name(format!("{nhan}.{}.{}.tmp.wasm", std::process::id(), tid));
+        let st = match Command::new(rustc)
+            .args(["--target", "wasm32-wasip1", "-O", "--edition", "2021"])
+            .arg(&src)
+            .arg("-o")
+            .arg(&tmp)
+            .current_dir(&goc)
+            .status()
+        {
+            Ok(st) => st,
+            Err(e) => {
+                let _ = std::fs::remove_file(&tmp);
+                thieu_moi_truong(&format!("không chạy được rustc: {e}"));
+                return None;
+            }
+        };
+        if !st.success() {
+            let _ = std::fs::remove_file(&tmp);
+            thieu_moi_truong(
+                "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
+                 (cài `rustup target add wasm32-wasip1`)",
+            );
+            return None;
+        }
+        if let Err(_e) = std::fs::rename(&tmp, &out) {
+            // Binary test khác có thể vừa ghi xong: dùng bản đã có.
+            let _ = std::fs::remove_file(&tmp);
+            if !out.is_file() {
+                thieu_moi_truong(&format!(
+                    "không thể đặt {nhan}.wasm vào đích và không có bản hợp lệ sẵn có"
+                ));
+                return None;
+            }
+        }
+        if !out.is_file() {
+            thieu_moi_truong(
+                "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
+                 (cài `rustup target add wasm32-wasip1`)",
+            );
+            return None;
+        }
+    }
+    Some(out)
+}
+
+/// Dựng (một lần) plugin mẫu ABI v1; `None` ⇒ môi trường thiếu toolchain wasm ⇒ `BLOCKED-ENV`.
 fn plugin_mau() -> Option<&'static Path> {
     static MOT_LAN: OnceLock<Option<PathBuf>> = OnceLock::new();
     MOT_LAN
         .get_or_init(|| {
-            let goc = goc_repo();
-            let src = goc.join("test/plugin-wasi/mau.rs");
-            let out = goc.join("target/plugin-wasi/mau.wasm");
-            let moi_hon = || -> bool {
-                let (Ok(a), Ok(b)) = (std::fs::metadata(&out), std::fs::metadata(&src)) else {
-                    return false;
-                };
-                match (a.modified(), b.modified()) {
-                    (Ok(a), Ok(b)) => a >= b,
-                    _ => false,
-                }
-            };
-            if !moi_hon() {
-                std::fs::create_dir_all(out.parent()?).ok()?;
-                let rustc = match tim_rustc() {
-                    Some(r) => r,
-                    None => {
-                        thieu_moi_truong(
-                            "không tìm thấy rustc (đã dò VIS_RUSTC, CARGO_HOME/bin, \
-                             ~/.cargo/bin, USERPROFILE/.cargo/bin, PATH kể cả rustc.exe)",
-                        );
-                        return None;
-                    }
-                };
-                // VD-489 D4: biên dịch ra tệp tạm duy nhất rồi rename để tránh race trên Windows.
-                let tid = format!("{:?}", std::thread::current().id());
-                let tid: String = tid.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
-                let tmp =
-                    out.with_file_name(format!("mau.{}.{}.tmp.wasm", std::process::id(), tid));
-                let st = match Command::new(rustc)
-                    .args(["--target", "wasm32-wasip1", "-O", "--edition", "2021"])
-                    .arg(&src)
-                    .arg("-o")
-                    .arg(&tmp)
-                    .current_dir(&goc)
-                    .status()
-                {
-                    Ok(st) => st,
-                    Err(e) => {
-                        let _ = std::fs::remove_file(&tmp);
-                        thieu_moi_truong(&format!("không chạy được rustc: {e}"));
-                        return None;
-                    }
-                };
-                if !st.success() {
-                    let _ = std::fs::remove_file(&tmp);
-                    thieu_moi_truong(
-                        "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
-                         (cài `rustup target add wasm32-wasip1`)",
-                    );
-                    return None;
-                }
-                if let Err(_e) = std::fs::rename(&tmp, &out) {
-                    // Binary test khác có thể vừa ghi xong: dùng bản đã có.
-                    let _ = std::fs::remove_file(&tmp);
-                    if !out.is_file() {
-                        thieu_moi_truong(
-                            "không thể đặt mau.wasm vào đích và không có bản hợp lệ sẵn có",
-                        );
-                        return None;
-                    }
-                }
-                if !out.is_file() {
-                    thieu_moi_truong(
-                        "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
-                         (cài `rustup target add wasm32-wasip1`)",
-                    );
-                    return None;
-                }
-            }
-            Some(out)
+            dung_plugin_wasm_mot_lan(
+                "test/plugin-wasi/mau.rs",
+                "target/plugin-wasi/mau.wasm",
+                "mau",
+            )
+        })
+        .as_deref()
+}
+
+/// Dựng (một lần) plugin mẫu ABI v3.
+fn plugin_mau_v3() -> Option<&'static Path> {
+    static MOT_LAN: OnceLock<Option<PathBuf>> = OnceLock::new();
+    MOT_LAN
+        .get_or_init(|| {
+            dung_plugin_wasm_mot_lan(
+                "test/plugin-wasi/mau_v3.rs",
+                "target/plugin-wasi/mau_v3.wasm",
+                "mau_v3",
+            )
+        })
+        .as_deref()
+}
+
+/// Dựng (một lần) plugin mẫu ABI v3 có `timeout_ms=150` và hàm lặp vô hạn.
+fn plugin_mau_v3_cham() -> Option<&'static Path> {
+    static MOT_LAN: OnceLock<Option<PathBuf>> = OnceLock::new();
+    MOT_LAN
+        .get_or_init(|| {
+            dung_plugin_wasm_mot_lan(
+                "test/plugin-wasi/mau_v3_cham.rs",
+                "target/plugin-wasi/mau_v3_cham.wasm",
+                "mau_v3_cham",
+            )
         })
         .as_deref()
 }
@@ -425,8 +461,8 @@ fn tu_choi_abi_lech_va_plugin_la() {
     let d = thu_muc_tam("abi");
     let goc = std::fs::read(plugin_mau().expect("plugin mẫu")).expect("đọc wasm");
 
-    // Đổi marker `vis_plugin_abi_v1` → `v3` (cùng độ dài, section không hỏng).
-    // ST-412b: v2 là ABI được hỗ trợ; v3/v99 phải bị từ chối và nêu VIS_PLUGIN_ABI_V2.
+    // Đổi marker `vis_plugin_abi_v1` → `v4` (cùng độ dài, section không hỏng).
+    // ST-1384: v1/v2/v3 được hỗ trợ; v4/v99 phải bị từ chối và nêu VIS_PLUGIN_ABI_V3.
     let mut sai = goc.clone();
     let marker = b"vis_plugin_abi_v1";
     let pos = sai
@@ -435,14 +471,14 @@ fn tu_choi_abi_lech_va_plugin_la() {
         .expect("wasm mẫu có marker");
     let cuoi = pos + marker.len() - 1;
     assert_eq!(sai[cuoi], b'1');
-    sai[cuoi] = b'3';
-    let p_sai = d.join("abi3.wasm");
+    sai[cuoi] = b'4';
+    let p_sai = d.join("abi4.wasm");
     std::fs::write(&p_sai, &sai).expect("ghi wasm lệch ABI");
     let e = PluginWasi::nap(&p_sai, Vec::new(), ChinhSach::moi())
         .expect_err("ABI lệch phải bị từ chối");
     assert_eq!(e.code, "VS0501", "{e}");
     assert!(
-        e.message.contains("ABI") && e.message.contains("VIS_PLUGIN_ABI_V2"),
+        e.message.contains("ABI") && e.message.contains("VIS_PLUGIN_ABI_V3"),
         "{e}"
     );
 
@@ -468,6 +504,134 @@ fn tu_choi_abi_lech_va_plugin_la() {
         .expect_err("thiếu _start phải bị từ chối");
     assert_eq!(e.code, "VS0501", "{e}");
     assert!(e.message.contains("_start"), "{e}");
+}
+
+/// **ST-1384 (ADR-040)** — plugin ABI v3 thật: export `vis_plugin_abi_v3`, handshake
+/// `VIS_PLUGIN_ABI_V3=3`, manifest `abi=3` kèm giới hạn `timeout_ms`/`memory_max`/`fuel` và
+/// capability manifest nhiều kind hợp lệ; gọi hàm qua codec v2/v3 vẫn hoạt động.
+#[test]
+fn nap_plugin_v3_handshake_manifest_va_gioi_han() {
+    if !co_runtime() || plugin_mau_v3().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let wasm = plugin_mau_v3().expect("plugin v3");
+    let p = PluginWasi::nap(wasm, Vec::new(), ChinhSach::moi()).expect("nạp plugin ABI v3");
+    assert_eq!(p.manifest().module, "mau_v3");
+    assert_eq!(p.manifest().abi, 3);
+    assert_eq!(p.manifest().timeout_ms, Some(5000));
+    assert_eq!(p.manifest().memory_max, Some(33_554_432));
+    assert_eq!(p.manifest().fuel, Some(1_000_000));
+    assert_eq!(
+        p.manifest().caps,
+        vec![("Dir".to_string(), false), ("File".to_string(), false)]
+    );
+    let kq = p
+        .goi("cong", &[PluginValue::Int(4), PluginValue::Int(6)])
+        .expect("gọi cong trên plugin v3");
+    assert_eq!(kq, PluginValue::Int(10));
+}
+
+fn thay_cung_do_dai(goc: &[u8], cu: &[u8], moi: &[u8]) -> Vec<u8> {
+    assert_eq!(cu.len(), moi.len(), "thay phải cùng độ dài");
+    let mut b = goc.to_vec();
+    let pos = b
+        .windows(cu.len())
+        .position(|w| w == cu)
+        .unwrap_or_else(|| {
+            panic!(
+                "không thấy chuỗi `{}` trong wasm mẫu",
+                String::from_utf8_lossy(cu)
+            )
+        });
+    b[pos..pos + cu.len()].copy_from_slice(moi);
+    b
+}
+
+/// **ST-1384 (ADR-040)** — lỗi cấu trúc/thương lượng v3 đều `VS0501` rõ ràng: lệch
+/// export↔handshake, lệch manifest↔export, marker lạ, handshake lệch marker, `memory_max`
+/// tĩnh nhỏ hơn memory wasm, cap kind lạ.
+#[test]
+fn v3_tu_choi_abi_lech_va_manifest_gioi_han_sai() {
+    if !co_runtime() || plugin_mau_v3().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let goc = std::fs::read(plugin_mau_v3().expect("plugin v3")).expect("đọc wasm v3");
+    let goc_v1 = std::fs::read(plugin_mau().expect("plugin v1")).expect("đọc wasm v1");
+    let d = thu_muc_tam("abi-v3-sai");
+    let ca = [
+        (
+            "export v3 -> v2 (lệch handshake)",
+            thay_cung_do_dai(&goc, b"vis_plugin_abi_v3", b"vis_plugin_abi_v2"),
+            "không nhất quán",
+        ),
+        (
+            "export v3 -> v9 (ABI lạ)",
+            thay_cung_do_dai(&goc, b"vis_plugin_abi_v3", b"vis_plugin_abi_v9"),
+            "VIS_PLUGIN_ABI_V3",
+        ),
+        (
+            "handshake V3=3 -> V2=3 (marker lệch giá trị)",
+            thay_cung_do_dai(&goc, b"VIS_PLUGIN_ABI_V3=3", b"VIS_PLUGIN_ABI_V2=3"),
+            "không nhất quán",
+        ),
+        (
+            "manifest v3 dùng abi=2 (khoá v3 cần abi=3)",
+            thay_cung_do_dai(&goc, b"module=mau_v3\nabi=3\n", b"module=mau_v3\nabi=2\n"),
+            "cần `abi=3`",
+        ),
+        (
+            "manifest v1 abi=1 -> abi=2 (lệch export v1)",
+            thay_cung_do_dai(&goc_v1, b"module=mau\nabi=1\n", b"module=mau\nabi=2\n"),
+            "manifest v2",
+        ),
+        (
+            "memory_max=33554432 -> 01000000 (thiếu memory tĩnh)",
+            thay_cung_do_dai(&goc, b"memory_max=33554432", b"memory_max=01000000"),
+            "memory_max",
+        ),
+        (
+            "cap=Dir;ro -> cap=Bad;ro (kind lạ)",
+            thay_cung_do_dai(&goc, b"cap=Dir;ro", b"cap=Bad;ro"),
+            "kind cap lạ",
+        ),
+    ];
+    for (i, (nhan, bytes, mong)) in ca.iter().enumerate() {
+        let p = d.join(format!("sai-{i}.wasm"));
+        std::fs::write(&p, bytes).expect("ghi wasm sai");
+        let e = PluginWasi::nap(&p, Vec::new(), ChinhSach::moi())
+            .expect_err(&format!("{nhan}: phải bị từ chối"));
+        assert_eq!(e.code, "VS0501", "{nhan}: {e}");
+        assert!(
+            e.message.contains(mong),
+            "{nhan}: thiếu `{mong}` trong `{e}`"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1384 (ADR-040)** — `timeout_ms` trong manifest v3 có hiệu lực thật end-to-end: plugin
+/// có hàm lặp vô hạn bị kill đúng hạn 150 ms và trả `VS0501`.
+#[test]
+fn plugin_v3_timeout_manifest_kill_hieu_luc() {
+    if !co_runtime() || plugin_mau_v3_cham().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let wasm = plugin_mau_v3_cham().expect("plugin v3 chậm");
+    let p = PluginWasi::nap(wasm, Vec::new(), ChinhSach::moi()).expect("nạp plugin v3 chậm");
+    assert_eq!(p.manifest().timeout_ms, Some(150));
+    let bat_dau = std::time::Instant::now();
+    let e = p
+        .goi("quay", &[])
+        .expect_err("vòng lặp vô hạn phải quá hạn");
+    assert_eq!(e.code, "VS0501", "{e}");
+    assert!(e.message.contains("quá hạn 150 ms"), "{e}");
+    assert!(
+        bat_dau.elapsed() < std::time::Duration::from_secs(5),
+        "phải kill nhanh theo timeout_ms của manifest"
+    );
 }
 
 #[test]

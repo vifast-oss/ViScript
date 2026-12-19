@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-306 / ST-310c (VD-278, VD-283, VD-285)** — ABI tĩnh `VIS_PLUGIN_ABI_V1` (**guest ABI**).
+//! **ST-306 / ST-310c (VD-278, VD-283, VD-285), ST-1384 (ADR-040)** — ABI tĩnh plugin ViScript
+//! (**guest ABI**) phiên bản 1/2/3 (`VIS_PLUGIN_ABI_V1`, `_V2`, `_V3`), giữ tương thích ngược.
 //!
 //! Crate này là **mặt tiếp xúc duy nhất** cho plugin Rust và cho host:
 //!
@@ -17,10 +18,34 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-/// Phiên bản ABI tĩnh hiện hành. Thay đổi cấu trúc `PluginValue`/`FuncDef` phải tăng số này.
+/// Phiên bản ABI tĩnh v1. Thay đổi cấu trúc `PluginValue`/`FuncDef` phải tăng số này.
 pub const VIS_PLUGIN_ABI_V1: u32 = 1;
 /// **ST-412b (ADR-014 Pha 3A)**: ABI v2 — thêm `PluginValue::Set` và `Error.span`.
 pub const VIS_PLUGIN_ABI_V2: u32 = 2;
+/// **ST-1384 (ADR-040, 0.13.0)**: ABI v3 — bổ sung tương thích ngược trên v2:
+/// - thương lượng phiên bản ba lớp export/handshake/manifest (`vis_plugin_abi_v3`,
+///   `VIS_PLUGIN_ABI_V3=3`, manifest `abi=3`);
+/// - capability manifest có kiểm cấu trúc ([`CAP_KINDS`], cấm kind lạ/trùng);
+/// - giới hạn tài nguyên tuỳ chọn trong manifest (`fuel`, `memory_max`, `timeout_ms`).
+///
+/// Không đổi biểu diễn `PluginValue`, `Error`, `FuncDef` hay chữ ký macro so với v2.
+pub const VIS_PLUGIN_ABI_V3: u32 = 3;
+
+/// Các kiểu capability hợp lệ trong manifest plugin (ABI v3 kiểm cấu trúc).
+pub const CAP_KINDS: &[&str] = &["Dir", "File", "Net", "Proc", "Env", "Term"];
+
+/// `true` nếu phiên bản `abi` được host/ABI hiện hành hỗ trợ (v1, v2 hoặc v3).
+pub fn abi_duoc_ho_tro(abi: u32) -> bool {
+    matches!(
+        abi,
+        VIS_PLUGIN_ABI_V1 | VIS_PLUGIN_ABI_V2 | VIS_PLUGIN_ABI_V3
+    )
+}
+
+/// `true` nếu `kind` thuộc [`CAP_KINDS`].
+pub fn cap_kind_hop_le(kind: &str) -> bool {
+    CAP_KINDS.contains(&kind)
+}
 
 /// Vị trí nguồn (tuỳ chọn) gắn với lỗi plugin (ST-412b / ABI v2).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,8 +107,9 @@ impl std::error::Error for Error {}
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Một quyền host cấp tường minh cho plugin. `kind` hiện hỗ trợ `"Dir"` (và giữ chỗ cho
-/// `"File"`/`"Net"` khi có host tương ứng).
+/// Một quyền host cấp tường minh cho plugin. `kind` thuộc [`CAP_KINDS`] (`Dir`, `File`, `Net`,
+/// `Proc`, `Env`, `Term`); loader WASI hiện chỉ cài `"Dir"`, các kiểu khác được kiểm cấu trúc
+/// trong manifest (ABI v3) và giữ chỗ cho host tương ứng.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cap {
     pub kind: String,
@@ -340,9 +366,28 @@ mod tests {
     #[test]
     fn abi_version_va_chuyen_doi_co_ban() {
         assert_eq!(VIS_PLUGIN_ABI_V1, 1);
+        assert_eq!(VIS_PLUGIN_ABI_V2, 2);
+        assert_eq!(VIS_PLUGIN_ABI_V3, 3);
+        assert!(abi_duoc_ho_tro(VIS_PLUGIN_ABI_V1));
+        assert!(abi_duoc_ho_tro(VIS_PLUGIN_ABI_V2));
+        assert!(abi_duoc_ho_tro(VIS_PLUGIN_ABI_V3));
+        assert!(!abi_duoc_ho_tro(0));
+        assert!(!abi_duoc_ho_tro(4));
+        assert!(!abi_duoc_ho_tro(99));
         assert_eq!(PluginValue::from(5i64), PluginValue::Int(5));
         assert_eq!(i64::try_from(PluginValue::Int(5)).expect("int"), 5);
         assert!(i64::try_from(PluginValue::Bool(true)).is_err());
+    }
+
+    #[test]
+    fn cap_kind_v3_hop_le_va_tu_choi_la() {
+        assert_eq!(CAP_KINDS.len(), 6);
+        for k in ["Dir", "File", "Net", "Proc", "Env", "Term"] {
+            assert!(cap_kind_hop_le(k), "{k}");
+        }
+        for k in ["", "dir", "Sqlite", "Bad", "Dir "] {
+            assert!(!cap_kind_hop_le(k), "{k}");
+        }
     }
 
     #[test]

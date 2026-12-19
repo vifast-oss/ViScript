@@ -13,7 +13,11 @@ pub mod static_reg;
 pub mod wasi;
 
 pub use vis_plugin_abi::{
-    Cap, Error, FuncDef, Param, PluginCtx, PluginFn, PluginIo, PluginModule, PluginValue, Result,
-    Signature, VIS_PLUGIN_ABI_V1,
+    abi_duoc_ho_tro, cap_kind_hop_le, Cap, Error, FuncDef, Param, PluginCtx, PluginFn, PluginIo,
+    PluginModule, PluginValue, Result, Signature, CAP_KINDS, VIS_PLUGIN_ABI_V1, VIS_PLUGIN_ABI_V2,
+    VIS_PLUGIN_ABI_V3,
 };
-pub use wasi::{ChinhSach, HamPlugin, Manifest, PluginWasi, Runtime, ABI_HANDSHAKE};
+pub use wasi::{
+    ChinhSach, HamPlugin, Manifest, PluginWasi, Runtime, ABI_HANDSHAKE, ABI_HANDSHAKE_V2,
+    ABI_HANDSHAKE_V3, HAN_TOI_DA_MS, MAX_FUEL, MAX_MEMORY_MAX_BYTES, MAX_TIMEOUT_MS,
+};
