@@ -209,6 +209,7 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::RwLock => matches!(a, Value::Sync(h) if h.rwlock().is_some()),
         Ty::Once => matches!(a, Value::Sync(h) if h.once().is_some()),
         Ty::WaitGroup => matches!(a, Value::Sync(h) if h.waitgroup().is_some()),
+        Ty::Semaphore => matches!(a, Value::Sync(h) if h.semaphore().is_some()),
         // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
         Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
         // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all`.
@@ -307,7 +308,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         | Ty::ResultZonedDateTimeErr
         | Ty::ResultPlainDateErr
         | Ty::ResultPlainTimeErr
-        | Ty::ResultPlainDateTimeErr => true,
+        | Ty::ResultPlainDateTimeErr
+        | Ty::ResultSemaphoreErr => true,
         // **VD-241**: `SqlValue` tham số (chưa dùng ở vị trí đối số)/`RowSet` — kiểm runtime nếu đi qua.
         Ty::SqlValue => matches!(a.as_enum(), Some((e, _, _)) if e == "SqlValue"),
         Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),

@@ -155,6 +155,8 @@ pub enum Ty {
     ResultPlainDateErr,
     ResultPlainTimeErr,
     ResultPlainDateTimeErr,
+    /// **ST-1424 (0.15-2B)**: `Result[Semaphore, Error]` cho `sync.semaphore_new`.
+    ResultSemaphoreErr,
     /// **ST-1418 (0.15-2B)**: kiểu handle đồng bộ (TypeRef mờ, không `Eq/Ord/Hash/Default`/khoá map).
     AtomicInt,
     AtomicBool,
@@ -162,6 +164,7 @@ pub enum Ty {
     RwLock,
     Once,
     WaitGroup,
+    Semaphore,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -363,6 +366,17 @@ impl Ty {
                 name: "WaitGroup".into(),
                 args: Vec::new(),
             },
+            Ty::Semaphore => Type::TypeRef {
+                name: "Semaphore".into(),
+                args: Vec::new(),
+            },
+            Ty::ResultSemaphoreErr => Type::Result(
+                Box::new(Type::TypeRef {
+                    name: "Semaphore".into(),
+                    args: Vec::new(),
+                }),
+                Box::new(Self::Error.sang_type()),
+            ),
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
             Ty::Never => Type::Never,
             // **VD-270 (strfind)** — `int?` là `Option[int]` thật (không phải `{error}`).
@@ -539,6 +553,8 @@ impl Ty {
             Ty::RwLock => "RwLock",
             Ty::Once => "Once",
             Ty::WaitGroup => "WaitGroup",
+            Ty::Semaphore => "Semaphore",
+            Ty::ResultSemaphoreErr => "Result[Semaphore, Error]",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -670,6 +686,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::RwLock => "RwLock".to_string(),
         Ty::Once => "Once".to_string(),
         Ty::WaitGroup => "WaitGroup".to_string(),
+        Ty::Semaphore => "Semaphore".to_string(),
+        Ty::ResultSemaphoreErr => "Result[Semaphore, Error]".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),

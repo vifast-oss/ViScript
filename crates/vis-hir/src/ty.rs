@@ -148,6 +148,10 @@ impl Type {
                 name: "WaitGroup".into(),
                 args: Vec::new(),
             },
+            "Semaphore" | "semaphore" => Type::TypeRef {
+                name: "Semaphore".into(),
+                args: Vec::new(),
+            },
             "char" => Type::Char,
             "unit" => Type::Unit,
             _ => return None,

@@ -369,6 +369,99 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let ok = wg.wait(*ms as u64);
             Ok(Value::ok(Value::Bool(ok)))
         }
+        StdId::SyncSemaphoreNew => {
+            let Value::Int(n) = &args[0] else {
+                return Err(loi(format!("`{name}`: cần `int`"), span));
+            };
+            let Ok(permits) = usize::try_from(*n) else {
+                return Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!("`{name}`: số permit phải >= 0 (nhận {n})"),
+                    "argument",
+                    name,
+                    None,
+                )));
+            };
+            Ok(Value::ok(Value::Sync(Arc::new(SyncHandle::Semaphore(
+                vis_core::value::SyncSemaphore::new(permits),
+            )))))
+        }
+        StdId::SyncSemaphoreAvailable => {
+            let h = sync_arg(args, 0, name, "Semaphore", span)?;
+            let Some(sem) = h.semaphore() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `Semaphore`"), span));
+            };
+            Ok(Value::Int(sem.available() as i64))
+        }
+        StdId::SyncSemaphoreWith => {
+            let h = sync_arg(args, 0, name, "Semaphore", span)?;
+            let Some(sem) = h.semaphore() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `Semaphore`"), span));
+            };
+            let Value::Int(ms) = &args[1] else {
+                return Err(loi(format!("`{name}`: đối số 2 cần `int`"), span));
+            };
+            if *ms < 0 {
+                return Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!("`{name}`: timeout_ms không được âm (nhận {ms})"),
+                    "argument",
+                    name,
+                    None,
+                )));
+            }
+            let cb = &args[2];
+            if !matches!(cb, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)) {
+                return Err(loi(
+                    format!("`{name}`: đối số 3 phải là hàm `fn() -> Result[T, Error]`"),
+                    span,
+                ));
+            }
+            let guard = match sem.acquire(*ms as u64) {
+                Ok(g) => g,
+                Err(vis_core::value::sync::SyncSemaphoreError::Reentrant) => {
+                    return Ok(Value::err(Value::ban_ghi_error_kem(
+                        format!(
+                            "`{name}`: semaphore đã bị giữ bởi chính callback hiện tại (tái nhập)"
+                        ),
+                        "sync",
+                        name,
+                        None,
+                    )))
+                }
+                Err(vis_core::value::sync::SyncSemaphoreError::Timeout) => {
+                    return Ok(Value::err(Value::ban_ghi_error_kem(
+                        format!("`{name}`: hết thời gian chờ permit sau {ms} ms"),
+                        "sync",
+                        name,
+                        None,
+                    )))
+                }
+            };
+            let kq = host.call(cb, Vec::new(), span);
+            drop(guard);
+            match kq {
+                Ok(v) => {
+                    let la_result = matches!(
+                        v.as_enum(),
+                        Some((e, _, ag)) if e == "Result" && ag.len() == 1
+                    );
+                    if la_result {
+                        Ok(v)
+                    } else {
+                        Ok(Value::err(Value::ban_ghi_error_kem(
+                            format!("`{name}`: callback phải trả `Result[T, Error]`"),
+                            "argument",
+                            name,
+                            None,
+                        )))
+                    }
+                }
+                Err(Abort::Pending(_)) => Err(loi(
+                    format!("`{name}`: callback không được `await`/treo trong semaphore_with"),
+                    span,
+                )),
+                Err(e) => Err(e),
+            }
+        }
         _ => unreachable!("dispatch::sync nhận StdId ngoài std/sync"),
     }
 }

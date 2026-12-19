@@ -759,6 +759,9 @@ std_registry! {
     SyncWaitGroupAdd => "sync.waitgroup_add": [Ty::WaitGroup, Ty::Int] -> Ty::ResultIntErr,
     SyncWaitGroupDone => "sync.waitgroup_done": [Ty::WaitGroup] -> Ty::ResultIntErr,
     SyncWaitGroupWait => "sync.waitgroup_wait": [Ty::WaitGroup, Ty::Int] -> Ty::ResultBoolErr,
+    SyncSemaphoreNew => "sync.semaphore_new": [Ty::Int] -> Ty::ResultSemaphoreErr,
+    SyncSemaphoreAvailable => "sync.semaphore_available": [Ty::Semaphore] -> Ty::Int,
+    SyncSemaphoreWith => "sync.semaphore_with": [Ty::Semaphore, Ty::Int, Ty::FnResult] -> Ty::ResultVarErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

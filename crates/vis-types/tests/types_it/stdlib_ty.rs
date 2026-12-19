@@ -83,8 +83,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1418 (0.15-2B/VD-1017): 565→579 (+14 hàm std/sync; module 35).
         // ST-1420 (0.15-2B/VD-1018): 579→584 (+5: rwlock_* + once_*; module 35).
         // ST-1421 (0.15-2B/VD-1019): 584→588 (+4: waitgroup_*; module 35).
-        588,
-        "bảng chữ ký phải đủ 588 hàm (ST-1421)"
+        // ST-1424 (0.15-2B/VD-1021): 588→591 (+3: semaphore_*; module 35).
+        591,
+        "bảng chữ ký phải đủ 591 hàm (ST-1424)"
     );
 }
 

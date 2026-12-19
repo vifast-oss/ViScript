@@ -26,6 +26,8 @@ pub enum SyncHandle {
     Once(SyncOnce),
     /// `WaitGroup` với `wait(timeout_ms)` không chặn vô hạn.
     WaitGroup(SyncWaitGroup),
+    /// `Semaphore` closure-scoped RAII, timeout không treo vô hạn, không tái nhập cùng thread.
+    Semaphore(SyncSemaphore),
 }
 
 impl SyncHandle {
@@ -38,6 +40,7 @@ impl SyncHandle {
             Self::RwLock(_) => "rwlock",
             Self::Once(_) => "once",
             Self::WaitGroup(_) => "waitgroup",
+            Self::Semaphore(_) => "semaphore",
         }
     }
     pub fn atomic_int(&self) -> Option<&AtomicI64> {
@@ -73,6 +76,12 @@ impl SyncHandle {
     pub fn waitgroup(&self) -> Option<&SyncWaitGroup> {
         match self {
             Self::WaitGroup(w) => Some(w),
+            _ => None,
+        }
+    }
+    pub fn semaphore(&self) -> Option<&SyncSemaphore> {
+        match self {
+            Self::Semaphore(s) => Some(s),
             _ => None,
         }
     }
@@ -359,6 +368,111 @@ impl SyncWaitGroup {
     }
 }
 
+/// `Semaphore` không poison: `available` permits hiện có; `acquire(timeout_ms)` lấy 1 permit
+/// (RAII guard nhả khi drop kể cả trap), tái nhập cùng thread trên cùng semaphore ⇒ `Reentrant`
+/// (không treo), hết hạn ⇒ `Timeout` (không treo vô hạn).
+#[derive(Debug)]
+pub struct SyncSemaphore {
+    state: Mutex<SemState>,
+    cv: Condvar,
+}
+
+#[derive(Debug)]
+struct SemState {
+    available: usize,
+    holders: HashSet<ThreadId>,
+}
+
+/// Lỗi lấy permit của [`SyncSemaphore`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SyncSemaphoreError {
+    Reentrant,
+    Timeout,
+}
+
+/// RAII guard: `Drop` luôn trả permit (kể cả callback trap/trả `Err`).
+pub struct SyncSemaphoreGuard<'a> {
+    s: &'a SyncSemaphore,
+}
+
+impl SyncSemaphore {
+    pub fn new(permits: usize) -> Self {
+        Self {
+            state: Mutex::new(SemState {
+                available: permits,
+                holders: HashSet::new(),
+            }),
+            cv: Condvar::new(),
+        }
+    }
+
+    /// Số permit còn trống (không gồm permit đang giữ).
+    pub fn available(&self) -> usize {
+        self.state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .available
+    }
+
+    /// Lấy 1 permit trong tối đa `timeout_ms` (0 = thử ngay). Cùng thread đã giữ permit của
+    /// semaphore này ⇒ `Reentrant` (kể cả còn permit trống) để tránh treo.
+    pub fn acquire(&self, timeout_ms: u64) -> Result<SyncSemaphoreGuard<'_>, SyncSemaphoreError> {
+        let me = std::thread::current().id();
+        let mut g = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        if g.holders.contains(&me) {
+            return Err(SyncSemaphoreError::Reentrant);
+        }
+        if g.available > 0 {
+            g.available -= 1;
+            g.holders.insert(me);
+            return Ok(SyncSemaphoreGuard { s: self });
+        }
+        if timeout_ms == 0 {
+            return Err(SyncSemaphoreError::Timeout);
+        }
+        let bat_dau = Instant::now();
+        let tong = Duration::from_millis(timeout_ms);
+        let mut con = tong;
+        loop {
+            let (g2, kq) = self
+                .cv
+                .wait_timeout(g, con)
+                .unwrap_or_else(|e| e.into_inner());
+            g = g2;
+            if g.available > 0 {
+                g.available -= 1;
+                g.holders.insert(me);
+                return Ok(SyncSemaphoreGuard { s: self });
+            }
+            if kq.timed_out() {
+                return Err(SyncSemaphoreError::Timeout);
+            }
+            let con_lai = tong.saturating_sub(bat_dau.elapsed());
+            if con_lai.is_zero() {
+                return Err(SyncSemaphoreError::Timeout);
+            }
+            con = con_lai;
+        }
+    }
+}
+
+impl Default for SyncSemaphore {
+    fn default() -> Self {
+        Self::new(0)
+    }
+}
+
+impl Drop for SyncSemaphoreGuard<'_> {
+    fn drop(&mut self) {
+        let me = std::thread::current().id();
+        let mut g = self.s.state.lock().unwrap_or_else(|e| e.into_inner());
+        if g.holders.remove(&me) {
+            g.available = g.available.saturating_add(1);
+        }
+        self.s.cv.notify_one();
+    }
+}
+
 impl Default for SyncWaitGroup {
     fn default() -> Self {
         Self::new()
@@ -434,6 +548,41 @@ mod tests {
         assert!(!w.wait(5));
         assert_eq!(w.done(), Some(0));
         assert!(w.wait(5));
+    }
+
+    #[test]
+    fn semaphore_permits_timeout_va_tai_nhap() {
+        let s = SyncSemaphore::new(2);
+        assert_eq!(s.available(), 2);
+        {
+            let _g = s.acquire(0).expect("permit 1");
+            assert_eq!(s.available(), 1);
+            assert_eq!(
+                s.acquire(0).err(),
+                Some(SyncSemaphoreError::Reentrant),
+                "tái nhập cùng thread kể cả còn permit trống"
+            );
+        }
+        assert_eq!(s.available(), 2);
+        let khong = SyncSemaphore::new(0);
+        assert_eq!(khong.acquire(0).err(), Some(SyncSemaphoreError::Timeout));
+        assert_eq!(khong.acquire(5).err(), Some(SyncSemaphoreError::Timeout));
+        let shared = Arc::new(SyncSemaphore::new(1));
+        let g = shared.acquire(0).expect("permit chính");
+        let s2 = Arc::clone(&shared);
+        let h = std::thread::spawn(move || s2.acquire(5).err());
+        assert_eq!(h.join().expect("join"), Some(SyncSemaphoreError::Timeout));
+        let s3 = Arc::clone(&shared);
+        let h2 = std::thread::spawn(move || {
+            let g = s3.acquire(1000).expect("permit sau khi nhả");
+            drop(g);
+            s3.available()
+        });
+        std::thread::sleep(Duration::from_millis(20));
+        assert_eq!(shared.available(), 0);
+        drop(g);
+        assert_eq!(h2.join().expect("join 2"), 1);
+        assert_eq!(shared.available(), 1);
     }
 
     #[test]

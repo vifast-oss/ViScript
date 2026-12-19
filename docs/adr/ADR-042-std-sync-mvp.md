@@ -32,3 +32,12 @@
   Bộ đếm không âm (`n<0`/underflow ⇒ `Err`), `add`/`done` trả bộ đếm mới; `wait` trả `true` khi 0,
   `false` hết hạn (không treo vô hạn), `timeout_ms<0` ⇒ `Err`.
 - Non-goal còn lại: `Semaphore`/`Mutex[T]`/`try_with`.
+
+## Cập nhật `ST-1424` (2026-12-19; `VD-1021`)
+
+- Thêm 3 hàm (module vẫn 35, `API-STD` 588→**591**, `257 Result + 64 Option + 270 không kênh`):
+  `sync.semaphore_new(n) -> Result[Semaphore, Error]` (`n<0` hoặc không đổi được `usize` ⇒ `Err` argument),
+  `sync.semaphore_available(s) -> int`, `sync.semaphore_with(s, timeout_ms, f) -> Result[T, Error]`
+  (permit RAII nhả cả khi callback trả `Err`/trap, timeout hữu hạn không treo vô hạn, `timeout_ms<0` ⇒ `Err`
+  argument, tái nhập cùng thread ⇒ `Err(Error{kind:"sync"})`, callback `Pending` ⇒ trap).
+- Non-goal còn lại: `Mutex[T]`/`try_with`.

@@ -342,3 +342,108 @@ fn main():
         assert_eq!(String::from_utf8_lossy(&o.stdout), "400\n", "{extra:?}");
     }
 }
+
+/// **ST-1424 (VD-1021)** — `Semaphore` closure-scoped: `semaphore_new` trả `Result`, permit RAII
+/// nhả khi `Ok`/`Err`, tái nhập cùng thread ⇒ `Err` không treo, `timeout_ms=0` hết permit ⇒
+/// `Err` timeout, `semaphore_available` phản ánh permit trống; parity interp≡VM.
+#[test]
+fn sync_semaphore_parity() {
+    let src = r#"use std/sync
+fn main():
+    let s: Semaphore = match sync.semaphore_new(2):
+        Ok(v): v
+        Err(e): panic(e.message)
+    print(sync.semaphore_available(s))
+    let ham_ok = fn() -> Result[int, Error]: Ok(11)
+    match sync.semaphore_with(s, 0, ham_ok):
+        Ok(v): print("ok=" + str(v))
+        Err(e): print("err=" + e.message)
+    print(sync.semaphore_available(s))
+    let ham_ngoai = fn() -> Result[int, Error]:
+        let ham_trong = fn() -> Result[int, Error]: Ok(1)
+        match sync.semaphore_with(s, 0, ham_trong):
+            Ok(v): print("bad-inner=" + str(v))
+            Err(e): print("inner=" + e.kind + "|" + e.code)
+        Ok(22)
+    match sync.semaphore_with(s, 0, ham_ngoai):
+        Ok(v): print("ngoai=" + str(v))
+        Err(e): print("re=" + e.kind + "|" + e.code)
+    print(sync.semaphore_available(s))
+    let ham_loi = fn() -> Result[int, Error]: Err(Error(message: "hong", source: None, span: None))
+    match sync.semaphore_with(s, 0, ham_loi):
+        Ok(v): print("bad=" + str(v))
+        Err(e): print("err2=" + e.message)
+    print(sync.semaphore_available(s))
+    let z: Semaphore = match sync.semaphore_new(0):
+        Ok(v): v
+        Err(e): panic(e.message)
+    match sync.semaphore_with(z, 5, ham_ok):
+        Ok(v): print("badz=" + str(v))
+        Err(e): print("to=" + e.kind + "|" + e.code)
+    match sync.semaphore_new(-1):
+        Ok(v): print("badneg")
+        Err(e): print("neg=" + e.kind + "|" + e.code)
+    match sync.semaphore_with(s, 0 - 1, ham_ok):
+        Ok(v): print("badms")
+        Err(e): print("ms=" + e.kind + "|" + e.code)
+    print(str(s).contains("semaphore"))
+"#;
+    let (c, o, e) = hai_duong(src, "semaphore");
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    let mong = "2\nok=11\n2\ninner=sync|sync.semaphore_with\nngoai=22\n2\nerr2=hong\n2\nto=sync|sync.semaphore_with\nneg=argument|sync.semaphore_new\nms=argument|sync.semaphore_with\ntrue\n";
+    assert_eq!(o, mong);
+}
+
+/// **ST-1424** — `Semaphore` + `AtomicInt` chia sẻ xuyên worker (`--workers 2`): semaphore 1
+/// permit bảo vệ bộ đếm (each task 100 vòng, timeout 1000ms); kết quả tất định 200, parity.
+#[test]
+fn sync_semaphore_xuyen_worker_w2() {
+    let src = r#"use std/sync
+async fn cong(a: AtomicInt, s: Semaphore, n: int) -> int:
+    var i = 0
+    while i < n:
+        let f = fn() -> Result[int, Error]:
+            let _ = sync.atomic_int_add(a, 1)
+            Ok(0)
+        let _ = sync.semaphore_with(s, 1000, f)
+        i += 1
+    n
+
+fn main():
+    let a = sync.atomic_int_new(0)
+    let s: Semaphore = match sync.semaphore_new(1):
+        Ok(v): v
+        Err(e): panic(e.message)
+    let t1 = spawn cong(a, s, 100)
+    let t2 = spawn cong(a, s, 100)
+    let _ = await t1
+    let _ = await t2
+    print(sync.atomic_int_load(a))
+"#;
+    let d = TamDir::moi("vis-sync-semaphore-worker");
+    let p = d.0.join("sw.vis");
+    std::fs::write(
+        &p,
+        format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
+    )
+    .expect("ghi");
+    for extra in [
+        vec!["--workers", "2", "--interp"],
+        vec!["--workers", "2", "--no-cache"],
+    ] {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-strict-caps")
+            .args(&extra)
+            .arg(&p)
+            .output()
+            .expect("chạy worker");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{extra:?} stderr: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&o.stdout), "200\n", "{extra:?}");
+    }
+}

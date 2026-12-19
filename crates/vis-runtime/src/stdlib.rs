@@ -564,7 +564,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SyncWaitGroupNew
         | StdId::SyncWaitGroupAdd
         | StdId::SyncWaitGroupDone
-        | StdId::SyncWaitGroupWait) => dispatch::sync::goi(host, id, args, span),
+        | StdId::SyncWaitGroupWait
+        | StdId::SyncSemaphoreNew
+        | StdId::SyncSemaphoreAvailable
+        | StdId::SyncSemaphoreWith) => dispatch::sync::goi(host, id, args, span),
     }
 }
 

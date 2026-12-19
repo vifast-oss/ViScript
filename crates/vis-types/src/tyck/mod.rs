@@ -147,6 +147,23 @@ pub(crate) fn erase_gen(ty: &Type, gens: &[String]) -> Type {
 pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
     match ty {
         Type::TypeRef { name, args } if args.is_empty() => {
+            // **ST-1424**: handle đồng bộ/dựng sẵn là TypeRef mờ cố định (không phải tham số
+            // kiểu) — giữ nguyên khi thay generic, kể cả nằm trong `Result[Semaphore, Error]`.
+            if matches!(
+                name.as_str(),
+                "AtomicInt"
+                    | "AtomicBool"
+                    | "Mutex"
+                    | "RwLock"
+                    | "Once"
+                    | "WaitGroup"
+                    | "Semaphore"
+            ) {
+                return Type::TypeRef {
+                    name: name.clone(),
+                    args: Vec::new(),
+                };
+            }
             match bang.iter().find(|(n, _)| n == name) {
                 Some((_, t)) => t.clone(),
                 None => Type::Error,

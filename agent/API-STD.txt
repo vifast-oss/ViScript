@@ -487,6 +487,9 @@ sync.once_with	(Once, fn() -> Result[T, Error]) -> Result[bool, Error]
 sync.rwlock_new	() -> RwLock
 sync.rwlock_read	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
 sync.rwlock_write	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
+sync.semaphore_available	(Semaphore) -> int
+sync.semaphore_new	(int) -> Result[Semaphore, Error]
+sync.semaphore_with	(Semaphore, int, fn() -> Result[T, Error]) -> Result[T, Error]
 sync.waitgroup_add	(WaitGroup, int) -> Result[int, Error]
 sync.waitgroup_done	(WaitGroup) -> Result[int, Error]
 sync.waitgroup_new	() -> WaitGroup
