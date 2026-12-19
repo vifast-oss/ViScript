@@ -3,18 +3,154 @@
 
 > **Trạng thái:** `0.13.0` **chưa phát hành**. Bản phát hành công khai hiện hành vẫn là `v0.12.0`
 > (2026-12-19, `VD-1000`); nhánh `main` đã hợp nhất một phần kế hoạch `0.13.0` (`VD-1006`/`VD-1007`;
-> `ADR-035`..`ADR-041` đã chốt `ACCEPTED`). Tài liệu này chỉ liệt kê những thay đổi **đã hợp nhất trên `main`** tính tới
-> commit `cc9b1621e` (`ST-1371`, `ST-1372`, `ST-1373`, `ST-1374`, `ST-1377`, `ST-1378`); các phần
-> còn lại của kế hoạch chưa hợp nhất không được mô tả như tính năng đã có và sẽ được cập nhật khi
-> `0.13.0` phát hành.
+> `ADR-035`..`ADR-041` đã chốt `ACCEPTED`). Tài liệu này chỉ liệt kê những thay đổi **đã hợp nhất trên `main`**
+> tính tới commit `53e0b6997` (`ST-1369`..`ST-1383`); các phần còn lại của kế hoạch chưa hợp nhất không được
+> mô tả như tính năng đã có và sẽ được cập nhật khi `0.13.0` phát hành.
 >
 > Dòng `0.x` không có `vis migrate`; `0.13.0` dự kiến là bản **phá vỡ tương thích có kiểm soát** theo
-> kế hoạch (`docs/COMPATIBILITY.md`, [`../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)),
+> kế hoạch (`docs/COMPATIBILITY.md`, [`../../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)),
 > nên hãy đọc lại tài liệu này khi bản phát hành chính thức được chốt.
+>
+> **Bất biến tại mốc `main` này:** `API-STD = 500` hàm / **34 module**, `API-CODES = 59`
+> (`VS0508` đã có sẵn trong sổ), `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4
+> (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, không thêm dependency Cargo ngoài workspace.
+> Chưa phát hành `0.13.0`, chưa tag `1.0.0`.
 
 ## 1. Thay đổi đã hợp nhất trên `main`
 
-### 1.1 `vis lint` — lint tĩnh mới (`ST-1371`, `0.13-6a`)
+### 1.1 `ref[T]` / `weak[T]` thật (`ST-1369`, `0.13-1a`)
+
+- `ref[T]` là **ô nhớ heap** (runtime `Value::Ref(Rc<RefCell<Value>>)`), `weak[T]` là tham chiếu yếu
+  (`Value::Weak`); `size_of::<Value>() == 32` giữ nguyên.
+- `ref(expr)` tạo **ô nhớ mới** chứa giá trị `expr` — thay cho hành vi cũ hạ `ref(expr)` thành chính `expr`
+  (identity). Đây là **thay đổi phá vỡ tương thích** với mã dựa vào identity cũ.
+- Kiểu `ref[T]`/`weak[T]` được hỗ trợ thật (không còn `VS0303`); sai số lượng đối số kiểu (vd viết `weak`
+  thiếu tham số kiểu) báo `VS0401`.
+- Phương thức lõi:
+  - `ref[T]`: `get() -> T`, `set(v: T)`, `replace(v: T) -> T`, `weak() -> weak[T]`, `is_alive() -> bool`
+    (`is_alive` trên `ref` luôn `true` vì chính nó giữ ô nhớ sống).
+  - `weak[T]`: `upgrade() -> ref[T]?` (`Some` khi ô nhớ còn sống, `None` sau khi `ref` cuối bị huỷ),
+    `is_alive() -> bool`.
+- Tạo `weak[T]` bằng `r.weak()` hoặc `weak(r)` (builtin `weak` chỉ nhận `ref[T]`; truyền kiểu khác ⇒
+  `VS0412`/runtime rõ).
+- So sánh `==`/`!=` của `ref`/`weak` theo **danh tính ô nhớ** (`Rc::ptr_eq`/`Weak::ptr_eq`), không đọc nội
+  dung; `Show`/`str` in `<ref>`/`<weak>`.
+- Mượn động xung đột (borrow conflict) trả trap `VS0501` (mẫu catalog `t0626`: `` `ref` đang bị mượn — không
+  thể {0} ``) ở cả interp lẫn VM, **không panic Rust**.
+- Worker/`Send`: `ref`/`weak` là ô nhớ một luồng, **không `Sendable`** — gửi sang worker bị từ chối bằng
+  `VS0508` (cả interp lẫn VM); mã gợi ý chia sẻ qua kênh hoặc `sync.Mutex[T]` (chưa có `std/sync` trên `main`).
+- **Giới hạn chu trình:** `weak` phá được vòng tham chiếu; `CycleTracker` hiện chỉ phủ `Env <-> Closure`
+  và `Chan` tự giữ — **chưa tích hợp** truy hồi chu trình cho `ref` (nên tránh vòng `ref` thuần hoặc chủ động
+  dùng `weak`). Không có GC dừng toàn cục.
+- **Trước** (0.12, chỉ có ý nghĩa identity — không tạo ô nhớ):
+
+  ```text
+  let x = 1
+  let r = ref(x)      # 0.12: r chỉ là 1 (identity)
+  ```
+
+  **Sau** (trên `main`):
+
+  ```python
+  fn main():
+      var r = ref(1)
+      let r2 = r
+      r2.set(2)
+      print(r.get())       # 2 — chia sẻ ô nhớ
+      print(r.replace(9))  # 2 — trả giá trị cũ
+      let w = r.weak()
+      print(w.is_alive())  # true
+      r = ref(0)           # bỏ ref cuối tới ô cũ
+      print(w.is_alive())  # false
+      print(w.upgrade() == None)  # true
+  ```
+
+### 1.2 `defer` (`ST-1370`, `0.13-1c`)
+
+- `defer <expr>` là **từ khoá mềm ở đầu câu lệnh**; ở chỗ khác (`defer` làm biến, tham số, tên trường,
+  `defer(...)`, `defer.x`) vẫn là định danh.
+- Ngữ nghĩa: biểu thức được **chụp snapshot** giá trị biến tại thời điểm gặp `defer` (như closure 0 tham số)
+  rồi chạy **LIFO** khi rời **phạm vi lexical** (khối `if`/`for`/`while`/`loop`, thân hàm, hoặc cấp tệp khi
+  chương trình kết thúc).
+- Chạy trên **mọi đường thoát thông thường**: hết khối, `return`, `break`, `continue`, `?` với `Err`/`None`;
+  parity interp ↔ VM ↔ frame evaluator.
+- Từ chối tĩnh `return`/`break`/`continue`/`?` **trong biểu thức `defer`** bằng `VS0412` (lambda lồng là
+  hàm riêng nên không bị cấm; `if`/`match` trong biểu thức `defer` được phép).
+- `fmt`/`check`/`run` hỗ trợ `defer`.
+- **Giới hạn:** trap runtime/`panic` và tác vụ bị huỷ (`Pending`/cancel) **chưa chạy** `defer`; không có
+  `defer` dạng khối nhiều câu lệnh (chỉ một biểu thức, có thể là `if`/`match`/gọi hàm).
+
+  ```python
+  fn f() -> str:
+      defer print("dọn")
+      let x = 1
+      return "xong-{x}"
+
+  fn main():
+      print(f())   # dọn\nxong-1
+  ```
+
+### 1.3 Bộ thư viện chuẩn mới — `API-STD = 500/34` (`ST-1373`, `ST-1375`, `ST-1376`, `ST-1379`, `ST-1380`, `ST-1382`)
+
+- `API-STD` tăng `461/29` (tại `v0.12.0`) lên **`500` hàm / `34` module** trên `main` (vẫn
+  `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B). Không thêm
+  dependency Cargo ngoài workspace (`unicode-normalization`, `flate2` đã có; BLAKE3 và shell viết thuần Rust).
+- **Mô hình lỗi `API-STD`:** `500 = 214 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi`
+  (tại `v0.12.0`: `461 = 181 + 64 + 216`).
+- `use std/text` — 4 hàm:
+  - `text.normalize(s, form) -> Result[str, Error]`: NFC/NFD/NFKC/NFKD; `form` lạ trả `Err(Error)`.
+  - `text.casefold(s) -> str`: **xấp xỉ** full casefold (lowercase Unicode + `ß`/`ẞ` → `ss`, `ς` → `σ`);
+    không phải Unicode CaseFolding đầy đủ (chưa gộp ligature `ﬁ`/`ﬀ`, một số lớp hiếm).
+  - `text.graphemes(s) -> list[str]`: **xấp xỉ** UAX #29 (combining mark, variation selector, emoji
+    modifier/tag, ZWJ, cặp regional indicator, CRLF); giới hạn đã biết: không đủ Hangul jamo, Indic
+    conjunct viết lại, keycap tổ hợp lạ, GB9c — có thể tách nhiều cụm hơn chuẩn.
+  - `text.word_count(s) -> int`: đếm từ theo khoảng trắng Unicode, không dùng từ điển/word-break.
+- `use std/compress` — 4 hàm trên `bytes`: `compress.gzip_encode`, `compress.gzip_decode`,
+  `compress.zlib_encode`, `compress.zlib_decode`. Gzip decode dùng `MultiGzDecoder` (nhận nhiều member nối
+  tiếp), zlib RFC 1950; trần giải nén **64 MiB** (`COMPRESS_MAX_OUTPUT_BYTES`) chống zip-bomb; dữ liệu
+  hỏng/vượt trần trả `Err(Error)`, không panic.
+- `use std/coll` — 5 hàm:
+  - `coll.sorted_insert(xs, item)`, `coll.sorted_remove(xs, item)`, `coll.merge_sorted(a, b)` trả
+    `Result[list[T], Error]`; danh sách không sắp tăng, phần tử/giá trị `NaN` hoặc không so được ⇒
+    `Err(Error)` (kiểm trước khi dựng kết quả); `merge_sorted` ổn định (bằng nhau lấy từ `a` trước);
+    `sorted_insert` chèn tại biên dưới; `sorted_remove` xoá một lần xuất hiện đầu (không có ⇒ trả list y hệt).
+  - `coll.rotate_left(xs, n)` / `coll.rotate_right(xs, n)` trả `list[T]`: xoay vòng theo modulo độ dài,
+    `n` âm đảo chiều, list rỗng ⇒ `[]`, không panic kể cả `n = i64::MIN`.
+- `use std/testing` — 6 hàm: `testing.assert_eq(a, b)`, `assert_ne`, `assert_true`, `assert_false`,
+  `assert_ok(r)`, `assert_err(r)` trả `Result[(), Error]` (đạt ⇒ `Ok(())`; sai ⇒ `Err(Error)` dữ liệu,
+  **không panic/trap**); thông điệp định dạng giá trị gọn có trần an toàn (độ sâu 6, ~240 ký tự).
+- `use std/time` thêm 6 hàm RFC3339/số học: `time.parse_rfc3339`, `format_rfc3339`,
+  `format_rfc3339_offset`, `add_ms`, `start_of_day`, `now_rfc3339`. Offset bắt buộc `Z`/`z` hoặc `±HH:MM`
+  tới `±23:59`; phân số giây 1–9 chữ số lấy 3 chữ số đầu (cắt ms, không làm tròn); năm `0000..=9999`;
+  `format_rfc3339` in `...Z`, `format_rfc3339_offset` in `±HH:MM` (offset 0 ⇒ `+00:00`); `add_ms`/
+  `start_of_day` kiểm tràn/dải; `now_rfc3339()` ghép `now_ms()` + `format_rfc3339`.
+- `use std/toml`: decode/encode nhận **offset date-time RFC 3339** dưới dạng chuỗi chuẩn hoá
+  (`YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)`); encode chuỗi RFC 3339 hợp lệ thành date-time không quote;
+  **chưa hỗ trợ** local date/local time/local date-time (không có offset) — trả `Err`.
+- `use std/net` thêm 6 hàm UDP/DNS: `net.udp_bind(addr) -> Result[str, Error]` (handle UDP mờ `U<n>`),
+  `udp_local_addr(h)`, `udp_send_to(h, addr, data)`, `udp_recv_from(h, max_bytes, timeout_ms)` trả
+  `Result[map[str, str], Error]` với 3 khoá `data`/`from`/`bytes` (đều `str`), `udp_close(h)`,
+  `resolve(host) -> Result[list[str], Error]` (IP literal ⇒ 1 phần tử; tên miền qua resolver hệ điều
+  hành, lọc trùng và sắp ổn định IPv4 trước; **không** nhận `host:port`). `max_bytes` trong `1..=65507`;
+  `timeout_ms = 0` nghĩa là chặn; dữ liệu UDP non-UTF8 ⇒ `Err`; payload gửi ≤ 65507 byte. `cap[Net]` áp cho
+  `udp_bind`, `udp_send_to` (đích) và `resolve` (host); `net.close` cũng đóng được handle `U<n>`.
+  UDP/DNS dùng host native (WASI ⇒ `VS0604`); frame async trả `Err` rõ thay vì chặn scheduler.
+- `use std/shell` — 6 hàm **thuần** (không chạy shell): `shell.quote_posix`, `quote_windows`,
+  `join_posix`, `join_windows`, `split_posix`, `split_windows`, tất cả trả `Result[..., Error]`; gặp NUL
+  ⇒ `Err`. `quote_posix` dùng tập an toàn `[A-Za-z0-9_@%+=:,./-]`, rỗng ⇒ `''`, envelope nháy đơn;
+  `quote_windows` theo `CommandLineToArgvW`/MSVCRT (không phải escaping của `cmd.exe`); `split_posix`
+  tokenize nhẹ `'...'`/`"..."`/backslash, khoảng trắng space/tab/newline/CR, **không** expansion/command
+  substitution (giữ nguyên `$x`, backtick, `;|&`), không xử lý line-continuation/glob/`~`; `split_windows`
+  chỉ tách space/tab như `CommandLineToArgvW`.
+- `use std/crypto` thêm 2 hàm BLAKE3 thuần Rust: `crypto.blake3(str) -> str` và
+  `crypto.blake3_bytes(list[int]) -> Result[str, Error]` (hash 32 byte dạng hex thường; byte ngoài `0..=255`
+  hoặc không phải `int` ⇒ `Err(Error)`). Chưa có keyed/derive/XOF/SIMD.
+- **Tổng `API-STD`:** thay `461/29` bằng **`500/34`** trong tài liệu, `vis doc --std`, REPL `:doc std.` và
+  `docs/en/stdlib-overview.md` / `docs/ja|zh|ko` tương ứng.
+- **Chưa hợp nhất** (không được xem là đã có): `std/sync` (`sync.Mutex[T]`…), `std/stream`, `std/fmt`,
+  keyed/derive BLAKE3, `net` TLS như module riêng/NTP, IANA timezone/DST, `instant`/`datetime`/`timezone`.
+
+### 1.4 `vis lint` — lint tĩnh mới (`ST-1371`, `0.13-6a`)
 
 - Lệnh mới `vis lint [--json] [--format text|json|sarif] [--allow <rule>] [--deny <rule>] [--fix] [--lang vi|en|ja|zh|ko] <tệp|thư-mục>...`.
 - Rule ổn định `L001`..`L005`:
@@ -39,7 +175,7 @@
   symlink). Mã thoát: `0` sạch, `1` có chẩn đoán, `2` dùng sai/rule lạ/không đọc được tệp hoặc
   `vis.toml`/thư mục không có tệp `.vis`/`.vish`.
 
-### 1.2 `vis test` xuất JUnit XML (`ST-1377`, `0.13-6d`)
+### 1.5 `vis test`: JUnit XML, snapshot `.snap` và các cờ mới (`ST-1377`, `ST-1383`, `0.13-6d`)
 
 - `--reporter tap|json|junit` mở rộng nhận `junit`; thêm bí danh `--junit` và cờ `--junit-out <tệp>`
   (`--junit-out=<tệp>`).
@@ -49,8 +185,17 @@
 - `--junit-out` ghi XML ra tệp độc lập với reporter stdout (mặc định stdout vẫn TAP; kết hợp được với
   `--reporter`/`--json-out`). `--junit`/`--junit-out` không đi với `--list`; `--reporter` lặp/giá trị lạ,
   `--junit` hoặc `--reporter junit` đi với `--json`, và `--junit-out` rỗng/lặp đều exit `2`.
+- **Snapshot test `.snap`:** fixture `<tên>.snap` so **stdout thô byte-chính-xác** (không bỏ dòng SPDX,
+  kể cả newline cuối) và **ưu tiên hơn** `<tên>.out` khi cả hai tồn tại; `.err`/`.trap`/`.out_prefix` giữ
+  hành vi cũ và không dùng `.snap`. Lệch ⇒ ca đỏ kèm gợi ý dùng `--update-snapshots`.
+- `--update-snapshots` (bí danh `--snapshot-update`): ghi đè `.snap` đã có bằng stdout thô (chỉ khi exit
+  khớp) hoặc **tạo `.snap` mới** cho fixture chưa có `.out/.snap/.err/.trap/.out_prefix`; ghi nguyên tử,
+  từ chối symlink/đích ngoài gốc test; báo `# snapshots: đã ghi N tệp .snap` ra stderr; **không đi với
+  `--list` hoặc `--jobs > 1`** (exit 2); fixture chỉ có `.out` không tự đổi sang `.snap`.
+- **Giới hạn:** stdout được đọc theo UTF-8 lossy trước khi so/ghi snapshot, nên byte không hợp lệ UTF-8
+  có thể bị thay bằng ký tự thay thế — không dùng `.snap` để khoá output nhị phân thô.
 
-### 1.3 `vis check --format text|json|sarif` (`ST-1378`, `0.13-6d`)
+### 1.6 `vis check --format text|json|sarif` (`ST-1378`, `0.13-6d`)
 
 - `--format text` (mặc định, TAP 13), `--format json` (tương đương `--json`, schema v2), `--format sarif`
   xuất **SARIF 2.1.0 một dòng JSON** (`$schema` sarif-2.1.0, `runs[0].tool.driver.name = "vis"`, `rules`
@@ -59,7 +204,7 @@
 - Từ chối bằng exit `2` (stdout rỗng): giá trị `--format` lạ, `--format` lặp lại, `--json` đi với
   `--format text|sarif`, `--with-help` ngoài JSON, `--fix` đi với `--json`/`--format sarif`.
 
-### 1.4 REPL: trạng thái, `:load`, `fn main` và `await` cấp tệp (`ST-1372`)
+### 1.7 REPL: trạng thái, `:load`, `fn main` và `await` cấp tệp (`ST-1372`)
 
 - REPL giữ trạng thái cấp tệp qua lượt, kể cả đột biến trong `if`/`for`/biểu thức/gọi hàm; initializer
   `let`/`var` không chạy lại.
@@ -68,7 +213,7 @@
 - `fn main` chỉ là hàm thường, không tự chạy mỗi lượt (gọi `main()` thủ công nếu cần).
 - Top-level `await` chạy được trong REPL, kể cả task tạo ở lượt trước.
 
-### 1.5 LSP auto-import `use std/<module>` (`ST-1374`)
+### 1.8 LSP auto-import `use std/<module>` (`ST-1374`)
 
 - Completion gợi ý tên module chuẩn trần và hàm sau `<module>.`, kèm `additionalTextEdits` chèn
   `use std/<module>` vào sau pragma/comment `#` đầu tệp; không thêm trùng nếu đã `use`, tên module lạ
@@ -76,30 +221,79 @@
 - `codeAction` quick-fix dùng chung helper, phủ HIR và chẩn đoán `VS0301`; `goi_y.rs` được tách thành
   module nhỏ hơn (hành vi/API cũ giữ nguyên, không cần cấu hình client mới).
 
-### 1.6 `std/text` và `std/compress`; `API-STD = 469 / 31` (`ST-1373`, `ADR-039`)
+## 2. Bảng thay đổi API/hành vi
 
-- `API-STD` tăng từ `461/29` lên **`469` hàm / `31` module** (`API-CODES = 59`, `VBC1 VERSION = 2`,
-  `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `size_of::<Value>() == 32` giữ nguyên; 0 `unsafe`, không thêm
-  dependency Cargo ngoài workspace — dùng `unicode-normalization` và `flate2` đã có trong workspace/Cargo.lock).
-- `use std/text` (4 hàm):
-  - `text.normalize(s, form) -> Result[str, Error]`: NFC/NFD/NFKC/NFKD; `form` lạ trả `Err(Error)`.
-  - `text.casefold(s) -> str`: **xấp xỉ** full casefold (lowercase Unicode + `ß`/`ẞ` → `ss`, `ς` → `σ`);
-    không phải Unicode CaseFolding đầy đủ (chưa gộp ligature `ﬁ`/`ﬀ`, một số ký hiệu tương thích/lớp hiếm).
-  - `text.graphemes(s) -> list[str]`: **xấp xỉ** UAX #29 (combining mark, variation selector, emoji
-    modifier/tag, ZWJ, cặp regional indicator, CRLF); giới hạn đã biết: không đủ Hangul jamo, Indic
-    conjunct viết lại, keycap tổ hợp lạ hay GB9c — có thể tách nhiều cụm hơn chuẩn.
-  - `text.word_count(s) -> int`: đếm từ theo khoảng trắng Unicode, không dùng từ điển/word-break.
-- `use std/compress` (4 hàm, trên `bytes`): `compress.gzip_encode`, `compress.gzip_decode`,
-  `compress.zlib_encode`, `compress.zlib_decode`; gzip decode dùng `MultiGzDecoder` (nhận nhiều member
-  nối tiếp), trần giải nén **64 MiB** (`COMPRESS_MAX_OUTPUT_BYTES`) chống zip-bomb; dữ liệu hỏng/vượt
-  trần trả `Err(Error)`, không panic.
+| Hạng mục | Trước (`v0.12.0`) | Trên `main` (`0.13.0` chưa phát hành) |
+|---|---|---|
+| `ref(expr)` | Hạ thành chính `expr` (identity) | Tạo ô nhớ heap `ref[T]` thật (phá vỡ tương thích) |
+| Kiểu `ref[T]`/`weak[T]` | `VS0303` “chưa hỗ trợ” | Hợp lệ; phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive` |
+| `weak(x)` | Chưa có | Builtin nhận `ref[T]` ⇒ `weak[T]` |
+| `defer <expr>` | Chưa có | Từ khoá mềm đầu câu; LIFO theo phạm vi lexical; `fmt`/`check`/`run` |
+| `API-STD` | `461` hàm / `29` module | **`500` hàm / `34` module** (`+std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `net` UDP/DNS; `time` RFC3339; `crypto.blake3*`; `toml` offset date-time) |
+| Mô hình lỗi stdlib | `461 = 181 + 64 + 216` | `500 = 214 Result + 64 Option + 222 không kênh` |
+| `vis check --format` | `--json` / TAP | Thêm `--format text\|json\|sarif` (SARIF 2.1.0) |
+| `vis lint` | Chưa có | Lệnh mới; rule `L001`..`L005`; `--json`/`--format sarif`; `--allow/--deny`; `--fix` chỉ L004 |
+| `vis test` | TAP/JSON; fixture `.out`/`.err` | Thêm JUnit (`--reporter junit`/`--junit`/`--junit-out`), snapshot `.snap`, `--update-snapshots`/`--snapshot-update` |
+| REPL | Lỗi có thể làm mất trạng thái; `fn main` chạy? | Trạng thái qua lượt và `:load` nguyên tử; `fn main` không tự chạy; top-level `await` |
+| LSP | Gợi ý module/hàm nhưng không tự chèn `use` | Completion/quick-fix tự chèn `use std/<module>` bằng `additionalTextEdits` |
 
-## 2. Việc cần làm khi thử `main` / khi `0.13.0` phát hành
+## 3. Trước/sau: ví dụ chuyển đổi
 
-1. Không có `vis migrate`; các thay đổi đã hợp nhất ở §1 là bổ sung/additive cho mã nguồn `.vis` hiện có.
-   Không cần sửa `vis.toml`/`vis.lock` cho các tính năng này (tuỳ chọn thêm `[lint] allow/deny`).
+### 3.1 `ref(x)` và ô nhớ
+
+```text
+# Trước (0.12) — identity, không có ô nhớ dùng chung
+var x = 1
+let r = ref(x)   # r == 1
+```
+
+```python
+# Sau (main) — ô nhớ thật
+fn main():
+    let r = ref(1)
+    let r2 = ref(1)
+    r.set(2)
+    print(r.get(), r == r2)  # 2 false
+```
+
+### 3.2 `defer` dọn tài nguyên
+
+```python
+use std/fs
+
+fn main(goc: cap[Dir] @ p"." (write)):
+    let tam = "tmp-defer.txt"
+    defer match fs.remove(tam):
+        Ok(_): ()
+        Err(_): ()
+    match fs.write(tam, "x"):
+        Ok(_): ()
+        Err(e): print(e.message)
+    # khi rời main: fs.remove("tmp-defer.txt") chạy LIFO
+```
+
+### 3.3 `use std/<module>` (không dùng cú pháp dấu chấm cũ)
+
+```python
+use std/text
+
+fn main():
+    match text.normalize("ệ", "NFD"):
+        Ok(s): print(s.len())
+        Err(e): print(e.message)
+```
+
+> Quy ước chuẩn luôn là `use std/<module>` rồi gọi `<module>.<fn>`; dạng dấu chấm cũ
+> (`use std.fs`) đã bị từ chối bằng `VS0201` từ `0.7.0`.
+
+## 4. Việc cần làm khi thử `main` / khi `0.13.0` phát hành
+
+1. **Không có `vis migrate`.** Kiểm lại mã dùng `ref(...)`: nếu trước đây dựa vào identity cũ (giá trị thô),
+   hãy bỏ `ref` hoặc dùng đúng `ref[T]` như ô nhớ (`get`/`set`/`replace`). Không cần sửa `vis.toml`/`vis.lock`
+   cho các tính năng đã hợp nhất (tuỳ chọn thêm `[lint] allow/deny`).
 2. Trong CI có thể dùng `vis lint --format sarif`, `vis check --format sarif` và
-   `vis test --reporter junit` (hoặc `--junit-out`) song song với TAP/JSON hiện có.
+   `vis test --reporter junit` (hoặc `--junit-out`) song song với TAP/JSON hiện có; thêm
+   `vis test --update-snapshots` khi chủ đích cập nhật `.snap` (không đi với `--jobs > 1`/`--list`).
 3. Nếu dùng `vis lint`: lưu ý `L001` chỉ quét `let`/`var`, `L005` phụ thuộc `VS0417`, và `--fix` hiện
    chỉ an toàn cho `L004` (trailing whitespace).
 4. Với LSP: không cần cấu hình client mới; client hỗ trợ `additionalTextEdits` sẽ tự chèn
@@ -107,19 +301,31 @@
 5. Với REPL: nếu trước đây dựa vào việc `fn main` tự chạy, hãy gọi `main()` thủ công; lỗi trong `:load`
    hoặc một lượt không còn làm mất biến đã có.
 6. Với `std/text`: kiểm lại nếu so khớp casefold cần đầy đủ Unicode hoặc tách grapheme đúng chuẩn UAX #29
-   cho Hangul/Indic/keycap; `std/compress` trả `Err` khi dữ liệu hỏng hoặc đầu ra vượt 64 MiB.
-7. Các hạng mục còn lại của kế hoạch `0.13.0` chưa hợp nhất tại mốc này; khi phát hành, bản nâng cấp đầy
-   đủ (kể cả thay đổi phá vỡ tương thích có kiểm soát theo `ADR-035`..`ADR-041`) sẽ được bổ sung vào tài
-   liệu này và `docs/COMPATIBILITY.md`.
+   cho Hangul/Indic/keycap; `std/compress` trả `Err` khi dữ liệu hỏng hoặc đầu ra vượt 64 MiB;
+   `std/testing` trả `Result[(), Error]` không panic; `std/coll` trả `Err` khi list không sắp/`NaN`;
+   `std/shell` từ chối NUL và không thực hiện expansion; `net.udp_recv_from` yêu cầu UTF-8 hợp lệ.
+7. Với `defer`: tránh dựa vào `defer` để chạy khi trap/`panic`/task bị huỷ (chưa chạy trên các đường đó).
+8. **Phần chưa hợp nhất trên `main`** (không được xem là đã có): IANA timezone/DST (`datetime`/`instant`/
+   `timezone`), `Future[T]`/`Iterator[T]`/`.lazy()`/`for await`/`select {}`, `std/sync`, named args cho
+   std, derives `Default`/`Ord`/`Hash`, `cap[Env]`/`cap[Term]` cưỡng chế, plugin ABI v3, debug/profiler/
+   coverage, ViShell job control (`&`, `jobs`/`fg`/`bg`/`kill`) — đang làm hoặc non-goal theo kế hoạch
+   `0.13.0`; khi phát hành, bản nâng cấp đầy đủ (kể cả thay đổi phá vỡ tương thích có kiểm soát theo
+   `ADR-035`..`ADR-041`) sẽ được bổ sung vào tài liệu này và `docs/COMPATIBILITY.md`.
+9. **Giới hạn đã biết của tính năng mới:** `ref` chưa được `CycleTracker` thu hồi chu trình (dùng `weak`
+   để phá vòng); `defer` chưa chạy khi trap/`Pending`; `std/compress` trần 64 MiB; `std/shell.split_posix`
+   không expansion/line-continuation/glob, `quote_windows` không phải escaping `cmd.exe`; `crypto.blake3`
+   chưa keyed/derive/XOF/SIMD; `time` chỉ offset cố định ±23:59 (không IANA/DST); `toml` chưa hỗ trợ
+   local date/time; snapshot `.snap` đọc stdout UTF-8 lossy.
 
-## 3. Tài liệu liên quan
+## 5. Tài liệu liên quan
 
 - Hợp đồng tương thích & trạng thái `main`: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)
-- Đặc tả ngôn ngữ/CLI: [`../SPEC.md`](../SPEC.md), §8.3 (thư viện chuẩn) và §9 (CLI)
+- Đặc tả ngôn ngữ/CLI: [`../SPEC.md`](../SPEC.md), §3.2/§4.1/§4.9 (ngôn ngữ), §8.3 (thư viện chuẩn) và §9 (CLI)
 - Sổ tay CLI: [`cli.md`](cli.md)
 - Thư viện chuẩn: [`thu-vien-chuan.md`](thu-vien-chuan.md)
 - LSP JSON-RPC: [`lsp-jsonrpc.md`](lsp-jsonrpc.md)
-- ADR liên quan: [`ADR-039`](../adr/ADR-039-stdlib-mang-cap-va-dependency.md),
+- ADR liên quan: [`ADR-035`](../adr/ADR-035-bo-nho-ref-weak-va-defer.md),
+  [`ADR-039`](../adr/ADR-039-stdlib-mang-cap-va-dependency.md),
   [`ADR-040`](../adr/ADR-040-cong-cu-lsp-abi-va-phat-hanh.md)
 - Kế hoạch `0.13.0` (chưa hoàn tất): [`../../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)
 - Hợp đồng/chữ ký chuẩn: [`../../agent/API-STD.txt`](../../agent/API-STD.txt)

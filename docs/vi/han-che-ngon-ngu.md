@@ -189,15 +189,16 @@ fn main():
         print(n)
 ```
 
-## 8. `ref`, `Future`, `datetime`, `select` — hiện trạng `0.12.0` và kế hoạch `0.13.0`
+## 8. `ref`/`weak`/`defer`, `Future`, `datetime`, `select` — hiện trạng `0.12.0`, `main` và kế hoạch `0.13.0`
 
-| Hạng mục | Hiện trạng `v0.12.0` | Kế hoạch `0.13.0` (`VD-1006`) |
+| Hạng mục | Hiện trạng `v0.12.0` | Trạng thái `main` (`0.13.0` chưa phát hành) / kế hoạch (`VD-1006`) |
 |---|---|---|
-| `ref[T]`, `weak[T]` | Vẫn chưa có; kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (identity, không có tham chiếu/ô nhớ) | Triển khai thật ô nhớ heap + borrow động/weak (`ADR-035`), bỏ identity cũ; phá vỡ tương thích có kiểm soát |
-| `Future[T]`, `Iterator[T]` | Chưa có; chỉ có `async`/`Task[T]`/`await`, `stream[T]` (8 phương thức), `for` | Thêm `Future[T]` lười/`Task[T]`, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, stream lỗi rõ (`ADR-036`) |
-| `datetime`, `instant` | Chưa có kiểu; `std/time` dùng epoch `int` ms UTC (`now_ms`, `format_utc`, `parse_utc`) | Thêm `instant`/`datetime`/`timezone`/DST, `std/time` mới và TOML date-time (`ADR-037`); bỏ chính sách cũ “không triển khai trong `0.x`” |
-| `select` tổng quát | Chưa có; chỉ có `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` | Thêm cú pháp `select { ... }` nhiều kênh/future/timer, guard/timeout/else, huỷ lan truyền (`ADR-036`) |
-| `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | Giữ và mở rộng với `Future`/`for await` |
+| `ref[T]`, `weak[T]` | Chưa có; kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; `ref(expr)` **hạ như chính `expr`** (identity, không có ô nhớ) | **Đã hợp nhất trên `main`** (`ST-1369/ADR-035`): ô nhớ heap thật `Value::Ref`/`Value::Weak`, `ref(expr)` tạo ô nhớ mới (**phá vỡ tương thích** với identity cũ), `ref[T]` có `get()/set(v)/replace(v)/weak()/is_alive()`, `weak[T]` có `upgrade() -> ref[T]?`/`is_alive()`, so sánh theo danh tính ô nhớ, `Show` in `<ref>`/`<weak>`, mượn xung đột ⇒ trap `VS0501` (`t0626`, không panic), `ref`/`weak` không `Sendable` ⇒ `VS0508`. **Giới hạn:** `CycleTracker` chưa tích hợp truy hồi chu trình cho `ref` (dùng `weak` phá vòng); chưa có `std/sync` |
+| `defer` | Chưa có | **Đã hợp nhất trên `main`** (`ST-1370/ADR-035`): từ khoá mềm đầu câu lệnh `defer <expr>` (chỗ khác vẫn là định danh), snapshot giá trị biến lúc gặp, chạy **LIFO** khi rời phạm vi lexical trên khối/`return`/`break`/`continue`/`?` (`Err`/`None`), parity interp ↔ VM ↔ frame; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh **`VS0412`**; `fmt`/`check`/`run` hỗ trợ. **Giới hạn:** trap/`panic`/`Pending` (task bị huỷ) chưa chạy `defer`; chỉ một biểu thức, không có khối `defer { ... }` |
+| `Future[T]`, `Iterator[T]` | Chưa có; chỉ có `async`/`Task[T]`/`await`, `stream[T]` (8 phương thức), `for` | **Chưa hợp nhất/đang làm** (`ADR-036`): thêm `Future[T]` lười/`Task[T]`, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, stream lỗi rõ; hiện chưa có |
+| `datetime`, `instant` | Chưa có kiểu; `std/time` dùng epoch `int` ms UTC (`now_ms`, `format_utc`, `parse_utc`) | **Đã hợp nhất một phần** (`ST-1375/ADR-037`): `std/time` thêm 6 hàm RFC 3339/số học (`parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`, `add_ms`, `start_of_day`, `now_rfc3339`) và `std/toml` offset date-time RFC 3339. **Chưa hợp nhất/đang làm:** kiểu `instant`/`datetime`/`timezone`, IANA timezone/DST; local date/time TOML chưa hỗ trợ |
+| `select` tổng quát | Chưa có; chỉ có `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` | **Chưa hợp nhất/đang làm** (`ADR-036`): cú pháp `select { ... }` nhiều kênh/future/timer, guard/timeout/else, huỷ lan truyền |
+| `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | Giữ và mở rộng với `Future`/`for await` (chưa hợp nhất) |
 
 Kế hoạch chi tiết `v0.13.0` (feature-complete hướng `1.0.0`, phá vỡ tương thích có kiểm soát, chưa tag): [`agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md) (`VD-1006`); lịch sử `v0.12.0`: [`agent/KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md) (`VD-950`).
 
@@ -276,7 +277,7 @@ lặp lại.
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
-- **Bản kế tiếp `v0.13.0`** (`VD-1006`): bản feature-complete theo nghĩa `1.0.0` nhưng chỉ tag `0.13.0`, phá vỡ tương thích có kiểm soát; kế hoạch chi tiết tại [`KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md) và `docs/adr/ADR-035`..`ADR-041` (đã chốt). Nhánh `main` đã hợp nhất một phần: `vis lint`, `vis check --format`, `vis test` JUnit, REPL giữ trạng thái/`:load`/`await`, LSP auto-import, `std/text`/`std/compress` (xem [`nang-cap-0.12-len-0.13.md`](nang-cap-0.12-len-0.13.md)); các hạng mục còn lại của kế hoạch chưa hợp nhất. Bản công khai hiện tại vẫn là `v0.12.0`, còn `0.13.0` chưa phát hành.
+- **Bản kế tiếp `v0.13.0`** (`VD-1006`): bản feature-complete theo nghĩa `1.0.0` nhưng chỉ tag `0.13.0`, phá vỡ tương thích có kiểm soát; kế hoạch chi tiết tại [`KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md) và `docs/adr/ADR-035`..`ADR-041` (đã chốt). Nhánh `main` đã hợp nhất một phần: `ref[T]`/`weak[T]` thật, `defer`, `std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`, `time` RFC 3339, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time (`API-STD = 500/34`), `vis lint`, `vis check --format`, `vis test` JUnit + snapshot `.snap`, REPL giữ trạng thái/`:load`/`await`, LSP auto-import (xem [`nang-cap-0.12-len-0.13.md`](nang-cap-0.12-len-0.13.md)). Các hạng mục còn lại (IANA timezone/DST, `Future`/`Iterator`/`select {}`/`std/sync`, derives `Default/Ord/Hash`, named args cho std, `cap[Env]`/`cap[Term]` cưỡng chế, plugin ABI v3, debug/profiler/coverage, ViShell job control) **chưa hợp nhất**. Bản công khai hiện tại vẫn là `v0.12.0`, còn `0.13.0` chưa phát hành.
 
 Xem thêm: [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

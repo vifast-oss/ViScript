@@ -115,6 +115,29 @@ fn main():
 ViScript 字节码 VM，或编译为 WebAssembly 以用于浏览器
 playground（不带文件系统/网络/进程能力）。
 
+## 引用单元与延迟清理（`main`，未发布的 0.13.0）
+
+在 `main` 上（`0.13.0` 尚未发布），`ref[T]` 是真正的堆单元（不再是旧的 identity `ref(expr)`），
+`weak[T]` 是其弱引用：
+
+```vis
+fn main():
+    let r = ref(1)
+    r.set(2)
+    print(r.get())              // 2
+    let w = r.weak()
+    print(w.upgrade() != None)  // true
+```
+
+`defer <表达式>` 是语句头部的软关键字：在遇到时快照变量，并在离开词法作用域时按 LIFO 执行
+（含 `return`/`break`/`continue`/`?`；trap/`panic`/被取消的任务不会执行 `defer`）：
+
+```vis
+fn main():
+    defer print("cleanup")
+    print("body")
+```
+
 ## 带声调符号的标识符
 
 ViScript 标识符可以包含越南语声调符号，因此名称的写法

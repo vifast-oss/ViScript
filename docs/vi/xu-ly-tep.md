@@ -247,6 +247,35 @@ Lựa chọn thực hành:
 
 Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô xem tại [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
 
+### Nén/giải nén tệp và `defer` dọn tệp tạm (`main`)
+
+Trên `main` (`0.13.0` chưa phát hành), `use std/compress` cung cấp 4 hàm trên `bytes`
+(`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); gzip decode dùng
+`MultiGzDecoder` (nhận nhiều member nối tiếp), trần giải nén **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt
+trần trả `Err(Error)` dữ liệu. Kết hợp với `fs.read_raw`/`fs.write_raw`:
+
+```python
+use std/bytes
+use std/compress
+use std/fs
+
+fn main(goc: cap[Dir] @ p"." (write)):
+    let tmp = "vis-tmp-gz.bin"
+    defer fs.remove(tmp)
+    let raw = bytes.from_str("xin chào")
+    match compress.gzip_encode(raw):
+        Ok(gz):
+            match fs.write_raw(tmp, gz):
+                Ok(_): print("đã nén")
+                Err(e): print(e.message)
+        Err(e): print(e.message)
+```
+
+`defer <expr>` (`ST-1370`) là từ khoá mềm đầu câu lệnh: chụp snapshot biến lúc gặp và chạy LIFO khi rời
+phạm vi lexical (khối/thân hàm/cấp tệp) trên `return`/`break`/`continue`/`?`; `return`/`break`/`continue`/`?`
+trong biểu thức `defer` bị từ chối tĩnh `VS0412`. **Giới hạn:** trap/`panic`/task bị huỷ (`Pending`) chưa
+chạy `defer`; `defer` chỉ nhận một biểu thức.
+
 ## Trường hợp biên/giới hạn
 
 - **Thiếu quyền `cap`**: chương trình có thể vượt qua `vis check` nhưng bị trap `VS0604` khi chạy. Với ví dụ tự chứa cần ghi trong cwd, khai báo `cap[Dir] @ p"." (write)`; chỉ dùng `--no-strict-caps` cho mục đích học tập.

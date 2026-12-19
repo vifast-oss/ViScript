@@ -489,7 +489,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 500`, 34 modules, `v0.12.0`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 500`, 34 modules on `main`; `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -499,10 +499,10 @@ ok 2 - add_negative
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns` |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; on `main`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`; no IANA/DST yet) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); on `main`: `blake3`/`blake3_bytes` (32-byte hex, pure Rust; no keyed/derive/XOF/SIMD yet) |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write (cap-gated) |
+| `std/net` | TCP connect/listen/read/write (cap-gated); on `main`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` and DNS `resolve` (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = block, non-UTF-8 ⇒ `Err`) |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
@@ -515,13 +515,18 @@ ok 2 - add_negative
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
 | `std/bytes` | real `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
-| `std/toml` | decode/encode subset (tables, dotted keys, array-of-tables, inline tables; date/time not yet supported) |
+| `std/toml` | decode/encode subset (tables, dotted keys, array-of-tables, inline tables); on `main`: RFC 3339 offset date-time as a normalized string (local date/time not yet supported) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, supports `--`/`--k=v`/combined flags |
 | `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
 | `std/ini` | parse/encode flat INI `section.key`, `;`/`#` comments |
 | `std/semver` | `is_valid`/`compare` (SemVer 2.0.0, ignores build metadata) |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
+| `std/text` | on `main`: `normalize` (NFC/NFD/NFKC/NFKD), approximate `casefold`, approximate UAX #29 `graphemes`, `word_count` |
+| `std/compress` | on `main`: gzip/zlib on `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, 64 MiB cap) |
+| `std/coll` | on `main`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, error on unsorted/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
+| `std/testing` | on `main`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
+| `std/shell` | on `main`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
 
 > Release note: `v0.12.0` keeps `461/29` unchanged and is API-compatible with `v0.8.0` (pre-1.0 public-surface freeze). Adds `path` + `PathLike` across stdlib, full `docs/` rendering on the website with 5-language search, richer LSP/REPL (`:doc`, hover/completion/signature/definition) and measured performance improvements; no `vis migrate`.
 
@@ -534,6 +539,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.12.0` (released 2026-12-19; SemVer `0.x`).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - upgrade guide for 0.12 → 0.13.0 (in development, not yet released; Vietnamese only; covers real `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - full normative specification of the lexical rules, syntax, type system, permissions and CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - installation and configuration of the VS Code extension.
 

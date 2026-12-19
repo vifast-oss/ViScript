@@ -490,7 +490,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 500`, 34 module, `v0.12.0`)** — `vis doc --std` hoặc [`docs/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 500`, 34 module trên `main`; `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -500,10 +500,10 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns` |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; trên `main`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`; chưa có IANA/DST) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`); trên `main`: `blake3`/`blake3_bytes` (32 byte hex thuần Rust, chưa keyed/derive/XOF/SIMD) |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write (theo cap) |
+| `std/net` | TCP connect/listen/read/write (theo cap); trên `main`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` và `resolve` DNS (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = chặn, non-UTF8 ⇒ `Err`) |
 | `std/http` | client HTTP/1.1 keep-alive + HTTP/2, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | truy vấn tham số hoá, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
@@ -516,13 +516,18 @@ ok 2 - cong_so_am
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
 | `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
-| `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table; chưa hỗ trợ date/time) |
+| `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table); trên `main`: offset date-time RFC 3339 dạng chuỗi chuẩn hoá (local date/time chưa hỗ trợ) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, hỗ trợ `--`/`--k=v`/gộp cờ |
 | `std/log` | `debug/info/warn/error/with_fields`, lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
 | `std/ini` | parse/encode INI phẳng `section.key`, comment `;`/`#` |
 | `std/semver` | `is_valid`/`compare` (SemVer 2.0.0, bỏ build metadata) |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
+| `std/text` | trên `main`: `normalize` (NFC/NFD/NFKC/NFKD), `casefold` xấp xỉ, `graphemes` xấp xỉ UAX #29, `word_count` |
+| `std/compress` | trên `main`: gzip/zlib trên `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, trần 64 MiB) |
+| `std/coll` | trên `main`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, lỗi khi chưa sắp/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
+| `std/testing` | trên `main`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
+| `std/shell` | trên `main`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
 
 > Ghi chú bản phát hành: `v0.12.0` giữ nguyên `461/29` và không phá vỡ API so với `v0.8.0` (đóng băng bề mặt tiền-1.0). Bổ sung kiểu `path` + `PathLike` cho stdlib, website render toàn bộ `docs/` kèm tìm kiếm 5 ngữ, mở rộng LSP/REPL (`:doc`, hover/completion/signature/definition) và tối ưu hiệu năng có đo; không có `vis migrate`.
 
@@ -535,6 +540,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.12.0` (phát hành 2026-12-19; SemVer `0.x`).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - hướng dẫn nâng cấp 0.12 → 0.13.0 (bản đang phát triển, chưa phát hành; bản tiếng Việt; đã hợp nhất `ref[T]`/`weak[T]` thật, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.
 

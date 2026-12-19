@@ -7,14 +7,22 @@ Tài liệu này trình bày mô hình kiểm thử của ViScript ở mức th�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.12.0. Nội dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình bày trong [Xử lý dự án](xu-ly-du-an.md).
+Tài liệu áp dụng cho ViScript v0.12.0 kèm các bổ sung đã hợp nhất trên `main` cho `0.13.0` chưa phát hành
+(`vis test` JUnit XML, snapshot `.snap`, `--update-snapshots`, module `std/testing`, `vis lint`/SARIF). Nội
+dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng
+các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình
+bày trong [Xử lý dự án](xu-ly-du-an.md).
 
 ## Mô hình kiểm thử trong ViScript
 
 ViScript hỗ trợ hai hình thức kiểm thử bổ trợ cho nhau:
 
-- **Kiểm thử đơn vị trong tệp nguồn**: khai báo bằng `test fn`, dùng `assert` để xác nhận điều kiện đúng.
-- **Kiểm thử theo fixture**: đặt một chương trình `.vis` cạnh tệp kỳ vọng `.out` hoặc `.err`, sau đó so sánh kết quả thực thi với kỳ vọng.
+- **Kiểm thử đơn vị trong tệp nguồn**: khai báo bằng `test fn`, dùng `assert` (builtin, sai ⇒ trap `VS0501`)
+  hoặc từ `main` (`0.13.0` chưa phát hành) `use std/testing` với `testing.assert_eq/assert_ne/assert_true/
+  assert_false/assert_ok/assert_err` trả `Result[(), Error]` (không panic/trap; dùng `?`/`match` nếu cần báo
+  lỗi mềm).
+- **Kiểm thử theo fixture**: đặt một chương trình `.vis` cạnh tệp kỳ vọng `.out`/`.snap`/`.err`/`.trap`/
+  `.out_prefix`, sau đó so sánh kết quả thực thi với kỳ vọng.
 
 Lệnh `vis test` thực thi cả hai loại ca này và mặc định xuất báo cáo theo định dạng TAP phiên bản 13. Đường chạy mặc định là máy ảo (VM); có thể chọn bộ thông dịch HIR bằng `--interp` để đối chiếu hành vi.
 
@@ -22,7 +30,8 @@ Lệnh `vis test` thực thi cả hai loại ca này và mặc định xuất b�
 
 `test fn <tên>():` định nghĩa một ca kiểm thử độc lập trong tệp nguồn. Bên trong thân hàm, `assert <điều_kiện>` hoặc `assert <điều_kiện>, "<thông điệp>"` được dùng để kiểm tra bất biến. Khi điều kiện sai, trình chạy phát sinh lỗi `VS0501`.
 
-Một tệp chỉ nên phục vụ một mục đích: tệp có đồng thời `fn main` và `test fn` bị từ chối bởi trình biên dịch (`VS0302`). Vì vậy, các hàm kiểm thử nên được đặt trong tệp riêng.
+Tệp có đồng thời `fn main` và `test fn` vẫn hợp lệ: `vis test` chạy các `test fn` mà không trùng `VS0302`
+(`vis run` chỉ chạy `main`). Dù vậy, tách kiểm thử sang tệp riêng vẫn là thói quen gọn gàng.
 
 ```python
 test fn cong_dung():
@@ -39,8 +48,13 @@ test fn chuoi_dung():
 Fixture là một cặp (hoặc một nhóm) tệp cùng tên gốc:
 
 - `<tên>.vis` (hoặc `.vish`) là chương trình cần chạy.
-- `<tên>.out` chứa đầu ra chuẩn kỳ vọng. Kết quả được so khớp **theo byte**; khác biệt nhỏ như thiếu ký tự xuống dòng cuối tệp cũng làm ca thất bại.
-- `<tên>.err` dùng cho ca kỳ vọng chương trình thất bại với một mã lỗi xác định (ví dụ `VS0501`). Với ca `.err`, đầu ra chuẩn không phải là tiêu chí khớp.
+- `<tên>.out` chứa đầu ra chuẩn kỳ vọng. Kết quả được so khớp **theo byte** (bỏ dòng SPDX đầu của `.out`);
+  khác biệt nhỏ như thiếu ký tự xuống dòng cuối tệp cũng làm ca thất bại.
+- `<tên>.snap` (`ST-1383`, trên `main`) là **snapshot stdout thô**: so **byte-chính-xác** toàn bộ stdout,
+  **không** bỏ dòng SPDX đầu, kể cả newline cuối; khi cả `.snap` lẫn `.out` tồn tại thì `.snap` được ưu tiên.
+  `.err`/`.trap`/`.out_prefix` giữ hành vi cũ và không dùng `.snap`.
+- `<tên>.err` dùng cho ca kỳ vọng chương trình thất bại với một mã lỗi xác định (ví dụ `VS0501`). Với ca
+  `.err`, đầu ra chuẩn không phải là tiêu chí khớp.
 
 Chương trình trong thư mục fixture chạy như chương trình ViScript thông thường (có thể có `fn main` hoặc câu lệnh cấp tệp).
 
@@ -127,6 +141,7 @@ vis test --json                      # xuất một dòng JSON cho công cụ t�
 vis test --reporter junit            # xuất JUnit XML (một testsuite) cho CI
 vis test --junit                     # bí danh của --reporter junit
 vis test --junit-out kq.xml          # ghi JUnit XML ra tệp (stdout vẫn theo reporter/TAP)
+vis test --update-snapshots          # cập nhật/ghi đè .snap (bí danh --snapshot-update)
 ```
 
 Lưu ý về ngữ nghĩa tổ hợp:
@@ -138,6 +153,12 @@ Lưu ý về ngữ nghĩa tổ hợp:
 - `--slowest N` in thống kê thời gian ra `stderr` sau báo cáo chính, không làm thay đổi `stdout`.
 - `--list` liệt kê ca theo tập đã chọn (và theo thứ tự đã xáo nếu có), nhưng không thực thi.
 - `--reporter tap|json|junit` chọn định dạng stdout (mặc định `tap`); `--reporter junit`/`--junit` in JUnit XML một `<testsuite name="viscript" tests="N" failures="F" errors="0" skipped="0" time="…">`, mỗi ca một `<testcase name="…" time="…">` (giây, 3 chữ số lẻ), ca đỏ có `<failure message="…">…</failure>`; `--junit-out <tệp>` ghi XML ra tệp độc lập stdout (không đi với `--list`; `--junit`/`--reporter junit` không đi với `--json`, exit 2).
+- `--update-snapshots` (bí danh `--snapshot-update`) ghi đè `.snap` đã có bằng stdout thô khi exit khớp, hoặc
+  tạo `.snap` mới cho fixture chưa có `.out/.snap/.err/.trap/.out_prefix`; ghi nguyên tử, từ chối symlink/
+  đích ngoài gốc test, báo `# snapshots: đã ghi N tệp .snap` ra stderr; **không đi với `--list` hoặc
+  `--jobs > 1`** (exit 2); fixture chỉ có `.out` không tự chuyển sang `.snap`. Lệch `.snap` ⇒ ca đỏ kèm gợi ý
+  dùng `--update-snapshots`. **Giới hạn:** stdout được đọc dạng UTF-8 lossy nên byte không hợp lệ có thể bị
+  thay — không dùng `.snap` để khoá output nhị phân thô.
 
 ## Kiểm thử tích hợp và CI
 
@@ -184,11 +205,11 @@ Nguyên tắc so khớp của công cụ:
 
 ## Trường hợp biên/giới hạn
 
-- **Trùng `main` và `test fn`**: tệp chứa đồng thời `fn main` và `test fn` bị từ chối (`VS0302`). Cần tách kiểm thử sang tệp riêng.
+- **`fn main` cùng `test fn`**: tệp chứa cả hai vẫn chạy test bình thường qua `vis test` (không còn `VS0302`); `vis run` chỉ chạy `main`.
 - **Không tìm thấy `test/sem`**: lệnh trả mã thoát `2`. Đây là lỗi thiết lập môi trường kiểm thử, không phải kết quả "không có ca thất bại".
 - **Bộ lọc rỗng**: nếu `--filter` không khớp ca nào, TAP báo `1..0` và mã thoát là `0`. Cần kiểm tra số ca thực tế trước khi tin vào kết quả xanh.
 - **Phụ thuộc thứ tự hoặc trạng thái chung**: ca kiểm thử phụ thuộc thứ tự chạy, thư mục làm việc hiện tại, hoặc tệp dùng chung có thể thất bại ngẫu nhiên khi dùng `--shuffle` hoặc `--jobs`. Mỗi ca nên tự thiết lập và tự dọn trạng thái của mình.
-- **So khớp byte của `.out`**: chỉ khác ký tự xuống dòng cuối hoặc khác kiểu xuống dòng (`LF`/`CRLF`) cũng đủ làm lệch kết quả. Với `.err`, tiêu chí là mã lỗi.
+- **So khớp byte của `.out`/`.snap`**: chỉ khác ký tự xuống dòng cuối hoặc khác kiểu xuống dòng (`LF`/`CRLF`) cũng đủ làm lệch kết quả. `.out` bỏ dòng SPDX đầu còn `.snap` so thô nên cẩn thận khi chuyển đổi; với `.err`, tiêu chí là mã lỗi. `.snap` đọc stdout UTF-8 lossy, không phù hợp output nhị phân.
 - **`assert` không phải trang trí**: `assert` là câu lệnh thực thi; điều kiện sai cho `VS0501`, còn điều kiện có kiểu không phải `bool` bị chặn ở pha kiểm tra tĩnh.
 - **Lặp không thay thế xáo trộn**: `--repeat` phát hiện lỗi lặp lại trong cùng thứ tự; lỗi chỉ xuất hiện khi đổi thứ tự cần được kiểm tra bằng `--shuffle` (thường kết hợp `--seed`).
 - **Song song hóa**: với `--jobs > 1`, tránh ghi cùng một tệp hoặc dựa vào đầu ra chung giữa các ca. Khi dùng `--fail-fast` cùng `--jobs > 1`, hệ thống ngừng lập lịch ca mới sau ca đỏ đầu tiên nhưng vẫn có thể hoàn tất các ca đã được lập lịch.

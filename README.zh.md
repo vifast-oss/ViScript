@@ -483,7 +483,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 500`，34 个模块，`v0.12.0`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 500`，34 个模块，`main`；`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -493,10 +493,10 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`，`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`，`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`，`invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`，`get_path`/`set_path`/`remove_path`/pointer，`merge_patch`，`decode_lines`/`encode_lines`（NDJSON） |
-| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns` |
-| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝） |
+| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns`；`main` 新增：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`；尚不支持 IANA/DST） |
+| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝）；`main` 新增：`blake3`/`blake3_bytes`（32 字节 hex，纯 Rust；尚未支持 keyed/derive/XOF/SIMD） |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write（受 cap 约束） |
+| `std/net` | TCP connect/listen/read/write（受 cap 约束）；`main` 新增：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` 与 DNS `resolve`（句柄 `U<n>`，`cap[Net]`，max_bytes 1..=65507，timeout 0 表示阻塞，非 UTF-8 ⇒ `Err`） |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | 参数化查询，`row_maps`/`row_map`/`as_*`，`transaction` |
 | `std/math` | f64/i64，`gcd/lcm/is_prime`，`signum`/`clamp_int`/`min_int`/`max_int`，三角/双曲函数 |
@@ -509,13 +509,18 @@ ok 2 - cong_so_am
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`），`spawn`/`spawn_with`（timeout/idle/stderr/process-group），`pid`/`exit` |
 | `std/bytes` | 真实 `bytes` 类型：`len/slice/concat/from_*`/`to_str`/`hex`/`list`，endian `read/write_u16/32/64_le/be`，`get` |
-| `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table；暂不支持 date/time） |
+| `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table）；`main` 新增：RFC 3339 offset date-time 规范化字符串 decode/encode（尚不支持 local date/time） |
 | `std/args` | 将 CLI spec `long|short:kind=default` 解析为 `Json`，支持 `--`/`--k=v`/短标志组合 |
 | `std/log` | `debug/info/warn/error/with_fields`，按 `VIS_LOG_LEVEL` 过滤，`VIS_LOG_FORMAT=text|json` |
 | `std/ini` | 扁平 INI `section.key` 的 parse/encode，注释支持 `;`/`#` |
 | `std/semver` | `is_valid`/`compare`（SemVer 2.0.0，忽略 build metadata） |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
+| `std/text` | `main` 新增：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、近似 UAX #29 `graphemes`、`word_count` |
+| `std/compress` | `main` 新增：`bytes` 上的 gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`；`MultiGzDecoder`，64 MiB 上限） |
+| `std/coll` | `main` 新增：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`，未排序/`NaN` 报错）、`rotate_left`/`rotate_right`（`list[T]`） |
+| `std/testing` | `main` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
+| `std/shell` | `main` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
 > 版本说明：`v0.12.0` 保持 `461/29` 不变，并与 `v0.8.0` API 兼容（1.0 前公开面冻结）。新增 `path` 与 `PathLike` 覆盖标准库，网站渲染全部 `docs/` 并支持 5 种语言搜索，扩展 LSP/REPL（`:doc`、hover/completion/signature/definition），并完成有度量的性能优化；无 `vis migrate`。
 
@@ -528,6 +533,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.12.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 0.12 → 0.13.0 升级指南（开发中、尚未发布；仅越南语版；覆盖真实 `ref[T]`/`weak[T]`、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import）。
 - [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。
 - [`editors/vscode/README.md`](editors/vscode/README.md)——VS Code 扩展的安装与配置说明。
 

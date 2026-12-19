@@ -170,10 +170,12 @@ vis test --timeout 2000          # 각 케이스당 2000ms 이하
 vis test --reporter junit        # stdout은 JUnit XML (testsuite 1개)
 vis test --junit                 # --reporter junit의 별칭
 vis test --junit-out kq.xml      # JUnit XML을 파일에 기록 (stdout은 선택된 reporter/TAP 유지)
+vis test --update-snapshots      # .snap 갱신/생성 (별칭 --snapshot-update; --list/--jobs > 1 불가)
 ```
 
 - `vis test`는 `--`나 프로그램 인수를 받지 않습니다. 이 명령은 테스트를 실행하며, `main`을 실행하지 않습니다.
-- 픽스처는 `<이름>.vis` + `.out` 쌍으로 구성되며, stdout 바이트를 비교합니다(`.out`의 선두 SPDX 줄은 무시합니다). `.err`는 올바른 코드로 실패해야 함을 요구합니다(`VS05xx` ⇒ 종료 코드 101, 그 외는 2).
+- 픽스처는 `<이름>.vis` + `.out` 쌍으로 구성되며, stdout 바이트를 비교합니다(`.out`의 선두 SPDX 줄은 무시합니다). `<이름>.snap`이 있으면 원본 stdout과 바이트 단위로 정확히 비교하며(SPDX 제거 안 함, 끝 개행 포함) `.snap`이 `.out`보다 우선합니다. `.err`/`.trap`/`.out_prefix`는 기존 동작을 유지하며 `.snap`을 사용하지 않습니다. `.err`는 올바른 코드로 실패해야 함을 요구합니다(`VS05xx` ⇒ 종료 코드 101, 그 외는 2).
+- `--update-snapshots`(별칭 `--snapshot-update`): 종료 코드가 일치할 때만 원본 stdout으로 기존 `.snap`을 덮어쓰고, `.out/.snap/.err/.trap/.out_prefix`가 없는 픽스처에는 새 `.snap`을 만듭니다. 심볼릭 링크/테스트 루트 밖 대상은 거부하고 원자적으로 쓰며 `# snapshots: đã ghi N tệp .snap`을 stderr에 출력합니다. `--list` 또는 `--jobs > 1`과 함께 쓸 수 없습니다(종료 코드 2). **제한:** stdout은 비교/기록 전에 UTF-8 lossy로 읽으므로 잘못된 UTF-8 바이트가 치환될 수 있습니다. 바이너리 출력 고정용으로 `.snap`을 쓰지 마십시오.
 - `--timeout <ms>`는 `test fn`과 픽스처 모두에 적용됩니다.
 - `--filter <키워드>`는 `test fn` 이름 또는 표시 경로로 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 AND이며 각 단어가 이름 또는 경로에 일치).
 - `--interp`는 HIR 인터프리터 엔진을 선택합니다(VM이 기본값이며, `--vm`은 제거되었습니다). `--strict-caps`/`--no-strict-caps`는 `vis run`과 동일하게 동작합니다.
@@ -227,7 +229,7 @@ vis doc src/                    # 디렉터리 전체에 대한 Markdown 생성
 vis doc src/ --format json      # 기계 판독 형식
 vis doc src/ --format html      # 자체 포함 HTML 페이지 생성 (브라우저로 열람)
 vis doc src/ --format html --out site/   # 정적 페이지 묶음 생성: index.html + 파일별 페이지
-vis doc --std                   # 469개 std/<module> 함수 참조 (모듈별 분류)
+vis doc --std                   # 500개 std/<module> 함수 참조 (모듈별 분류)
 vis doc --std --module http     # 단일 모듈만 출력 (http, str, time 등)
 vis doc --std --methods         # 85개 핵심 메서드 목록 (리시버별 분류)
 vis doc --std --methods --module list # 하나의 리시버 그룹만 (list, map, str, Error, *…)
@@ -242,7 +244,7 @@ vis doc src/ --lang en          # 파싱 진단 언어 지정
 
 `--out <디렉터리>`(HTML 전용)는 `index.html`과 파일별 페이지(`<slug>.html`)를 기록하며, 상대 링크를 사용하고 재실행 시 덮어씁니다. 단일 파일 입력의 경우 `index.html`을 기록합니다. `<path>`와 함께 `--search <키워드>`를 쓰면 소스 문서 항목을 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 경로·시그니처·`##` 주석에 대해 AND). 디렉터리에서는 일치 항목이 없는 파일을 제외합니다.
 
-`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 85개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 31개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
+`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 85개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 34개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
 
 `vis doc`의 파싱 진단은 `--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi` 순서로 번역됩니다. 소스 문서 골격 및 HTML UI 문구(예: `Mục lục`)는 베트남어로 유지됩니다.
 
@@ -268,7 +270,7 @@ vis repl --format viterm    # Viterm 인터페이스
 
 `--format viterm`은 stdout에 `hello`/`text`/`diag`/`bye` 프레임을 출력합니다. `vis repl:` 오류는 여전히 평문으로 stderr에 출력됩니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `MsgId`가 있는 `VSxxxx` 진단 문장을 번역합니다(text 및 `diag` 프레임 모두). 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`입니다. 세션 명령(`:help` 등)과 usage 문구는 베트남어로 유지됩니다.
 
-REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. 파일 수준 상태는 턴을 넘어 유지되며 `if`/`for`/식/함수 호출 내부의 변경도 포함됩니다. `let`/`var` 초기화식은 다시 실행되지 않습니다. `:load <파일>`은 파일 전체를 같은 세션의 단일 원자적 블록으로 적재합니다(타입/런타임 오류가 있어도 기존 바인딩은 유지되고 실패한 턴의 변경은 커밋되지 않음). `fn main`은 일반 함수일 뿐 매 턴 자동 실행되지 않습니다(필요하면 `main()`을 직접 호출). REPL에서 최상위 `await`가 동작하며 이전 턴에서 만든 태스크도 await할 수 있습니다(ST-1372). `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형, `--이름`/`...rest: T`를 유지하는 `extern cmd` 선언)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc std.<module>` / `:doc std.<module>.<fn>`은 `:doc <module>[.]` / `:doc <module>.<fn>`의 별칭입니다(예: `:doc std.str`은 `str.*` 목록, `:doc std.str.split`은 시그니처 표시). `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, enum 변형(필드 없음/있음), 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, `:doc std.`는 31개 표준 모듈을 `std.<module>  std/<module> (N hàm)` 형식으로 표시합니다. 알 수 없는 리시버는 기존처럼 오류를 냅니다.
+REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. 파일 수준 상태는 턴을 넘어 유지되며 `if`/`for`/식/함수 호출 내부의 변경도 포함됩니다. `let`/`var` 초기화식은 다시 실행되지 않습니다. `:load <파일>`은 파일 전체를 같은 세션의 단일 원자적 블록으로 적재합니다(타입/런타임 오류가 있어도 기존 바인딩은 유지되고 실패한 턴의 변경은 커밋되지 않음). `fn main`은 일반 함수일 뿐 매 턴 자동 실행되지 않습니다(필요하면 `main()`을 직접 호출). REPL에서 최상위 `await`가 동작하며 이전 턴에서 만든 태스크도 await할 수 있습니다(ST-1372). `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형, `--이름`/`...rest: T`를 유지하는 `extern cmd` 선언)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc std.<module>` / `:doc std.<module>.<fn>`은 `:doc <module>[.]` / `:doc <module>.<fn>`의 별칭입니다(예: `:doc std.str`은 `str.*` 목록, `:doc std.str.split`은 시그니처 표시). `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, enum 변형(필드 없음/있음), 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, `:doc std.`는 34개 표준 모듈을 `std.<module>  std/<module> (N hàm)` 형식으로 표시합니다. 알 수 없는 리시버는 기존처럼 오류를 냅니다.
 
 TTY 환경에서 **Tab**은 `:` 명령(`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), `:load` 경로, `:doc` 인자(std/builtin/method 이름과 세션 내 선언/메서드/필드/변형, `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`처럼 점 뒤 포함), 타입 문맥으로부터의 record/enum/변수 필드, 세션 이름을 완성합니다. 후보가 여러 개이면 짧은 목록을 stderr에 출력하며(stdout과 섞이지 않음), 들여쓰기 위치에서의 Tab은 여전히 공백 4칸을 삽입합니다.
 
@@ -341,7 +343,7 @@ vis completion bash               # bash|zsh|fish|powershell
 
 `vis init [--lib|--bin]`은 현재 디렉터리에 `vis.toml` + `.gitignore`를 생성합니다(기존 소스 코드를 덮어쓰지 않습니다).
 
-`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다. stdio에서 JSON-RPC 2.0 Language Server를 실행하며(`Content-Length` 프레임, `initialize`/`shutdown`/`exit` 수명 주기, 문서/워크스페이스 메서드, 로컬 모듈의 `textDocument/documentLink`, `publishDiagnostics`), 전체 규격은 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)(베트남어 정본)를 참고하십시오.
+`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다. stdio에서 JSON-RPC 2.0 Language Server를 실행하며(`Content-Length` 프레임, `initialize`/`shutdown`/`exit` 수명 주기, 문서/워크스페이스 메서드, 로컬 모듈의 `textDocument/documentLink`, `publishDiagnostics`), 완성/빠른 수정은 `additionalTextEdits`로 `use std/<module>`을 자동 삽입합니다(중복 없음, 공용 `goi_y` 헬퍼 — `ST-1374`). 전체 규격은 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)(베트남어 정본)를 참고하십시오.
 
 `vis completion <bash|zsh|fish|powershell>`는 해당 셸용 완성 스크립트를 stdout에 출력합니다.
 

@@ -215,11 +215,17 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 vis test --reporter junit        # stdout là JUnit XML (một testsuite)
 vis test --junit                 # bí danh của --reporter junit
 vis test --junit-out kq.xml      # ghi JUnit XML ra tệp (stdout vẫn theo reporter/TAP)
+vis test --update-snapshots      # cập nhật/tạo .snap (bí danh --snapshot-update; cấm với --list/--jobs > 1)
 ```
 
 - `vis test` **không** nhận `--`/đối số chương trình; nó chạy test, không chạy `main`.
-- Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`);
-  `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
+- Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`); nếu có
+  `<tên>.snap` thì so stdout thô byte-chính-xác (không bỏ SPDX, kể cả newline cuối) và `.snap`
+  ưu tiên hơn `.out`; `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
+- `--update-snapshots` (bí danh `--snapshot-update`): ghi đè `.snap` sẵn có bằng stdout thô khi exit
+  khớp hoặc tạo `.snap` mới cho fixture chưa có `.out/.snap/.err/.trap/.out_prefix`; không đi với
+  `--list`/`--jobs > 1`; báo `# snapshots: đã ghi N tệp .snap` ra stderr. **Giới hạn:** stdout được đọc
+  dạng UTF-8 lossy nên byte không hợp lệ có thể bị thay — không dùng `.snap` khoá output nhị phân thô.
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
 - `--filter <từ khoá>` lọc theo tên `test fn` hoặc đường dẫn hiển thị: không phân biệt hoa/thường;
   nhiều từ cách nhau bởi khoảng trắng là AND (mỗi từ khớp tên hoặc đường dẫn).
@@ -287,7 +293,7 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std                   # tra cứu 469 hàm std/<module> (nhóm theo module)
+vis doc --std                   # tra cứu 500 hàm std/<module> (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
 vis doc --std --methods         # liệt kê 85 phương thức lõi (nhóm theo receiver)
 vis doc --std --methods --module list   # chỉ một nhóm receiver (list, map, str, Error, *…)
@@ -305,7 +311,7 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
 Với `<path>`, `--search <từ khoá>` lọc item tài liệu nguồn (không phân biệt hoa/thường; nhiều từ khoảng
 trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mục bỏ tệp không có item khớp.
-`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 31 module), không cần
+`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 34 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
@@ -359,7 +365,7 @@ std/method/builtin (`panic`) mà không cần rời phiên.
 (vd `:doc std.str` liệt kê `str.*`, `:doc std.str.split` tra chữ ký).
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
-kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 31 module chuẩn dạng
+kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 34 module chuẩn dạng
 `std.<module>  std/<module> (N hàm)`; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
 cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức/trường/biến thể trong phiên,
@@ -444,7 +450,8 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 
 `vis lsp --stdio` chạy Language Server JSON-RPC 2.0 trên stdio (khung `Content-Length`, vòng đời
 `initialize`/`shutdown`/`exit`, method tài liệu/workspace, `textDocument/documentLink` cho module địa
-phương và `publishDiagnostics`); đặc tả đầy đủ ở
+phương và `publishDiagnostics`); completion/quick-fix tự chèn `use std/<module>` qua
+`additionalTextEdits` (không thêm trùng, tách helper `goi_y` dùng chung — `ST-1374`); đặc tả đầy đủ ở
 [`lsp-jsonrpc.md`](lsp-jsonrpc.md).
 
 ## 10. Mã lỗi và giải thích

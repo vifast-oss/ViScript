@@ -15,7 +15,10 @@ Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScri
 - biểu diễn và chuyển đổi khoảng thời gian (`parse_duration`, `format_duration`) cùng literal `Duration`;
 - đo thời gian và tạm dừng (`now_ms`, `monotonic_ms`, `sleep_ms`).
 
-Tài liệu không bao gồm kiểu ngày-giờ có múi giờ cục bộ, chuyển đổi DST hay cơ sở dữ liệu múi giờ. Các tác vụ lập lịch định kỳ (fixed-rate, khoá chống chồng, timer/cron) được trình bày riêng tại [huong-dan-chay-dinh-ky.md](huong-dan-chay-dinh-ky.md).
+Tài liệu không bao gồm kiểu ngày-giờ có múi giờ cục bộ, chuyển đổi DST hay cơ sở dữ liệu múi giờ (IANA
+timezone/DST chưa được hợp nhất trên `main`; offset cố định ±23:59 ở `format_rfc3339_offset`/`parse_rfc3339`
+chỉ là offset RFC 3339, không phải múi giờ có DST). Các tác vụ lập lịch định kỳ (fixed-rate, khoá chống chồng,
+timer/cron) được trình bày riêng tại [huong-dan-chay-dinh-ky.md](huong-dan-chay-dinh-ky.md).
 
 ## Mô hình thời gian UTC và epoch
 
@@ -221,10 +224,10 @@ fn main():
 
 Các điểm cần lưu ý khi sử dụng `std/time` trong v0.12.0:
 
-- **Chỉ UTC**: mô-đun không hỗ trợ múi giờ địa phương hay DST. Khi cần quy đổi sang giờ địa phương (ví dụ UTC+7), cần cộng/trừ offset mili-giây một cách tường minh.
+- **Chỉ UTC + offset cố định**: mô-đun không hỗ trợ múi giờ IANA hay DST (chưa hợp nhất trên `main`). `parse_rfc3339`/`format_rfc3339_offset` nhận offset cố định ±23:59; khi cần quy đổi sang giờ địa phương (ví dụ UTC+7), dùng `format_rfc3339_offset(ms, 420)` hoặc cộng/trừ offset mili-giây tường minh.
 - **Phép chia `/` trả `float`**: các phép chia ngày/tháng theo số mili-giây phải dùng `//`. Nếu dùng `/`, kết quả là `float` và có thể gây lỗi kiểu khi truyền vào hàm nhận `int`.
 - **Dải năm `0000..=9999`**: mốc nằm ngoài dải này bị từ chối bởi `from_utc`, các hàm định dạng/phân tích tương ứng và `add_days` (khi kết quả vượt dải).
-- **Yêu cầu của `parse_utc`**: chuỗi phải có ký tự `T`/`t` ngăn cách ngày-giờ và phải có múi giờ (`Z` hoặc `±HH:MM`). Chuỗi thiếu các thành phần này bị từ chối.
+- **Yêu cầu của `parse_utc`/`parse_rfc3339`**: chuỗi phải có ký tự `T`/`t` ngăn cách ngày-giờ và phải có múi giờ/offset (`Z`/`z` hoặc `±HH:MM`; `parse_rfc3339` giới hạn offset ±23:59). Chuỗi thiếu các thành phần này bị từ chối; `format_rfc3339_offset` in `+00:00` khi offset 0 (khác `format_rfc3339` in `Z`).
 - **Phần thập phân bị cắt, không làm tròn**: ví dụ `.9999` chỉ lấy `999` mili-giây.
 - **Ràng buộc của khoảng thời gian**: `parse_duration` không nhận số âm hoặc số thập phân; `format_duration` từ chối thời lượng âm.
 - **`sleep_ms` trong ngữ cảnh bất đồng bộ**: hàm ngủ hợp tác (nhường bộ lập lịch) thay vì chặn worker; vẫn cần tôn trọng giới hạn tham số (không âm, không vượt 24 giờ).

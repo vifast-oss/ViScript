@@ -114,6 +114,30 @@ Channels (`chan[T](n)` with a capacity) follow the same cooperative model. Progr
 the ViScript bytecode VM natively, or to WebAssembly for the browser
 playground (without filesystem/network/process capabilities).
 
+## Reference cells and deferred cleanup (`main`, unreleased 0.13.0)
+
+On `main` (`0.13.0` not yet released), `ref[T]` is a real heap cell (no longer the old
+identity `ref(expr)`) and `weak[T]` is its weak handle:
+
+```vis
+fn main():
+    let r = ref(1)
+    r.set(2)
+    print(r.get())              // 2
+    let w = r.weak()
+    print(w.upgrade() != None)  // true
+```
+
+`defer <expression>` is a soft statement keyword: it snapshots variables at the point of
+the statement and runs LIFO when leaving the lexical scope (`return`/`break`/`continue`/`?`
+included; trap/`panic`/cancelled tasks do not run `defer`):
+
+```vis
+fn main():
+    defer print("cleanup")
+    print("body")
+```
+
 ## Identifiers with diacritics
 
 ViScript identifiers may contain Vietnamese diacritics, so names read the way

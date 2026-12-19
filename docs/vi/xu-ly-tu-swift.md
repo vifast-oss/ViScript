@@ -31,7 +31,7 @@ Tài liệu áp dụng cho ViScript v0.12.0 và các đặc điểm ngôn ngữ,
 | `String` / `Int` / `Double` / `Bool` / `Void` | `str` / `int` / `float` / `bool` / `()` | Tên kiểu cơ sở của ViScript. |
 | `throws` / `try` / `try?` | `Result[T, E]` + `?` / `match` | `try!` không có tương đương an toàn; tình huống bất khả phục dùng `panic`/trap. |
 | `async` / `await` / `Task` | `async fn` / `spawn` / `await` | Tác vụ bất đồng bộ được tạo bằng `spawn`. |
-| `guard let` / `defer` | Không có | Thay bằng `if let`/`match` và trả về sớm. |
+| `guard let` / `defer` | Không có `guard let`; có `defer <expr>` LIFO theo phạm vi lexical (từ `main`/`0.13.0` chưa phát hành, `ST-1370`) | `guard` thay bằng `if let`/`match` + trả về sớm; `defer` chỉ một biểu thức, snapshot lúc gặp, chưa chạy khi trap/`panic`/`Pending`. |
 | `switch` | `match` | Bắt buộc vét cạn (trình biên dịch báo lỗi khi thiếu nhánh). |
 | `"\(x)"` | `"{x}"` | Nội suy chuỗi dùng dấu ngoặc nhọn. |
 | `s.count` / `s.utf8.count` | `s.len()` / `str.byte_len(s)` | `len()` tính theo scalar; `str.byte_len` tính theo byte UTF-8. |
@@ -199,7 +199,7 @@ Nhận xét: `spawn` tạo tác vụ từ lời gọi hàm bất đồng bộ; `
 Các điểm sau thường gây lỗi khi chuyển mã từ Swift sang ViScript:
 
 1. **Mô hình hướng đối tượng**: ViScript không có kế thừa lớp, không có `class` theo nghĩa tham chiếu kế thừa của Swift. `type` là kiểu dữ liệu theo mô hình giá trị; hành vi dùng `trait`/`impl`.
-2. **Không có `defer`, `guard`, `!`**: cần dùng `if let`, `match` và trả về sớm để diễn đạt luồng điều khiển. Không có force-unwrap cho `Option`.
+2. **Không có `guard`, `!`; `defer` khác Swift**: trên `main` (`0.13.0` chưa phát hành) có `defer <expr>` LIFO theo phạm vi lexical nhưng chỉ một biểu thức, snapshot biến lúc gặp và chưa chạy khi trap/`panic`/task bị huỷ. Luồng điều khiển dùng `if let`/`match` + trả về sớm; không có force-unwrap cho `Option`.
 3. **Ngữ nghĩa chuỗi**: `s.len()` trả về số scalar; độ dài byte UTF-8 lấy bằng `str.byte_len(s)`. Chuỗi không hỗ trợ đánh chỉ số dạng `s[i]`; cần dùng `str.char_at(s, i)` hoặc `str.slice(s, start, end)` tùy mục đích.
 4. **Phép chia số**: toán tử `/` luôn cho kết quả `float`. Với số nguyên, cần dùng `//` khi muốn chia lấy phần nguyên.
 5. **Bộ sưu tập copy-on-write**: các thao tác cập nhật danh sách trả về giá trị mới. Khi dùng biến có thể đổi, cần gán lại kết quả nếu muốn cập nhật tại chỗ theo biến.
@@ -214,7 +214,7 @@ Khuyến nghị thực hiện chuyển đổi theo các bước sau để giảm
 
 1. **Phân loại mã nguồn Swift**: tách các phần mô hình dữ liệu (`struct`/`class`/`enum`), giao thức (`protocol`), xử lý lỗi (`throws`/`Result`), và bất đồng bộ (`async`/`Task`).
 2. **Chuyển mô hình dữ liệu trước**: ánh xạ `struct`/`class` sang `type`; chuyển `protocol` sang `trait`; thay kế thừa bằng tổ hợp hàm tự do hoặc `impl`.
-3. **Chuẩn hóa điều khiển luồng**: thay `guard`/`defer`/`switch` bằng `if let`, `match` và trả về sớm; bảo đảm mọi `match` đều vét cạn.
+3. **Chuẩn hóa điều khiển luồng**: thay `guard`/`switch` bằng `if let`, `match` và trả về sớm; `defer <expr>` chỉ dùng cho dọn dẹp đơn giản (chưa chạy khi trap/`panic`/`Pending`); bảo đảm mọi `match` đều vét cạn.
 4. **Chuyển Optional và lỗi**: thay `T?`/`nil`/`try` bằng `Option`/`None`/`Result`; loại bỏ mọi giả định force-unwrap.
 5. **Chuyển bộ sưu tập và phép biến đổi**: ánh xạ `Array`/`Dictionary`/`Set` sang `list`/`map`/`set`; kiểm tra lại ngữ nghĩa COW và các phép `flat_map`/`filter_map`.
 6. **Chuyển bất đồng bộ**: thay `Task`/`await` bằng `spawn`/`await`; kiểm tra điểm tạo tác vụ và điểm chờ kết quả.

@@ -114,6 +114,29 @@ fn main():
 ViScript 바이트코드 VM으로 네이티브하게 컴파일되며, 브라우저
 플레이그라운드용으로는 WebAssembly로 컴파일됩니다(파일 시스템/네트워크/프로세스 기능 없음).
 
+## 참조 셀과 지연 정리(`main`, 미출시 0.13.0)
+
+`main`(`0.13.0`은 아직 미출시)에서 `ref[T]`는 실제 힙 셀이며(이전 identity `ref(expr)`는 제거됨),
+`weak[T]`는 그 약한 참조입니다:
+
+```vis
+fn main():
+    let r = ref(1)
+    r.set(2)
+    print(r.get())              // 2
+    let w = r.weak()
+    print(w.upgrade() != None)  // true
+```
+
+`defer <표현식>`은 문장 시작의 소프트 키워드로, 그 시점의 변수를 스냅샷하고 어휘 범위를 벗어날 때
+LIFO로 실행합니다(`return`/`break`/`continue`/`?` 포함; trap/`panic`/취소된 태스크에서는 실행되지 않음):
+
+```vis
+fn main():
+    defer print("cleanup")
+    print("body")
+```
+
 ## 성조 부호가 있는 식별자
 
 ViScript 식별자는 베트남어 성조 부호를 포함할 수 있으므로, 이름을 생각하는 그대로

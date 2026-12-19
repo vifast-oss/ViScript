@@ -8,7 +8,7 @@ Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `st
 ## Phạm vi
 
 - **`std/url`**: thao tác thuần túy trên chuỗi URL/query (phân tích, ghép, mã hóa/giải mã). Mô-đun này không thực hiện truy cập mạng và cho kết quả tất định.
-- **`std/net`**: TCP thô thông qua tay cầm mạng mờ (`"C<n>"` cho kết nối, `"L<n>"` cho listener). Mọi thao tác mạng cần quyền `cap[Net]`.
+- **`std/net`**: TCP thô (`"C<n>"` kết nối, `"L<n>"` listener) và từ `main`/`0.13.0` chưa phát hành (`ST-1379`) thêm UDP (`"U<n>"`) + DNS `resolve`. Mọi thao tác mạng cần quyền `cap[Net]`.
 - Tài liệu không bao phủ HTTP ở mức giao thức ứng dụng; với nhu cầu HTTP/HTTPS, nên dùng `std/http` (xem tài liệu hướng dẫn HTTP).
 
 ### Lựa chọn mô-đun theo nhu cầu
@@ -17,7 +17,8 @@ Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `st
 |---|---|---|
 | Tách hoặc ghép URL, xử lý query | `std/url` | Thuần chuỗi, không cần mạng |
 | Gọi HTTP/HTTPS | `std/http` + `cap[Net]` | Không cần tự ghép TCP |
-| Viết giao thức TCP tùy chỉnh | `std/net` + `cap[Net]` | TCP thô, tay cầm mờ |
+| Viết giao thức TCP tùy chỉnh | `std/net` + `cap[Net]` | TCP thô, tay cầm mờ `C<n>`/`L<n>` |
+| Gửi/nhận datagram UDP, phân giải DNS | `std/net` + `cap[Net]` | `udp_bind`/`udp_send_to`/`udp_recv_from`/`udp_close`, `resolve` (`main`/`0.13.0`) |
 | Lắng nghe trên LAN/container | `net.listen` / `http.serve` với `0.0.0.0`, `[::]` hoặc IP LAN | Phía máy khách HTTP (`http://`) vẫn chỉ cho phép loopback |
 
 ## Xử lý URL và query
@@ -81,6 +82,39 @@ fn main():
         Err(e): print("decode lỗi: " + e.message)
 ```
 
+## UDP và DNS trên `main` (`0.13.0` chưa phát hành)
+
+Từ `ST-1379`, `std/net` có thêm 6 hàm host native (WASI ⇒ `VS0604`, frame async trả `Err` rõ thay vì chặn):
+
+| Hàm | Ý nghĩa |
+|---|---|
+| `net.udp_bind(addr)` | Bind UDP (`"127.0.0.1:0"`), trả handle mờ `U<n>`; cần `cap[Net]` cho địa chỉ bind. |
+| `net.udp_local_addr(h)` | Lấy địa chỉ cục bộ `ip:cổng`. |
+| `net.udp_send_to(h, addr, data)` | Gửi datagram UTF-8 (payload ≤ 65507 byte), trả số byte; cần `cap[Net]` cho đích. |
+| `net.udp_recv_from(h, max_bytes, timeout_ms)` | Nhận datagram; `max_bytes` trong `1..=65507`, `timeout_ms = 0` = chặn, âm ⇒ `Err`; trả map `{data, from, bytes}` đều `str`; dữ liệu non-UTF-8 ⇒ `Err`; phần dư bị cắt đúng ngữ nghĩa UDP. |
+| `net.udp_close(h)` | Đóng handle UDP; `net.close(h)` cũng đóng được `U<n>`. |
+| `net.resolve(host)` | IP literal ⇒ 1 phần tử; tên miền ⇒ resolver OS (lọc trùng, IPv4 trước); không nhận `host:port`, rỗng/khoảng trắng ⇒ `Err`; cần `cap[Net]` cho host. |
+
+```python
+use std/net
+use std/map
+
+fn main(quyen: cap[Net] @ "127.0.0.1"):
+    match net.udp_bind("127.0.0.1:0"):
+        Ok(a):
+            match net.udp_bind("127.0.0.1:0"):
+                Ok(b):
+                    let ab = match net.udp_local_addr(b):
+                        Ok(s): s
+                        Err(e): panic(e.message)
+                    net.udp_send_to(a, ab, "xin chào")
+                    match net.udp_recv_from(b, 64, 1000):
+                        Ok(goi): print(map.get_or(goi, "data", "?"))
+                        Err(e): print(e.message)
+                Err(e): print(e.message)
+        Err(e): print(e.message)
+```
+
 ## TCP/net cơ bản
 
 Mô-đun `std/net` cung cấp API TCP mức thấp. Tay cầm kết nối/listener là chuỗi mờ do runtime cấp; chương trình không truy cập trực tiếp địa chỉ socket bên trong tay cầm.
@@ -97,6 +131,8 @@ Các hàm chính:
 | `net.write(handle, data)` | Ghi toàn bộ chuỗi dữ liệu vào kết nối |
 | `net.close(handle)` | Đóng kết nối |
 | `net.close_listen(listener)` | Đóng listener |
+| `net.udp_bind/udp_local_addr/udp_send_to/udp_recv_from/udp_close` | UDP + `cap[Net]` (trên `main`/`0.13.0`) |
+| `net.resolve(host)` | DNS IP literal/tên miền + `cap[Net]` (trên `main`/`0.13.0`) |
 
 Ràng buộc quyền và địa chỉ:
 - Thiếu host mạng hoặc thiếu quyền `cap[Net]` dẫn đến trap `VS0604`.
@@ -173,6 +209,8 @@ Chạy chương trình với quyền đã khai báo trong chữ ký `main`, ho�
 - Lỗi mạng/timeout được trả về như `Err` dữ liệu. Thiếu host hoặc thiếu `cap[Net]` gây trap `VS0604`.
 - Với IPv6, phải dùng dạng có ngoặc vuông, ví dụ `[::1]:8080`.
 - Khi cần cổng trống, nên dùng `127.0.0.1:0` rồi đọc lại bằng `net.local_addr`; không nên cố định cổng khi chạy thử tự động.
+- Với UDP: `udp_recv_from` trả `Err` khi dữ liệu không phải UTF-8 hợp lệ; `max_bytes` ngoài `1..=65507` hoặc `timeout_ms` âm cũng trả `Err`; `udp_send_to` từ chối payload > 65507 byte; `net.close` đóng được cả handle `C<n>`/`L<n>` lẫn `U<n>`.
+- Với DNS: `net.resolve` chỉ nhận hostname hoặc IP literal, **không** kèm cổng; thiếu `cap[Net]` cho host ⇒ `VS0604`.
 
 ## Tham chiếu
 

@@ -109,6 +109,30 @@ fn main():
 チャンネル（容量を持つ`chan[T](n)`）も同じ協調モデルに従います。プログラムはネイティブではViScriptバイトコードVMに、
 ブラウザのプレイグラウンドではWebAssemblyにコンパイルされます（ファイル／ネットワーク／プロセスのケーパビリティなし）。
 
+## 参照セルと遅延クリーンアップ（`main`・未リリース 0.13.0）
+
+`main`（`0.13.0` は未リリース）では `ref[T]` が実体のヒープセルになり（旧 identity の
+`ref(expr)` は廃止）、`weak[T]` はその弱参照です:
+
+```vis
+fn main():
+    let r = ref(1)
+    r.set(2)
+    print(r.get())              // 2
+    let w = r.weak()
+    print(w.upgrade() != None)  // true
+```
+
+`defer <式>` は文頭のソフトキーワードで、変数をその時点でスナップショットし、字句スコープを
+抜けるとき LIFO で実行します（`return`/`break`/`continue`/`?` を含む。trap/`panic`/キャンセルされた
+タスクでは実行されません）:
+
+```vis
+fn main():
+    defer print("cleanup")
+    print("body")
+```
+
 ## ダイアクリティカル付き識別子
 
 ViScriptの識別子にはベトナム語ダイアクリティクスを含められます。名前は考えた通りに読めます:

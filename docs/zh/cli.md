@@ -171,10 +171,12 @@ vis test --timeout 2000          # 每个用例 ≤ 2000 ms
 vis test --reporter junit        # stdout 为 JUnit XML（一个 testsuite）
 vis test --junit                 # --reporter junit 的别名
 vis test --junit-out kq.xml      # 将 JUnit XML 写入文件（stdout 仍由所选 reporter/TAP 输出）
+vis test --update-snapshots      # 更新/创建 .snap（别名 --snapshot-update；不可与 --list/--jobs > 1 同用）
 ```
 
 - `vis test` **不接受** `--` 或程序参数；它执行测试，而非运行 `main`。
-- Fixture 由 `<名称>.vis` + `.out` 组成，按字节比较 stdout（忽略 `.out` 首行 SPDX）；`.err` 要求以正确代码失败（`VS05xx` ⇒ 退出码 101，其余为 2）。
+- Fixture 由 `<名称>.vis` + `.out` 组成，按字节比较 stdout（忽略 `.out` 首行 SPDX）；若存在 `<名称>.snap`，则按原始 stdout 逐字节精确比较（不忽略 SPDX，包含末尾换行）且 `.snap` 优先于 `.out`；`.err`/`.trap`/`.out_prefix` 保持原有行为，不使用 `.snap`。`.err` 要求以正确代码失败（`VS05xx` ⇒ 退出码 101，其余为 2）。
+- `--update-snapshots`（别名 `--snapshot-update`）：仅在退出码匹配时用原始 stdout 覆盖已有 `.snap`，或为尚无 `.out/.snap/.err/.trap/.out_prefix` 的 fixture 创建新 `.snap`；拒绝符号链接/测试根目录外目标，原子写入，并向 stderr 输出 `# snapshots: đã ghi N tệp .snap`；不可与 `--list` 或 `--jobs > 1` 同用（退出码 2）。**限制：** stdout 在比较/写入前按 UTF-8 lossy 解码，非法 UTF-8 字节可能被替换——不要用 `.snap` 锁定二进制原始输出。
 - `--timeout <ms>` 同时适用于 `test fn` 与 fixture。
 - `--filter <关键字>` 按 `test fn` 名称或显示路径筛选（不区分大小写；以空格分隔的多个词按 AND，每个词须匹配名称或路径）。
 - `--interp` 选择 HIR 解释器引擎（VM 为默认；`--vm` 已移除）；`--strict-caps`/`--no-strict-caps` 的语义与 `vis run` 一致。
@@ -218,7 +220,7 @@ vis doc src/                    # 为整个目录生成 Markdown
 vis doc src/ --format json      # 机器可读格式
 vis doc src/ --format html      # 自包含 HTML 页面（可用浏览器打开）
 vis doc src/ --format html --out site/   # 生成静态页面集：index.html + 各文件页面
-vis doc --std                   # 查阅 469 个 std/<module> 函数（按模块分组）
+vis doc --std                   # 查阅 500 个 std/<module> 函数（按模块分组）
 vis doc --std --module http     # 仅查看单个模块（http、str、time 等）
 vis doc --std --methods         # 列出 85 个核心方法（按接收者分组）
 vis doc --std --methods --module list # 仅列出一个接收者分组（list、map、str、Error、* 等）
@@ -229,7 +231,7 @@ vis doc src/ --public-only      # 仅输出公开条目
 vis doc src/ --lang en          # 按指定语言输出解析诊断
 ```
 
-`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 31 个模块分组；调用方式为 `use std/<module>` + `<module>.<fn>`），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
+`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 34 个模块分组；调用方式为 `use std/<module>` + `<module>.<fn>`），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
 
 ## 6. REPL
 
@@ -251,7 +253,7 @@ vis repl --format viterm    # Viterm 界面
 
 隐藏别名：`:q`/`:h`/`:d`/`:t`（分别对应 `:quit`/`:help`/`:doc`/`:type`）。每行输出形如 `=> <值> : <类型>`；多行块在空行处提交。若 `:load <文件>` 指定的文件不存在，仅向 stderr 报告并保持会话状态不变（退出时退出码仍为 0）。`--format viterm` 在 stdout 上输出 `hello`/`text`/`diag`/`bye` 框架；`vis repl:` 类错误仍以纯文本形式输出到 stderr。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）用于翻译具有消息模板的 `VSxxxx` 诊断（包括文本与 `diag` 框架）；优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；会话命令（如 `:help`）及用法提示仍保持越南语。
 
-REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。文件级状态跨轮次保留，包括 `if`/`for`/表达式/函数调用中的变更；`let`/`var` 初始化表达式不会重复执行。`:load <文件>` 将整个文件作为同一会话中的一个原子块加载（类型或运行时错误不会破坏既有绑定，失败轮次的变更不会提交）。`fn main` 只是普通函数，不会在每轮自动执行（需要时可手动调用 `main()`）；REPL 支持顶层 `await`，包括对上一轮创建的任务 await（ST-1372）。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法、`Type.field` 字段、`Enum.Variant` 变体、保留 `--名称`/`...rest: T` 的 `extern cmd` 声明），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。`:doc std.<module>` / `:doc std.<module>.<fn>` 是 `:doc <module>[.]` / `:doc <module>.<fn>` 的别名（例如 `:doc std.str` 列出 `str.*`，`:doc std.str.split` 显示签名）。`:doc <receiver>.`（如 `:doc list.`、`:doc Diem.`）会列出所有匹配成员：`std/<receiver>.*` 函数、核心 `METHODS`（包括通用 `show` 的 `*.`）、record 字段、enum 变体（无字段或带字段）及会话内 impl/trait 方法，其中 `:doc std.` 以 `std.<module>  std/<module> (N hàm)` 列出全部 31 个标准模块；按完整标签去重并按字节排序，未知接收者仍按原样报错。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、`:doc` 参数（std/builtin/method 名称以及会话内声明/方法/字段/变体，包括点号后的 `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`）、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
+REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。文件级状态跨轮次保留，包括 `if`/`for`/表达式/函数调用中的变更；`let`/`var` 初始化表达式不会重复执行。`:load <文件>` 将整个文件作为同一会话中的一个原子块加载（类型或运行时错误不会破坏既有绑定，失败轮次的变更不会提交）。`fn main` 只是普通函数，不会在每轮自动执行（需要时可手动调用 `main()`）；REPL 支持顶层 `await`，包括对上一轮创建的任务 await（ST-1372）。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法、`Type.field` 字段、`Enum.Variant` 变体、保留 `--名称`/`...rest: T` 的 `extern cmd` 声明），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。`:doc std.<module>` / `:doc std.<module>.<fn>` 是 `:doc <module>[.]` / `:doc <module>.<fn>` 的别名（例如 `:doc std.str` 列出 `str.*`，`:doc std.str.split` 显示签名）。`:doc <receiver>.`（如 `:doc list.`、`:doc Diem.`）会列出所有匹配成员：`std/<receiver>.*` 函数、核心 `METHODS`（包括通用 `show` 的 `*.`）、record 字段、enum 变体（无字段或带字段）及会话内 impl/trait 方法，其中 `:doc std.` 以 `std.<module>  std/<module> (N hàm)` 列出全部 34 个标准模块；按完整标签去重并按字节排序，未知接收者仍按原样报错。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、`:doc` 参数（std/builtin/method 名称以及会话内声明/方法/字段/变体，包括点号后的 `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`）、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
 
 > **关于状态持久性**：后续输入会恢复会话的**文件级环境**，因此函数/循环内部的变更（如 `inc()`、`for …: c = c + 1`、`xs.push(v)`）会在后续轮次中保留。`let`/`var` 的初始化表达式**不会**重复执行，因此副作用不会重复发生。`:reset` 会同时清除前缀与会话环境。
 
@@ -331,7 +333,7 @@ vis completion zsh                # 输出 zsh 补全脚本
 vis completion fish               # 输出 fish 补全脚本
 ```
 
-`vis lsp --stdio` 启动语言服务器，供 VS Code 扩展等编辑器集成使用。它在 stdio 上运行 JSON-RPC 2.0 Language Server（`Content-Length` 帧、`initialize`/`shutdown`/`exit` 生命周期、文档/工作区方法、本地模块的 `textDocument/documentLink` 与 `publishDiagnostics`）；完整规范见 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)（越南语正本）。
+`vis lsp --stdio` 启动语言服务器，供 VS Code 扩展等编辑器集成使用。它在 stdio 上运行 JSON-RPC 2.0 Language Server（`Content-Length` 帧、`initialize`/`shutdown`/`exit` 生命周期、文档/工作区方法、本地模块的 `textDocument/documentLink` 与 `publishDiagnostics`）；补全/快速修复通过 `additionalTextEdits` 自动插入 `use std/<module>`（不重复，共用 `goi_y` 助手 — `ST-1374`）；完整规范见 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)（越南语正本）。
 
 `vis completion <bash|zsh|fish|powershell>` 将对应 shell 的补全脚本输出到 stdout（退出码 0）。安装示例：
 

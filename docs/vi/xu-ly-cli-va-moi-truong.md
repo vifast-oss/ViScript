@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std/args`, `std/env`, `std/io`, `std/log` và `std/proc`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
+Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std/args`, `std/env`, `std/io`, `std/log`, `std/proc` và (trên `main`/`0.13.0` chưa phát hành) `std/shell`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
 
 ## Phạm vi
 
@@ -157,6 +157,28 @@ fn main():
 Với cấu hình mặc định, stdout chỉ có `xong`; stderr gồm các dòng `[info] bắt đầu`, `[warn] cảnh báo nhẹ`, `[error] có lỗi`, `[info] kèm trường a=1 k=v` (khoá được sắp theo tên).
 
 Lưu ý: `log.with_fields` chỉ nhận mức `debug|info|warn|error` để phát log; mức `off` chỉ dùng cho cấu hình `VIS_LOG_LEVEL`.
+
+### 6. Chuẩn hoá dòng lệnh shell với `std/shell` (`main`)
+
+`use std/shell` (`ST-1380`, trên `main`/`0.13.0` chưa phát hành) cung cấp 6 hàm **thuần**, không chạy shell:
+`quote_posix`, `quote_windows`, `join_posix`, `join_windows`, `split_posix`, `split_windows` — đều trả
+`Result[..., Error]`, gặp NUL ⇒ `Err`. POSIX giữ nguyên tập an toàn `[A-Za-z0-9_@%+=:,./-]`, rỗng ⇒ `''`,
+còn lại bọc nháy đơn (`'` ⇒ `'\''`); Windows theo `CommandLineToArgvW`/MSVCRT (**không phải** escaping của
+`cmd.exe`). `split_posix` tách theo space/tab/newline/CR, xử lý `'...'`/`"..."`/backslash nhưng **không**
+expansion/command substitution (giữ nguyên `$x`, backtick, `;|&`) và không xử lý line-continuation/glob/`~`;
+`split_windows` chỉ tách space/tab. Với `proc.run*`, ưu tiên truyền `argv` dạng `list[str]` (không qua shell).
+
+```python
+use std/shell
+
+fn main():
+    match shell.join_posix(["git", "commit", "-m", "xin chào"]):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+    match shell.split_windows("\"a b\" c"):
+        Ok(xs): print(xs)
+        Err(e): print(e.message)
+```
 
 ## Thực thi tiến trình và mã thoát
 

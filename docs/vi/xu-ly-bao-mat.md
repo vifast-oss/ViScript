@@ -13,9 +13,9 @@ Tài liệu áp dụng cho các chương trình ViScript sử dụng các miền
 
 - Hệ thống tệp (`std/fs`) với quyền `cap[Dir]`.
 - Mạng (`std/net`, `std/http`) với quyền `cap[Net]`.
-- Tiến trình con (`std/proc`) với quyền `cap[Proc]`.
+- Tiến trình con (`std/proc`) với quyền `cap[Proc]`, kèm `std/shell` (quote/join/split argv thuần, không chạy shell).
 - Cơ sở dữ liệu SQLite (`std/sqlite`).
-- Mật mã học và sinh giá trị ngẫu nhiên (`std/crypto`).
+- Mật mã học và sinh giá trị ngẫu nhiên (`std/crypto`), gồm SHA-256/512, HMAC, BLAKE3.
 - Biến môi trường và ghi nhật ký (`std/env`, `std/log`).
 
 Các khuyến nghị dưới đây phản ánh hành vi hiện hành của ViScript 0.12.0. Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
@@ -70,6 +70,13 @@ Khuyến nghị:
 - Hiểu đúng phạm vi của `cap[Proc]`: đây là quyền chạy tiến trình, **không phải** danh sách cho phép lệnh. Nếu cần giới hạn chương trình được chạy, ứng dụng phải tự kiểm tra tên/đường dẫn chương trình.
 - Không truyền secret qua argv (có thể bị lộ qua công cụ quan sát tiến trình như `ps`) hoặc qua biến môi trường kế thừa nếu không cần thiết. Ưu tiên truyền qua stdin/pipe.
 - Không có cơ chế `sh -c` ngầm định. Nếu chủ đích gọi shell, cần gọi `sh` với `["-c", ...]` và tự chịu trách nhiệm về việc trích dẫn đối số.
+- Khi buộc phải tạo chuỗi dòng lệnh, dùng module **thuần** `std/shell` (trên `main`/`0.13.0` chưa phát hành,
+  `ST-1380`): `shell.quote_posix`/`quote_windows`, `shell.join_posix`/`join_windows`,
+  `shell.split_posix`/`split_windows` — đều trả `Result[..., Error]` và từ chối NUL. `quote_posix` bọc
+  nháy đơn theo tập an toàn, `quote_windows` theo `CommandLineToArgvW`/MSVCRT (**không phải** escaping của
+  `cmd.exe`); `split_posix` **không** thực hiện expansion/command substitution (giữ nguyên `$x`, backtick,
+  `;|&`), không xử lý line-continuation/glob/`~`; `split_windows` chỉ tách space/tab. Các helper này không
+  thay thế việc truyền `argv` riêng cho `proc.run*`.
 
 ### 3. Cơ sở dữ liệu SQLite
 
@@ -107,6 +114,7 @@ Khuyến nghị:
 - Dùng `crypto.ct_eq(a, b)` để so sánh MAC theo cách hằng thời gian, thay cho `==`. Cần lưu ý rằng `ct_eq` vẫn có thể lộ độ dài, vì vậy không nên dùng để so sánh trực tiếp secret do người dùng cung cấp.
 - Với HMAC, dùng `crypto.hmac_sha256(key, msg)` với khóa ở tham số đầu tiên. Khi MAC không khớp, hàm kiểm tra ở tầng ứng dụng nên trả về `false` thay vì phát sinh ngoại lệ không cần thiết.
 - Đối với webhook, cần xác thực bằng MAC trên dữ liệu thô phù hợp (ví dụ kết hợp timestamp và body thô) và so sánh bằng `ct_eq`.
+- Trên `main` (`0.13.0` chưa phát hành, `ST-1382`), `crypto.blake3(s)`/`crypto.blake3_bytes(list[int])` cung cấp BLAKE3 32 byte hex thuần Rust (chưa keyed/derive/XOF/SIMD). BLAKE3 vẫn là hàm băm nhanh, **không** phải KDF cho mật khẩu và không thay `ct_eq` khi so sánh MAC.
 
 ## Ví dụ thực hành
 
@@ -202,7 +210,9 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 | `rand.seeded(42)` an toàn cho token | Kết quả tất định; chỉ phù hợp cho kiểm thử, không dùng để sinh token. |
 | `rand.bytes` là CSPRNG | Không phải CSPRNG; không dùng cho khóa hoặc token. |
 | `base64`/`hex` là cơ chế bảo mật | Chỉ là mã hóa định dạng; bất kỳ bên nào có chuỗi đều có thể giải mã. |
-| `crypto.sha256` đủ để bảo vệ mật khẩu | Băm nhanh, không phải KDF cho mật khẩu (không có muối và không có độ chậm cần thiết). |
+| `crypto.sha256` (hoặc `crypto.blake3`) đủ để bảo vệ mật khẩu | Băm nhanh, không phải KDF cho mật khẩu (không có muối và không có độ chậm cần thiết). |
+| `std/shell.split_posix` diễn giải `$x`/`$(...)`/`;` | Không: hàm chỉ tokenize nhẹ, giữ nguyên ký tự như văn bản; không thay shell thật. |
+| `shell.quote_windows` an toàn cho `cmd.exe` | Không: theo `CommandLineToArgvW`/MSVCRT cho `CreateProcess`, không phải escaping của `cmd.exe`. |
 | `cap[Env]` đã cưỡng chế đầy đủ | Hiện chưa được cưỡng chế; không nên dựa vào đó để che giấu secret. |
 | Strict-caps tương đương sandbox OS | Chỉ là phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy; Landlock chỉ có khi dùng `--sandbox`. |
 
@@ -210,7 +220,7 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 
 - **Đường dẫn và liên kết tượng trưng**: không tự kiểm tra `..` hoặc tự nối đường dẫn. Hãy để `fs.*` thực hiện kiểm tra tại thời điểm mở trong phạm vi cap.
 - **TOCTOU**: tránh mẫu "canonicalize rồi mở theo đường dẫn khác"; việc kiểm tra và sử dụng cần gắn với cùng một thao tác mở có kiểm soát.
-- **Shell và tiến trình con**: `proc.run` chỉ an toàn theo nghĩa không đi qua shell khi truyền argv list; nếu gọi `sh -c`, toàn bộ rủi ro trích dẫn lệnh thuộc về chương trình.
+- **Shell và tiến trình con**: `proc.run` chỉ an toàn theo nghĩa không đi qua shell khi truyền argv list; nếu gọi `sh -c`, toàn bộ rủi ro trích dẫn lệnh thuộc về chương trình. `std/shell` chỉ là helper thuần (từ chối NUL; `split_posix` không expansion/line-continuation/glob; `quote_windows` không phải `cmd.exe`); nó không biến `sh -c` thành an toàn tuyệt đối.
 - **SQL hàng loạt**: `execute_batch` không nhận tham số và không nguyên tử nếu thiếu `BEGIN`; không dùng cho dữ liệu không tin cậy.
 - **So sánh MAC**: dùng `crypto.ct_eq` thay vì `==`; đồng thời thiết kế giao thức để không làm lộ thông tin qua độ dài.
 - **HTTP ra ngoài**: `http://` chỉ dùng cho loopback; truy cập dịch vụ bên ngoài cần `https://`.
