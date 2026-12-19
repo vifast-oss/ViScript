@@ -13950,3 +13950,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-4A`; `ST-1414` (nền 8 chương trình).
 - **Quyết định**: thêm `test/bench/streambench.vis` (range 1..=2000 map/filter/fold ×100, kỳ vọng `4743200`), `syncbench.vis` (`mutex_with`+`semaphore_with` ×2000 mỗi loại, kỳ vọng `4000`), `refbench.vis` (20k `ref`/`weak.is_alive`, kỳ vọng `200030000`) và đăng ký trong `bin/vis-bench` (11 chương trình); không đổi API/`VBC1`/cache.
 - **Kiểm chứng**: debug interp≡VM khớp kỳ vọng; release `./bin/vis-bench --runs 2 --only streambench,syncbench,refbench` PASS (median ms interp/VM: stream 107,5/57; sync 10/7; ref 21,5/10,5); log `/home/ps/vislogs/bench-st1428-smoke.log`.
+
+### VD-1026 — `std/crypto` thêm BLAKE3 keyed (`blake3_keyed`/`blake3_keyed_bytes`); `API-STD = 593/35` — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-3C` (keyed BLAKE3); `ADR-039` cập nhật `ST-1429`.
+- **Quyết định**: triển khai `keyed_hash` BLAKE3 theo spec (cờ `KEYED_HASH`, CV khởi từ 32-byte key little-endian cho chunk/parent/root) trong `vis-runtime/stdlib/blake3.rs`; thêm `crypto.blake3_keyed(key: str, msg: str) -> Result[str, Error]`, `crypto.blake3_keyed_bytes(key: str, data: list[int]) -> Result[str, Error]`; key phải đúng 32 byte UTF-8 (sai ⇒ `Err` kind `crypto`, code tên hàm), data byte validate như `blake3_bytes`; giữ chưa derive-key/XOF/SIMD; `API-STD = 593/35` (`259 Result + 64 Option + 270 không kênh`), giữ `Value` 32B, 0 `unsafe`, 0 dependency.
+- **Kiểm chứng**: `vis-runtime --lib blake3` 7/7 gồm vector keyed chính thức 8 độ dài + khóa khác nhau; `stdlib_it/st1382_blake3.rs` test `st1429_blake3_keyed_parity` interp≡VM; `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ; gate/vis-diff ghi journal.

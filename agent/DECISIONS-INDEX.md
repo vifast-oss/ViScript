@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1025`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1026`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1014** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1015** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1028,3 +1028,4 @@
 | VD-1023 | `vis test` fixture `after_each` chạy cả khi test trap (sinh `defer after_each()`) — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13936 |
 | VD-1024 | Hoàn tất phân loại `Error.kind`/`code` toàn bộ stdlib (helper còn lại + `fs_net/dispatch.rs`) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13942 |
 | VD-1025 | Mở rộng `bin/vis-bench` lên 11 chương trình (thêm stream/sync/ref) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13948 |
+| VD-1026 | `std/crypto` thêm BLAKE3 keyed (`blake3_keyed`/`blake3_keyed_bytes`); `API-STD = 593/35` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13954 |
