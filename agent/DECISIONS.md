@@ -13926,3 +13926,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042 (cập nhật `ST-1424`).
 - **Quyết định**: thêm `semaphore_new(n) -> Result[Semaphore, Error]` (`n >= 0`, `n<0`/không đổi được `usize` ⇒ `Err` kind `argument`), `semaphore_available(s) -> int`, `semaphore_with(s, timeout_ms, f) -> Result[T, Error]` (permit RAII nhả cả trap/`Err`; chờ Condvar có timeout, `timeout_ms<0` ⇒ `Err` `argument`, hết hạn ⇒ `Err` `sync`, tái nhập cùng thread ⇒ `Err` `sync` kể cả khi còn permit trống; callback không phải hàm/trap `Pending` theo quy ước Mutex); `API-STD` 591/35 (`257 Result + 64 Option + 270 không kênh`), giữ `API-CODES=59`, `VBC1=2`, `Value` 32B, 0 `unsafe`. `thay_gen` giữ nguyên TypeRef handle đồng bộ cố định để `Result[Semaphore, Error]` không bị xoá thành `{error}`. Non-goal còn lại: `Mutex[T]`/`try_with`.
 - **Kiểm chứng**: `vis-core sync::` 8/8; `stdlib_it/sync.rs` 8/8 (thêm `sync_semaphore_parity`, `sync_semaphore_xuyen_worker_w2`); `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ + state check; gate/vis-diff ghi journal.
+
+### VD-1022 — `CycleTracker` thu hồi chu trình `ref[T]` (thêm `Ref` vào trial-deletion) — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1A`; `ADR-035` cập nhật `ST-1425`.
+- **Quyết định**: `CycleTracker` theo dõi thêm ô `ref[T]` (`TrackedNode::Ref`/`StrongNode::Ref`, `track_ref` trong `Value::new_ref`, ngưỡng 1024); `visit_edges` xử lý `Value::Ref` như nút live (không đi xuyên để tránh trừ chéo; ref ngoài live duyệt bảo thủ); sweep đặt ô về `Value::Unit`; giữ `Value` 32B, 0 `unsafe`, `API-STD = 591/35`, `VBC1 = 2`; không GC dừng toàn cục.
+- **Kiểm chứng**: `vis-core value::gc` 25/25 (self-cycle, 100 vòng 2 nút, 10k vòng `ref` `live_after=0`, âm thanh chia sẻ); gate/vis-diff/workspace ghi journal.
