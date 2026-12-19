@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # KẾ HOẠCH `v0.13.0` — chuyên đề `ref[T]`/`weak[T]` sau ADR (dòng `0.x`, chưa vội `1.0.0`)
 
-> **Trạng thái**: kế hoạch Agent 0 + Agent 2 chốt ngày 2026-12-19 ngay sau khi `v0.12.0` vào Pre-Freeze/phát hành (`VD-1000`/`VD-1001`). Chưa bump, chưa tạo tag, chưa phát hành.
+> **Trạng thái**: kế hoạch Agent 0 + Agent 2 chốt ngày 2026-12-19 ngay sau khi `v0.12.0` phát hành (`VD-1000`/`VD-1005`/`VD-1001`). `v0.12.0` đã phát hành 2026-12-19 (tag `v0.12.0`, Release Latest 14 asset, web `build-20261219110823`); `v0.13.0` chưa bump, chưa tạo tag, chưa phát hành.
 > **Mục tiêu**: giải quyết khoảng trống ngôn ngữ lớn nhất còn lại của dòng `0.x` — tham chiếu chia sẻ `ref[T]` và tham chiếu yếu `weak[T]` — theo **ADR trước, triển khai sau**; giữ tuyệt đối các bất biến công khai và quy trình phát hành hiện hành.
 > **Đích**: `v0.13.0` kế tiếp `v0.12.0`, không nhảy `1.0.0`; chỉ xét `1.0.0` sau ít nhất một chu kỳ dùng thử thực tế và khi các quyết định mở được chốt.
 
 ## 1. Bối cảnh & nguyên tắc
 
-- `v0.12.0` theo `VD-1000` với `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài mới, không `vis migrate`.
+- `v0.12.0` đã phát hành theo `VD-1000`/`VD-1005` với `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài mới, không `vis migrate`.
 - Hiện trạng `ref`/`weak` (từ `VD-950`): parser nhận cú pháp; `ref(expr)` được chấp nhận và **hạ như chính expr** (identity); `ref[T]`/`weak[T]` báo `VS0303` "chưa hỗ trợ"; chưa có tham chiếu/ô nhớ thật.
 - **Không** đưa `datetime`/`instant` vào `0.x` (giữ `std/time` epoch `int` ms UTC); **không** thêm `Future`/`Iterator` tổng quát hay cú pháp `select {}` nếu chưa có nhu cầu/VD riêng; **không** làm `ST-1288` (tách lịch sử/tooling) trong `0.13.0` nếu chưa có quyết định riêng.
 - Mọi lát phải giữ: 0 `unsafe`, 0 dependency Cargo mới, `size_of::<Value>() == 32` (hoặc ADR chốt thay đổi có bằng chứng đo), `R1 ≤ 1500` dòng/tệp và 0 tệp `src/` > 1.000 dòng, `R8 ≤ 40`, `vis-diff 100k lech=0`, parity interp/VM/WASM, LSP/REPL/fmt/docs đồng bộ 5 ngữ.

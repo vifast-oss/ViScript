@@ -913,3 +913,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
 Nguyên tắc: giữ bất biến công khai; chỉ tag `v0.12.0` khi full gate cuối 3-OS + asset ký đủ; `v0.11.0` vẫn là bản công khai hiện hành cho tới khi phát hành xong.
 
+## 5ax. Phát hành `v0.12.0` hoàn tất (`VD-1005`, 2026-12-19)
+
+- **Pre-Freeze trên RC `9079e4735`**: local `gate --fast` PASS (`gate-rc.log` `15cf2263…`), `vis-diff 100k lech=0` (80.8s), clippy workspace PASS, `vis-targets`/`--wasm` PASS (WASI sem 390/390, suite 30/30, conformance 404×2), `vis-web-build --apply` PASS (wasm `ec953d0f…`, gzip-9 `2.018.200 B`, search-index 152 tài liệu/5 ngữ `2.283.374 B`), `vis-soak` **10/10 vòng OK** (858s, `soak-rc.log`), fuzz parser 300s 37.662.577 ca + lex 60s 5.987.584 ca 0 vi phạm/0 hỏng, browser QA `agent-browser` PASS, docs/state/report/decisions-index/web-sync/dag PASS; macOS `mps` full PASS (`gate-macos-full3.log`, sha256 `a15611df…`, 10:53:02 JST); Windows `psvn` full PASS (`gate-windows-full2.log`, sha256 `0b1172e7…`, 10:56:12 JST); Linux `ps` local PASS.
+- **Tag/push**: tag annotated `v0.12.0` object `a6e361d5acc80180b82e2919dabb4be19ad2850` trỏ `9079e47350014840aad22a30a4bbabe0467cf81d`; push thường `main`+tag (không `--force`), không retag `v0.1.0..v0.11.0`; `origin/main` = `9079e4735`.
+- **Asset & Release**: 4 host + VSIX `viscript-0.12.0.vsix` sha256 `cc1ecfd7…`; ký Ed25519 14 asset (`SHA256SUMS` `04a527cf…`, `channel-stable.json` `3a4ca5f2…`, `.sig` `2941d4af…`, `sha256sum -c` 13/13); GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0, tải lại verify 13/13 + E2E cài live PASS (`visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.12.0`, `visup verify 0.12.0` ok 3 tệp, `release e2e ok`).
+- **Web**: deploy `build-20261219110823` healthy; live check 5 ngữ/reference 461/redirect server/wasm `ec953d0f…` khớp local/`/healthz` PASS (`web-live-check-0120.log` `f048625d…`).
+- **Chưa chạy soak 24h/fuzz 8h**; không tuyên bố hoàn tất bộ cổng đóng băng đầy đủ. `v0.12.0` là bản công khai hiện hành; kế tiếp `v0.13.0` theo `VD-1001` (bắt đầu `0.13-0` ADR-034, chờ Agent 0 Q1–Q5).
+

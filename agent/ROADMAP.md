@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP — ViScript (dòng `0.x`, chưa vội `1.0.0`)
 
-> **Cập nhật**: 2026-12-19 (`VD-950..VD-1004`). **`v0.11.0` vẫn là bản công khai hiện hành** cho tới khi phát hành xong **`v0.12.0`** (đang Pre-Freeze theo `VD-1000`). Kế tiếp: **`v0.13.0`** theo `VD-1001` ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md)). Chi tiết hiện hành: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md), [`reports/R202-viscript.md`](reports/R202-viscript.md).
+> **Cập nhật**: 2026-12-19 (`VD-950..VD-1005`). **`v0.12.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.12.0` trỏ `9079e4735`, GitHub Release `Latest` 14 asset ký Ed25519, web `build-20261219110823`; `VD-1000`/`VD-1005`). Kế tiếp: **`v0.13.0`** theo `VD-1001` ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), chưa code trước ADR-034). Chi tiết hiện hành: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md), [`reports/R202-viscript.md`](reports/R202-viscript.md).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -9,12 +9,12 @@
 - **Quy trình**: Agent 0 (Architect, chat-only handoff một tệp) + Agent 2 (Builder); Agent 1 đã nghỉ; `antigravity-planner`/`agy` không phải Agent 0, mặc định `gemini-helium-xhigh` (`VD-1002`), chỉ tham khảo. Commit tiếng Việt có dấu, tách `[ST-###]`/`[ST-00]`; nhánh `plan/<việc>`, merge `--ff-only`, xoá nhánh. Không sửa `agent/archive/**` (`VD-142`); không retag `v0.1.0..v0.11.0` (và `v0.12.0` sau khi công bố).
 - **Phát hành**: Pre-Freeze đầy đủ (`gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-targets`/`--wasm`, 3-OS native full `ps`/`mps`/`psvn`, web-build/docs/state/report/web-sync, soak 10 vòng, fuzz parser/lex ngắn, browser QA, staging/asset ký Ed25519). **Không tuyên bố soak 24h/fuzz 8h khi chưa thực sự chạy** — hai bộ dài này để dành cho mốc `1.0.0`.
 
-## 2. `v0.12.0` — sóng `0.12-4` phát hành (Pre-Freeze, `VD-1000`)
+## 2. `v0.12.0` — ĐÃ PHÁT HÀNH (`VD-1000`, `VD-1005`)
 
 1. **Đã xong (DONE)**: `0.12-0` an toàn/ổn định (`ST-1290` TOCTOU fsio, `ST-1291` flake); `0.12-1` kiểu `path` (`ST-1292`); `0.12-2` hiệu năng có đo (`ST-1293`; `ST-1299` nốt Pha 8); `0.12-3` web toàn bộ `docs/` + DX (`ST-1287`, `ST-1294`); 46 sóng bổ sung `0.12-5..0.12-50` (`VD-952..999`, `ST-1297..1360`) gồm `PathLike`/method sugar `path`, website tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI, REPL `:doc` bí danh `std.`, và các lát hiệu năng/an toàn.
-2. **Sóng `0.12-4` (`ST-1361..1368`, `VD-1000..1004`)**: `ST-1361` bump `0.11.0 → 0.12.0` + nhãn cache `0.12.0+v012-2026-12-19-0.12-pathlike-docs-lsp-repl` + khoá cache `e0303eda…`; `ST-1362` tài liệu nâng cấp/CHANGELOG/COMPATIBILITY/SPEC/README/docs/web 5 ngữ; `ST-1363` Pre-Freeze local PASS; `ST-1364` 3-OS native full (macOS `54fad90ef` PASS sau `ST-1367`; Windows targeted `e450062c9` PASS sau `ST-1368`; full cuối commit chốt đang chạy); `ST-1365` build 4 host + VSIX + ký Ed25519 + `SHA256SUMS`; `ST-1366` tag annotated `v0.12.0`, push thường `main`+tag, GitHub Release `Latest`, tải lại verify + E2E cài live, deploy web + live check.
+2. **Sóng `0.12-4` (`ST-1361..1368`, `VD-1000..1005`) — DONE**: `ST-1361` bump `0.11.0 → 0.12.0` + nhãn cache `0.12.0+v012-2026-12-19-0.12-pathlike-docs-lsp-repl` + khoá cache `e0303eda…`; `ST-1362` tài liệu nâng cấp/CHANGELOG/COMPATIBILITY/SPEC/README/docs/web 5 ngữ; `ST-1363` Pre-Freeze local PASS (gate/diff 80.8s/clippy/targets/WASI `390/390`+`30/30`+`404×2`/web-build `ec953d0f…`/soak `10/10` 858s/fuzz parser 300s+lex 60s/browser QA/staging self-test); `ST-1364` 3-OS native full **PASS** trên `9079e4735` (macOS `gate-macos-full3.log` `a15611df…`; Windows `gate-windows-full2.log` `0b1172e7…`; Linux local) sau `ST-1367`/`VD-1003` (flake timeout macOS) và `ST-1368`/`VD-1004` (tương thích Windows); `ST-1365` 4 host + VSIX `cc1ecfd7…` + ký Ed25519 14 asset (`SHA256SUMS` `04a527cf…`, `channel-stable.json` `3a4ca5f2…`, `.sig` `2941d4af…`, `sha256sum -c` 13/13); `ST-1366` tag annotated `v0.12.0` (object `a6e361d5…` → `9079e4735`), push `main`+tag, GitHub Release `Latest` 14 asset, tải lại verify 13/13 + E2E cài live PASS, deploy web `build-20261219110823` + live check PASS (`VD-1005`).
 3. **Bất biến giữ nguyên**: `API-STD 461/29`, `API-CODES 59`, `VBC1 2`, `vis.lock` v4, `Value 32B`, 0 `unsafe`, 0 dep mới, không `vis migrate`; không đụng tag `v0.1.0..v0.11.0`.
-4. **Nếu Pre-Freeze lỗi không sửa an toàn được**: giữ `v0.11.0` là bản công khai, ghi rõ lý do, không tag/push/release `v0.12.0`.
+4. **Ghi chú phát hành**: `v0.12.0` đã phát hành xong, không retag; nếu sau này phát hiện lỗi nghiêm trọng thì phát hành bản vá `0.12.x` mới theo quy trình, không sửa tag đã công bố. **Chưa chạy soak 24h/fuzz 8h** — không tuyên bố hoàn tất bộ cổng đóng băng đầy đủ.
 
 ## 3. `v0.13.0` — kế hoạch `ref[T]`/`weak[T]` sau ADR (`VD-1001`)
 

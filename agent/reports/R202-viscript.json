@@ -1,7 +1,7 @@
 {
   "project": "viscript",
   "round": 202,
-  "head": "79066185a",
+  "head": "99eef8220",
   "build_id": "R202-viscript-2026-12-19",
   "tasks": [
     {
@@ -14200,25 +14200,36 @@
         "full",
         "web"
       ],
-      "note": "Pre-Freeze local PASS: gate/diff 100k/clippy/targets/WASI/web-build/soak 10/fuzz ngắn/browser QA/staging self-test"
+      "note": "Pre-Freeze local PASS trên RC 9079e4735: gate/diff 100k (80.8s)/clippy/targets/WASI/web-build/soak 10/10 (858s)/fuzz ngắn/browser QA/staging self-test"
     },
     {
       "id": "ST-1364",
-      "status": "READY",
-      "gates": [],
-      "note": "3-OS native full: macOS 54fad90ef PASS, Windows targeted e450062c9 PASS, full cuối chờ"
+      "status": "DONE",
+      "gates": [
+        "fast",
+        "full"
+      ],
+      "note": "3-OS native full PASS trên 9079e4735: macOS gate-macos-full3.log, Windows gate-windows-full2.log, Linux local; ST-1367/ST-1368 sửa flake/Windows"
     },
     {
       "id": "ST-1365",
-      "status": "READY",
-      "gates": [],
-      "note": "release assets 4 host + VSIX + Ed25519 + SHA256SUMS chờ"
+      "status": "DONE",
+      "gates": [
+        "fast"
+      ],
+      "note": "4 host vis-release + VSIX cc1ecfd7… + ký Ed25519 14 asset, SHA256SUMS 04a527cf…, sha256sum -c 13/13 PASS"
     },
     {
       "id": "ST-1366",
-      "status": "READY",
-      "gates": [],
-      "note": "tag annotated v0.12.0, push, GitHub Release Latest, deploy web, E2E chờ"
+      "status": "DONE",
+      "gates": [
+        "fast",
+        "web"
+      ],
+      "note": "tag annotated v0.12.0 (a6e361d5…) trỏ 9079e4735, push main+tag, GitHub Release Latest 14 asset, tải lại verify 13/13, E2E live PASS, deploy web build-20261219110823, live check PASS",
+      "commits": [
+        "9079e4735"
+      ]
     },
     {
       "id": "ST-1367",
@@ -14226,7 +14237,7 @@
       "gates": [
         "fast"
       ],
-      "note": "timeout fixture 300→1500ms tránh flake macOS; macOS full lần 2 PASS",
+      "note": "timeout fixture 300→1500ms tránh flake macOS; macOS full lần 2/3 PASS",
       "commits": [
         "54fad90ef"
       ]
@@ -14237,7 +14248,7 @@
       "gates": [
         "fast"
       ],
-      "note": "sua_lien chuẩn hoá separator Windows + test cfg!(windows); Windows targeted PASS",
+      "note": "sua_lien chuẩn hoá separator Windows + test cfg!(windows); Windows targeted + full2 PASS",
       "commits": [
         "e450062c9"
       ]
@@ -14245,7 +14256,7 @@
   ],
   "gates": {
     "fast": "PASS",
-    "full": "—",
+    "full": "PASS",
     "nightly": "—"
   },
   "sim": {
@@ -14262,20 +14273,21 @@
     "alive": null
   },
   "perf": {
-    "release": "v0.12.0 Pre-Freeze (đang chờ tag/push/release/deploy); v0.11.0 vẫn là bản công khai hiện hành cho tới khi phát hành xong",
-    "wave": "0.12-4 phát hành v0.12.0: 50 sóng 0.12-0..0.12-50 DONE; bump 0.12.0; Pre-Freeze local PASS; sửa flake macOS ST-1367 + tương thích Windows ST-1368",
-    "h_code": "e450062c9",
+    "release": "v0.12.0 — GitHub Release Latest 14 asset ký Ed25519 (https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0) + web build-20261219110823 live",
+    "wave": "0.12-4 phát hành v0.12.0 hoàn tất (VD-1000/VD-1005): tag annotated v0.12.0 trỏ 9079e4735, push main+tag, GitHub Release Latest 14 asset, deploy web, E2E live; sửa flake macOS ST-1367/VD-1003 + tương thích Windows ST-1368/VD-1004",
+    "h_code": "9079e4735",
     "api_std": "461/29 (unchanged)",
     "api_codes": 59,
     "cache_phien_ban": "0.12.0+v012-2026-12-19-0.12-pathlike-docs-lsp-repl",
-    "verification": "Pre-Freeze local: gate --fast PASS, vis-diff 100k lech=0 (85.3s), clippy workspace PASS, vis-targets/WASI 390/390+30/30+404×2 PASS, web-build --apply PASS (wasm ec953d0f…, gzip 2.018.200 B), soak 10/10 (853s), fuzz parser 300s 37.662.577 ca + lex 60s 5.987.584 ca 0 vi phạm, browser QA agent-browser PASS; macOS full 54fad90ef PASS; Windows targeted e450062c9 PASS; chưa chạy soak 24h/fuzz 8h",
+    "verification": "Pre-Freeze trên 9079e4735 PASS: local gate --fast, vis-diff 100k lech=0 (80.8s), clippy workspace, vis-targets/WASI 390/390+30/30+404×2, web-build --apply (wasm ec953d0f…, gzip 2.018.200 B, search-index 152 tài liệu/5 ngữ), soak 10/10 (858s), fuzz parser 300s 37.662.577 ca + lex 60s 5.987.584 ca 0 vi phạm/0 hỏng, browser QA agent-browser PASS; 3-OS native full PASS: macOS gate-macos-full3.log (sha256 a15611df…), Windows gate-windows-full2.log (sha256 0b1172e7…), Linux local; GitHub Release 14 asset tải lại verify 13/13 + E2E cài live PASS; web live build-20261219110823 PASS; chưa chạy soak 24h/fuzz 8h",
     "seo_ssr": "nav/language switcher/hreflang/meta/Content-Language do SSR/server; JS chỉ progressive enhancement; manifest languages-client nhúng HTML",
     "github_links": "/ -> repo root; /en|ja|zh|ko/ -> README.en|ja|zh|ko.md theo githubUrl manifest",
     "tag_policy": "VD-1000: chỉ tag annotated v0.12.0 trên commit cuối đã qua Pre-Freeze; push thường main + v0.12.0 (không --force); không retag v0.1.0..v0.11.0",
     "browser_qa": "agent-browser local PASS (cad2706e…): redirect server, SSR 5 ngữ, tour run, playground WASM, docs/search 8 kết quả PathLike, admin timezone auto/server/auto, locale smoke, 0 lỗi console",
-    "github_release": "(chờ phát hành)",
-    "web_deploy": "(web live vẫn build-20261218133646 của v0.11.0 cho tới khi deploy 0.12.0)",
-    "release_assets_sha256sums": "4ba0d42619ddf83e62dccaf06e50426ef4a0d6da65d23ef7554906f1452a9b85"
+    "github_release": "https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0 (Latest, draft=false, prerelease=false, 14 asset; SHA256SUMS 04a527cf…; tải lại verify 13/13 + E2E live PASS)",
+    "web_deploy": "build-20261219110823; live 5 ngữ 200 (22 chỗ 0.12.0 mỗi trang), reference 0.12.0/461, redirects server /en/ /ko/, wasm ec953d0f… khớp local 6.801.882 B, /search-index.json 2.283.374 B, /healthz {\"ok\":true}",
+    "release_assets_sha256sums": "04a527cf56a076b0508b0ee1f2f54a80534306253a30f3e9aae0e3f4b4c0b2ab",
+    "release_tag": "v0.12.0 (annotated object a6e361d5acc80180b82e2919dabb4be19ad2850 -> commit 9079e47350014840aad22a30a4bbabe0467cf81d)"
   },
   "blocked": [
     {

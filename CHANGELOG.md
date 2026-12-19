@@ -7,6 +7,8 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 Phát hành 0.12.0 (dòng `0.x`, chưa phải `1.0.0`; kế hoạch `VD-950`, hoàn tất `0.12-0..0.12-50` và chốt phát hành `VD-1000`): kiểu `path`/`PathLike` cho thư viện chuẩn, website render toàn bộ `docs/` đa ngữ kèm tìm kiếm, mở rộng mạnh LSP/REPL/CLI, tối ưu hiệu năng có đo và vá an toàn TOCTOU đọc `fsio`. Giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/vi/nang-cap-0.11-len-0.12.md`).
 
+**Phát hành 2026-12-19 (`VD-1005`)**: tag annotated `v0.12.0` trỏ `9079e4735`; GitHub Release [`v0.12.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0) `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `04a527cf…`), tải lại verify 13/13 + E2E cài live PASS; web deploy `build-20261219110823` (live 5 ngữ/reference 461/wasm `ec953d0f…`/`/healthz` PASS). Bằng chứng chi tiết: `agent/reports/R202-viscript.md`, `agent/JOURNAL/2026-12-19-v0.12.0-release.md`.
+
 **Thay đổi chính so với v0.11.0**
 
 - **Ngôn ngữ, đường dẫn & an toàn** — thêm kiểu `path` + `path(x)` (`ST-1292`); `PathLike = str | path` cho `std/fs`, `std/path`, `sqlite.open`/`open_with`, `proc.*` (`cmd`/`cwd`) và method sugar `std/path.*` trên `path` (`ST-1297`, `ST-1300`, `ST-1304`, `ST-1306`, `ST-1309`, `ST-1319`); vá TOCTOU đọc `fsio` (`ST-1290`); reset VM safety fuel theo từng request HTTP (`ST-1296`); tối ưu fast-path nối chuỗi/format và các điểm nóng benchmark có đo A/B (`ST-1293`, `ST-1299`, `docs/BENCHMARKS.md`).
