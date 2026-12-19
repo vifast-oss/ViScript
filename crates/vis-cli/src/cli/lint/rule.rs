@@ -292,6 +292,7 @@ impl Analyzer {
                 self.walk_expr(value);
             }
             HStmt::Expr(e) => self.walk_expr(e),
+            HStmt::Defer { expr, .. } => self.walk_expr(expr),
             HStmt::If {
                 cond,
                 then,
