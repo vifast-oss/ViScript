@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1020`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1021`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1009** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1010** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1023,3 +1023,4 @@
 | VD-1018 | Bổ sung `std/sync` `RwLock`/`Once` closure-scoped; `API-STD = 584/35` — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13906 |
 | VD-1019 | `std/sync` thêm `WaitGroup` (4 hàm); `API-STD = 588/35` — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13912 |
 | VD-1020 | `stream.flat_map` nhận callback trả `stream[U]` (bung lười từng phần tử) — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13918 |
+| VD-1021 | `std/sync` thêm `Semaphore` (3 hàm); `API-STD = 591/35` — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13924 |
