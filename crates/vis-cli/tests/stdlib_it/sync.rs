@@ -290,3 +290,55 @@ fn main():
     let mong = "a=2\nd1=1\nw0=false\nd2=0\nw1=true\nunder=sync|sync.waitgroup_done\nneg=argument|sync.waitgroup_add\nms=argument|sync.waitgroup_wait\ntrue\n";
     assert_eq!(o, mong);
 }
+
+/// **ST-1418/ST-1420** — `Mutex` + `AtomicInt` chia sẻ xuyên worker (`--workers 2`): 2 task
+/// cùng cập nhật bộ đếm dưới khoá; kết quả tất định 400 (không race), interp & VM.
+#[test]
+fn sync_mutex_xuyen_worker_w2() {
+    let src = r#"use std/sync
+async fn cong(a: AtomicInt, m: Mutex, n: int) -> int:
+    var i = 0
+    while i < n:
+        let f = fn() -> Result[int, Error]:
+            let _ = sync.atomic_int_add(a, 1)
+            Ok(0)
+        let _ = sync.mutex_with(m, f)
+        i += 1
+    n
+
+fn main():
+    let a = sync.atomic_int_new(0)
+    let m = sync.mutex_new()
+    let t1 = spawn cong(a, m, 200)
+    let t2 = spawn cong(a, m, 200)
+    let _ = await t1
+    let _ = await t2
+    print(sync.atomic_int_load(a))
+"#;
+    let d = TamDir::moi("vis-sync-worker-mutex");
+    let p = d.0.join("wm.vis");
+    std::fs::write(
+        &p,
+        format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
+    )
+    .expect("ghi");
+    for extra in [
+        vec!["--workers", "2", "--interp"],
+        vec!["--workers", "2", "--no-cache"],
+    ] {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-strict-caps")
+            .args(&extra)
+            .arg(&p)
+            .output()
+            .expect("chạy worker");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{extra:?} stderr: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&o.stdout), "400\n", "{extra:?}");
+    }
+}
