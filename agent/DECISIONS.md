@@ -13747,3 +13747,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-999 — Sóng bổ sung `0.12-50`: REPL `:doc std.<module>[.<fn>]` bí danh module chuẩn (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` tới mốc 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-998`.
+- **Quyết định**: thêm `ST-1360` — trong `repl.rs` `:doc`/`:d`, tiền tố `std.` được bỏ để tra như `<module>[.<fn>]`: `:doc std.str.split` tra chữ ký `str.split`; `:doc std.str` (module trong `MODULES`, không có dấu chấm) liệt kê thành viên như `:doc str.`; `:doc std.` giữ nguyên liệt kê 29 module; các dạng cũ không đổi.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1360_doc_biet_danh_std_module` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+

@@ -868,3 +868,12 @@ REPL `:doc Enum.`; REPL `:doc extern cmd`; LSP `--tên`/`...rest`; REPL `:doc st
 LSP `signatureHelp` hỗ trợ hàm dựng biến thể enum; LSP hover biến thể enum có trường; LSP `definition` biến thể enum đúng chủ.
 Mỗi sóng đều xanh `gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-web-build --apply`, các cổng docs/state/report/decisions-index/web-sync; soak định kỳ 10/10 các mốc `0.12-38`, `0.12-40`, `0.12-42`, `0.12-44`, `0.12-46`, `0.12-48`, `0.12-49`.
 Chưa bump/tag/push/release `0.12.0`; `v0.11.0` vẫn là bản phát hành công khai hiện hành; bất biến công khai giữ nguyên.
+
+## 5av. Sóng bổ sung `0.12-50` (`VD-999`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1360` | REPL `:doc std.<module>[.<fn>]` bí danh module chuẩn | **DONE**: chuẩn hoá `std.` trong `repl.rs`; test `st1360_doc_biet_danh_std_module` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
