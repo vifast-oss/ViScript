@@ -377,7 +377,7 @@ std/method/builtin (`panic`) mà không cần rời phiên.
 `:doc std.<module>` / `:doc std.<module>.<fn>` là bí danh của `:doc <module>[.]` / `:doc <module>.<fn>`
 (vd `:doc std.str` liệt kê `str.*`, `:doc std.str.split` tra chữ ký); `:doc <module>` (vd `:doc time`)
 cũng liệt kê thành viên module chuẩn.
-`:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
+`:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp (với bảy kiểu thời gian `:doc Instant.`/`:doc PlainDate.`/`:doc ZonedDateTime.`/`:doc timezone.`… in thêm method sugar kèm chữ ký `std/time` tương ứng — `ST-1406`): hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
 kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 34 module chuẩn dạng
 `std.<module>  std/<module> (N hàm)`; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
