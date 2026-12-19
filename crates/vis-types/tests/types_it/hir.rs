@@ -102,17 +102,19 @@ const DOC_BLOCKS: [(usize, usize, usize, usize); FULL_BODIED] = [
     (446, 1, 0, 5), // greet + name + times + loud + s
     (462, 0, 1, 3), // f + x (lambda) + y
     (513, 1, 0, 4), // read_config + dir + text + cfg
-    (537, 0, 1, 1), // cfg (else `return` — VD-263 bỏ binder `err`) — +9 dòng ghi chú VD-222 ở §6.1
-    (588, 0, 3, 2), // a, b
-    (602, 0, 2, 2), // counter, inc
-    (624, 0, 0, 0), // chỉ có `#!` + `#|` (chú thích)
-    (737, 1, 0, 5), // backup_big + ctx + dir + files + f
-    (751, 1, 0, 7), // fetch_all + net + urls + s (scope) + tasks + u + t
+    // **ST-1417**: +3 dòng ghi chú Error.kind/code ở §6.1 ⇒ mọi khối sau dịch +3
+    // (537→540, 588→591, 602→605, 624→627, 737→740, 751→754, 1527→1530, 1480→1483).
+    (540, 0, 1, 1), // cfg (else `return` — VD-263 bỏ binder `err`) — +9 dòng ghi chú VD-222 ở §6.1
+    (591, 0, 3, 2), // a, b
+    (605, 0, 2, 2), // counter, inc
+    (627, 0, 0, 0), // chỉ có `#!` + `#|` (chú thích)
+    (740, 1, 0, 5), // backup_big + ctx + dir + files + f
+    (754, 1, 0, 7), // fetch_all + net + urls + s (scope) + tasks + u + t
     // **ST-1232 (VD-929)**: đợt viết lại tài liệu sau v0.8.0 rút gọn 2 dòng phía trên Phụ lục B
     // ⇒ hai khối cuối dịch 1529→1527 và 1482→1480; nội dung/số kỳ vọng không đổi.
-    (1527, 1, 0, 4), // tính_tổng + danh_sách + tổng + số
+    (1530, 1, 0, 4), // tính_tổng + danh_sách + tổng + số
     // **R11 (VD-178)**: khối 1435 (`Entry(path: …)`) nay parse sạch ⇒ thêm vào bảng.
-    (1480, 7, 0, 19), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
+    (1483, 7, 0, 19), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
                       // **ST-800**: mẫu Phụ lục B bỏ pipeline `|> sort_by(…)` (nay `VS0401`) ⇒ thêm `let moi`
                       // = +1 khai báo (18 → 19); toạ độ khối không đổi (giữ nguyên số dòng khối).
 ];
