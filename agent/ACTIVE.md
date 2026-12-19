@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1796` QUEUE (cuối `ST-1398`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1797` QUEUE (cuối `ST-1399`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -26,5 +26,6 @@
 | Kế hoạch `0.15.0`+ | BẢN THẢO XONG (`VD-1013`) — chờ chủ dự án/Agent 0 chốt trước khi triển khai API/breaking; tiếp tục tới 10:00 JST 2026-12-21 | `KE-HOACH-0.15.0.md`, `KE-HOACH-0.16.0-va-1.0.0.md`; `KE-HOACH-0.14.0.md` (phần còn lại) |
 | `0.15-0c` prep | DONE `ST-1397` — dọn thư mục tạm test `h2_async_spike`, baseline 10/10 vòng `cargo test --workspace` rc=0 (TMPDIR ngoài tmpfs); còn helper dùng chung/drop test | `JOURNAL/2026-12-19-kiem-ke-015.md` §7; `/home/ps/vislogs/prep-015-workspace-10x-lan2.log` |
 | `0.15-2D` profile | DONE `ST-1398` — `vis run --profile` đếm đủ worker/async task/`async fn main` (VM + interp, workers 1/2) | `04cd0b527`; `crates/vis-cli/tests/cli_it/vis_run_profile.rs`; `crates/vis-core/src/profile.rs` |
+| `0.15-4B` REPL | DONE `ST-1399` — giữ `use`/`from` qua lượt, chẩn đoán có `line:col` (text + viterm), `:doc <module>` | `JOURNAL/2026-12-19-015-trien-khai.md`; `crates/vis-cli/src/repl.rs`; `repl_term` 19/19 |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).

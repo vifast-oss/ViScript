@@ -407,3 +407,64 @@ fn st1258_repl_chuoi_mot_dong_ho_khong_treo() {
         );
     }
 }
+
+/// **ST-1399** — `use`/`from … use` sống qua lượt như mọi khai báo prefix; `:doc <module>`
+/// không cần `std.`; chẩn đoán kiểu/runtime có `dòng:cột` thật (không còn `0:0`) ở cả text
+/// và khung `viterm`.
+#[test]
+fn st1399_use_giu_qua_luot_va_chan_doan_co_vi_tri() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "use std/time\nlet z = time.zone_utc()\nz.name()\n:type z\n:doc time.now_ms\n:doc time\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.is_empty(), "stderr: {err:?}");
+    assert_eq!(
+        out.lines().next(),
+        Some("=> \"UTC\" : str"),
+        "use phải sống qua lượt: {out:?}"
+    );
+    assert_eq!(out.lines().nth(1), Some("TimeZone"), "{out:?}");
+    assert!(
+        out.contains("time.now_ms  time.now_ms() -> int"),
+        ":doc std.time.now_ms: {out:?}"
+    );
+    assert!(
+        out.contains("time.instant_now  time.instant_now() -> Instant"),
+        ":doc time liệt kê module: {out:?}"
+    );
+
+    let (ma, out, err) = chay_vis(&["repl"], "from std/str use upper\nupper(\"ok\")\n:quit\n");
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "=> \"OK\" : str\n", "{out:?}");
+
+    let (ma, _out, err) = chay_vis(&["repl"], "let a = 1\nlet b: int = \"x\"\n:quit\n");
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.contains("-:2:14: VS0412"), "vị trí kiểu: {err:?}");
+    assert!(!err.contains("0:0"), "không còn 0:0: {err:?}");
+
+    let (ma, _out, err) = chay_vis(&["repl"], "let a = 1\na / 0\n:quit\n");
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.contains("-:2:1: VS0502"), "vị trí runtime: {err:?}");
+
+    let (ma, out, err) = chay_vis(
+        &["repl", "--format", "viterm"],
+        "let a = 1\nlet b: int = \"x\"\na / 0\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    let diag: Vec<&str> = out
+        .lines()
+        .filter(|l| l.contains("\"t\":\"diag\""))
+        .collect();
+    assert_eq!(diag.len(), 2, "hai chẩn đoán: {out:?}");
+    assert!(
+        diag[0].contains(r#""location":{"path":"-","line":2,"col":14}"#),
+        "kiểu trong viterm: {}",
+        diag[0]
+    );
+    assert!(
+        diag[1].contains(r#""location":{"path":"-","line":2,"col":1}"#),
+        "runtime trong viterm: {}",
+        diag[1]
+    );
+}

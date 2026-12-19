@@ -100,6 +100,16 @@ struct Phien {
     env: Option<std::collections::HashMap<String, vis_core::Value>>,
 }
 
+/// **ST-1399** — vị trí dòng:cột (1-based) của chẩn đoán trên văn bản nguồn REPL.
+/// `check()` trả `Diagnostic` chỉ có `span` (line/col = 0) nên tính lại bằng `vi_tri` giống
+/// `vis check`; chẩn đoán đã có vị trí (syntax/loader) giữ nguyên.
+fn vi_tri_chan_doan(src: &str, d: &Diagnostic) -> (u32, u32) {
+    if d.line > 0 && d.col > 0 {
+        return (d.line, d.col);
+    }
+    modules::vi_tri(src, d.span)
+}
+
 /// Nạp + kiểm kiểu bản nháp; lỗi trả về dưới dạng sự kiện (không tự in).
 fn nap_va_kiem(src: &str) -> Result<(modules::Loaded, vis_types::CheckOutput), Vec<SuKien>> {
     let loaded = match modules::load_full_stdin(src, true, false) {
@@ -107,14 +117,16 @@ fn nap_va_kiem(src: &str) -> Result<(modules::Loaded, vis_types::CheckOutput), V
         Err(e) => return Err(vec![SuKien::Loi(format!("vis repl: {e}"))]),
     };
     if !loaded.diags.is_empty() {
+        let norm = vis_syntax::lex::normalize_source(src);
         return Err(loaded
             .diags
             .iter()
             .map(|(f, d)| {
+                let (line, col) = vi_tri_chan_doan(&norm, d);
                 SuKien::ChanDoan(ChanDoan {
                     path: Some(f.clone()),
-                    line: d.line,
-                    col: d.col,
+                    line,
+                    col,
                     code: d.code.short.to_string(),
                     message: d.message.clone(),
                     msg_id: d.msg_id,
@@ -125,14 +137,16 @@ fn nap_va_kiem(src: &str) -> Result<(modules::Loaded, vis_types::CheckOutput), V
     }
     let checked = check(&loaded.hir, &loaded.symbols, &loaded.types);
     if !checked.is_clean() {
+        let norm = vis_syntax::lex::normalize_source(src);
         return Err(checked
             .diags
             .iter()
             .map(|d| {
+                let (line, col) = vi_tri_chan_doan(&norm, d);
                 SuKien::ChanDoan(ChanDoan {
-                    path: None,
-                    line: d.line,
-                    col: d.col,
+                    path: Some("-".to_string()),
+                    line,
+                    col,
                     code: d.code.short.to_string(),
                     message: d.message.clone(),
                     msg_id: d.msg_id,
@@ -262,12 +276,17 @@ impl Phien {
             }
         }
         // Cắt lát **bền**: item tệp chính + `let`/`var`/gán của khối này.
+        // **ST-1399**: `use`/`from … use` dùng `decl_span` của cả câu lệnh (không phải span
+        // mục con `std/time`); nhiều `HUse` cùng một câu lệnh được khử trùng sau khi sắp xếp.
         let mut lat: Vec<(usize, usize)> = Vec::new();
         for (i, it) in loaded.hir.items.iter().enumerate() {
             if loaded.item_rel.get(i).map(|r| r.as_str()) != Some("-") {
                 continue;
             }
-            let sp = it.span();
+            let sp = match it {
+                vis_hir::hir::HItem::Use(u) => u.decl_span,
+                _ => it.span(),
+            };
             if sp.start >= moc {
                 lat.push((sp.start, sp.end));
             }
@@ -286,6 +305,7 @@ impl Phien {
             }
         }
         lat.sort();
+        lat.dedup();
         if lat.is_empty() {
             // **ST-839**: vẫn giữ env cuối dù khối này không khai báo gì (đột biến trong
             // hàm/vòng lặp vẫn sống sang lượt sau).
@@ -371,7 +391,14 @@ impl Phien {
                                 && !sau.ends_with('.')
                                 && vis_hir::stdlib::MODULES.contains(&sau),
                         ),
-                        _ => (goc, false),
+                        // **ST-1399**: `:doc <module>` không cần tiền tố `std.` (vd `:doc time`)
+                        // cũng liệt kê thành viên module chuẩn.
+                        _ => (
+                            goc,
+                            !goc.contains('.')
+                                && !goc.ends_with('.')
+                                && vis_hir::stdlib::MODULES.contains(&goc),
+                        ),
                     };
                     // **ST-1327 (VD-966)**: `:doc <receiver>.` liệt kê thành viên (std/method/phiên).
                     if let Some(recv) = ten.strip_suffix('.').or_else(|| liet_ke_mod.then_some(ten))

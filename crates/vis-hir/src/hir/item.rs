@@ -273,7 +273,11 @@ pub struct HUse {
     pub alias: Option<String>,
     /// **ST-880d (ADR-033)**: tầm nhìn của khai báo nhập (`Private`/`Package`/`Public`).
     pub vis: Visibility,
+    /// Span của **mục con** (`UseItem`) — dùng cho gợi ý/vị trí tên.
     pub span: Span,
+    /// **ST-1399**: span của **cả câu lệnh `use`/`from … use`** (gồm từ khoá `use`/`from` và
+    /// các mục con khác); REPL dùng để cắt prefix trọn câu lệnh thay vì chỉ cắt `std/time`.
+    pub decl_span: Span,
 }
 
 /// Khung `trait` (VS1): chữ ký phương thức, thân có thể rỗng.

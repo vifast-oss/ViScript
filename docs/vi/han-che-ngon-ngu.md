@@ -268,8 +268,8 @@ lặp lại.
 
 - **REPL**: trạng thái cấp tệp (kể cả đột biến trong `if`/`for`/biểu thức/gọi hàm) được giữ qua
   lượt (`ST-839`, `ST-879`, hồi quy `ST-1372`); `fn main` chỉ là hàm thường, không tự chạy mỗi
-  lượt. Chẩn đoán kiểu trong REPL vẫn có thể in `0:0` thay vì dòng/cột như `vis check`
-  (xem [cli.md](cli.md) §6).
+  lượt; `use`/`from … use` sống qua lượt (`ST-1399`); chẩn đoán cú pháp/kiểu/runtime đều có
+  `tệp:dòng:cột` thật (`-` cho văn bản REPL, xem [cli.md](cli.md) §6).
 - **LSP quick-fix `VS0402`**: từ `ST-835`/`v0.5.1` chạy trên **CST** nên xử lý được arm nhiều dòng,
   comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách và CRLF (`ST-829`, `VD-859`).
 - **CSPRNG trên Windows**: đã hỗ trợ từ `ST-873`/`VD-897` bằng `ring::rand::SystemRandom` (feature

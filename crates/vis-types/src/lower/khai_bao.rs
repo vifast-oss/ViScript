@@ -144,6 +144,8 @@ impl<'a> Lowerer<'a> {
             NodeKind::ConstDecl => self.lower_const(node).into_iter().collect(),
             NodeKind::UseDecl | NodeKind::FromUseDecl => {
                 // **ST-868 (VD-894)**: mỗi mục con một `HUse` (giữ span riêng + alias).
+                // **ST-1399**: giữ thêm `decl_span` của cả câu lệnh để REPL cắt prefix đúng.
+                let decl_span = node.span;
                 vis_syntax::use_spec::doc_use_node(node, &self.cst.tokens, self.text)
                     .into_iter()
                     .map(|b| {
@@ -159,6 +161,7 @@ impl<'a> Lowerer<'a> {
                             alias: b.alias,
                             vis: b.vis,
                             span: b.span,
+                            decl_span,
                         })
                     })
                     .collect()

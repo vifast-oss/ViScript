@@ -358,14 +358,16 @@ Trạng thái cấp tệp được giữ qua lượt, kể cả đột biến tr
 `let`/`var` không chạy lại. `:load <tệp>` nạp cả tệp như một khối nguyên tử vào cùng phiên (lỗi kiểu
 hoặc runtime không phá biến đã có và đột biến của lượt lỗi không được commit). `fn main` chỉ là hàm
 thường, không tự chạy mỗi lượt (gọi `main()` thủ công nếu cần); `await` cấp tệp chạy được trong REPL,
-kể cả task được tạo ở lượt trước. Chẩn đoán kiểu trong REPL có thể in `0:0` thay vì dòng/cột như
-`vis check` (ST-1372).
+kể cả task được tạo ở lượt trước. Từ `ST-1399`, câu lệnh `use`/`from … use` được giữ trong prefix
+như mọi khai báo nên dùng được module ở lượt sau; chẩn đoán cú pháp, kiểu và runtime đều có vị trí
+`tệp:dòng:cột` thật (văn bản ảo `-`), cả đầu ra text lẫn khung `diag` của viterm.
 `:doc <tên>` tra chữ ký khai báo người dùng trong phiên (hàm, bản ghi, enum, alias/newtype, const, trait,
 phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Variant`; `extern cmd` hiển thị đủ `--tên` và
 `...rest: T`) trước, rồi tới
 std/method/builtin (`panic`) mà không cần rời phiên.
 `:doc std.<module>` / `:doc std.<module>.<fn>` là bí danh của `:doc <module>[.]` / `:doc <module>.<fn>`
-(vd `:doc std.str` liệt kê `str.*`, `:doc std.str.split` tra chữ ký).
+(vd `:doc std.str` liệt kê `str.*`, `:doc std.str.split` tra chữ ký); `:doc <module>` (vd `:doc time`)
+cũng liệt kê thành viên module chuẩn.
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
 kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 34 module chuẩn dạng
@@ -375,7 +377,6 @@ cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương 
 kể cả sau dấu chấm như `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`), trường record/enum/biến từ ngữ cảnh kiểu
 và tên phiên; nhiều ứng
 viên in listing ngắn ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.
-Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
 
 > **ST-839 (`ST-824b`)/ST-1372**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên
 > trong hàm/vòng lặp/`if`/biểu thức (`inc()`, `for …: c = c + 1`, `xs.push(v)`) vẫn giữ qua lượt.

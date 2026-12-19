@@ -435,7 +435,9 @@ pub(super) fn usage() -> ExitCode {
 
 pub(super) fn su_kien_loi_runtime(d: &Diagnostic) -> SuKien {
     SuKien::ChanDoan(ChanDoan {
-        path: None,
+        // **ST-1399**: runtime error trong REPL cũng mang vị trí như chẩn đoán cú pháp/kiểu
+        // (văn bản ảo `-`), để text/viterm không mất `line:col`.
+        path: Some("-".to_string()),
         line: d.line,
         col: d.col,
         code: d.code.short.to_string(),
