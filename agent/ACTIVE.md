@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1026` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 593/35 module · `1827` QUEUE (cuối `ST-1429`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1027` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 593/35 module · `1829` QUEUE (cuối `ST-1431`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -57,5 +57,7 @@
 | `0.15-1C` error kind complete | DONE `ST-1427` — 22 site `fs_net/dispatch.rs` + 5 helper (`crypto/shell/coll/testing/time_json`) gắn `kind`/`code` đầy đủ | `vis-runtime/stdlib/{fs_net/dispatch.rs,dispatch/*}`; `vd_205.rs` |
 | `0.15-4A` bench 11 bài | DONE `ST-1428` — thêm `streambench`/`syncbench`/`refbench` (11 chương trình), đo release | `test/bench/*.vis`; `bin/vis-bench` |
 | `0.15-3C` blake3 keyed | DONE `ST-1429` — `crypto.blake3_keyed`/`blake3_keyed_bytes` (khóa 32 byte, vector official), `API-STD = 593/35` | `vis-runtime/stdlib/blake3.rs`; `dispatch/crypto.rs`; `registry.rs`; `st1382_blake3.rs` |
+| `0.15-3D` web/wasm verify | DONE `ST-1430` — web-build gzip 1.351.782 B, wasm-suite 30/30, wasm32 check PASS | `/home/ps/vislogs/web-build-st1430.log`; `/home/ps/vislogs/st1430-wasm-suite.log` |
+| `0.15-4C` lint fix L001 | DONE `ST-1431` — `vis lint --fix` đổi `L001` thành `_tên` (let/var/destructuring), áp cả L001+L004 an toàn | `vis-cli/src/cli/lint/{rule.rs,mod.rs}`; `lint.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).

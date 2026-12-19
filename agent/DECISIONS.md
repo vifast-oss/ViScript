@@ -13956,3 +13956,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-3C` (keyed BLAKE3); `ADR-039` cập nhật `ST-1429`.
 - **Quyết định**: triển khai `keyed_hash` BLAKE3 theo spec (cờ `KEYED_HASH`, CV khởi từ 32-byte key little-endian cho chunk/parent/root) trong `vis-runtime/stdlib/blake3.rs`; thêm `crypto.blake3_keyed(key: str, msg: str) -> Result[str, Error]`, `crypto.blake3_keyed_bytes(key: str, data: list[int]) -> Result[str, Error]`; key phải đúng 32 byte UTF-8 (sai ⇒ `Err` kind `crypto`, code tên hàm), data byte validate như `blake3_bytes`; giữ chưa derive-key/XOF/SIMD; `API-STD = 593/35` (`259 Result + 64 Option + 270 không kênh`), giữ `Value` 32B, 0 `unsafe`, 0 dependency.
 - **Kiểm chứng**: `vis-runtime --lib blake3` 7/7 gồm vector keyed chính thức 8 độ dài + khóa khác nhau; `stdlib_it/st1382_blake3.rs` test `st1429_blake3_keyed_parity` interp≡VM; `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ; gate/vis-diff ghi journal.
+
+### VD-1027 — `vis lint --fix` sửa thêm `L001 unused-var` (đổi tên `_tên`) — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `ADR-040` (`vis lint` `--fix` rule an toàn); `ST-1371`.
+- **Quyết định**: gợi ý sửa L001 đổi tên định danh thành `_tên` (tên `_*` được bỏ qua bởi L001; `let`/`var`/destructuring đều an toàn vì biến chưa dùng); span tên `var` tìm trong câu lệnh vì HIR `Var` giữ span cả câu; `ap_dung_fix` chỉ áp khi văn bản hiện tại khớp đúng (khoảng trắng/tab cho L004 hoặc định danh `replacement == "_" + cũ` cho L001); `--fix` áp cả `L001` + `L004` rồi lint lại.
+- **Kiểm chứng**: `vis-cli --bin vis cli::lint` 10/10; `cli_it lint` 7/7 (`st1431_lint_fix_unused_var`); docs CLI 5 ngữ/SPEC; gate ghi journal.
