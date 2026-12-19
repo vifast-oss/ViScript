@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1022` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 591/35 module · `1823` QUEUE (cuối `ST-1425`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1023` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 591/35 module · `1824` QUEUE (cuối `ST-1426`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -53,5 +53,6 @@
 | `0.15-1B` flat_map stream | DONE `ST-1423` — `stream.flat_map` nhận callback trả `stream[U]` (bung lười từng phần tử, stream con dùng chung tiêu thụ một lần); tyck + message 5 ngữ + docs 5 ngữ | `vis-core/value/stream.rs` + `gc.rs`; `stream_pull.rs`; `tyck/expr/stream.rs`; `stream_adapters.rs` |
 | `0.15-2B` sync semaphore | DONE `ST-1424` — `Semaphore` `new/available/with` closure-scoped RAII, timeout hữu hạn, tái nhập ⇒ `Err` sync; `thay_gen` giữ TypeRef handle; `API-STD = 591/35` | `vis-core/value/sync.rs`; `dispatch/sync.rs`; `registry.rs`; `stdlib_it/sync.rs` |
 | `0.15-1A` ref cycle GC | DONE `ST-1425` — `CycleTracker` theo dõi thêm `Ref` (`track_ref`, `visit_edges`/sweep), thu vòng `ref` thuần/qua container, 10k vòng 0 rò rỉ | `vis-core/value/gc.rs`; `value/mod.rs`; `gc_tests.rs` |
+| `0.15-4C` fixture after trap | DONE `ST-1426` — `after_each` sinh `defer after_each()` nên chạy khi test trap; setup trap vẫn bỏ qua | `vis-cli/src/vistest.rs`; `vistest/tests.rs`; `vis_test_fixture.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).

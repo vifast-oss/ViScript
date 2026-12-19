@@ -13932,3 +13932,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1A`; `ADR-035` cập nhật `ST-1425`.
 - **Quyết định**: `CycleTracker` theo dõi thêm ô `ref[T]` (`TrackedNode::Ref`/`StrongNode::Ref`, `track_ref` trong `Value::new_ref`, ngưỡng 1024); `visit_edges` xử lý `Value::Ref` như nút live (không đi xuyên để tránh trừ chéo; ref ngoài live duyệt bảo thủ); sweep đặt ô về `Value::Unit`; giữ `Value` 32B, 0 `unsafe`, `API-STD = 591/35`, `VBC1 = 2`; không GC dừng toàn cục.
 - **Kiểm chứng**: `vis-core value::gc` 25/25 (self-cycle, 100 vòng 2 nút, 10k vòng `ref` `live_after=0`, âm thanh chia sẻ); gate/vis-diff/workspace ghi journal.
+
+### VD-1023 — `vis test` fixture `after_each` chạy cả khi test trap (sinh `defer after_each()`) — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-4C`; `VD-1015` (`defer` chạy LIFO khi trap/`panic`).
+- **Quyết định**: wrapper `vis test` sinh `defer after_each()` sau `before_each()` (thay vì gọi cuối), nhờ `ST-1416` teardown vẫn chạy khi thân test trap/`panic` (trap gốc thắng, ca vẫn đỏ; trap của `after_each` khi test bình thường làm ca đỏ); trap trong `before_each` vẫn bỏ qua `after_each`; không đổi API/std/`VBC1`/cache.
+- **Kiểm chứng**: `vis-cli --bin vis vistest` 14/14; `cli_it vis_test_fixture` 5/5 thêm `st1426_after_each_chay_khi_test_trap` (interp+VM, marker chứng minh after chạy; setup trap không chạy); gate ghi journal.
