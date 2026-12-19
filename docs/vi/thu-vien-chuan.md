@@ -309,7 +309,7 @@ list[T])`, `zip(stream[T] | list[T])`; tiêu thụ `fold(init, fn(acc, x) -> U)`
 `all(fn(T) -> bool)`, `find(fn(T) -> bool) -> T?`, `last() -> T?`, `nth(int) -> T?` (âm/ngoài biên ⇒
 `None`). Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`); parity interp≡VM; `Value` vẫn 32B.
 **Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]`, chưa có `Iterator[T]`/`.lazy()`/`for await`/
-`stream[Result]`/`try_*`; `zip` có thể kéo thừa một phần tử phía dài khi bên ngắn cạn; `vis doc --std
+`stream[Result]`/`try_*`; `zip` kéo phía ngắn hơn trước nên không kéo thừa phía dài khi ước lượng được độ dài (List/Set/Range…, `ST-1409`; không ước lượng được vẫn có thể kéo thừa 1 phần tử); `vis doc --std
 --methods` hiện xuất **97** phương thức lõi (96 hàng `METHODS` + `SHOW_UNIVERSAL`).
 
 ```python
