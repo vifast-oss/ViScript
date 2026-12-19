@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ROADMAP — ViScript (dòng `0.x`, chưa vội `1.0.0`)
+# ROADMAP — ViScript (dòng `0.x`; `v0.13.0` feature-complete hướng `1.0.0`, chưa tag `1.0.0`)
 
-> **Cập nhật**: 2026-12-19 (`VD-950..VD-1005`). **`v0.12.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.12.0` trỏ `9079e4735`, GitHub Release `Latest` 14 asset ký Ed25519, web `build-20261219110823`; `VD-1000`/`VD-1005`). Kế tiếp: **`v0.13.0`** theo `VD-1001` ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), chưa code trước ADR-034). Chi tiết hiện hành: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md), [`reports/R202-viscript.md`](reports/R202-viscript.md).
+> **Cập nhật**: 2026-12-19 (`VD-950..VD-1006`). **`v0.12.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.12.0` trỏ `9079e4735`, GitHub Release `Latest` 14 asset ký Ed25519, web `build-20261219110823`; `VD-1000`/`VD-1005`). Kế tiếp: **`v0.13.0`** theo `VD-1006` ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), phân tích lại: feature-complete hướng `1.0.0`, phá vỡ tương thích có kiểm soát, chỉ tag `0.13.0`, chưa code trước ADR-035..041). Chi tiết hiện hành: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md), [`reports/R202-viscript.md`](reports/R202-viscript.md).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -16,20 +16,26 @@
 3. **Bất biến giữ nguyên**: `API-STD 461/29`, `API-CODES 59`, `VBC1 2`, `vis.lock` v4, `Value 32B`, 0 `unsafe`, 0 dep mới, không `vis migrate`; không đụng tag `v0.1.0..v0.11.0`.
 4. **Ghi chú phát hành**: `v0.12.0` đã phát hành xong, không retag; nếu sau này phát hiện lỗi nghiêm trọng thì phát hành bản vá `0.12.x` mới theo quy trình, không sửa tag đã công bố. **Chưa chạy soak 24h/fuzz 8h** — không tuyên bố hoàn tất bộ cổng đóng băng đầy đủ.
 
-## 3. `v0.13.0` — kế hoạch `ref[T]`/`weak[T]` sau ADR (`VD-1001`)
+## 3. `v0.13.0` — feature-complete hướng `1.0.0`, chỉ tag `0.13.0` (`VD-1006`)
 
-- **Mục tiêu**: giải quyết khoảng trống ngôn ngữ lớn nhất còn lại của dòng `0.x` — tham chiếu chia sẻ `ref[T]` và yếu `weak[T]` — theo nguyên tắc **ADR trước, triển khai sau**; chưa code sản phẩm trước khi `ADR-034` được chốt.
-- **4 sóng** ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md)):
-  - `0.13-0`: `ADR-034` (`docs/adr/ADR-034-ref-weak-va-o-nho.md`) so sánh A (ô nhớ + borrow động, khuyến nghị nghiên cứu)/B (kiểm soát tĩnh)/C (giữ identity), chốt `Value 32B`/VBC1/ABI, vòng đời/chu trình, `Send`/worker/WASM, cú pháp/desugaring; cập nhật SPEC/COMPATIBILITY/docs 5 ngữ sau khi ADR `ACCEPTED`; chưa đổi code sản phẩm.
-  - `0.13-1`: lõi runtime/kiểu `ref[T]`/`weak[T]` (`Value`/heap ô nhớ, `Ty::Ref`/`Ty::Weak`, lower/tyck, đọc/ghi/nâng cấp yếu, `Show`/`eq`/`clone`/pattern/match, parity interp/VM, test `vis-diff`, `Send`/worker/WASM).
-  - `0.13-2`: LSP/REPL/fmt/docs/chẩn đoán 5 ngữ/benchmark + kiểm rò rỉ/chu trình bằng `weak`.
-  - `0.13-3`: Pre-Freeze + phát hành `v0.13.0` khi đủ điều kiện (chỉ mở khi ADR `ACCEPTED` và toàn bộ test/rủi ro bộ nhớ xanh).
-- **Điểm chờ Agent 0 (Q1–Q5)**: (Q1) mô hình A/B/C; (Q2) cú pháp/API `ref(x)`/`ref[T]`/`weak[T]` + `get`/`set`/`upgrade` hay toán tử, lỗi borrow `Result`/trap, có thêm `std.*` không (mặc định không, giữ `461/29`); (Q3) bố cục `Value` 32B hay mở rộng (kèm ADR/đo); (Q4) chu trình qua `ref` + phá bằng `weak`, hành vi khi đối tượng chết, tương tác `Send`/worker/WASM; (Q5) có mở `0.13-3` phát hành hay chỉ land thử nghiệm sau cờ.
-- **Không làm trong `0.13.0`**: `datetime`/`instant` (giữ `std/time` epoch `int` ms UTC), `Future`/`Iterator` tổng quát, `select {}`, `ST-1288`, `1.0.0`, phá API `std.*` đã đóng băng khi chưa có VD/ADR, thêm dependency Cargo/`unsafe`.
+- **Tầm nhìn**: bản này đủ tính năng thực tế như mục tiêu `1.0.0` (công thái học, kiến trúc rõ ràng, đầy đủ thành phần ngôn ngữ, thư viện chuẩn, công cụ, ổn định) nhưng vì chưa có chu kỳ ổn định thực tế nên **chỉ đánh tag `v0.13.0`, không tag `1.0.0`**.
+- **Phá vỡ tương thích có kiểm soát**: theo chỉ thị chủ dự án, không cần tương thích mã nguồn/API/ABI/format bản cũ; được phép đổi `Value`/`VBC1`/plugin ABI/`vis.lock`/API/ngữ nghĩa, xoá API trùng/legacy, bỏ `ref(x)` identity; **không `vis migrate`**, không shim. Vẫn giữ 0 `unsafe`, dependency mới qua ADR (ưu tiên crate workspace hiện có), parity interp↔VM↔WASI, fail-closed bảo mật/chữ ký/quyền, R1/R8/commit rules, không retag `v0.1.0..v0.12.0`.
+- **9 sóng** ([`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), chi tiết bảng task/tiêu chí xong):
+  - `0.13-0` ADR & đặc tả: chốt `ADR-035` bộ nhớ/`ref[T]`/`weak[T]`/`defer`/`Value` (sửa lỗi số hiệu: `ADR-034` đã dùng cho HTTP keep-alive); `ADR-036` async/`Future[T]`/`Task[T]`/`Iterator[T]`/`stream` lỗi/`for await`/`select {}`; `ADR-037` `instant`/`datetime`/`timezone`/DST/TOML; `ADR-038` kiểu/lỗi/công thái học (named args, derives `Ord/Hash/Default`, generic/HOF, dọn API trùng); `ADR-039` stdlib/mạng/UDP/DNS/TLS/HTTP server/async I/O/`cap[Env]`/`cap[Term]`/dependency policy; `ADR-040` tooling/LSP/REPL/lint/test coverage/debug/ABI v3/release; `ADR-041` ViShell VS1. Cập nhật SPEC/COMPATIBILITY/docs 5 ngữ; chưa code trước ADR.
+  - `0.13-1` Bộ nhớ & lõi: `ref[T]`/`weak[T]` thật (ô nhớ heap, borrow động, weak/chu trình, `Show`/`eq`/`clone`/match, `Send`/worker/WASM, test rò rỉ), `defer` LIFO + labeled `break/continue`/`break value`.
+  - `0.13-2` Kiểu/lỗi/công thái học: named args thống nhất cho `std.*`/method, `derives Ord/Hash/Default`, hoàn thiện generic/HOF (bỏ carve-out), thống nhất `Error`/`AnyError`/`?`, dọn API trùng (`fs`/`proc`/`http`/`path`/legacy) và bảng breaking.
+  - `0.13-3` Async/đồng thời: `Future[T]` lười + `Task[T]`, `Iterator[T]`/`Iterable` + `for await`, stream lỗi rõ, `select { ... }` nhiều kiểu + timeout/else/huỷ, `std/sync` (Mutex/RwLock/Once/WaitGroup/Semaphore/Atomic), worker/WASM.
+  - `0.13-4` Thời gian/dữ liệu/văn bản: `instant`/`datetime`/`timezone`/DST + `std/time` mới, `std/toml` date-time, `std/compress` gzip/zlib/zip, BLAKE3, `std/text` Unicode/grapheme/collation/normalization, `std/coll` deque/heap/ordered/bitset, `std/regex` nâng cấp.
+  - `0.13-5` Thư viện chuẩn/nền tảng: async I/O cho fs/proc/io/sqlite; `std/net` UDP/DNS/TLS, `std/http` server async/đa kết nối/graceful/TLS; `std/testing` snapshot/property/helper; `std/shell` + ViShell (`$x`/`$env`/`^`/`&`/job control); cưỡng chế `cap[Env]`/`cap[Term]`, Windows path/symlink, plugin ABI v3.
+  - `0.13-6` Công cụ & DX: `vis lint` + quickfix, `vis fmt` canonical, LSP full (diagnostics 5 ngữ toàn bộ, semantic tokens full, rename xuyên file, code actions, call/type hierarchy), REPL sửa lỗi trạng thái, `vis test` snapshot/property/tags/coverage, `vis bench` baseline CI, `vis debug`/profiler/DAP theo ADR-040, `vis doc` 5 ngữ, package/lock/ABI/VS Code.
+  - `0.13-7` Hiệu năng/ổn định: benchmark 12 bài + bài mới (guard ≤2% hoặc ADR), memory/leak/cycle/concurrency stress, fuzz parser/lex/bytecode/cache/TOML/JSON/HTTP/ref, 3-OS native full + WASI + sandbox, **soak 24h + fuzz 8h** làm bằng chứng ổn định.
+  - `0.13-8` Feature-freeze, Pre-Freeze & phát hành: rà checklist, `SPEC.md` §12 chỉ còn non-goal; sinh lại API/reference/docs 5 ngữ + upgrade guide; bump `0.13.0`; `PHIEN_BAN`/cache/VBC1/ABI/lock theo ADR; gate/diff/clippy/targets/WASI/3-OS/soak/fuzz/browser QA; 14 asset ký Ed25519; tag annotated `v0.13.0`; push/Release `Latest`/E2E live/deploy web. **Không tạo tag `1.0.0`**; nếu fail P0/P1 dừng, giữ `v0.12.0`.
+- **Quyết định chờ Agent 0 (`Q1–Q8`)**: (`KE-HOACH-0.13.0.md` §9) mô hình bộ nhớ A/B/C + cú pháp; `defer`/labeled/named args/derive/Error; Future vs Task/Iterator/stream error/`select`; datetime/timezone/tzdb + dependency policy; module mới + network/TLS/shell; phạm vi tooling (lint/coverage/debug/DAP/profiler); breaking/ABI/lock policy; soak 24h+fuzz 8h. Khuyến nghị cụ thể đã ghi trong plan; chưa code sản phẩm trước ADR.
+- **Non-goal**: xem `KE-HOACH-0.13.0.md` §11 (không `1.0.0`, không `vis migrate`/compat cũ, không JIT/GC stop-the-world/`eval`/FFI C-unsafe, không mobile/embedded/distributed runtime, `ST-1288` backlog nội bộ). Mục nào ở checklist §3 không đạt phải chốt cắt thành non-goal có `VD`, không để “chưa hỗ trợ” mơ hồ.
 
 ## 4. Điều kiện mở `1.0.0` (để sau)
 
-- Hoàn tất `0.13.0` (hoặc quyết định dừng có ghi VD) + ít nhất một chu kỳ dùng thử thực tế; chốt các quyết định còn mở (`datetime`/`instant`, `Future`/`Iterator`, `ST-1288`) bằng VD riêng; chạy đủ soak 24h/fuzz 8h + 3-OS native + WASI/clippy/`vis-diff` trên đúng commit phát hành.
+- Hoàn tất `0.13.0` (feature-complete 1.0-scope, chỉ tag `0.13.0`) + ít nhất một chu kỳ dùng thử thực tế; các ADR-035..041 đã `ACCEPTED`/chốt; `ST-1288`/việc nội bộ còn lại phải có VD riêng; chạy đủ soak 24h/fuzz 8h + 3-OS native + WASI/clippy/`vis-diff` trên đúng commit phát hành thì mới xét tag `1.0.0`.
 
 ## 5. Lịch sử
 

@@ -189,17 +189,17 @@ fn main():
         print(n)
 ```
 
-## 8. Chưa có `ref`, `Future`, `datetime`, `select` tổng quát
+## 8. `ref`, `Future`, `datetime`, `select` — hiện trạng `0.12.0` và kế hoạch `0.13.0`
 
-| Hạng mục | Hiện trạng | Workaround |
+| Hạng mục | Hiện trạng `v0.12.0` | Kế hoạch `0.13.0` (`VD-1006`) |
 |---|---|---|
-| `ref[T]`, `weak[T]` | Vẫn chưa có; kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (identity, không có tham chiếu/ô nhớ). Hoãn sang chuyên đề `0.13.0` sau ADR (`VD-950`) | Dùng giá trị/`var` thông thường |
-| `Future[T]`, `Iterator[T]` | Chưa có; không ưu tiên trong `0.12.0`, chỉ mở khi có nhu cầu/VD thực tế (`VD-950`) | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
-| `datetime`, `instant` | Chưa có kiểu; **không triển khai trong `0.x`** — `std/time` epoch `int` ms UTC là mô hình chính thức (`VD-950`) | `std/time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
-| `select` tổng quát | Chưa có; không ưu tiên trong `0.12.0`, chỉ mở khi có nhu cầu/VD thực tế (`VD-950`) | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
-| `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | — |
+| `ref[T]`, `weak[T]` | Vẫn chưa có; kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (identity, không có tham chiếu/ô nhớ) | Triển khai thật ô nhớ heap + borrow động/weak (`ADR-035`), bỏ identity cũ; phá vỡ tương thích có kiểm soát |
+| `Future[T]`, `Iterator[T]` | Chưa có; chỉ có `async`/`Task[T]`/`await`, `stream[T]` (8 phương thức), `for` | Thêm `Future[T]` lười/`Task[T]`, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, stream lỗi rõ (`ADR-036`) |
+| `datetime`, `instant` | Chưa có kiểu; `std/time` dùng epoch `int` ms UTC (`now_ms`, `format_utc`, `parse_utc`) | Thêm `instant`/`datetime`/`timezone`/DST, `std/time` mới và TOML date-time (`ADR-037`); bỏ chính sách cũ “không triển khai trong `0.x`” |
+| `select` tổng quát | Chưa có; chỉ có `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` | Thêm cú pháp `select { ... }` nhiều kênh/future/timer, guard/timeout/else, huỷ lan truyền (`ADR-036`) |
+| `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | Giữ và mở rộng với `Future`/`for await` |
 
-Kế hoạch chi tiết `v0.12.0` và các mục hoãn/không làm: [`agent/KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md) (`VD-950`).
+Kế hoạch chi tiết `v0.13.0` (feature-complete hướng `1.0.0`, phá vỡ tương thích có kiểm soát, chưa tag): [`agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md) (`VD-1006`); lịch sử `v0.12.0`: [`agent/KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md) (`VD-950`).
 
 ## 9. `T` → `dyn Trait`
 
@@ -275,7 +275,7 @@ lặp lại.
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
-- **Bản kế tiếp `v0.12.0`** (`VD-950`): tiếp tục dòng `0.x`, chưa vội `1.0.0`; các hạn chế `ref`/`weak` (hoãn `0.13.0` sau ADR), `datetime`/`instant` (không triển khai trong `0.x`) giữ nguyên; xem [`KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md).
+- **Bản kế tiếp `v0.13.0`** (`VD-1006`): bản feature-complete theo nghĩa `1.0.0` nhưng chỉ tag `0.13.0`, phá vỡ tương thích có kiểm soát; đưa vào `ref/weak`, `Future/Iterator/stream` lỗi/`select`/`std/sync`, `instant/datetime/timezone`, `std/text`/`std/coll`/`std/compress`/`std/testing`/`std/shell`, async I/O + mạng UDP/DNS/TLS/HTTP server, cap[Env]/cap[Term], `vis lint`/LSP full/REPL fix/test coverage/debug, plugin ABI v3; xem [`KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md). Chưa code trước ADR-035..ADR-041; bản công khai hiện tại vẫn là `v0.12.0`, còn `0.13.0` mới là kế hoạch chưa phát hành.
 
 Xem thêm: [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).
