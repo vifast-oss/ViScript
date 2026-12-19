@@ -65,7 +65,7 @@ Bản `v0.13.0` (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0
 
 - **Kiểu/cú pháp lõi**: `int`/`float`/`bool`/`str`/`()`/`list[T]`/`map[K,V]`/`set[T]`/`Option`/`Result`/`Error`/`Span`/`chan[T]`/`stream[T]`/`dyn Trait` theo `SPEC.md`/`SPEC-lex.md`.
 - **`set[T]`**: literal `set{...}`, 13 phương thức lõi (`len`, `is_empty`, `has`, `add`, `remove`, `union`, `intersect`, `diff`, `symmetric_diff`, `is_subset`, `is_superset`, `to_list`, `stream`).
-- **`stream[T]`**: 20 phương thức lõi — 8 gốc (`map`, `filter_map`, `filter`, `take`, `skip`, `collect`, `count`, `first`) + 12 adapter/tiêu thụ (`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`), kiểu giá trị kéo lười (không có `std.stream.*` trong `API-STD`); `flat_map` callback chỉ trả `list[U]`, `zip` có thể kéo thừa một phần tử phía dài khi bên ngắn cạn.
+- **`stream[T]`**: 22 phương thức lõi — 8 gốc (`map`, `filter_map`, `filter`, `take`, `skip`, `collect`, `count`, `first`) + 12 adapter/tiêu thụ (`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`) + 2 tiêu thụ lỗi (`try_collect`, `try_for_each`, `ST-1415`: `stream[Result[T, E]]` dừng sớm ở `Err`, giữ payload, không kéo tiếp), kiểu giá trị kéo lười (không có `std.stream.*` trong `API-STD`); `flat_map` callback chỉ trả `list[U]`, `zip` không kéo thừa khi ước lượng được độ dài (`ST-1409`).
 - **Derives `Default`/`Ord`/`Hash`** (`ST-1388`, `ADR-038`): `type`/`enum` concrete + generic nhận `derives Default, Ord, Hash`; `Default` sinh `T.default()`/`T.default[int]()` (primitive 0/false/""/…, container rỗng, `None`, `Result` ưu tiên `Ok(default T)`, record đủ trường, enum chọn biến thể đầu tiên dựng được; chưa có `#[default]`, generic lồng chưa dò sâu); `Ord` sinh `cmp(self, other) -> int` (-1/0/1 lexicographic theo thứ tự trường/variant, lồng list/set/map/Option/Result/record/enum); `Hash` sinh `hash(self) -> int` FNV-1a 64-bit trả int 63-bit không âm, set/map không phụ thuộc thứ tự chèn; thêm `x.cmp(y)`/`x.hash()` phổ quát và bound `[T: Ord]`/`[T: Hash]`, impl người dùng thắng derives; `float`/`fn`/không so-băm được ⇒ `VS0403` `t0628`/`t0629`, `Default` lỗi `t0630`/`t0631` (derive lạ vẫn từ chối).
 - **Kiểu thời gian hạng nhất (`v0.14.0`, `ST-1393`)**: `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`; độ chính xác mili-giây, năm `0000..=9999`, offset `±23:59`, lịch Gregorian; `DateTime` = instant + offset cố định (không phân biệt `-00:00`/`+00:00`), `ZonedDateTime` = instant + `TimeZone` + offset tính từ tzdb; `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `==`/`!=` theo giá trị, `cmp`/`hash`, `show`/`str`; method sugar qua `time_method_alias`; DST gap/fold policy `reject|earlier|later|compatible` tường minh; giá trị bất biến, gửi worker qua `SendValue::Time`.
 - **`dyn Trait`**: dispatch tra theo tên kiểu runtime + tên method, 0 `unsafe`; chỉ phương thức đối tượng an toàn.
@@ -211,7 +211,7 @@ Bản `v0.13.0` (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0
   tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`);
   `--search` lọc theo tên đầy đủ/chữ ký, không phân biệt hoa/thường, kết hợp được `--module`
   (`ST-1308`); nhiều từ cách nhau bởi khoảng trắng là AND (`ST-1317`). `vis explain --search` cũng
-  AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`). `--methods` xuất 97
+  AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`). `--methods` xuất 99
   phương thức lõi từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (`ST-1321`, `ST-1386`); với `--methods`, `--module <receiver>`
   lọc một nhóm receiver không phân biệt hoa/thường (`*` là `show` phổ quát, `ST-1322`). Với `<path>`,
   `--search <từ khoá>` lọc item tài liệu nguồn (CI; nhiều từ khoảng trắng AND trên đường dẫn + chữ ký
@@ -303,8 +303,9 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
    `flat_map` (callback chỉ trả `list[U]`), `take_while`, `drop_while`, `enumerate` (cặp giống
    `list.enumerate`), `chain`, `zip` (nhận stream hoặc list), `fold`, `any`, `all`, `find`, `last`, `nth`;
    tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM, GC xử lý op mới, `Value` 32B.
-   Giới hạn: chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T,E]]`/
-   `try_*`; `zip` có thể kéo thừa một phần tử phía dài hơn khi bên ngắn cạn.
+   Từ `ST-1415`, `stream[Result[T,E]]` có `try_collect`/`try_for_each` dừng sớm ở `Err`; giới hạn:
+   chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `zip` không kéo thừa khi ước lượng
+   được (`ST-1409`), còn một phần tử khi nguồn không ước lượng được.
 5. **Derives `Default`/`Ord`/`Hash`** (`ST-1388`, `ADR-038`) — `type`/`enum` concrete + generic hỗ trợ
    `derives Default, Ord, Hash`; `T.default()`/`T.default[int]()` (record/enum/container/Option/Result lồng
    nhau; enum chọn biến thể đầu tiên dựng được; chưa có `#[default]`, generic lồng chưa dò sâu);

@@ -240,3 +240,55 @@ fn stream_adapter_chan_lambda_arity_kieu() {
         );
     }
 }
+
+/// **ST-1415 (0.15-1B)** — `stream[Result[T, E]].try_collect`/`try_for_each` dừng sớm ở `Err`
+/// (nguồn range vô hạn không bị kéo hết), parity interp ≡ VM, callback nhận `T` chứ không phải
+/// `Result[T, E]`.
+#[test]
+fn stream_try_collect_va_try_for_each_parity() {
+    let src = r#"fn f(x: int) -> Result[int, str]:
+    if x == 3: return Err("boom")
+    return Ok(x * 10)
+
+fn main():
+    print(stream(0..1000000000).map(f).try_collect())
+    let xs: list[Result[int, str]] = [Ok(1), Ok(2)]
+    print(xs.stream().try_collect())
+    let ys: list[Result[int, str]] = [Ok(1), Err("dừng"), Ok(3)]
+    print(ys.stream().try_collect())
+    print([].stream().map(f).try_collect())
+    let r = [1, 2, 3].stream().map(f).try_for_each(x => print("x={x}"))
+    print(r)
+    let r2 = [1, 2].stream().map(f).try_for_each(x => print("ok={x}"))
+    print(r2)
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "Err(boom)\nOk([1, 2])\nErr(dừng)\nOk([])\nx=10\nx=20\nErr(boom)\nok=10\nok=20\nOk(())\n"
+    );
+}
+
+/// **ST-1415** — chẩn đoán tĩnh: `try_collect` cần `stream[Result[T, E]]`; `try_for_each` kiểm
+/// số đối số, callback 1 tham số trả `()`, và không nhận phần tử non-Result.
+#[test]
+fn stream_try_chan_doan_tinh() {
+    let d = check("vis-stream-try-check", "print([1].stream().try_collect())");
+    assert!(d.contains("VS0412"), "{d}");
+    let d = check(
+        "vis-stream-try-check2",
+        "print([1].stream().try_for_each(x => print(x)))",
+    );
+    assert!(d.contains("VS0412"), "{d}");
+    let d = check(
+        "vis-stream-try-check3",
+        "let r: list[Result[int, str]] = [Ok(1)]\n    print(r.stream().try_for_each(x => x + 1))",
+    );
+    assert!(d.contains("VS0412"), "{d}");
+    let d = check(
+        "vis-stream-try-check4",
+        "let r: list[Result[int, str]] = [Ok(1)]\n    print(r.stream().try_collect(1))",
+    );
+    assert!(d.contains("VS0401"), "{d}");
+}

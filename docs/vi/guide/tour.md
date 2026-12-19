@@ -247,8 +247,9 @@ Ngoài các bài học trên, `v0.13.0` bổ sung (xem [`../../SPEC.md`](../../S
 
 - `std/time` có `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` cho IANA/DST (đọc TZif;
   thiếu tzdb/Windows/WASI ⇒ `Err`; chưa có kiểu `datetime`/`instant`/`timezone`).
-- `stream[T]` có 20 phương thức lõi (thêm `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`,
-  `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`).
+- `stream[T]` có 22 phương thức lõi (thêm `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`,
+  `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`; `ST-1415` thêm `try_collect`/`try_for_each` cho
+  `stream[Result[T,E]]` dừng sớm ở `Err`).
 - `derives Default, Ord, Hash` cho `type`/`enum`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
   bound `[T: Ord]`/`[T: Hash]`; chưa có `#[default]`, `float`/`fn` bị chối cho `Ord`/`Hash`.
 - `vis run --profile <tệp>` ghi hồ sơ JSON một dòng sau runtime (subset tối thiểu; chưa có DAP/coverage).

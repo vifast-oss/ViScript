@@ -83,6 +83,9 @@ pub enum BuiltinMethodId {
     StreamFind,
     StreamLast,
     StreamNth,
+    /// **ST-1415 (0.15-1B)** — tiêu thụ `stream[Result[T, E]]` dừng sớm ở `Err`.
+    StreamTryCollect,
+    StreamTryForEach,
     ChanSend,
     ChanRecv,
     ChanRecvTimeout,

@@ -247,8 +247,9 @@ spawnでタスクを作りawaitで待つと、値がタスクを流れます。
 
 - `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` による IANA/DST（TZif 読み込み。
   tzdb なし/Windows/WASI では `Err`、`datetime`/`instant`/`timezone` の一級型は未対応）。
-- `stream[T]`: コアメソッド 20 個（`flat_map`、`take_while`、`drop_while`、`enumerate`、`chain`、`zip`、
-  `fold`、`any`、`all`、`find`、`last`、`nth` を追加）。
+- `stream[T]`: コアメソッド 22 個（`flat_map`、`take_while`、`drop_while`、`enumerate`、`chain`、`zip`、
+  `fold`、`any`、`all`、`find`、`last`、`nth` を追加、`ST-1415` で `try_collect`/`try_for_each`
+  （`stream[Result[T,E]]` の `Err` で早期停止）を追加）。
 - `type`/`enum` の `derives Default, Ord, Hash`: `T.default()`/`T.default[int]()`、`x.cmp(y)`、`x.hash()`、
   bound `[T: Ord]`/`[T: Hash]`。`#[default]` は未対応、`float`/`fn` は `Ord`/`Hash` で拒否。
 - `vis run --profile <file>` は実行後に 1 行 JSON プロファイルを書き出す（最小サブセット、DAP/coverage なし）。

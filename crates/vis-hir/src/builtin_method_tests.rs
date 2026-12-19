@@ -4,12 +4,12 @@ use super::*;
 #[test]
 fn bang_khoa_song_anh() {
     use std::collections::HashSet;
-    // 2 hàng Span/Error + 71 method lõi (59 cũ + 12 stream ST-1386) = 73;
+    // 2 hàng Span/Error + 73 method lõi (59 cũ + 12 stream ST-1386 + 2 try_* ST-1415) = 75;
     // `show()` phổ quát nằm ở `SHOW_UNIVERSAL` (không tính vào `METHODS` — docs đếm +1).
     assert_eq!(
         METHODS.len(),
-        96,
-        "METHODS phải là 2 hàng nền + 71 method lõi (gồm 12 stream ST-1386) + 23 method Option/Result"
+        98,
+        "METHODS phải là 2 hàng nền + 73 method lõi (gồm 12 stream ST-1386 + 2 try_* ST-1415) + 23 method Option/Result"
     );
     let mut id_seen = HashSet::new();
     let mut pair_seen = HashSet::new();

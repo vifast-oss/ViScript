@@ -184,7 +184,8 @@ fn main():
 ```
 
 `flat_map` 回调只能返回 `list[U]`（不能返回 stream）；尚无 `Iterator[T]` trait、`.lazy()`、
-`for await`、`try_*`；较短一侧耗尽时 `zip` 可能从较长一侧多拉一个元素。
+`for await`；但对 `stream[Result[T,E]]` 的 `try_collect`/`try_for_each` 会在首个 `Err` 处停止
+（`ST-1415`），且 `zip` 在可估算长度时不会多拉元素（`ST-1409`）。
 
 ## `Default`/`Ord`/`Hash` derives（`v0.14.0`）
 

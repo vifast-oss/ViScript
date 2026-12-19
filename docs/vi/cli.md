@@ -307,7 +307,7 @@ vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duy
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
 vis doc --std                   # tra cứu 502 hàm std/<module> (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
-vis doc --std --methods         # liệt kê 97 phương thức lõi (nhóm theo receiver)
+vis doc --std --methods         # liệt kê 99 phương thức lõi (nhóm theo receiver)
 vis doc --std --methods --module list   # chỉ một nhóm receiver (list, map, str, Error, *…)
 vis doc --std --search path.join  # lọc theo tên hoặc chữ ký (không phân biệt hoa/thường)
 vis doc --std --lang en         # tiêu đề md/html 5 ngữ (vi|en|ja|zh|ko)
@@ -328,7 +328,7 @@ trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mụ
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
 `0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu cả `--std` lẫn `<path>` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
-`--out` ghi `index.html`. `--methods` (chỉ với `--std`) xuất 97 phương thức lõi
+`--out` ghi `index.html`. `--methods` (chỉ với `--std`) xuất 99 phương thức lõi
 từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html; JSON dùng `groups`/`group_count`; lọc
 `--search` AND như trên); `--module <receiver>` lọc đúng một nhóm receiver (không phân biệt hoa/thường,
 `*` là nhóm `show` phổ quát; receiver lạ ⇒ exit 2). Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >

@@ -379,6 +379,86 @@ pub(super) fn stream_method(
             }
             Ok(Value::list(out))
         }
+        "try_collect" | "try_for_each" => {
+            // **ST-1415 (0.15-1B)**: `stream[Result[T, E]]` — `Ok` gom/gọi callback, `Err` dừng
+            // sớm ngay (đánh dấu `done` để không kéo tiếp nguồn), trả `Err(payload)` nguyên vẹn.
+            let la_collect = name == "try_collect";
+            if la_collect && !args.is_empty() {
+                return Err(trap_arity(
+                    "try_collect",
+                    "0",
+                    args.len(),
+                    "`try_collect` nhận 0 đối số",
+                    span,
+                ));
+            }
+            if !la_collect && args.len() != 1 {
+                return Err(trap_arity(
+                    "try_for_each",
+                    "1",
+                    args.len(),
+                    "`try_for_each` nhận 1 đối số",
+                    span,
+                ));
+            }
+            let f = if la_collect {
+                Value::Unit
+            } else {
+                args[0].clone()
+            };
+            let mut st = s.try_borrow_mut().map_err(|_| {
+                trap_dich(
+                    RT,
+                    "stream đang được tiêu thụ lồng nhau",
+                    span,
+                    vis_diag::MsgId::StreamReentry,
+                    std::iter::empty::<String>(),
+                )
+            })?;
+            let mut out = Vec::new();
+            while let Some(v) = stream_next(host, &mut st, span)? {
+                let (la_ok, payload) = match &v {
+                    Value::Enum(en)
+                        if en.enum_name == "Result"
+                            && matches!(en.variant.as_str(), "Ok" | "Err")
+                            && en.args.as_slice().len() == 1 =>
+                    {
+                        let payload = en.args.as_slice()[0].clone();
+                        (en.variant == "Ok", payload)
+                    }
+                    other => {
+                        return Err(trap(
+                            RT,
+                            format!("`{name}`: phần tử phải `Result`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                };
+                if !la_ok {
+                    st.done = true;
+                    return Ok(Value::err(payload));
+                }
+                if la_collect {
+                    if out.len() >= MAX_LIST_ELEMS {
+                        return Err(trap_dich(
+                            RT,
+                            format!("`try_collect`: kết quả quá lớn (> {MAX_LIST_ELEMS} phần tử)"),
+                            span,
+                            vis_diag::MsgId::TooManyElements,
+                            ["try_collect".to_string(), MAX_LIST_ELEMS.to_string()],
+                        ));
+                    }
+                    out.push(payload);
+                } else {
+                    host.call_1(&f, payload, span)?;
+                }
+            }
+            Ok(if la_collect {
+                Value::ok(Value::list(out))
+            } else {
+                Value::ok(Value::Unit)
+            })
+        }
         "count" => {
             if !args.is_empty() {
                 return Err(trap_arity(

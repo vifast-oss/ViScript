@@ -486,3 +486,89 @@ fn arity_va_loi_reentry_giu_trap_ro() {
         assert!(msg.contains("tiêu thụ lồng nhau"), "{msg}");
     }
 }
+
+fn nguon_result(xs: Vec<Result<i64, &str>>) -> Value {
+    let items: Vec<Value> = xs
+        .into_iter()
+        .map(|r| match r {
+            Ok(v) => Value::ok(Value::Int(v)),
+            Err(e) => Value::err(Value::Str(e.to_string())),
+        })
+        .collect();
+    stream_from_value(Value::list(items), sp()).expect("tạo stream Result")
+}
+
+/// **ST-1415 (0.15-1B)** — `try_collect`/`try_for_each` gom/gọi `Ok`, dừng sớm ở `Err` (đánh
+/// dấu `done`, không kéo tiếp), giữ payload `Err` nguyên vẹn; phần tử không phải `Result` trap.
+#[test]
+fn try_collect_try_for_each_dung_som() {
+    let mut h = HostGia::new();
+    let s = goi(
+        &mut h,
+        nguon_result(vec![Ok(1), Ok(2)]),
+        "try_collect",
+        vec![],
+    )
+    .expect("try_collect ok");
+    assert_eq!(s.show(), "Ok([1, 2])");
+
+    let s = nguon_result(vec![Ok(1), Ok(2), Err("boom"), Ok(3)]);
+    let rc = match &s {
+        Value::Stream(rc) => rc.clone(),
+        _ => panic!("stream"),
+    };
+    let out = goi(&mut h, s, "try_collect", vec![]).expect("try_collect err");
+    assert_eq!(out.show(), "Err(boom)");
+    assert!(
+        rc.borrow().done,
+        "Err phải đánh dấu stream done (không kéo tiếp)"
+    );
+    assert_eq!(
+        goi(&mut h, Value::Stream(rc), "try_collect", vec![])
+            .expect("đã done")
+            .show(),
+        "Ok([])",
+        "stream đã done không kéo thêm"
+    );
+
+    h.calls = 0;
+    let s = goi(
+        &mut h,
+        nguon_result(vec![Ok(1), Ok(2)]),
+        "try_for_each",
+        vec![builtin("double")],
+    )
+    .expect("try_for_each ok");
+    assert_eq!(s.show(), "Ok(())");
+    assert_eq!(h.calls, 2);
+
+    h.calls = 0;
+    let s = goi(
+        &mut h,
+        nguon_result(vec![Ok(1), Err("dừng"), Ok(2)]),
+        "try_for_each",
+        vec![builtin("double")],
+    )
+    .expect("try_for_each err");
+    assert_eq!(s.show(), "Err(dừng)");
+    assert_eq!(h.calls, 1, "không gọi callback sau Err");
+
+    let (ma, msg) = trap_msg(goi(&mut h, nguon(vec![1]), "try_collect", vec![]));
+    assert_eq!(ma, "VS0501");
+    assert!(msg.contains("phần tử phải `Result`"), "{msg}");
+
+    let (ma, _) = trap_msg(goi(
+        &mut h,
+        nguon_result(vec![Ok(1)]),
+        "try_collect",
+        vec![Value::Int(1)],
+    ));
+    assert_eq!(ma, "VS0501");
+    let (ma, _) = trap_msg(goi(
+        &mut h,
+        nguon_result(vec![Ok(1)]),
+        "try_for_each",
+        vec![],
+    ));
+    assert_eq!(ma, "VS0501");
+}

@@ -184,7 +184,8 @@ fn main():
 ```
 
 `flat_map` 콜백은 `list[U]`만 반환할 수 있습니다(stream 불가). `Iterator[T]` trait, `.lazy()`,
-`for await`, `try_*`는 아직 없으며, 짧은 쪽이 끝날 때 `zip`이 긴 쪽에서 요소를 하나 더 끌 수 있습니다.
+`for await`는 아직 없지만, `stream[Result[T,E]]`의 `try_collect`/`try_for_each`는 첫 `Err`에서
+멈춥니다(`ST-1415`). `zip`은 길이를 추정할 수 있으면 긴 쪽에서 더 끌지 않습니다(`ST-1409`).
 
 ## `Default`·`Ord`·`Hash` derives(`v0.14.0`)
 

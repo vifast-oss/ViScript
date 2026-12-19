@@ -180,7 +180,8 @@ fn main():
 ```
 
 `flat_map` のコールバックは `list[U]` のみ返せます（stream 不可）。`Iterator[T]` trait、`.lazy()`、
-`for await`、`try_*` はまだなく、`zip` は短い側が尽きたときに長い側から 1 要素余分に引く場合があります。
+`for await` はまだありませんが、`stream[Result[T,E]]` の `try_collect`/`try_for_each` は最初の `Err`
+で停止します（`ST-1415`）。`zip` は長さが推定できる場合に余分に引きません（`ST-1409`）。
 
 ## `Default`・`Ord`・`Hash` の derives（`v0.14.0`）
 

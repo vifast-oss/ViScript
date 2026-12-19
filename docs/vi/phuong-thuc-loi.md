@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **97 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **99 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Option`, `Result`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std/<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
@@ -10,7 +10,7 @@ ViScript có **97 phương thức lõi** gắn với kiểu của giá trị nh�
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
 
 > Máy đọc: `vis doc --std --methods [--module <receiver>] [--format md|json|html] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]`
-> sinh từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (97 phương thức: 96 hàng `METHODS` + `show` phổ quát). `--module <receiver>` lọc một
+> sinh từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (99 phương thức: 98 hàng `METHODS` + `show` phổ quát). `--module <receiver>` lọc một
 > nhóm receiver (không phân biệt hoa/thường; `*` là nhóm `show` phổ quát; receiver lạ ⇒ exit 2).
 >
 > **Cách đọc bảng:** cột **Chữ ký** ghi dạng chuẩn hoá (như `builtin_method` cho LSP), **không**
@@ -39,7 +39,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `Error` | 1 | `show` |
 | mọi giá trị | 1 | `show` |
 
-> Ngoài bảng 97 phương thức trên, `x.cmp(y)` và `x.hash()` là phương thức phổ quát theo trait
+> Ngoài bảng 99 phương thức trên, `x.cmp(y)` và `x.hash()` là phương thức phổ quát theo trait
 > `Ord`/`Hash` (từ `derives` hoặc `impl` tay, hoặc ràng buộc generic `[T: Ord]`/`[T: Hash]`), không
 > nằm trong `METHODS`. Xem mục 8b.
 
@@ -192,7 +192,7 @@ fn main():
 > **Mọi tên chỉ-method**; `stream.map(st, f)` lọt `check` nhưng chạy `VS0501` — không phải hàm.
 > Luồng dựng bằng builtin `stream(xs)` (hoặc `list.stream()`/`set.stream()`).
 
-Luồng **kéo lười** gồm **20 phương thức lõi**: 8 gốc + 12 adapter/tiêu thụ (`ST-1386`, từ `v0.13.0`). `collect`/`count`/`first`/`fold`/`any`/`all`/`find`/`last`/`nth` sẽ
+Luồng **kéo lười** gồm **22 phương thức lõi**: 8 gốc + 12 adapter/tiêu thụ (`ST-1386`, từ `v0.13.0`) + 2 tiêu thụ lỗi (`try_collect`/`try_for_each`, `ST-1415`). `collect`/`count`/`first`/`fold`/`any`/`all`/`find`/`last`/`nth`/`try_collect`/`try_for_each` sẽ
 **tiêu thụ** luồng; `take`/`skip`/`take_while`/`drop_while`/`flat_map`/`chain`/`zip` giữ tính lười.
 
 | Phương thức | Chữ ký |
@@ -215,6 +215,8 @@ Luồng **kéo lười** gồm **20 phương thức lõi**: 8 gốc + 12 adapter
 | `find` | `stream.find(stream[T], fn(T) -> bool) -> T?` (phần tử đầu tiên thoả, không có ⇒ `None`) |
 | `last` | `stream.last(stream[T]) -> T?` (rỗng ⇒ `None`) |
 | `nth` | `stream.nth(stream[T], int) -> T?` (0-based; âm/ngoài biên ⇒ `None`) |
+| `try_collect` | `stream.try_collect(stream[Result[T, E]]) -> Result[list[T], E]` (gom các `Ok`; gặp `Err(e)` dừng ngay, trả `Err(e)` và đánh dấu stream cạn) |
+| `try_for_each` | `stream.try_for_each(stream[Result[T, E]], fn(T) -> ()) -> Result[(), E]` (gọi callback trên từng `Ok`; gặp `Err` dừng, không gọi tiếp) |
 
 ```python
 fn main():
@@ -235,10 +237,15 @@ fn main():
     print(xs.stream().find(x => x > 2))                                     # Some(3)
     print(xs.stream().last())                                               # Some(4)
     print(xs.stream().nth(1))                                               # Some(2)
+    let xs_ok: list[Result[int, str]] = [Ok(1), Ok(2)]
+    print(xs_ok.stream().try_collect())                                     # Ok([1, 2])
+    let xs_loi: list[Result[int, str]] = [Ok(1), Err("boom"), Ok(3)]
+    print(xs_loi.stream().try_collect())                                    # Err(boom)
 ```
 
 **Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]` (chưa trả stream); chưa có trait
-`Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T, E]]`/`try_*`; `zip` ước lượng độ
+`Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `try_collect`/`try_for_each` dừng ở `Err` phần tử,
+còn lỗi nguồn (I/O/parse) vẫn trap như cũ; `zip` ước lượng độ
 dài khi nguồn là List/Set/Range (kể cả Map/Filter/…/Take/Skip/Chain/Zip) và kéo phía ngắn trước nên
 không kéo thừa phía dài (`ST-1409`); nguồn không ước lượng được vẫn có thể kéo thừa một phần tử phía
 dài. Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`); parity interp ≡ VM.

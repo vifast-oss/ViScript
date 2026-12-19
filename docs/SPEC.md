@@ -500,10 +500,13 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 - `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 13 phương thức nội tại: `len`, `is_empty`,
   `has`, `add`, `remove`, `union`, `intersect`, `diff`, `symmetric_diff`, `is_subset`,
   `is_superset`, `to_list`, `stream`).
-- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, **20** phương thức nội tại: 8 gốc
+- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, **22** phương thức nội tại: 8 gốc
   `map`, `filter`, `filter_map`, `take`, `skip`, `collect`, `count`, `first` và 12 adapter/tiêu thụ
   `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`, `fold`, `any`, `all`, `find`,
-  `last`, `nth`; hỗ trợ vòng lặp `for` lười). `flat_map` chỉ nhận callback trả `list[U]` (chưa trả
+  `last`, `nth`; từ `ST-1415` thêm `try_collect`/`try_for_each` cho `stream[Result[T, E]]` dừng sớm ở
+  `Err` — `Ok` gom thành `Ok(list[T])`/gọi callback `fn(T) -> ()`, gặp `Err(E)` trả `Err(E)` ngay và
+  đánh dấu stream cạn, không kéo tiếp; phần tử không phải `Result` trap `VS0501`; hỗ trợ vòng lặp
+  `for` lười). `flat_map` chỉ nhận callback trả `list[U]` (chưa trả
   stream); `enumerate` sinh cặp `tuple[int, T]` như `list.enumerate` (in dạng `[i, x]`); `chain`/
   `zip` nhận `stream[T]` hoặc `list[T]`; `fold(init, fn(acc, x) -> U)`; từ `ST-1409` `zip` ước lượng
   chặn trên độ dài (List/Set/Range + Map/Filter/FilterMap/Enumerate/TakeWhile/DropWhile/Take/Skip/
@@ -1167,7 +1170,7 @@ lịch sử `v0.12.0`: `461 = 181 + 64 + 216`).
 
 Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận kiểu đó đầu) có cho `str`, `list`, `map`,
 `bytes` (`ST-816`); hàm `std/<module>` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (13
-phương thức), `stream[T]` (**20** phương thức), `Option[T]` (10 phương thức), `Result[T, E]` (13
+phương thức), `stream[T]` (**22** phương thức), `Option[T]` (10 phương thức), `Result[T, E]` (13
 phương thức) và `ref[T]`/`weak[T]` (5/2 phương thức lõi ở §4.1) là phương thức nội tại của kiểu, không
 thuộc bảng hàm `std/<module>`.
 
@@ -1643,8 +1646,8 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`. Tại mốc phát hành `
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
 | `ref[T]`, `weak[T]`, `defer` | **Đã có trong `v0.13.0`** (`ST-1369`/`ST-1370`): ô nhớ heap `Value::Ref`/`Value::Weak`, phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive`, `ref(expr)` bỏ hẳn identity cũ; `defer <expr>` từ khoá mềm đầu câu, LIFO theo phạm vi lexical | **Giới hạn:** mượn xung đột `VS0501` (`t0626`), `ref`/`weak` không `Sendable` (`VS0508`), `CycleTracker` chưa tích hợp cho `ref` (dùng `weak` phá vòng); `defer` chưa chạy khi trap/`panic`/`Pending`; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. Xem §3.2/§4.1/§4.9 |
-| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**20** phương thức lõi: 8 gốc + 12 adapter/tiêu thụ từ `ST-1386`) và `for` lười trên range **đã có**; chưa có `Future[T]`/`Iterator[T]` tổng quát. **Non-goal trong `v0.13.0`:** `Future[T]` lười/`Task[T]` redesign, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, stream lỗi rõ/`stream[Result[T,E]]`/`try_*`, `select {}` (`ADR-036`) |
-| `stream[T]` adapter lười (`ST-1386`) | **Đã có trong `v0.13.0`**: thêm 12 phương thức (tổng 20) — lười `flat_map(fn(T) -> list[U])`, `take_while(fn(T) -> bool)`, `drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int,T]` như `list.enumerate`), `chain(stream\|list)`, `zip(stream\|list)`; tiêu thụ `fold(init, fn(U,T)->U)`, `any(fn)`, `all(fn)`, `find(fn)->T?`, `last()->T?`, `nth(int)->T?`; tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM, GC xử lý op mới, `Value` vẫn 32B | **Giới hạn:** `flat_map` chỉ callback trả `list[U]` (chưa trả stream); chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T,E]]`/`try_*`; `zip` đã kéo phía ngắn hơn trước/không kéo thừa phía dài khi ước lượng được độ dài (`ST-1409`), còn 1 phần tử khi không ước lượng được |
+| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**22** phương thức lõi: 8 gốc + 12 adapter/tiêu thụ từ `ST-1386` + `try_collect`/`try_for_each` từ `ST-1415`) và `for` lười trên range **đã có**; chưa có `Future[T]`/`Iterator[T]` tổng quát. **Non-goal trong `v0.13.0`:** `Future[T]` lười/`Task[T]` redesign, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `select {}` (`ADR-036`) |
+| `stream[T]` adapter lười (`ST-1386`, `ST-1415`) | **Đã có**: `v0.13.0` thêm 12 phương thức (tổng 20) — lười `flat_map(fn(T) -> list[U])`, `take_while(fn(T) -> bool)`, `drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int,T]` như `list.enumerate`), `chain(stream\|list)`, `zip(stream\|list)`; tiêu thụ `fold(init, fn(U,T)->U)`, `any(fn)`, `all(fn)`, `find(fn)->T?`, `last()->T?`, `nth(int)->T?`; `ST-1415` thêm `try_collect() -> Result[list[T], E]` và `try_for_each(fn(T) -> ()) -> Result[(), E]` cho `stream[Result[T, E]]` (dừng sớm ở `Err`, không kéo tiếp, giữ payload `Err`); tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM, GC xử lý op mới, `Value` vẫn 32B | **Giới hạn:** `flat_map` chỉ callback trả `list[U]` (chưa trả stream); chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `zip` đã kéo phía ngắn hơn trước/không kéo thừa phía dài khi ước lượng được độ dài (`ST-1409`), còn 1 phần tử khi không ước lượng được |
 | `datetime`, `instant`, IANA timezone/DST | **Đã có trong `v0.14.0`** (`ST-1393`): bảy kiểu thời gian hạng nhất (`Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`) + 63 hàm `std/time` (tổng 85; `API-STD = 565/34`, mô hình lỗi `248 Result + 64 Option + 253 không kênh`); DST gap/fold `reject\|earlier\|later\|compatible`; provider tzdb IANA hệ thống/`VIS_TZDIR`/`TZDIR` + fallback nhúng 33 múi giờ native, WASM không nhúng; `std/toml` local date/time/date-time dạng chuỗi canonical. Lịch sử `v0.13.0`: 6 hàm RFC 3339/số học + 2 hàm IANA/DST `time.zone_offset`/`time.format_rfc3339_zone` (`ST-1375`/`ST-1385`) | **Giới hạn:** không phải toàn bộ Temporal — chỉ 7 kiểu trên, mili-giây (không nano), năm `0000..=9999`, chỉ lịch Gregorian, chưa có format tuỳ biến; `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset (footer POSIX TZ cơ bản); bảng nhúng 33 múi giờ native-only, tên IANA khác cần tzdb hệ thống/`VIS_TZDIR`, WASM thiếu tzdb ⇒ `Err`; `sleep_ms` vẫn đồng bộ |
 
 | Derives `Default` / `Ord` / `Hash` (`ST-1388`) | **Đã có trong `v0.13.0`** (`ADR-038`): `type`/`enum` concrete + generic nhận thêm `Default`/`Ord`/`Hash` (derive lạ vẫn từ chối); `T.default()`/`T.default[int]()` dựng giá trị mặc định (enum chọn biến thể đầu tiên dựng được; record/enum/container/Option/Result lồng nhau); `Ord` sinh `cmp(self, other) -> int` (-1/0/1, lexicographic theo thứ tự trường/variant khai báo, hỗ trợ lồng list/set/map/Option/Result/record/enum); `Hash` sinh `hash(self) -> int` FNV-1a 64-bit trả int 63-bit không âm, set/map không phụ thuộc thứ tự chèn; thêm phương thức phổ quát `x.cmp(y)`/`x.hash()` và ràng buộc `[T: Ord]`/`[T: Hash]`; impl người dùng ưu tiên | **Giới hạn:** `float`/`fn` và kiểu không so/băm được bị chối `VS0403` cho `Ord`/`Hash` (`t0628`/`t0629`), `Default` chối trường fn/đệ quy vô hạn/enum không dựng được (`t0630`/`t0631`); chưa có attribute `#[default]` để chọn biến thể enum; trường là instantiation generic lồng chưa dò sâu. `t0627` là thông điệp `cap[Env] @`, không dùng cho derive |
@@ -1934,7 +1937,7 @@ fn main():
 | Gói/module | `use ./x`, `use pkg/x`, `vis.toml`, `vis pkg` | `test/modules`, `test/pkg` |
 | Plugin | ABI V3/V2/V1, WASI | `crates/vis-plugin-abi`, `test/plugin-wasi` |
 | Time zone/DST | `time.zone_offset(ms, tz)`, `time.format_rfc3339_zone(ms, tz)` | `crates/vis-core/src/tzif/tests.rs`, `crates/vis-cli/tests/cli_it/stdlib_v13.rs` |
-| Stream adapter | `stream[T]` 20 phương thức, `fold`/`zip`/`flat_map`… | `crates/vis-cli/tests/stdlib_it/stream_adapters.rs` |
+| Stream adapter | `stream[T]` 22 phương thức, `fold`/`zip`/`flat_map`/`try_collect`/`try_for_each`… | `crates/vis-cli/tests/stdlib_it/stream_adapters.rs` |
 | Derives | `derives Default, Ord, Hash`, `T.default()`, `x.cmp(y)`, `x.hash()` | `crates/vis-cli/tests/lang_it/st1388_derive.rs` |
 | Profile | `vis run --profile <tệp>` (JSON một dòng) | `crates/vis-cli/tests/cli_it/vis_run_profile.rs` |
 | Host/nền | fs/net/proc, Landlock/FsGuard | `test/host`, `crates/vis-host-linux`, `vis-host-wasm` |

@@ -246,6 +246,88 @@ impl<'a> Checker<'a> {
                         Type::Stream(Box::new(e))
                     }
                 }
+                BuiltinMethodId::StreamTryCollect | BuiltinMethodId::StreamTryForEach => {
+                    // **ST-1415 (0.15-1B)**: nhận `stream[Result[T, E]]`; `try_collect` gom `Ok`
+                    // thành `Ok(list[T])`, `try_for_each` gọi callback trên `T`; gặp `Err` dừng
+                    // sớm và trả `Err(E)`.
+                    let la_collect = row.id == BuiltinMethodId::StreamTryCollect;
+                    let (t, err) = match &e {
+                        Type::Result(t, err) => ((**t).clone(), (**err).clone()),
+                        Type::Error | Type::Unknown => {
+                            return Some(if la_collect {
+                                Type::Result(
+                                    Box::new(Type::List(Box::new(Type::Error))),
+                                    Box::new(Type::Error),
+                                )
+                            } else {
+                                Type::Result(Box::new(Type::Unit), Box::new(Type::Error))
+                            });
+                        }
+                        other => {
+                            let shown = self.show(other);
+                            self.diag_msg(
+                                MISMATCH,
+                                format!(
+                                    "`{name}` cần `stream[Result[T, E]]`, được `stream[{shown}]`"
+                                ),
+                                span,
+                                vis_diag::MsgId::TypeMismatch,
+                                vec![
+                                    String::new(),
+                                    "stream[Result[T, E]]".to_string(),
+                                    format!("stream[{shown}]"),
+                                ],
+                            );
+                            return Some(Type::Error);
+                        }
+                    };
+                    if la_collect {
+                        Type::Result(Box::new(Type::List(Box::new(t))), Box::new(err))
+                    } else {
+                        match arg_tys.first() {
+                            Some(Type::Fn(params, ret)) => {
+                                if params.len() != 1 {
+                                    self.diag_msg(
+                                        MISMATCH,
+                                        format!(
+                                            "`try_for_each` cần hàm **1 tham số**, được {}",
+                                            params.len()
+                                        ),
+                                        span,
+                                        vis_diag::MsgId::TypeMismatch,
+                                        vec![
+                                            String::new(),
+                                            "fn(T) -> ()".to_string(),
+                                            params.len().to_string(),
+                                        ],
+                                    );
+                                }
+                                if !matches!(**ret, Type::Unit | Type::Error | Type::Unknown) {
+                                    let shown = self.show(ret);
+                                    self.diag_msg(
+                                        MISMATCH,
+                                        format!("`try_for_each` cần hàm trả `()`, được `{shown}`"),
+                                        span,
+                                        vis_diag::MsgId::TypeMismatch,
+                                        vec![String::new(), "fn(T) -> ()".to_string(), shown],
+                                    );
+                                }
+                            }
+                            Some(Type::Error) | Some(Type::Unknown) | None => {}
+                            Some(other) => {
+                                let shown = self.show(other);
+                                self.diag_msg(
+                                    MISMATCH,
+                                    format!("`try_for_each` cần hàm, được `{shown}`"),
+                                    span,
+                                    vis_diag::MsgId::TypeMismatch,
+                                    vec![String::new(), "fn(T) -> ()".to_string(), shown],
+                                );
+                            }
+                        }
+                        Type::Result(Box::new(Type::Unit), Box::new(err))
+                    }
+                }
                 BuiltinMethodId::StreamFold => {
                     // **ST-1386**: `fold(init: U, f: fn(U, T) -> U) -> U`; `init` quyết định
                     // kiểu kết quả, callback chưa chú thích đã nhận ngữ cảnh `(U, T)` ở trên.

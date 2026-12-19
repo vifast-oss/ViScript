@@ -330,11 +330,24 @@ impl<'a> Checker<'a> {
                 | "each"
                 | "and_then"
                 | "map_err"
+                | "try_for_each"
         ) {
             return None;
         }
         let elem = match recv {
-            Type::List(e) | Type::Stream(e) => (**e).clone(),
+            Type::List(e) => (**e).clone(),
+            Type::Stream(e) => {
+                // **ST-1415**: `try_for_each` trên `stream[Result[T, E]]` nhận `T` cho callback.
+                if name == "try_for_each" {
+                    if let Type::Result(t, _) = &**e {
+                        (**t).clone()
+                    } else {
+                        (**e).clone()
+                    }
+                } else {
+                    (**e).clone()
+                }
+            }
             // **ST-814/815**: contextual typing cho `Option`/`Result`.
             Type::Opt(e) if matches!(name, "map" | "and_then" | "filter") => (**e).clone(),
             Type::Result(t, _) if matches!(name, "map" | "and_then") => (**t).clone(),

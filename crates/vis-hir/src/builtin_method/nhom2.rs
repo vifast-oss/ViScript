@@ -447,5 +447,28 @@ pub(super) const NHOM: &[BuiltinMethod] = &[
         hien_thi: "stream.nth(stream[T], int) -> T?",
         dac_thu: DacThu::Thuong,
     },
+    // ----- ST-1415 (0.15-1B): tiêu thụ stream[Result[T, E]] dừng sớm -----
+    BuiltinMethod {
+        id: BuiltinMethodId::StreamTryCollect,
+        recv: RecvKind::Stream,
+        recv_ten: "stream",
+        ten: "try_collect",
+        arity: 0,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "stream.try_collect(stream[Result[T, E]]) -> Result[list[T], E]",
+        dac_thu: DacThu::DacBiet,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::StreamTryForEach,
+        recv: RecvKind::Stream,
+        recv_ten: "stream",
+        ten: "try_for_each",
+        arity: 1,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "stream.try_for_each(stream[Result[T, E]], fn(T) -> ()) -> Result[(), E]",
+        dac_thu: DacThu::DacBiet,
+    },
     // ----- chan (5) -----
 ];

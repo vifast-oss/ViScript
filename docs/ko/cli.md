@@ -238,7 +238,7 @@ vis doc src/ --format html      # 자체 포함 HTML 페이지 생성 (브라우
 vis doc src/ --format html --out site/   # 정적 페이지 묶음 생성: index.html + 파일별 페이지
 vis doc --std                   # 502개 std/<module> 함수 참조 (모듈별 분류)
 vis doc --std --module http     # 단일 모듈만 출력 (http, str, time 등)
-vis doc --std --methods         # 97개 핵심 메서드 목록 (리시버별 분류)
+vis doc --std --methods         # 99개 핵심 메서드 목록 (리시버별 분류)
 vis doc --std --methods --module list # 하나의 리시버 그룹만 (list, map, str, Error, *…)
 vis doc --std --search path.join  # 이름 또는 시그니처로 필터링 (대소문자 무시)
 vis doc --std --lang en         # 5개 언어 md/html 제목 출력 (vi|en|ja|zh|ko)
@@ -251,7 +251,7 @@ vis doc src/ --lang en          # 파싱 진단 언어 지정
 
 `--out <디렉터리>`(HTML 전용)는 `index.html`과 파일별 페이지(`<slug>.html`)를 기록하며, 상대 링크를 사용하고 재실행 시 덮어씁니다. 단일 파일 입력의 경우 `index.html`을 기록합니다. `<path>`와 함께 `--search <키워드>`를 쓰면 소스 문서 항목을 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 경로·시그니처·`##` 주석에 대해 AND). 디렉터리에서는 일치 항목이 없는 파일을 제외합니다.
 
-`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 97개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 34개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
+`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 99개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 34개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
 
 `vis doc`의 파싱 진단은 `--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi` 순서로 번역됩니다. 소스 문서 골격 및 HTML UI 문구(예: `Mục lục`)는 베트남어로 유지됩니다.
 
