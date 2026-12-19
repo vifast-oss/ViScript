@@ -35,7 +35,8 @@
 模块按 `std/...` 命名空间分组：参数、集合、字符串、
 数字、时间、IO、文件系统、网络、进程、SQLite、JSON/TOML、
 正则表达式、加密辅助函数等。可能失败的函数返回
-`Result[T, Error]`。
+`Result[T, Error]`。自 `ST-1417` 起，内置 `Error` 记录还带有机器可读的 `kind: str` 与 `code: str`
+字段（默认 `"error"`/`""`，旧的 3 字段写法仍有效），`Result.context` 会继承源 `Error` 的 `kind`/`code`。
 
 ## 内置方法
 

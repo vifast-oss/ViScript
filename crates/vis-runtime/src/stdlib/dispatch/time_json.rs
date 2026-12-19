@@ -543,7 +543,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             match vis_core::json::decode_strict_boc(s) {
                 // **VD-222 (điểm 4)**: trả `Result[Json, Error]` — bọc cây JSON vào enum `Json`.
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => Ok(crate::stdlib::helper::chung::err_std(name, e)),
             }
         }
         // **VD-612 (ST-519a)** — NDJSON: mỗi dòng một JSON strict; bỏ dòng toàn whitespace;
@@ -559,10 +559,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 match vis_core::json::decode_strict_boc(dong) {
                     Ok(v) => xs.push(v),
                     Err(e) => {
-                        return Ok(Value::err(Value::ban_ghi_error(
+                        return Ok(crate::stdlib::helper::chung::err_std(
+                            name,
                             format!("`{name}`: dòng {}: {e}", i + 1),
-                            None,
-                        )));
+                        ));
                     }
                 }
             }
@@ -584,10 +584,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         out.push_str(&s);
                     }
                     Err(msg) => {
-                        return Ok(Value::err(Value::ban_ghi_error(
+                        return Ok(crate::stdlib::helper::chung::err_std(
+                            name,
                             format!("`{name}`: phần tử chỉ số {i}: {msg}"),
-                            None,
-                        )));
+                        ));
                     }
                 }
             }
@@ -602,7 +602,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             // (trước đây trap `VS0501`); đường sugar `to json` vẫn trap qua `$json:encode`.
             match vis_core::json::json_strict(&args[0], name.ends_with("_pretty")) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(msg) => Ok(Value::err(Value::ban_ghi_error(msg, None))),
+                Err(msg) => Ok(crate::stdlib::helper::chung::err_std(name, msg)),
             }
         }
         StdId::TimeWeekday => {

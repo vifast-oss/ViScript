@@ -27,6 +27,33 @@ pub(crate) fn hop_nhat_fs(r: Result<Value, String>, span: Span) -> Result<Value,
     }
 }
 
+/// **ST-1417** — phân loại `kind` ổn định theo module của tên hàm std (`json.decode` ⇒
+/// `"parse"`, `net.connect` ⇒ `"network"`, …); tên lạ ⇒ `"error"`.
+pub(crate) fn kind_loi_std(ten: &str) -> &'static str {
+    let m = ten.split('.').next().unwrap_or("");
+    match m {
+        "fs" | "io" | "env" | "log" => "io",
+        "net" | "http" => "network",
+        "json" | "csv" | "toml" | "ini" | "url" | "base64" | "regex" | "semver" | "shell" => {
+            "parse"
+        }
+        "time" => "time",
+        "proc" => "process",
+        "sqlite" => "database",
+        "testing" => "assertion",
+        "crypto" => "crypto",
+        "bytes" | "compress" | "text" | "coll" | "str" | "list" | "map" | "set" | "bit"
+        | "math" | "hash" | "rand" | "args" => "data",
+        _ => "error",
+    }
+}
+
+/// **ST-1417** — `Err(Error{message, source: None, span: None, kind, code})` với `kind` suy
+/// từ module và `code = ten` (định danh ASCII ổn định, không bản địa hoá).
+pub(crate) fn err_std(ten: &str, msg: impl Into<String>) -> Value {
+    Value::err(Value::ban_ghi_error_kem(msg, kind_loi_std(ten), ten, None))
+}
+
 /// **VD-266** — `(columns, rows)` từ host → `Ok(RowSet { columns, rows })` (dùng chung
 /// `sqlite.query`/`query_one`).
 pub(crate) fn rowset(columns: Vec<String>, rows: Vec<Vec<Value>>) -> Value {

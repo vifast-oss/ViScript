@@ -291,11 +291,35 @@ pub(super) fn result_method(
                 Some(x) => {
                     // **ST-1411**: giữ nguyên nhân dạng `Error` trong trường `source` (chuỗi
                     // ngữ cảnh lồng nhau truy được); `message` vẫn gộp `msg: gốc` như cũ.
+                    // **ST-1417**: kế thừa `kind`/`code` của `Error` gốc; nguồn không phải
+                    // `Error` mang `kind = "context"`, `code = ""`.
                     let goc = nguyen_nhan(&x);
-                    let source = if la_ban_ghi_error(&x) {
-                        Value::some(x.clone())
+                    let (source, kind, code) = if la_ban_ghi_error(&x) {
+                        let (k, ma) = match &x {
+                            Value::Record(r) => {
+                                let lay = |ten: &str| {
+                                    r.fields.iter().find_map(|(n, v)| {
+                                        if n == ten {
+                                            if let Value::Str(s) = v {
+                                                Some(s.clone())
+                                            } else {
+                                                None
+                                            }
+                                        } else {
+                                            None
+                                        }
+                                    })
+                                };
+                                (
+                                    lay("kind").unwrap_or_else(|| "error".to_string()),
+                                    lay("code").unwrap_or_default(),
+                                )
+                            }
+                            _ => unreachable!("đã kiểm Error"),
+                        };
+                        (Value::some(x.clone()), k, ma)
                     } else {
-                        Value::none()
+                        (Value::none(), "context".to_string(), String::new())
                     };
                     Ok(Value::err(Value::record(
                         "Error",
@@ -303,6 +327,8 @@ pub(super) fn result_method(
                             ("message".to_string(), Value::Str(format!("{msg}: {goc}"))),
                             ("source".to_string(), source),
                             ("span".to_string(), Value::none()),
+                            ("kind".to_string(), Value::Str(kind)),
+                            ("code".to_string(), Value::Str(code)),
                         ],
                     )))
                 }

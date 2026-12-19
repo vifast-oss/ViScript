@@ -35,7 +35,9 @@ As of `main` (`v0.14.0`, released 2026-12-19; historical `v0.13.0`: 502 function
 Modules are grouped under the `std/...` namespace: arguments, collections, strings,
 numbers, time, IO, filesystem, network, processes, SQLite, JSON/TOML,
 regex, crypto helpers, and more. Functions that can fail return
-`Result[T, Error]`.
+`Result[T, Error]`. Since `ST-1417`, the built-in `Error` record also carries machine-readable
+`kind: str` and `code: str` fields (defaults `"error"` and `""`; the old 3-field syntax still works),
+and `Result.context` preserves the source error's `kind`/`code`.
 
 ## Intrinsic methods
 

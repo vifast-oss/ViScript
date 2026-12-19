@@ -631,13 +631,29 @@ impl Value {
 
     /// **VD-222 (điểm 2–3) + ST-410b** — dựng bản ghi `Error` dựng sẵn
     /// (`message`, `source = None`, `span = None|Some(Span{...})`).
+    ///
+    /// **ST-1417 (0.15-1C)**: luôn kèm `kind`/`code` máy đọc được; mặc định
+    /// `kind = "error"`, `code = ""` (lỗi chưa phân loại / do người dùng tạo).
     pub fn ban_ghi_error(message: impl Into<String>, span: Option<Value>) -> Value {
+        Self::ban_ghi_error_kem(message, "error", "", span)
+    }
+
+    /// **ST-1417** — như [`Self::ban_ghi_error`] nhưng gắn `kind`/`code` ổn định (không
+    /// phụ thuộc ngôn ngữ; `message` mới là phần bản địa hoá).
+    pub fn ban_ghi_error_kem(
+        message: impl Into<String>,
+        kind: impl Into<String>,
+        code: impl Into<String>,
+        span: Option<Value>,
+    ) -> Value {
         Value::record(
             "Error",
             vec![
                 ("message".into(), Value::Str(message.into())),
                 ("source".into(), Value::none()),
                 ("span".into(), Value::opt(span)),
+                ("kind".into(), Value::Str(kind.into())),
+                ("code".into(), Value::Str(code.into())),
             ],
         )
     }

@@ -274,10 +274,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let _ = json_arg(args, 2, name);
             match vis_core::json::patch::set_path(&args[0], path, &args[2]) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                Err(e) => Ok(crate::stdlib::helper::chung::err_std(
+                    name,
                     format!("`{name}`: {e}"),
-                    None,
-                ))),
+                )),
             }
         }
         // **ST-600 (VD-667)**: xoá nút tại dot-path (strict); lỗi dữ liệu ⇒ `Err(Error)`.
@@ -286,10 +286,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let path = chuoi(name, &args[1], 1, span)?;
             match vis_core::json::patch::remove_path(&args[0], path) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                Err(e) => Ok(crate::stdlib::helper::chung::err_std(
+                    name,
                     format!("`{name}`: {e}"),
-                    None,
-                ))),
+                )),
             }
         }
         // **ST-603 (VD-671)**: sửa/xoá theo JSON Pointer — khoá chứa `.`/`/`/`~`; strict.
@@ -298,10 +298,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let ptr = chuoi(name, &args[1], 1, span)?;
             match vis_core::json::patch::set_pointer(&args[0], ptr, &args[2]) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                Err(e) => Ok(crate::stdlib::helper::chung::err_std(
+                    name,
                     format!("`{name}`: {e}"),
-                    None,
-                ))),
+                )),
             }
         }
         StdId::JsonRemovePointer => {
@@ -309,10 +309,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let ptr = chuoi(name, &args[1], 1, span)?;
             match vis_core::json::patch::remove_pointer(&args[0], ptr) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                Err(e) => Ok(crate::stdlib::helper::chung::err_std(
+                    name,
                     format!("`{name}`: {e}"),
-                    None,
-                ))),
+                )),
             }
         }
         StdId::JsonIsNull => {

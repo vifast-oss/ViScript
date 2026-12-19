@@ -395,6 +395,32 @@ impl<'a> Lowerer<'a> {
                     });
                     fields.push((name, value));
                 }
+                // **ST-1417**: literal có kiểu đích là bản ghi dựng sẵn có trường mặc định
+                // (`Error.kind`/`code`) ⇒ điền HIR mặc định để vẫn giữ `Error` 5 trường khi
+                // người dùng viết `{message: …, source: …, span: …}`.
+                if let Some(id) = inst {
+                    if let Some(def) = self.tbl.rec(id).cloned() {
+                        let ten = def.name.clone().unwrap_or_default();
+                        for f in &def.fields {
+                            if fields.iter().any(|(n, _)| n == &f.name) {
+                                continue;
+                            }
+                            if let Some(d) = self.mac_dinh_truong_dung_san(&ten, &f.name, span) {
+                                let ty = self
+                                    .static_ty(&d)
+                                    .filter(|t| !self.chua_tham_so_kieu(t))
+                                    .unwrap_or_else(|| self.type_of(&d));
+                                defs.push(FieldDef {
+                                    name: f.name.clone(),
+                                    ty,
+                                    span,
+                                    has_default: true,
+                                });
+                                fields.push((f.name.clone(), d));
+                            }
+                        }
+                    }
+                }
                 // **VD-263**: annot generic (`let a: Hop[int?] = {gia_tri: 5}`) ⇒ literal mang
                 // **id instantiation** để biên dựng nâng trường `T?` theo kiểu đã thay.
                 // Đường bản ghi gốc: chỉ giữ id khi đủ trường bắt buộc và kiểu tĩnh của

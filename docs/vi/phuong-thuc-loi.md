@@ -282,7 +282,7 @@ fn main():
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
 | `Span.to_str` | `Span.to_str(Span) -> str` | `file:line:col` (dùng qua `e.span?.to_str()`) |
-| `Error.show` | `Error.show(Error) -> str` | câu lỗi của `std.*` |
+| `Error.show` | `Error.show(Error) -> str` | câu lỗi của `std.*` (`message`; vẫn có `e.kind`/`e.code` từ `ST-1417`) |
 | `show` phổ quát | `*.show() -> str` | dạng hiển thị: `123` ⇒ `"123"`, chuỗi không thêm nháy, list `[1, 2]` |
 
 ```python
@@ -310,7 +310,7 @@ fn main():
 | `ok`, `err` | `Result[T, E]` | `Option[T]` / `Option[E]` |
 | `unwrap_or`, `unwrap_or_else` | `Result[T, E]` | giá trị mặc định / hàm sinh mặc định |
 | `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
-| `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; nếu `Err` là bản ghi `Error` thì bản gốc được giữ trong `.source` (chuỗi lồng truy được, `ST-1411`), `.message` gộp `msg: gốc`; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
+| `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; nếu `Err` là bản ghi `Error` thì bản gốc được giữ trong `.source` (chuỗi lồng truy được, `ST-1411`), `.message` gộp `msg: gốc`, và từ `ST-1417` kế thừa `.kind`/`.code` của bản gốc (nguồn `str` ⇒ `kind="context"`, `code=""`); `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
 
 ## 8b. `derives Default` / `Ord` / `Hash` (từ `v0.13.0`, `ST-1388`)
 

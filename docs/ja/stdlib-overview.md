@@ -33,7 +33,9 @@
 - **履歴：`v0.13.0` のケーパビリティ強制とプラグイン ABI**：strict caps（`--strict-caps` 既定、またはプログラムが何らかの cap を宣言した場合）では `cap[Env]`/`cap[Term]` が強制される。`env.get`/`has`/`get_or`/`require` は一致する `cap[Env]`（`@ "NAME"` 許可リスト、または裸/`@ "*"` で全変数）が必要、`env.vars` は許可された変数のみ返し、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` が必要。不足時は変数名のみを表示して `VS0604` で trap する。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` 不要。プラグイン ABI は `VIS_PLUGIN_ABI_V3 = 3`（V1/V2 互換、manifest v3 の `timeout_ms`/`memory_max`/`fuel`。`fuel` は解析済みだが実行時未強制、`memory_max` は静的検査のみ、bytes streaming 未実装、WASI は引き続き `cap[Dir]` のみ付与）。
 
 モジュールは`std/...`名前空間にまとめられます：引数、コレクション、文字列、数値、時間、IO、ファイルシステム、
-ネットワーク、プロセス、SQLite、JSON/TOML、正規表現、暗号ヘルパーなど。失敗しうる関数は`Result[T, Error]`を返します。
+ネットワーク、プロセス、SQLite、JSON/TOML、正規表現、暗号ヘルパーなど。失敗しうる関数は`Result[T, Error]`を返します。`ST-1417` 以降、組み込み `Error` レコードは
+機械可読な `kind: str`/`code: str`（既定 `"error"`/`""`、旧 3 フィールド構文も有効）も持ち、
+`Result.context` は元の `Error` の `kind`/`code` を引き継ぎます。
 
 ## 組み込みメソッド
 

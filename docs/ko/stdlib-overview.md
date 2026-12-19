@@ -35,7 +35,9 @@
 모듈은 `std/...` 이름 공간으로 묶입니다: 인수, 컬렉션, 문자열,
 숫자, 시간, IO, 파일 시스템, 네트워크, 프로세스, SQLite, JSON/TOML,
 정규식, 암호화 도우미 등입니다. 실패할 수 있는 함수는
-`Result[T, Error]`를 반환합니다.
+`Result[T, Error]`를 반환합니다. `ST-1417`부터 내장 `Error` 레코드는 기계 판독 가능한
+`kind: str`/`code: str`(기본 `"error"`/`""`, 기존 3필드 문법도 유효)을 추가로 가지며,
+`Result.context`는 원본 `Error`의 `kind`/`code`를 상속합니다.
 
 ## 내재 메서드
 

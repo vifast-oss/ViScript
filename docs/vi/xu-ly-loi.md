@@ -58,14 +58,19 @@ Mã chẩn đoán của trình biên dịch/runtime là định danh ổn địn
 
 Thư viện chuẩn cung cấp bản ghi nominal `Error` với các trường:
 
-- `message: str`
-- `source: Error?`
-- `span: Span?`
+- `message: str` — thông điệp người đọc (có thể bản địa hoá)
+- `source: Error?` — nguyên nhân gốc (chuỗi `.context` nối qua đây)
+- `span: Span?` — vị trí nguồn (nếu có)
+- `kind: str` — phân loại máy đọc được (mặc định `"error"`, không bản địa hoá; `Result.context` kế thừa từ `Error` gốc, nguồn không phải `Error` dùng `"context"`)
+- `code: str` — mã ổn định máy đọc được (mặc định `""`; lỗi `std/*` đã phân loại dùng dạng `"<module>.<fn>"`, vd `"json.decode"`)
 
-Nhiều API của thư viện chuẩn trả `Result[_, Error]`. Người dùng có thể dựng giá trị `Error` khi cần mang ngữ cảnh lỗi có cấu trúc:
+Từ `ST-1417`, hai trường `kind`/`code` có mặc định nên cú pháp 3 trường cũ vẫn chạy:
 
 ```python
 let e = Error(message: "cấu hình không hợp lệ", source: None, span: None)
+let e2 = Error(message: "bad json", source: None, span: None, kind: "parse", code: "json.decode")
+print(e.kind + "|" + e.code)    # error|
+print(e2.kind + "|" + e2.code)  # parse|json.decode
 ```
 
 Lưu ý quy tắc kiểu: `Err("x")` có kiểu lỗi là `str`, không gán được cho ngữ cảnh yêu cầu `Error`. Khi hàm khai báo `Result[_, Error]`, cần trả `Err(Error(...))` hoặc lan truyền một `Error` hiện có.
@@ -221,9 +226,9 @@ Khi cần giữ nguyên lỗi của thư viện chuẩn, hãy trả `Result[_, E
 ```python
 fn loi_cau_hinh(ngon_ngu: str) -> Error:
     match ngon_ngu:
-        "en": Error(message: "invalid configuration", source: None, span: None)
-        "ja": Error(message: "設定が不正です", source: None, span: None)
-        _: Error(message: "cấu hình không hợp lệ", source: None, span: None)
+        "en": Error(message: "invalid configuration", source: None, span: None, kind: "config", code: "config.invalid")
+        "ja": Error(message: "設定が不正です", source: None, span: None, kind: "config", code: "config.invalid")
+        _: Error(message: "cấu hình không hợp lệ", source: None, span: None, kind: "config", code: "config.invalid")
 
 fn main():
     let e = loi_cau_hinh("en")

@@ -531,6 +531,9 @@ fn read_config(dir: cap[Dir]) -> Result[Config, AnyError]:
 > (`Null/Bool/Num/Str/Arr/Obj`; `Num` giữ cả `int` lẫn `float` ở payload `{error}`). Giá trị `Json`
 > dùng `match` được; bản ghi `Error` in `print` chỉ `{message}`. `main -> Result[_, AnyError]` compile
 > sạch; `Err` ở `main` ⇒ exit 1 (đã có, VD-178).
+> **Cập nhật `ST-1417` (0.15-1C)**: bản ghi `Error` dựng sẵn có thêm `kind: str` và `code: str`
+> (mặc định `"error"`/`""`, vẫn nhận cú pháp 3 trường cũ; JSON encode có hai trường; `Result.context`
+> kế thừa `kind`/`code` của `Error` gốc). Trap vẫn ngoài kênh `Result`.
 
 ### 6.2 `else` xử lý tại chỗ
 

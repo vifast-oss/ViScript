@@ -138,7 +138,7 @@ use std::path::{Path, PathBuf};
 // không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v014-2026-12-19-0.14-time-types-tz-dst-toml-st1416defertrap"
+    "+v014-2026-12-19-0.14-time-types-tz-dst-toml-st1416defertrap-st1417errorkind"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -657,8 +657,14 @@ mod tests {
             k, "60e2ec5ee7d7a9345e028ad2becca01a266a4642587027e72d04daeb50403541",
             "v0.14.0: cache sinh trước ST-1416 (defer trap) không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1417/VD-1016, 2026-12-19)**: `Error` thêm trường `kind`/`code`
+        // (constructor/literal 5 trường) ⇒ bytecode đổi; nhãn thêm `-st1417errorkind`.
+        assert_ne!(
             k, "d12895f9b667564e2748225aec7b97fc7a2922c5d723ae6a264c5553062ad7c4",
+            "ST-1416: cache sinh trước ST-1417 (Error kind/code) không được tái dùng"
+        );
+        assert_eq!(
+            k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

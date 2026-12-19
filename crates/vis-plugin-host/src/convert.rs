@@ -120,8 +120,10 @@ pub fn sang_value(v: PluginValue) -> Result<Value> {
         ),
         PluginValue::Result(Err(e)) => {
             let err_v = if let Some(sp) = e.span {
-                Value::ban_ghi_error(
+                Value::ban_ghi_error_kem(
                     e.message,
+                    "plugin",
+                    e.code,
                     Some(Value::ban_ghi_span(
                         sp.file,
                         sp.line as i64,
@@ -131,7 +133,7 @@ pub fn sang_value(v: PluginValue) -> Result<Value> {
                     )),
                 )
             } else {
-                Value::Str(e.message)
+                Value::err(Value::ban_ghi_error_kem(e.message, "plugin", e.code, None))
             };
             Value::err(err_v)
         }

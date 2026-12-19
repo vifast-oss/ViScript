@@ -5,6 +5,29 @@
 use super::*;
 
 impl<'a> Lowerer<'a> {
+    /// **ST-1417** — giá trị mặc định HIR cho trường bản ghi dựng sẵn (hiện chỉ `Error.kind`
+    /// = `"error"` và `Error.code` = `""`). `None` nếu trường không có mặc định dựng sẵn.
+    pub(crate) fn mac_dinh_truong_dung_san(
+        &self,
+        ten: &str,
+        truong: &str,
+        span: Span,
+    ) -> Option<HExpr> {
+        let text = match (ten, truong) {
+            ("Error", "kind") => "\"error\"",
+            ("Error", "code") => "\"\"",
+            _ => return None,
+        };
+        Some(HExpr::Lit {
+            lit: vis_hir::hir::Lit {
+                kind: LitKind::Str,
+                text: text.to_string(),
+            },
+            ty: Type::Str,
+            span,
+        })
+    }
+
     /// **VD-258** — trait `Show`/`Error` dựng sẵn, có ở **mọi** tệp (kể cả đơn vị đa tệp đã
     /// dựng bảng kiểu ở tệp trước). Chỉ thêm một lần cho mỗi `Lowerer`.
     pub(crate) fn declare_builtin_traits(&mut self) {
@@ -255,6 +278,20 @@ impl<'a> Lowerer<'a> {
                     ty: Type::Opt(Box::new(Type::Record(span_id))),
                     span: span0,
                     has_default: false,
+                },
+                // **ST-1417 (0.15-1C)**: `kind`/`code` máy đọc được, có mặc định để giữ
+                // tương thích cú pháp `Error(message:, source:, span:)` cũ.
+                FieldDef {
+                    name: "kind".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: true,
+                },
+                FieldDef {
+                    name: "code".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: true,
                 },
             ],
             span: span0,

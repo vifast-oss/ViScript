@@ -77,8 +77,9 @@ fn main():
     print(doc_cong(r"""{"server":{"port":9090}}"""))
 ```
 
-`Error` là bản ghi dựng sẵn `{ message: str, source: Error?, span: Span? }`; in lỗi bằng
-`e.message`, không nối chuỗi `e` trực tiếp.
+`Error` là bản ghi dựng sẵn `{ message: str, source: Error?, span: Span?, kind: str, code: str }`
+(từ `ST-1417`; `kind` mặc định `"error"`, `code` mặc định `""`, 3 trường cũ vẫn hợp lệ; `Result.context`
+kế thừa `kind`/`code` của `Error` gốc); in lỗi bằng `e.message`, không nối chuỗi `e` trực tiếp.
 
 Khi viết `test fn`/`bench fn`: `assert_eq(a, b[, msg])` và `assert_ne(a, b[, msg])` so `==` ngữ
 nghĩa và khi sai trap `VS0501` kèm diff cấu trúc theo đường dẫn (`$`, `[i]`, `["k"]`, `.field`,

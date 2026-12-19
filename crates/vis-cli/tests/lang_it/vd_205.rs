@@ -1018,3 +1018,52 @@ fn st1411_context_giu_chuoi_source_error() {
     assert_eq!(b.1, muon, "vm stdout");
     assert_eq!(a.1, b.1, "parity");
 }
+
+/// **ST-1417 (0.15-1C)** — `Error` có `kind`/`code` máy đọc được (mặc định `"error"`/`""` khi
+/// viết dạng 3 trường cũ hoặc literal có annot); explicit/`with` cập nhật; `Result.context`
+/// kế thừa `kind`/`code` của `Error` gốc (nguồn `str` dùng `kind="context"`); JSON encode có
+/// hai trường; `show` vẫn chỉ in `message`; sai kiểu trường ⇒ `VS0412`; parity interp≡VM.
+#[test]
+fn st1417_error_kind_code_va_context() {
+    let src = r#"use std/json
+fn main():
+    let e = Error(message: "m", source: None, span: None)
+    print(e.kind + "|" + e.code)
+    let lit: Error = {message: "m2", source: None, span: None}
+    print(lit.kind + "|" + lit.code)
+    let e3 = Error(message: "m3", source: None, span: None, kind: "parse", code: "json.decode")
+    print(e3.kind + "|" + e3.code)
+    let e4 = e3 with kind: "io", code: "fs.read"
+    print(e4.kind + "|" + e4.code)
+    let r: Result[int, Error] = Err(e3)
+    match r.context("ctx"):
+        Ok(_): print("ok")
+        Err(ec): print(ec.kind + "|" + ec.code + "|" + ec.message)
+    let rs: Result[int, str] = Err("hong")
+    match rs.context("ctx"):
+        Ok(_): print("ok")
+        Err(es): print(es.kind + "|" + es.code + "|" + es.message)
+    let s = json.encode(e3) else err:
+        print("enc-err")
+        return
+    print(s.contains("\"kind\":\"parse\""))
+    print(s.contains("\"code\":\"json.decode\""))
+    print(e3.show())
+"#;
+    let [a, b] = chay_ca_hai("st1417-kind", src);
+    let muon = "error|\nerror|\nparse|json.decode\nio|fs.read\nparse|json.decode|ctx: m3\ncontext||ctx: hong\ntrue\ntrue\nm3\n";
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, muon, "interp stdout");
+    assert_eq!(b.0, 0, "vm: {}", b.2);
+    assert_eq!(b.1, muon, "vm stdout");
+    assert_eq!((a.0, &a.1, &a.2), (b.0, &b.1, &b.2), "parity");
+
+    let [a, b] = chay_ca_hai(
+        "st1417-kind-bad",
+        "fn main():\n    let e = Error(message: \"x\", source: None, span: None, kind: 1)\n    print(e)\n",
+    );
+    for r in [&a, &b] {
+        assert_ne!(r.0, 0, "phải từ chối kind sai kiểu: {r:?}");
+        assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
+    }
+}

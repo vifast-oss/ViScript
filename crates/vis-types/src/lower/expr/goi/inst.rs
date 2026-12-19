@@ -508,7 +508,13 @@ impl<'a> Lowerer<'a> {
                             }
                         } else if let Some(def) = self.tbl.rec(base_rid).cloned() {
                             for f in &def.fields {
-                                if !fields.iter().any(|(n, _)| n == &f.name) && !f.has_default {
+                                if fields.iter().any(|(n, _)| n == &f.name) {
+                                    continue;
+                                }
+                                if let Some(d) = self.mac_dinh_truong_dung_san(name, &f.name, span)
+                                {
+                                    fields.push((f.name.clone(), d));
+                                } else if !f.has_default {
                                     self.diag_mau(
                                         &vis_diag::TYPE_CODES[4],
                                         "t0132",

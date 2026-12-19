@@ -297,7 +297,7 @@ impl Enc<'_> {
                     Some(other) => self.tai(other, depth + 1)?,
                     None => self.out.push_str("\"\""),
                 }
-                for extra in ["source", "span"] {
+                for extra in ["source", "span", "kind", "code"] {
                     if let Some(v) = trong.get(extra) {
                         self.out.push(',');
                         self.mo(depth);

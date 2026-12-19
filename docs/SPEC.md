@@ -495,10 +495,15 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   (13 phương thức lõi: `is_ok`, `is_err`, `ok`, `err`, `unwrap_or`, `unwrap_or_else`, `map`,
   `map_err`, `and_then`, `context`, `expect`, `unwrap`, `unwrap_err`); `Span` là bản ghi dựng sẵn
   (`{file: str, line: int, col: int, end_line: int, end_col: int}`, có `.to_str() -> str`);
-  `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}`; `AnyError` là **alias**
-  của `Error`. Từ `ST-1411`, `Result.context(msg)` khi lỗi là bản ghi `Error` giữ nguyên bản gốc trong
-  `.source` (chuỗi lồng truy được `source.source.message`) trong khi `.message` vẫn gộp `msg: gốc`;
-  lỗi `str` giữ `source: None` như cũ. `ProcOut` là bản ghi dựng sẵn `{code: int, stdout: str, stderr: str}` (`RecId(3)`,
+  `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?, kind: str, code: str}`;
+  `AnyError` là **alias** của `Error`. Từ `ST-1417`, `kind`/`code` là metadata máy đọc được ổn định
+  (không bản địa hoá; mặc định `kind = "error"`, `code = ""` khi viết dạng cũ `Error(message:, source:,
+  span:)` hoặc literal có annot, nhờ mặc định HIR trong lowering; `kind`/`code` tường minh/`with` dùng
+  bình thường; JSON encode có thêm hai trường; một số lỗi `std/*` gắn `kind` theo nhóm module và
+  `code = "<module>.<fn>"`, phần chưa phân loại giữ mặc định). Từ `ST-1411`, `Result.context(msg)` khi lỗi
+  là bản ghi `Error` giữ nguyên bản gốc trong `.source` (chuỗi lồng truy được `source.source.message`)
+  trong khi `.message` vẫn gộp `msg: gốc`; từ `ST-1417` `.context` kế thừa `kind`/`code` của `Error`
+  gốc (nguồn không phải `Error` mang `kind = "context"`, `code = ""`); lỗi `str` giữ `source: None` như cũ. `ProcOut` là bản ghi dựng sẵn `{code: int, stdout: str, stderr: str}` (`RecId(3)`,
   trả bởi `proc.run_out`/`proc.run_with_out`, chỉ hiện qua kết quả/chú thích kiểu, không phải prelude).
 - `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 13 phương thức nội tại: `len`, `is_empty`,
   `has`, `add`, `remove`, `union`, `intersect`, `diff`, `symmetric_diff`, `is_subset`,
@@ -544,7 +549,7 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   với `reject|earlier|later|compatible` (gap: `earlier` sớm nhất, `later`/`compatible` muộn nhất; fold:
   `earlier`/`compatible` sớm nhất, `later` muộn nhất; `reject` ⇒ `Err`) xem §8.3/§12.
 - **Không** có trong `v0.14.0`: `Future[T]`, `Iterator[T]`, `Service[P]`, `decimal`, `bigint`,
-  `select {}`, `std/sync`, `Error.kind` (xem §12). Các kiểu thời gian `Instant`/`DateTime`/`TimeZone`/
+  `select {}`, `std/sync` (xem §12). Các kiểu thời gian `Instant`/`DateTime`/`TimeZone`/
   `ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime` **đã có từ `v0.14.0`**; hàm
   `time.zone_offset`/`time.format_rfc3339_zone` đã có từ `v0.13.0`.
 
@@ -732,7 +737,7 @@ Ngữ nghĩa số:
   con). `dyn Eq` và `dyn Error` **trực tiếp** bị chối `VS0301` (theo VD-597 Q4 / VD-600). Dispatch
   lúc chạy tra theo **tên kiểu runtime + tên method**; chiều trait được lấy tĩnh tại điểm gọi,
   không nằm trong khóa runtime (theo VD-600).
-- Trait dựng sẵn: `Show` (`fn show(self) -> str`; `Error: Show` với `message/source/span`),
+- Trait dựng sẵn: `Show` (`fn show(self) -> str`; `Error: Show` với `message/source/span`; `Error` còn có trường `kind`/`code`),
   `Default` (`fn default(self) -> Self`), `Ord` (`fn cmp(self, other) -> int`), `Hash`
   (`fn hash(self) -> int`); có thể `impl` tay và dùng làm ràng buộc generic `[T: Default]` /
   `[T: Ord]` / `[T: Hash]`.
