@@ -26,8 +26,8 @@ pub(crate) fn hex_lower(bytes: &[u8]) -> String {
     s
 }
 
-fn err_res(msg: String) -> R<Value> {
-    Ok(Value::err(Value::ban_ghi_error(msg, None)))
+fn err_res(ten: &str, msg: String) -> R<Value> {
+    Ok(err_std(ten, msg))
 }
 
 /// **ST-873 (VD-896)** — nền có nguồn CSPRNG thật không: Unix `/dev/urandom`, hoặc Windows khi
@@ -230,7 +230,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 let d = Sha256::digest(&bs);
                 Ok(Value::ok(Value::Str(hex_lower(&d))))
             }
-            Err(e) => err_res(format!("crypto.sha256_bytes: {e}")),
+            Err(e) => err_res(name, format!("crypto.sha256_bytes: {e}")),
         },
         StdId::CryptoHmacSha256 => {
             let key = chuoi(name, &args[0], 0, span)?;
@@ -248,7 +248,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 let d = Sha512::digest(&bs);
                 Ok(Value::ok(Value::Str(hex_lower(&d))))
             }
-            Err(e) => err_res(format!("crypto.sha512_bytes: {e}")),
+            Err(e) => err_res(name, format!("crypto.sha512_bytes: {e}")),
         },
         StdId::CryptoHmacSha512 => {
             let key = chuoi(name, &args[0], 0, span)?;
@@ -262,7 +262,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         }
         StdId::CryptoBlake3Bytes => match bytes_tu_list_result(&args[0]) {
             Ok(bs) => Ok(Value::ok(Value::Str(blake3_hex(&bs)))),
-            Err(e) => err_res(format!("crypto.blake3_bytes: {e}")),
+            Err(e) => err_res(name, format!("crypto.blake3_bytes: {e}")),
         },
         StdId::CryptoCtEq => {
             let a = chuoi(name, &args[0], 0, span)?;
@@ -271,7 +271,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         }
         StdId::CryptoHexEncode => match bytes_tu_list_result(&args[0]) {
             Ok(bs) => Ok(Value::ok(Value::Str(hex_lower(&bs)))),
-            Err(e) => err_res(format!("crypto.hex_encode: {e}")),
+            Err(e) => err_res(name, format!("crypto.hex_encode: {e}")),
         },
         StdId::CryptoHexDecode => {
             let s = chuoi(name, &args[0], 0, span)?;
@@ -279,33 +279,39 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Ok(bs) => Ok(Value::ok(Value::list(
                     bs.into_iter().map(|b| Value::Int(b as i64)).collect(),
                 ))),
-                Err(e) => err_res(format!("crypto.hex_decode: {e}")),
+                Err(e) => err_res(name, format!("crypto.hex_decode: {e}")),
             }
         }
         StdId::CryptoRandomBytes => {
             let n = so(name, &args[0], 0, span)?;
             if !(1..=65536).contains(&n) {
-                return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
+                return err_res(name, format!("{name}: n phải trong 1..=65536, được {n}"));
             }
             if !co_csprng() {
                 return Err(khong_host(name, span));
             }
             match doc_ngau_nhien(n as usize) {
                 Ok(bs) => Ok(Value::ok(Value::Bytes(bs))),
-                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+                Err(e) => err_res(
+                    name,
+                    format!("{name}: không đọc được nguồn ngẫu nhiên: {e}"),
+                ),
             }
         }
         StdId::CryptoRandomToken => {
             let n = so(name, &args[0], 0, span)?;
             if !(1..=65536).contains(&n) {
-                return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
+                return err_res(name, format!("{name}: n phải trong 1..=65536, được {n}"));
             }
             if !co_csprng() {
                 return Err(khong_host(name, span));
             }
             match doc_ngau_nhien(n as usize) {
                 Ok(bs) => Ok(Value::ok(Value::Str(base64url(&bs)))),
-                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+                Err(e) => err_res(
+                    name,
+                    format!("{name}: không đọc được nguồn ngẫu nhiên: {e}"),
+                ),
             }
         }
         StdId::CryptoUuidV4 => {
@@ -318,7 +324,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     b.copy_from_slice(&bs);
                     Ok(Value::ok(Value::Str(uuid_v4_tu(&b))))
                 }
-                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+                Err(e) => err_res(
+                    name,
+                    format!("{name}: không đọc được nguồn ngẫu nhiên: {e}"),
+                ),
             }
         }
         _ => unreachable!("dispatch::crypto::goi chỉ nhận StdId::Crypto*"),

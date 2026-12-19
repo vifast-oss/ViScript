@@ -61,7 +61,7 @@ Thư viện chuẩn cung cấp bản ghi nominal `Error` với các trường:
 - `message: str` — thông điệp người đọc (có thể bản địa hoá)
 - `source: Error?` — nguyên nhân gốc (chuỗi `.context` nối qua đây)
 - `span: Span?` — vị trí nguồn (nếu có)
-- `kind: str` — phân loại máy đọc được (mặc định `"error"`, không bản địa hoá; `Result.context` kế thừa từ `Error` gốc, nguồn không phải `Error` dùng `"context"`)
+- `kind: str` — phân loại máy đọc được (mặc định `"error"`, không bản địa hoá; `Result.context` kế thừa từ `Error` gốc, nguồn không phải `Error` dùng `"context"`; lỗi `std/*` dùng `io`/`network`/`parse`/`time`/`process`/`database`/`assertion`/`crypto`/`data`/`sync` kèm `code = "<module>.<fn>"`)
 - `code: str` — mã ổn định máy đọc được (mặc định `""`; lỗi `std/*` đã phân loại dùng dạng `"<module>.<fn>"`, vd `"json.decode"`)
 
 Từ `ST-1417`, hai trường `kind`/`code` có mặc định nên cú pháp 3 trường cũ vẫn chạy:

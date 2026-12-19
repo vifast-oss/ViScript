@@ -44,7 +44,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             };
             match vis_core::json::decode_strict_boc(&s) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => Ok(err_std(name, e)),
             }
         }
         StdId::FsWriteJson => {
@@ -53,7 +53,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let s = match vis_core::json::json_strict(&args[1], false) {
                 Ok(s) => s,
                 Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(e.to_string(), None)));
+                    return Ok(err_std(name, e.to_string()));
                 }
             };
             hop_nhat_fs_ten(name, host.write(p, &s).map(|()| Value::Unit), span)
@@ -105,16 +105,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let mut noi_dung = String::new();
             for (i, x) in lines.iter().enumerate() {
                 let Value::Str(s) = x else {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: phần tử {i} cần `str`, được `{}`", x.show()),
-                        None,
-                    )));
+                    ));
                 };
                 if s.contains('\n') || s.contains('\r') {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: phần tử {i} chứa xuống dòng"),
-                        None,
-                    )));
+                    ));
                 }
                 noi_dung.push_str(s);
                 noi_dung.push('\n');
@@ -223,7 +223,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 Ok(xs) => Ok(Value::ok(Value::list(
                     xs.into_iter().map(Value::Str).collect(),
                 ))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => Ok(err_std(name, e)),
             }
         }
         // **VD-270**: metadata **chỉ đọc** — `symlink_metadata` (không theo symlink); thiếu path ⇒
@@ -299,7 +299,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             if host.sched().borrow().frame.enabled {
                 let n = match gioi_han_net_read(toi_da) {
                     Ok(n) => n,
-                    Err(e) => return Ok(Value::err(Value::ban_ghi_error(e, None))),
+                    Err(e) => return Ok(err_std(name, e)),
                 };
                 let _ = n; // trần `NET_READ_CAP` đã kiểm; reactor giả không cấp phát byte.
                 return host.sched().borrow_mut().frame_reactor_poll_io(
@@ -315,7 +315,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             // trước khi host cấp phát. Mọi trường hợp invalid ⇒ `Result.Err`, không abort.
             let n = match gioi_han_net_read(toi_da) {
                 Ok(n) => n,
-                Err(e) => return Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => return Ok(err_std(name, e)),
             };
             let r = host.read(tay, n, timeout.max(0) as u64);
             // Body là **byte**; ngôn ngữ chỉ có `str` ⇒ giải mã **lossy** (không cắt giữa ký tự).
@@ -423,10 +423,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::NetUdpBind => {
             let dia_chi = chuoi(name, &args[0], 0, span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs_ten(name, host.udp_bind(dia_chi).map(Value::Str), span)
@@ -441,21 +441,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let dia_chi = chuoi(name, &args[1], 1, span)?;
             let du_lieu = chuoi(name, &args[2], 2, span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             const UDP_MAX: usize = 65_507;
             if du_lieu.len() > UDP_MAX {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!(
                         "`{name}`: dữ liệu {} byte vượt trần UDP {UDP_MAX} byte",
                         du_lieu.len()
                     ),
-                    None,
-                )));
+                ));
             }
             hop_nhat_fs_ten(
                 name,
@@ -469,24 +469,24 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let toi_da = so(name, &args[1], 1, span)?;
             let timeout = so(name, &args[2], 2, span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             const UDP_MAX: i64 = 65_507;
             if !(1..=UDP_MAX).contains(&toi_da) {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: max_bytes phải trong 1..={UDP_MAX}, được {toi_da}"),
-                    None,
-                )));
+                ));
             }
             if timeout < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: timeout_ms không được âm, được {timeout}"),
-                    None,
-                )));
+                ));
             }
             match host.udp_recv_from(tay, toi_da as usize, timeout as u64) {
                 Ok((bytes, from)) => {
@@ -495,12 +495,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         Ok(s) => s,
                         Err(e) => {
                             let vi_tri = e.utf8_error().valid_up_to();
-                            return Ok(Value::err(Value::ban_ghi_error(
-                                format!(
+                            return Ok(err_std(name, format!(
                                     "`{name}`: dữ liệu UDP không phải UTF-8 hợp lệ ({n} byte, lỗi tại byte {vi_tri})"
-                                ),
-                                None,
-                            )));
+                                )));
                         }
                     };
                     let map = Value::map(vec![
@@ -521,10 +518,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::NetResolve => {
             let hostname = chuoi(name, &args[0], 0, span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs_ten(
@@ -555,10 +552,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 if host.sched().borrow().frame.backend.is_some() {
                     return crate::net::http_head_async(host, url, timeout.max(0) as u64, span);
                 }
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     "async HTTP cần reactor backend thật (không fallback blocking)",
-                    None,
-                )));
+                ));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_head(host, url, timeout.max(0) as u64).map(|(st, hs)| {
@@ -594,10 +591,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         span,
                     );
                 }
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     "async HTTP cần reactor backend thật (không fallback blocking)",
-                    None,
-                )));
+                ));
             }
             let net = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_request(net, "GET", url, &[], "", timeout.max(0) as u64);
@@ -618,12 +615,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     let m = ban_do(name, &args[3], 3, span)?;
                     let hs = match headers_tu(m) {
                         Ok(v) => v,
-                        Err(e) => {
-                            return Ok(Value::err(Value::ban_ghi_error(
-                                format!("`{name}`: {e}"),
-                                None,
-                            )))
-                        }
+                        Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
                     };
                     let timeout = if id == StdId::HttpRequestTimeout {
                         so(name, &args[4], 4, span)?
@@ -680,10 +672,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         span,
                     );
                 }
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     "async HTTP cần reactor backend thật (không fallback blocking)",
-                    None,
-                )));
+                ));
             }
             let net = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_request(net, &method, url, &hs, body, timeout.max(0) as u64);
@@ -738,10 +730,10 @@ fn http_get_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -
         if host.sched().borrow().frame.backend.is_some() {
             return crate::net::http_get_async(host, url, timeout.max(0) as u64, span);
         }
-        return Ok(Value::err(Value::ban_ghi_error(
+        return Ok(err_std(
+            name,
             "async HTTP cần reactor backend thật (không fallback blocking)",
-            None,
-        )));
+        ));
     }
     let host = host.net().ok_or_else(|| khong_host(name, span))?;
     hop_nhat_fs_ten(
@@ -759,15 +751,9 @@ fn http_json_tu_ket_qua(r: Value, name: &str) -> Value {
             match &e.args[0] {
                 Value::Str(s) => match vis_core::json::decode_strict_boc(s) {
                     Ok(v) => Value::ok(v),
-                    Err(err) => Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: JSON không hợp lệ: {err}"),
-                        None,
-                    )),
+                    Err(err) => err_std(name, format!("`{name}`: JSON không hợp lệ: {err}")),
                 },
-                _ => Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: thân HTTP không phải chuỗi"),
-                    None,
-                )),
+                _ => err_std(name, format!("`{name}`: thân HTTP không phải chuỗi")),
             }
         }
         other => other,

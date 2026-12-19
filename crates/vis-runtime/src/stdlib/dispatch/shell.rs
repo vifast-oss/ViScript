@@ -313,10 +313,10 @@ fn ds_chuoi_kq(
     Ok(Ok(out))
 }
 
-fn tra_kq(kq: Result<String, String>) -> R<Value> {
+fn tra_kq(name: &str, kq: Result<String, String>) -> R<Value> {
     match kq {
         Ok(v) => Ok(Value::ok(Value::Str(v))),
-        Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+        Err(m) => Ok(err_std(name, m)),
     }
 }
 
@@ -325,11 +325,11 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     match id {
         StdId::ShellQuotePosix => {
             let s = chuoi(name, &args[0], 0, span)?;
-            tra_kq(quote_posix(s, name))
+            tra_kq(name, quote_posix(s, name))
         }
         StdId::ShellQuoteWindows => {
             let s = chuoi(name, &args[0], 0, span)?;
-            tra_kq(quote_windows(s, name))
+            tra_kq(name, quote_windows(s, name))
         }
         StdId::ShellJoinPosix | StdId::ShellJoinWindows => {
             let ds = match ds_chuoi_kq(name, &args[0], 0, span)? {
@@ -341,7 +341,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             } else {
                 join_windows(&ds, name)
             };
-            tra_kq(kq)
+            tra_kq(name, kq)
         }
         StdId::ShellSplitPosix | StdId::ShellSplitWindows => {
             let s = chuoi(name, &args[0], 0, span)?;

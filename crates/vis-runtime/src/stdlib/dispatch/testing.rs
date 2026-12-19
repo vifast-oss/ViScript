@@ -185,8 +185,8 @@ fn in_an_toan(v: &Value) -> String {
     out
 }
 
-fn loi_assert(msg: String) -> Value {
-    Value::err(Value::ban_ghi_error(msg, None))
+fn loi_assert(name: &str, msg: String) -> Value {
+    err_std(name, msg)
 }
 
 fn dat() -> Value {
@@ -200,26 +200,32 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             if args[0].eq_value(&args[1]) {
                 Ok(dat())
             } else {
-                Ok(loi_assert(format!(
-                    "assert_eq thất bại: trái = {}, phải = {}",
-                    in_an_toan(&args[0]),
-                    in_an_toan(&args[1])
-                )))
+                Ok(loi_assert(
+                    name,
+                    format!(
+                        "assert_eq thất bại: trái = {}, phải = {}",
+                        in_an_toan(&args[0]),
+                        in_an_toan(&args[1])
+                    ),
+                ))
             }
         }
         StdId::TestingAssertNe => {
             if !args[0].eq_value(&args[1]) {
                 Ok(dat())
             } else {
-                Ok(loi_assert(format!(
-                    "assert_ne thất bại: trái == phải = {}",
-                    in_an_toan(&args[0])
-                )))
+                Ok(loi_assert(
+                    name,
+                    format!(
+                        "assert_ne thất bại: trái == phải = {}",
+                        in_an_toan(&args[0])
+                    ),
+                ))
             }
         }
         StdId::TestingAssertTrue => match &args[0] {
             Value::Bool(true) => Ok(dat()),
-            Value::Bool(false) => Ok(loi_assert("assert_true thất bại: nhận false".into())),
+            Value::Bool(false) => Ok(loi_assert(name, "assert_true thất bại: nhận false".into())),
             other => Err(loi(
                 format!("`{name}`: đối số 1 cần `bool`, được `{}`", other.show()),
                 span,
@@ -227,7 +233,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         },
         StdId::TestingAssertFalse => match &args[0] {
             Value::Bool(false) => Ok(dat()),
-            Value::Bool(true) => Ok(loi_assert("assert_false thất bại: nhận true".into())),
+            Value::Bool(true) => Ok(loi_assert(name, "assert_false thất bại: nhận true".into())),
             other => Err(loi(
                 format!("`{name}`: đối số 1 cần `bool`, được `{}`", other.show()),
                 span,
@@ -268,20 +274,20 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     if la_ok {
                         Ok(dat())
                     } else {
-                        Ok(loi_assert(format!(
-                            "assert_ok thất bại: nhận Err({})",
-                            in_an_toan(&ag[0])
-                        )))
+                        Ok(loi_assert(
+                            name,
+                            format!("assert_ok thất bại: nhận Err({})", in_an_toan(&ag[0])),
+                        ))
                     }
                 }
                 _ => {
                     if la_err {
                         Ok(dat())
                     } else {
-                        Ok(loi_assert(format!(
-                            "assert_err thất bại: nhận Ok({})",
-                            in_an_toan(&ag[0])
-                        )))
+                        Ok(loi_assert(
+                            name,
+                            format!("assert_err thất bại: nhận Ok({})", in_an_toan(&ag[0])),
+                        ))
                     }
                 }
             }
@@ -402,7 +408,7 @@ mod tests {
     #[test]
     fn assert_ok_err_va_khong_phai_result() {
         let ok = Value::ok(Value::Int(7));
-        let err = Value::err(Value::ban_ghi_error("lỗi", None));
+        let err = err_std("testing.assert_eq", "lỗi");
         assert!(la_ok(
             &goi(
                 StdId::TestingAssertOk,

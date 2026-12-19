@@ -67,8 +67,16 @@ fn parts_utc(ms: i64) -> (i64, i64, i64, i64, i64, i64, i64, i64) {
     (y, mo, d, h, mi, s, milli, thu)
 }
 
+/// Lấy `code` `time.<fn>` từ tiền tố thông điệp; thông điệp không nêu tên ⇒ `time`.
 fn err_res(msg: String) -> R<Value> {
-    Ok(Value::err(Value::ban_ghi_error(msg, None)))
+    let ten = match msg.strip_prefix('`') {
+        Some(rest) => rest.split('`').next().filter(|s| s.starts_with("time.")),
+        None if msg.starts_with("time.") => msg.split([':', ' ']).next(),
+        None => None,
+    }
+    .unwrap_or("time")
+    .to_string();
+    Ok(Value::err(Value::ban_ghi_error_kem(msg, "time", ten, None)))
 }
 
 fn format(ms: i64, fmt: &str) -> R<Value> {

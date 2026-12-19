@@ -1088,3 +1088,42 @@ fn main():
     assert_eq!(a.1, "io|fs.read\nparse|json.decode\n");
     assert_eq!((a.0, &a.1, &a.2), (b.0, &b.1, &b.2), "parity");
 }
+
+/// **ST-1427 (0.15-1C)** — hoàn tất phân loại `Error.kind`/`code` các helper còn lại
+/// (`crypto`, `coll`, `time`, `fs_net/dispatch`, `testing`); parity interp≡VM.
+#[test]
+fn st1427_error_kind_code_helper_remaining() {
+    let src = r#"use std/fs
+use std/crypto
+use std/coll
+use std/time
+use std/testing
+fn main():
+    match crypto.hex_decode("zz"):
+        Ok(_): print("bad1")
+        Err(e): print(e.kind + "|" + e.code)
+    match coll.sorted_insert([2, 1], 0):
+        Ok(_): print("bad2")
+        Err(e): print(e.kind + "|" + e.code)
+    match time.parse_utc("x"):
+        Ok(_): print("bad3")
+        Err(e): print(e.kind + "|" + e.code)
+    match fs.write_lines("/tmp/vis-st1427-khong-ghi.txt", ["a\nb"]):
+        Ok(_): print("bad4")
+        Err(e): print(e.kind + "|" + e.code)
+    match fs.read_json("/khong-ton-tai-st1427.json"):
+        Ok(_): print("bad5")
+        Err(e): print(e.kind + "|" + e.code)
+    match testing.assert_eq(1, 2):
+        Ok(_): print("bad6")
+        Err(e): print(e.kind + "|" + e.code)
+"#;
+    let [a, b] = chay_ca_hai("st1427-kind-helper", src);
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(b.0, 0, "vm: {}", b.2);
+    assert_eq!(
+        a.1,
+        "crypto|crypto.hex_decode\ndata|coll.sorted_insert\ntime|time.parse_utc\nio|fs.write_lines\nio|fs.read_json\nassertion|testing.assert_eq\n"
+    );
+    assert_eq!((a.0, &a.1, &a.2), (b.0, &b.1, &b.2), "parity");
+}

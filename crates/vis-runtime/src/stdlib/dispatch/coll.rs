@@ -186,10 +186,10 @@ fn xoay_phai(xs: &[Value], n: i64) -> Vec<Value> {
     out
 }
 
-fn boc_list(r: Result<Vec<Value>, String>) -> Value {
+fn boc_list(name: &str, r: Result<Vec<Value>, String>) -> Value {
     match r {
         Ok(xs) => Value::ok(Value::list(xs)),
-        Err(m) => Value::err(Value::ban_ghi_error(m, None)),
+        Err(m) => err_std(name, m),
     }
 }
 
@@ -198,16 +198,16 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     match id {
         StdId::CollSortedInsert => {
             let xs = danh_sach(name, &args[0], 0, span)?;
-            Ok(boc_list(chen(name, xs, &args[1])))
+            Ok(boc_list(name, chen(name, xs, &args[1])))
         }
         StdId::CollSortedRemove => {
             let xs = danh_sach(name, &args[0], 0, span)?;
-            Ok(boc_list(xoa(name, xs, &args[1])))
+            Ok(boc_list(name, xoa(name, xs, &args[1])))
         }
         StdId::CollMergeSorted => {
             let a = danh_sach(name, &args[0], 0, span)?;
             let b = danh_sach(name, &args[1], 1, span)?;
-            Ok(boc_list(tron(name, a, b)))
+            Ok(boc_list(name, tron(name, a, b)))
         }
         StdId::CollRotateLeft => {
             let xs = danh_sach(name, &args[0], 0, span)?;
