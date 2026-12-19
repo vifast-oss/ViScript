@@ -123,6 +123,19 @@ impl Type {
             "PlainDate" | "plain_date" | "plaindate" => Type::PlainDate,
             "PlainTime" | "plain_time" | "plaintime" => Type::PlainTime,
             "PlainDateTime" | "plain_datetime" | "plaindatetime" => Type::PlainDateTime,
+            // **ST-1418**: handle đồng bộ — opaque `TypeRef` (không thêm biến thể `Type`).
+            "AtomicInt" | "atomic_int" => Type::TypeRef {
+                name: "AtomicInt".into(),
+                args: Vec::new(),
+            },
+            "AtomicBool" | "atomic_bool" => Type::TypeRef {
+                name: "AtomicBool".into(),
+                args: Vec::new(),
+            },
+            "Mutex" | "mutex" => Type::TypeRef {
+                name: "Mutex".into(),
+                args: Vec::new(),
+            },
             "char" => Type::Char,
             "unit" => Type::Unit,
             _ => return None,

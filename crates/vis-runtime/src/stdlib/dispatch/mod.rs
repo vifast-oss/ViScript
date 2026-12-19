@@ -33,6 +33,7 @@ pub(crate) mod shell;
 pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod stream_io;
+pub(crate) mod sync;
 pub(crate) mod term;
 pub(crate) mod testing;
 pub(crate) mod text;

@@ -65,7 +65,8 @@ fn khoa_hop_le_rec(t: &Type, types: &TypeTable, da_tham: &mut Vec<(u8, u32)>) ->
             })
         }
         Type::TypeRef { name, args } => match name.as_str() {
-            "Chan" | "chan" | "Task" | "task" | "cap" | "Cap" | "stream" => false,
+            "Chan" | "chan" | "Task" | "task" | "cap" | "Cap" | "stream" | "AtomicInt"
+            | "AtomicBool" | "Mutex" => false,
             _ if args.is_empty() => true,
             _ => args.iter().all(|a| khoa_hop_le_rec(a, types, da_tham)),
         },

@@ -468,6 +468,20 @@ str.trim_matches	(str, str) -> str
 str.trim_start	(str) -> str
 str.trim_start_matches	(str, str) -> str
 str.upper	(str) -> str
+sync.atomic_bool_cas	(AtomicBool, bool, bool) -> bool
+sync.atomic_bool_load	(AtomicBool) -> bool
+sync.atomic_bool_new	(bool) -> AtomicBool
+sync.atomic_bool_store	(AtomicBool, bool) -> bool
+sync.atomic_bool_swap	(AtomicBool, bool) -> bool
+sync.atomic_int_add	(AtomicInt, int) -> int
+sync.atomic_int_cas	(AtomicInt, int, int) -> bool
+sync.atomic_int_load	(AtomicInt) -> int
+sync.atomic_int_new	(int) -> AtomicInt
+sync.atomic_int_store	(AtomicInt, int) -> int
+sync.atomic_int_sub	(AtomicInt, int) -> int
+sync.atomic_int_swap	(AtomicInt, int) -> int
+sync.mutex_new	() -> Mutex
+sync.mutex_with	(Mutex, fn() -> Result[T, Error]) -> Result[T, Error]
 term.paint	(str, str) -> Result[str, Error]
 term.supports_color	() -> bool
 term.table	(list[str], list[list[str]]) -> str

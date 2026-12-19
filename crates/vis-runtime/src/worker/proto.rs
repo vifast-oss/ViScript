@@ -129,6 +129,11 @@ impl ProtoValue {
                     "`Time` chưa hỗ trợ trong prototype taskid (dùng SendValue cho worker)".into(),
                 )
             }
+            V::Sync(_) => {
+                return Err(
+                    "`Sync` chưa hỗ trợ trong prototype taskid (dùng SendValue cho worker)".into(),
+                )
+            }
             V::Range(a, b, c) => Self::Range(*a, *b, *c),
             V::Builtin(n) => Self::Builtin(n),
             V::Fn(c) => Self::Fn(Rc::clone(c)),
@@ -436,6 +441,7 @@ impl ToSend for vis_core::value::Value {
                 Ok(SendValue::Chan(shared.expect("shared")))
             }
             vis_core::value::Value::Time(t) => Ok(SendValue::Time((**t).clone())),
+            vis_core::value::Value::Sync(sh) => Ok(SendValue::Sync(std::sync::Arc::clone(sh))),
             vis_core::value::Value::Range(_, _, _) => Err(SendKind::Range),
             vis_core::value::Value::Stream(_) => Err(SendKind::Stream),
             // **ST-1369**: `ref`/`weak` không Sendable — từ chối rõ (không panic/không rò heap).

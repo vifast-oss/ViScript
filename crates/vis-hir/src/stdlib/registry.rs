@@ -735,15 +735,30 @@ std_registry! {
     TimePlainDateTimeAtOffset => "time.plain_datetime_at_offset": [Ty::PlainDateTime, Ty::Int] -> Ty::ResultDateTimeErr,
     TimePlainDateTimeMs => "time.plain_datetime_ms": [Ty::PlainDateTime] -> Ty::ResultIntErr,
     TimePlainDateTimeFromMs => "time.plain_datetime_from_ms": [Ty::Int] -> Ty::ResultPlainDateTimeErr,
+    // ----- std.sync (**ST-1418/0.15-2B**, closure-scoped non-poisoning) -----
+    SyncAtomicIntNew => "sync.atomic_int_new": [Ty::Int] -> Ty::AtomicInt,
+    SyncAtomicIntLoad => "sync.atomic_int_load": [Ty::AtomicInt] -> Ty::Int,
+    SyncAtomicIntStore => "sync.atomic_int_store": [Ty::AtomicInt, Ty::Int] -> Ty::Int,
+    SyncAtomicIntAdd => "sync.atomic_int_add": [Ty::AtomicInt, Ty::Int] -> Ty::Int,
+    SyncAtomicIntSub => "sync.atomic_int_sub": [Ty::AtomicInt, Ty::Int] -> Ty::Int,
+    SyncAtomicIntSwap => "sync.atomic_int_swap": [Ty::AtomicInt, Ty::Int] -> Ty::Int,
+    SyncAtomicIntCas => "sync.atomic_int_cas": [Ty::AtomicInt, Ty::Int, Ty::Int] -> Ty::Bool,
+    SyncAtomicBoolNew => "sync.atomic_bool_new": [Ty::Bool] -> Ty::AtomicBool,
+    SyncAtomicBoolLoad => "sync.atomic_bool_load": [Ty::AtomicBool] -> Ty::Bool,
+    SyncAtomicBoolStore => "sync.atomic_bool_store": [Ty::AtomicBool, Ty::Bool] -> Ty::Bool,
+    SyncAtomicBoolSwap => "sync.atomic_bool_swap": [Ty::AtomicBool, Ty::Bool] -> Ty::Bool,
+    SyncAtomicBoolCas => "sync.atomic_bool_cas": [Ty::AtomicBool, Ty::Bool, Ty::Bool] -> Ty::Bool,
+    SyncMutexNew => "sync.mutex_new": [] -> Ty::Mutex,
+    SyncMutexWith => "sync.mutex_with": [Ty::Mutex, Ty::FnResult] -> Ty::ResultVarErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 34] = [
+pub const MODULES: [&str; 35] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing", "shell",
+    "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing", "shell", "sync",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

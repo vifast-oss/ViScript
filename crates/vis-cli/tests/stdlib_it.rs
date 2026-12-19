@@ -242,6 +242,8 @@ mod st877_cli_devops;
 mod st878_assert_bench;
 #[path = "stdlib_it/st897_caps.rs"]
 mod st897_caps;
+#[path = "stdlib_it/sync.rs"]
+mod sync;
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

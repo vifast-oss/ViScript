@@ -140,6 +140,7 @@ pub(crate) fn ten_kieu(v: &Value) -> &'static str {
         // **ST-1369**: tên kiểu lúc chạy cho chẩn đoán phương thức/kiểu.
         Value::Ref(_) => "ref",
         Value::Weak(_) => "weak",
+        Value::Sync(h) => h.ten(),
         _ => "giá trị",
     }
 }
@@ -191,6 +192,10 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::PlainDate => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainDate(_))),
         Ty::PlainTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainTime(_))),
         Ty::PlainDateTime => matches!(a, Value::Time(t) if matches!(&**t, vis_core::value::TimeValue::PlainDateTime(_))),
+        // **ST-1418**: handle đồng bộ — kiểm đúng loại trong `Value::Sync`.
+        Ty::AtomicInt => matches!(a, Value::Sync(h) if h.atomic_int().is_some()),
+        Ty::AtomicBool => matches!(a, Value::Sync(h) if h.atomic_bool().is_some()),
+        Ty::Mutex => matches!(a, Value::Sync(h) if h.mutex().is_some()),
         // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
         Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
         // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all`.

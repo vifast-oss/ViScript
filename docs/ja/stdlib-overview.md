@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.14.0`、2026-12-19 リリース；履歴 `v0.13.0` は 34 モジュール 502 関数、`v0.12.0` は 29 モジュール 461 関数）：現在の `v0.14.0` は **34 モジュール 565 関数**である。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.14.0`、2026-12-19 リリース；`ST-1418` 後の `main` は `std/sync` 追加で **35 モジュール 579 関数**；履歴 `v0.13.0` は 34 モジュール 502 関数、`v0.12.0` は 29 モジュール 461 関数）：現在の `main` は **35 モジュール 579 関数**である。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
 ## `v0.14.0` の新規追加（2026-12-19 リリース）
 
@@ -16,6 +16,8 @@
 - **TOML local date/time/local date-time**：`std/toml` は local date-time（`1979-05-27T07:32:00`、空白は `T` に正規化）、local date（`1979-05-27`）、local time（`07:32:00`）を `Json.Str` の正規化文字列として decode/encode し、小数部は最大 9 桁保持。妥当な日時文字列は引用符なしで encode する。
 
 **`v0.14.0` の正直な制限**：Temporal 全体ではない（7 型のみ、ms、年 `0000..=9999`、グレゴリオ暦のみ、新型のカスタム書式なし）；`PlainDateTime.epoch_ms()`/`from_ms()` は暦時刻を UTC とみなす；`DateTime` は `-00:00` を保持しない；TZif パーサはサブセットのまま（POSIX TZ footer は基本のみ）；内蔵フォールバックはネイティブの 33 ゾーンのみ；WASM で tzdb なしは `Err`；`sleep_ms` は同期のまま。`KE-HOACH-0.14.0.md` の広範な硬化/並行/HTTP/プラグイン実行時項目は本リリースに含まれない；soak 24h/fuzz 8h は未実施；`1.0.0` タグなし。詳細は [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。
+
+- **現在の `main` 追加（`ST-1418`、0.15-2B）**: `std/sync` に 14 関数 — `AtomicInt`/`AtomicBool`（`new/load/store/add/sub/swap/cas`、`Ordering::SeqCst`、`store` は旧値を返す）と closure-scoped `Mutex`（`mutex_new`/`mutex_with`、trap でも RAII で解除、非 poison、同一スレッド再入は `Err`、callback の `Pending` は trap）。`main`: **35 モジュール 579 関数**（`579 = 249 Result + 64 Option + 266 非チャネル`）。制限: `RwLock`/`Once`/`WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with` は未実装。
 
 ## 履歴：`v0.13.0` の新規追加（2026-12-19 リリース）
 

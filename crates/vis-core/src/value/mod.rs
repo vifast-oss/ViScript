@@ -18,6 +18,7 @@
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};
+use std::sync::Arc;
 
 use vis_hir::hir::{HBody, HPat};
 
@@ -31,6 +32,7 @@ pub mod send;
 mod set;
 mod show_eq;
 pub mod stream;
+pub mod sync;
 mod ten;
 
 pub use lit::{
@@ -42,6 +44,7 @@ pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait}
 pub use send::{SendValue, SharedChan, SharedChanErr};
 pub use set::{SetIndex, VisSet, NGUONG_CHI_MUC as NGUONG_CHI_MUC_SET};
 pub use stream::{StreamOp, StreamSrc, VisStream};
+pub use sync::{SyncHandle, SyncLockReentrant, SyncMutex, SyncMutexGuard};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.
@@ -206,6 +209,9 @@ pub enum Value {
     /// **ST-1393 (VD-1010)**: giá trị thời gian hạng nhất (`Instant`/`DateTime`/`TimeZone`/
     /// `ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`), bọc `Rc` giữ `Value` 32B.
     Time(Rc<TimeValue>),
+    /// **ST-1418 (0.15-2B)**: handle đồng bộ (`AtomicInt`/`AtomicBool`/`Mutex`) bọc `Arc`
+    /// xuyên worker, giữ `Value` 32B; so sánh theo danh tính.
+    Sync(Arc<SyncHandle>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///

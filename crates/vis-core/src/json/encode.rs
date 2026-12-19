@@ -403,7 +403,7 @@ impl Enc<'_> {
             // `chan`/`stream`/`task` để không mất dữ liệu im lặng; `cap` vẫn `null` có chủ đích
             // (không lộ kind/root — xem `security_it::cap_khong_lo`). `json` không nghiêm
             // (LSP/CLI) giữ `null` best-effort cho mọi handle.
-            Value::Chan(_) | Value::Stream(_) | Value::Task(_) => {
+            Value::Chan(_) | Value::Stream(_) | Value::Task(_) | Value::Sync(_) => {
                 if self.strict {
                     return Err(MSG_HANDLE);
                 }

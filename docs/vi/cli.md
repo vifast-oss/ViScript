@@ -323,7 +323,7 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
 Với `<path>`, `--search <từ khoá>` lọc item tài liệu nguồn (không phân biệt hoa/thường; nhiều từ khoảng
 trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mục bỏ tệp không có item khớp.
-`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 34 module), không cần
+`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 35 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
@@ -381,7 +381,7 @@ std/method/builtin (`panic`) mà không cần rời phiên.
 cũng liệt kê thành viên module chuẩn.
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp (với bảy kiểu thời gian `:doc Instant.`/`:doc PlainDate.`/`:doc ZonedDateTime.`/`:doc timezone.`… in thêm method sugar kèm chữ ký `std/time` tương ứng — `ST-1406`; `:doc Instant.epoch_ms`/`:doc PlainDate.add_days` cũng tra được alias (`ST-1413`)): hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
-kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 34 module chuẩn dạng
+kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 35 module chuẩn dạng
 `std.<module>  std/<module> (N hàm)`; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
 cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức/trường/biến thể trong phiên,

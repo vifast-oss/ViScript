@@ -157,6 +157,11 @@ impl Value {
             Value::Stream(_) => out.push_str("<stream>"),
             Value::Ref(_) => out.push_str("<ref>"),
             Value::Weak(_) => out.push_str("<weak>"),
+            Value::Sync(h) => {
+                out.push('<');
+                out.push_str(h.ten());
+                out.push('>');
+            }
             Value::Cap(c) => {
                 out.push_str("<cap[");
                 out.push_str(&c.kind);
@@ -225,6 +230,7 @@ impl Value {
             // tránh mượn chéo/chu trình khi so sánh).
             (Value::Ref(a), Value::Ref(b)) => Rc::ptr_eq(a, b),
             (Value::Weak(a), Value::Weak(b)) => std::rc::Weak::ptr_eq(a, b),
+            (Value::Sync(a), Value::Sync(b)) => Arc::ptr_eq(a, b),
             (Value::List(a), Value::List(b)) => {
                 a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.eq_voi(y, memo))
             }

@@ -1,0 +1,15 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# ADR-042 — `std/sync` MVP: `AtomicInt`/`AtomicBool`/`Mutex` closure-scoped
+
+- **Trạng thái**: `ACCEPTED` (2026-12-19, `ST-1418`, `VD-1017` theo `VD-1014`).
+
+## Quyết định
+
+1. Thêm module `std/sync` (module thứ 35, `API-STD = 579`, mô hình lỗi `579 = 249 Result + 64 Option + 266 không kênh`):
+   - `sync.atomic_int_new(init: int) -> AtomicInt`, `atomic_int_load/store/add/sub/swap/cas` (`store` trả giá trị cũ; `add`/`sub` trả giá trị cũ, wrap hai bù i64; `cas` trả `bool`).
+   - `sync.atomic_bool_new/load/store/swap/cas`.
+   - `sync.mutex_new() -> Mutex`, `sync.mutex_with(m, f: fn() -> Result[T, Error]) -> Result[T, Error]`.
+   Tất cả thao tác atomic dùng `Ordering::SeqCst`.
+2. Handle là opaque `TypeRef` (`AtomicInt`/`AtomicBool`/`Mutex`), không phải khoá `map`/`set`, không `Eq`/`Ord`/`Hash`/`Default`; biểu diễn `Value::Sync(Arc<SyncHandle>)` (giữ `Value` 32B) và `SendValue::Sync` để gửi xuyên worker.
+3. `Mutex` closure-scoped, **không poison**: guard RAII nhả khoá cả khi callback trap; cùng thread giữ khoá tái nhập ⇒ `Err(Error{kind:"sync", code:"sync.mutex_with"})` thay vì treo; callback `Pending`/`await` ⇒ trap `VS0501` (tránh retry frame chạy lại closure); callback trả không phải `Result` ⇒ `Err` hợp đồng. `Show` in `<atomic_int>`/`<atomic_bool>`/`<mutex>`, so sánh theo danh tính.
+4. **Non-goal bản MVP**: `RwLock`/`Once`/`WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`/atomic khác; chờ cross-thread dùng `Condvar` (không block scheduler trong cùng thread).

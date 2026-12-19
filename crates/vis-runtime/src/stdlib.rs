@@ -542,6 +542,20 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::TestingAssertFalse
         | StdId::TestingAssertOk
         | StdId::TestingAssertErr) => dispatch::testing::goi(id, args, span),
+        id @ (StdId::SyncAtomicIntNew
+        | StdId::SyncAtomicIntLoad
+        | StdId::SyncAtomicIntStore
+        | StdId::SyncAtomicIntAdd
+        | StdId::SyncAtomicIntSub
+        | StdId::SyncAtomicIntSwap
+        | StdId::SyncAtomicIntCas
+        | StdId::SyncAtomicBoolNew
+        | StdId::SyncAtomicBoolLoad
+        | StdId::SyncAtomicBoolStore
+        | StdId::SyncAtomicBoolSwap
+        | StdId::SyncAtomicBoolCas
+        | StdId::SyncMutexNew
+        | StdId::SyncMutexWith) => dispatch::sync::goi(host, id, args, span),
     }
 }
 

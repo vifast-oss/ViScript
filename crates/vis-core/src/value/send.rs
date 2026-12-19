@@ -32,6 +32,8 @@ pub enum SendValue {
     Enum(String, String, Vec<SendValue>),
     Time(super::TimeValue),
     Chan(Arc<SharedChan>),
+    /// **ST-1418**: handle đồng bộ chia sẻ xuyên worker (`Arc<SyncHandle>`).
+    Sync(Arc<super::SyncHandle>),
 }
 
 impl SendValue {
@@ -79,6 +81,7 @@ impl SendValue {
             SendValue::Chan(sh) => super::Value::Chan(std::rc::Rc::new(std::cell::RefCell::new(
                 super::runtime::Chan::from_shared(std::sync::Arc::clone(sh)),
             ))),
+            SendValue::Sync(sh) => super::Value::Sync(Arc::clone(sh)),
         }
     }
 }
@@ -104,6 +107,7 @@ impl PartialEq for SendValue {
             (Self::Enum(ae, av, aa), Self::Enum(be, bv, ba)) => ae == be && av == bv && aa == ba,
             (Self::Time(a), Self::Time(b)) => a == b,
             (Self::Chan(a), Self::Chan(b)) => Arc::ptr_eq(a, b),
+            (Self::Sync(a), Self::Sync(b)) => Arc::ptr_eq(a, b),
             _ => false,
         }
     }

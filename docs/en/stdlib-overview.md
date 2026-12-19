@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-As of `main` (`v0.14.0`, released 2026-12-19; historical `v0.13.0`: 502 functions across 34 modules; `v0.12.0`: 461 functions across 29 modules): the current `v0.14.0` surface comprises **565 functions across 34 modules**. Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+As of `main` (`v0.14.0`, released 2026-12-19; `main` after `ST-1418` adds `std/sync`: **579 functions across 35 modules**; historical `v0.13.0`: 502 functions across 34 modules; `v0.12.0`: 461 functions across 29 modules): the current `main` surface comprises **579 functions across 35 modules**. Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
 
 ## New in `v0.14.0` (released 2026-12-19)
 
@@ -16,6 +16,8 @@ As of `main` (`v0.14.0`, released 2026-12-19; historical `v0.13.0`: 502 function
 - **TOML local date/time/local date-time**: `std/toml` decodes/encodes local date-time (`1979-05-27T07:32:00`, space normalized to `T`), local date (`1979-05-27`) and local time (`07:32:00`) as canonical strings in `Json.Str`, preserving up to 9 fractional digits; valid date/time strings encode unquoted.
 
 **Honest limits of `v0.14.0`**: not the full Temporal API (7 types only, milliseconds, years `0000..=9999`, Gregorian only, no custom format strings for the new types); `PlainDateTime.epoch_ms()`/`from_ms()` are civil-time-as-UTC; `DateTime` does not keep `-00:00`; TZif parser remains a subset (basic POSIX-TZ footer); embedded fallback covers 33 zones on native only; WASM without tzdb returns `Err`; `sleep_ms` stays synchronous. Wider hardening/concurrency/HTTP/plugin-runtime items in `KE-HOACH-0.14.0.md` are **not** part of this release; soak 24h/fuzz 8h were not run on this release; no `1.0.0` tag. See [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md).
+
+- **Current `main` addition (`ST-1418`, 0.15-2B)**: `std/sync` adds 14 functions — `AtomicInt`/`AtomicBool` (`new/load/store/add/sub/swap/cas`, `Ordering::SeqCst`; `store` returns previous value) and closure-scoped `Mutex` (`mutex_new`/`mutex_with`; RAII unlock on trap, non-poisoning, same-thread reentry returns `Err`, callback `Pending` traps). `main`: **579 functions / 35 modules** (`579 = 249 Result + 64 Option + 266 non-channel`). Limits: no `RwLock`/`Once`/`WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
 
 ## Historical: new in `v0.13.0` (released 2026-12-19)
 

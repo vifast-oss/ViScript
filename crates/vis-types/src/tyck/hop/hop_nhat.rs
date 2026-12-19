@@ -517,7 +517,8 @@ impl<'a> Checker<'a> {
                 self.co_so_sanh_sau(a, da) && self.co_so_sanh_sau(b, da)
             }
             Type::TypeRef { name, args } => match name.as_str() {
-                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" => false,
+                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" | "AtomicInt"
+                | "AtomicBool" | "Mutex" => false,
                 "tuple" => args.iter().all(|a| self.co_so_sanh_sau(a, da)),
                 _ if args.is_empty() => true,
                 _ => args.iter().all(|a| self.co_so_sanh_sau(a, da)),
@@ -571,7 +572,8 @@ impl<'a> Checker<'a> {
             Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Opt(_) => true,
             Type::Result(a, b) => self.co_default_sau(a, da) || self.co_default_sau(b, da),
             Type::TypeRef { name, args } => match name.as_str() {
-                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" => false,
+                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" | "AtomicInt"
+                | "AtomicBool" | "Mutex" => false,
                 "tuple" => args.iter().all(|a| self.co_default_sau(a, da)),
                 _ if args.is_empty() => true,
                 _ => false,

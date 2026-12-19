@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quick reference &amp; standard library - ViScript 0.14.0</title>
-<meta name="description" content="Quick ViScript syntax reference and the standard library: 565 functions across 34 modules.">
+<meta name="description" content="Quick ViScript syntax reference and the standard library: 579 functions across 35 modules.">
 <link rel="canonical" href="https://viscript.vifast.org/en/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -21,14 +21,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/en/guide/reference">
 <meta property="og:title" content="ViScript reference">
-<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 565 functions across 34 modules.">
+<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 579 functions across 35 modules.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript reference">
-<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 565 functions across 34 modules.">
+<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 579 functions across 35 modules.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -58,8 +58,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Quick reference &amp; standard library</h1>
-<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.14.0</strong> (released 2026-12-19): <strong>565 functions across 34 modules</strong> (<code>API-STD = 565</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">565 functions / 34 modules</span></div>
+<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.14.0</strong> (released 2026-12-19): <strong>579 functions across 35 modules</strong> (<code>API-STD = 579</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">579 functions / 35 modules</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Syntax summary</h2>
 <p class="note">The snippets below illustrate common syntax and can be run directly in the Playground.</p>
 <h3>Printing and variables</h3>
@@ -137,8 +137,8 @@ fn main():
 vis explain VS0412   # explains an error code
 vis run x.vis        # runs on the VM</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (34 modules, 565 functions)</h2>
-<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.14.0</code> (<code>API-STD = 565</code> functions / 34 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (35 modules, 579 functions)</h2>
+<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.14.0</code> (<code>API-STD = 579</code> functions / 35 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 functions</small></summary>
@@ -710,6 +710,25 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="str.trim_start_matches (str, str) -&gt; str"><code>str.trim_start_matches</code><span class="api-sig">(str, str) -&gt; str</span></li>
 <li data-search="str.upper (str) -&gt; str"><code>str.upper</code><span class="api-sig">(str) -&gt; str</span></li>
 </ul></details>
+<details class="api-group" data-module="std/sync" id="std-sync">
+<summary><span>std/sync</span><small>14 functions</small></summary>
+<ul class="api-list">
+<li data-search="sync.atomic_bool_cas (atomicbool, bool, bool) -&gt; bool"><code>sync.atomic_bool_cas</code><span class="api-sig">(AtomicBool, bool, bool) -&gt; bool</span></li>
+<li data-search="sync.atomic_bool_load (atomicbool) -&gt; bool"><code>sync.atomic_bool_load</code><span class="api-sig">(AtomicBool) -&gt; bool</span></li>
+<li data-search="sync.atomic_bool_new (bool) -&gt; atomicbool"><code>sync.atomic_bool_new</code><span class="api-sig">(bool) -&gt; AtomicBool</span></li>
+<li data-search="sync.atomic_bool_store (atomicbool, bool) -&gt; bool"><code>sync.atomic_bool_store</code><span class="api-sig">(AtomicBool, bool) -&gt; bool</span></li>
+<li data-search="sync.atomic_bool_swap (atomicbool, bool) -&gt; bool"><code>sync.atomic_bool_swap</code><span class="api-sig">(AtomicBool, bool) -&gt; bool</span></li>
+<li data-search="sync.atomic_int_add (atomicint, int) -&gt; int"><code>sync.atomic_int_add</code><span class="api-sig">(AtomicInt, int) -&gt; int</span></li>
+<li data-search="sync.atomic_int_cas (atomicint, int, int) -&gt; bool"><code>sync.atomic_int_cas</code><span class="api-sig">(AtomicInt, int, int) -&gt; bool</span></li>
+<li data-search="sync.atomic_int_load (atomicint) -&gt; int"><code>sync.atomic_int_load</code><span class="api-sig">(AtomicInt) -&gt; int</span></li>
+<li data-search="sync.atomic_int_new (int) -&gt; atomicint"><code>sync.atomic_int_new</code><span class="api-sig">(int) -&gt; AtomicInt</span></li>
+<li data-search="sync.atomic_int_store (atomicint, int) -&gt; int"><code>sync.atomic_int_store</code><span class="api-sig">(AtomicInt, int) -&gt; int</span></li>
+<li data-search="sync.atomic_int_sub (atomicint, int) -&gt; int"><code>sync.atomic_int_sub</code><span class="api-sig">(AtomicInt, int) -&gt; int</span></li>
+<li data-search="sync.atomic_int_swap (atomicint, int) -&gt; int"><code>sync.atomic_int_swap</code><span class="api-sig">(AtomicInt, int) -&gt; int</span></li>
+<li data-search="sync.mutex_new () -&gt; mutex"><code>sync.mutex_new</code><span class="api-sig">() -&gt; Mutex</span></li>
+<li data-search="sync.mutex_with (mutex, fn() -&gt; result[t, error]) -&gt; result[t, error]"><code>sync.mutex_with</code><span class="api-sig">(Mutex, fn() -&gt; Result[T, Error]) -&gt; Result[T, Error]</span></li>
+</ul>
+</details>
 <details class="api-group" data-module="std/term" id="std-term">
 <summary><span>std/term</span><small>4 functions</small></summary>
 <ul class="api-list">

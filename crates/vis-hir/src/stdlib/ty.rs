@@ -155,6 +155,10 @@ pub enum Ty {
     ResultPlainDateErr,
     ResultPlainTimeErr,
     ResultPlainDateTimeErr,
+    /// **ST-1418 (0.15-2B)**: kiểu handle đồng bộ (TypeRef mờ, không `Eq/Ord/Hash/Default`/khoá map).
+    AtomicInt,
+    AtomicBool,
+    Mutex,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -332,6 +336,18 @@ impl Ty {
                 Box::new(Type::PlainDateTime),
                 Box::new(Self::Error.sang_type()),
             ),
+            Ty::AtomicInt => Type::TypeRef {
+                name: "AtomicInt".into(),
+                args: Vec::new(),
+            },
+            Ty::AtomicBool => Type::TypeRef {
+                name: "AtomicBool".into(),
+                args: Vec::new(),
+            },
+            Ty::Mutex => Type::TypeRef {
+                name: "Mutex".into(),
+                args: Vec::new(),
+            },
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
             Ty::Never => Type::Never,
             // **VD-270 (strfind)** — `int?` là `Option[int]` thật (không phải `{error}`).
@@ -502,6 +518,9 @@ impl Ty {
             Ty::ResultPlainDateErr => "Result[PlainDate, Error]",
             Ty::ResultPlainTimeErr => "Result[PlainTime, Error]",
             Ty::ResultPlainDateTimeErr => "Result[PlainDateTime, Error]",
+            Ty::AtomicInt => "AtomicInt",
+            Ty::AtomicBool => "AtomicBool",
+            Ty::Mutex => "Mutex",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -627,6 +646,9 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultPlainDateErr => "Result[PlainDate, Error]".to_string(),
         Ty::ResultPlainTimeErr => "Result[PlainTime, Error]".to_string(),
         Ty::ResultPlainDateTimeErr => "Result[PlainDateTime, Error]".to_string(),
+        Ty::AtomicInt => "AtomicInt".to_string(),
+        Ty::AtomicBool => "AtomicBool".to_string(),
+        Ty::Mutex => "Mutex".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),
