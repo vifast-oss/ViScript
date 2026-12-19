@@ -152,6 +152,7 @@ http.resp	(int, map[str, str], str) -> HttpResp
 http.resp_bytes	(int, map[str, str], bytes) -> HttpResp
 http.serve	(str, fn(HttpReq) -> HttpResp) -> Result[(), Error]
 http.serve_once	(str, fn(HttpReq) -> HttpResp) -> Result[(), Error]
+http.sse	(stream[str]) -> HttpResp
 ini.encode	(map[str, str]) -> Result[str, Error]
 ini.parse	(str) -> Result[map[str, str], Error]
 io.eprint	(str) -> Result[(), Error]
