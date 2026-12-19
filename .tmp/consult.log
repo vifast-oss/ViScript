@@ -1,1 +1,0 @@
-OK | file=.tmp/plan.md | conversation_id=9b7a7287-985a-46ad-ad45-75701a265bc4 | duration=84.559292057s | usage={'input_tokens': 21529, 'output_tokens': 18373, 'thinking_tokens': 10911, 'cache_read_tokens': 0, 'total_tokens': 39902}
