@@ -534,6 +534,16 @@ fn snapshot_vis() -> PathBuf {
     .clone()
 }
 
+/// Dọn thư mục tạm của một lần chạy (kể cả khi panic) để test lặp nhiều vòng không
+/// làm đầy `temp_dir()` — trước đây `vs3-w2-h2-<pid>` tích luỹ và kèm cache
+/// `vs3-w2-bin-cache-*` từng làm `/tmp` tmpfs đầy (`QuotaExceeded`) khi chạy song song/soak.
+struct XoaThuMucTam(PathBuf);
+impl Drop for XoaThuMucTam {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
 fn chay_bang_bin(
     bin: &Path,
     ten: &str,
@@ -541,8 +551,11 @@ fn chay_bang_bin(
     args: &[String],
     vm: bool,
 ) -> (i32, String, String, Duration) {
-    let d = std::env::temp_dir().join(format!("vs3-w2-h2-{}", std::process::id()));
+    static DEM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = DEM.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vs3-w2-h2-{}-{n}", std::process::id()));
     fs::create_dir_all(&d).expect("thư mục tạm");
+    let _xoa = XoaThuMucTam(d.clone());
     let p = d.join(format!("{ten}.vis"));
     fs::write(&p, src).expect("ghi chương trình");
     let goc = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
