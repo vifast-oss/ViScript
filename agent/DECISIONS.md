@@ -14002,3 +14002,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1D` (`cap[Net]` fail-closed toàn bộ UDP/DNS/TLS/HTTP client-server, test âm/dương toàn module).
 - **Quyết định**: khóa bằng test tích hợp `net_pkg_it/cap_net_audit.rs` (không đổi API/ngữ nghĩa): 14 lối thiếu `cap[Net]` phải trap `VS0604` + exit 2 (async task bọc `VS0506`, exit 101) và không in stdout; cap hẹp không nới sang host/đích khác (HTTP/serve listen/UDP send_to/DNS); đối chứng dương cap khớp host đi tới lỗi mạng dữ liệu (`err|network`, không `VS0604`). Ghi chú audit vào `docs/vi/xu-ly-bao-mat.md` §4. `NetGuard` đã phủ đủ các lối (`connect`, `connect_tls`, `connect_http`, `http2_get`, `listen`, `udp_bind`, `udp_send_to`, `resolve`, `check_net`), không cần sửa mã nguồn.
 - **Kiểm chứng**: `net_pkg_it cap_net_audit::` 2/2 PASS; gate ghi journal.
+
+### VD-1034 — Huỷ hợp tác tại safe point 1024 bước khi có tín hiệu dừng mềm — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2C` (signal hook cấp cancellation); `ST-1436`/`ADR-043` (hook tín hiệu); `ADR-044` (quyết định chi tiết).
+- **Quyết định**: `worker_tick` (interp↔VM dùng chung) kiểm `vis_core::signal::da_yeu_cau_dung()` tại safe point mỗi 1024 bước ⇒ `Abort::Trap` mã `VS0501` mẫu `t0558` ("tác vụ bị huỷ", tái dùng 5 ngữ). VM `fast_exec_loop::preflight` rời vòng fast tại biên 1024 bước khi cờ bật (chỉ atomic load ở biên); `exec_raw` kiểm cờ tại `steps % 1024 == 0` (cả `budget_fast_ok`). Interp dùng `worker_tick` sẵn có. Kết quả HTTP: handler vòng lặp dài bị trap ⇒ trả 500 cho request đang chạy, log stderr, drain sạch và thoát `0` nhanh; handler xong trước safe point giữ đáp bình thường. Không đổi API/`API-STD` 594/35, `VBC1`, cache, `Value` 32B, 0 `unsafe`, 0 dependency mới.
+- **Giới hạn**: safe point trong cùng luồng (không preempt callback native/host đang chặn); bounded blocking pool cho fs/DNS/sqlite/proc vẫn là hạng mục riêng.
+- **Kiểm chứng**: `http_signal::st1438_tin_hieu_huy_handler_vong_lap_dai` PASS interp+VM; `http_signal::` 4/4; gate ghi journal.
