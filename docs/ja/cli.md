@@ -180,7 +180,7 @@ vis test --update-snapshots      # .snap を更新/作成（別名 --snapshot-up
 - `vis test` は `--` やプログラム引数を受け付けない。これはテスト実行であり、`main` の実行ではない。
 - フィクスチャは `<名前>.vis` + `.out` の組で stdout バイト列を比較する（`.out` 先頭の SPDX 行は除外）。`<名前>.snap` があれば stdout を生バイト列で完全一致比較し（SPDX を除外せず末尾改行も含む）、`.snap` が `.out` より優先される。`.err`/`.trap`/`.out_prefix` は従来の動作のままで `.snap` を使わない。`.err` は正しいコードでの失敗を要求する（`VS05xx` ⇒ 終了コード 101、それ以外は 2）。
 - `--update-snapshots`（別名 `--snapshot-update`）：既存 `.snap` は終了コードが一致したときのみ生 stdout で上書きし、`.out/.snap/.err/.trap/.out_prefix` を持たないフィクスチャには新規 `.snap` を作成する。シンボリックリンク/テストルート外は拒否し、原子的に書き込み、`# snapshots: đã ghi N tệp .snap` を stderr に出す。`--list` と `--jobs > 1` では使用不可（終了コード 2）。**制限：** stdout は UTF-8 lossy で読み取るため不正な UTF-8 バイトは置換され得る。バイナリ出力のロックに `.snap` を使わないこと。
-- **フィクスチャフック（`ST-1402`）**：`test fn` を含むファイルでは、通常のトップレベル関数 `fn before_each()`/`fn after_each()`（非 `async`・引数 0）が各テストの前後に `before_each` → テスト → `after_each` の順で実行される。フック失敗はケース失敗。`--filter`/`--list` はフックを実行しない。`test fn` のないフィクスチャには適用されない。セットアップ/テスト内の trap は `after_each` をスキップする。
+- **フィクスチャフック（`ST-1402`）**：`test fn` を含むファイルでは、通常のトップレベル関数 `fn before_each()`/`fn after_each()`（非 `async`・引数 0）が各テストの前後に `before_each` → テスト → `after_each` の順で実行される。フック失敗はケース失敗。`--filter`/`--list` はフックを実行しない。`test fn` のないフィクスチャには適用されない。`after_each` は `defer` として生成されるためテスト本体の trap/`panic` でも実行される。`before_each` 内の trap では引き続き `after_each` をスキップする。
 - `--timeout <ms>` は `test fn` とフィクスチャの双方に適用される。
 - `--filter <キーワード>` は `test fn` 名または表示パスで絞り込み（大文字小文字不問、空白区切りの複数語は AND：各語が名前またはパスのいずれかに一致）。
 - `--interp` は HIR インタプリタを選択する（VM が既定。`--vm` は廃止済み）。`--strict-caps`/`--no-strict-caps` は `vis run` と同様である。

@@ -181,7 +181,7 @@ vis test --update-snapshots      # 更新/创建 .snap（别名 --snapshot-updat
 - `vis test` **不接受** `--` 或程序参数；它执行测试，而非运行 `main`。
 - Fixture 由 `<名称>.vis` + `.out` 组成，按字节比较 stdout（忽略 `.out` 首行 SPDX）；若存在 `<名称>.snap`，则按原始 stdout 逐字节精确比较（不忽略 SPDX，包含末尾换行）且 `.snap` 优先于 `.out`；`.err`/`.trap`/`.out_prefix` 保持原有行为，不使用 `.snap`。`.err` 要求以正确代码失败（`VS05xx` ⇒ 退出码 101，其余为 2）。
 - `--update-snapshots`（别名 `--snapshot-update`）：仅在退出码匹配时用原始 stdout 覆盖已有 `.snap`，或为尚无 `.out/.snap/.err/.trap/.out_prefix` 的 fixture 创建新 `.snap`；拒绝符号链接/测试根目录外目标，原子写入，并向 stderr 输出 `# snapshots: đã ghi N tệp .snap`；不可与 `--list` 或 `--jobs > 1` 同用（退出码 2）。**限制：** stdout 在比较/写入前按 UTF-8 lossy 解码，非法 UTF-8 字节可能被替换——不要用 `.snap` 锁定二进制原始输出。
-- **Fixture 钩子（`ST-1402`）**：在包含 `test fn` 的文件中，普通顶层函数 `fn before_each()`/`fn after_each()`（非 `async`、零参数）会按 `before_each` → 测试 → `after_each` 的顺序包围每个测试；钩子失败则该用例失败；`--filter`/`--list` 不执行钩子；不含 `test fn` 的 fixture 不受影响；setup/测试中的 trap 会跳过 `after_each`。
+- **Fixture 钩子（`ST-1402`）**：在包含 `test fn` 的文件中，普通顶层函数 `fn before_each()`/`fn after_each()`（非 `async`、零参数）会按 `before_each` → 测试 → `after_each` 的顺序包围每个测试；钩子失败则该用例失败；`--filter`/`--list` 不执行钩子；不含 `test fn` 的 fixture 不受影响；`after_each` 以 `defer` 形式生成，因此测试主体发生 trap/`panic` 时仍会执行；`before_each` 中的 trap 仍会跳过 `after_each`。
 - `--timeout <ms>` 同时适用于 `test fn` 与 fixture。
 - `--filter <关键字>` 按 `test fn` 名称或显示路径筛选（不区分大小写；以空格分隔的多个词按 AND，每个词须匹配名称或路径）。
 - `--interp` 选择 HIR 解释器引擎（VM 为默认；`--vm` 已移除）；`--strict-caps`/`--no-strict-caps` 的语义与 `vis run` 一致。

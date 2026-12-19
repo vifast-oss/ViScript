@@ -330,9 +330,9 @@ fn st1402_bien_doi_fixture_hook_wrapper() {
     let goi_test = out
         .find("    __vis_fixture_test_than()\n")
         .expect("gọi test");
-    let goi_after = out.find("    after_each()\n").expect("gọi after");
+    let goi_after = out.find("    defer after_each()\n").expect("defer after");
     assert!(
-        vi_main < goi_before && goi_before < goi_test && goi_test < goi_after,
+        vi_main < goi_before && goi_before < goi_after && goi_after < goi_test,
         "{out}"
     );
     let parsed = vis_syntax::parse(&out, Mode::Script);
@@ -350,7 +350,7 @@ fn st1402_bien_doi_fixture_hook_wrapper() {
     let chi_after = "fn after_each():\n    let x = 1\n\ntest fn mot():\n    assert true\n";
     let out = bien_doi_test_thanh_main(chi_after, "mot").expect("mot");
     assert!(!out.contains("    before_each()\n"));
-    assert!(out.contains("    after_each()\n"));
+    assert!(out.contains("    defer after_each()\n"));
 
     // `async fn before_each` không phải hook.
     let la = "async fn before_each() -> int:\n    return 1\n\ntest fn mot():\n    assert true\n";

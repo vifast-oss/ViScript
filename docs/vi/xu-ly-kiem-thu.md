@@ -66,8 +66,9 @@ test fn mot():
 - Chỉ áp dụng cho `test fn` trong tệp khai hook; tệp fixture không có `test fn` giữ nguyên hành vi.
 - `--filter`/`--list` không chạy hook của ca bị loại hoặc chỉ liệt kê; hook chạy lại mỗi lần `--repeat`.
 - Hook lỗi (trap) làm ca `not ok`; `--timeout` bao gồm cả setup + test + teardown.
-- **Giới hạn:** trap trong `before_each` hoặc thân test dừng ngay nên `after_each` không chạy; chưa có
-  `before_all`/`after_all`. Không khai hook nào ⇒ đầu ra/hành vi giữ nguyên byte-identical.
+- Từ `ST-1426`, `after_each()` được sinh dạng `defer after_each()`: vẫn chạy khi thân test trap/`panic`
+  (trap gốc thắng nên ca vẫn đỏ); trap trong `before_each` (setup thất bại) vẫn bỏ qua `after_each`.
+- **Giới hạn:** chưa có `before_all`/`after_all`. Không khai hook nào ⇒ đầu ra/hành vi giữ nguyên byte-identical.
 
 ### 2. Kiểm thử bằng fixture `.out` và `.err`
 

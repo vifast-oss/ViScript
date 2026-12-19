@@ -274,10 +274,12 @@ pub(crate) fn bien_doi_test_thanh_main(text: &str, ten_chon: &str) -> Option<Str
         if has_before {
             s.push_str("    before_each()\n");
         }
-        s.push_str("    __vis_fixture_test_than()\n");
         if has_after {
-            s.push_str("    after_each()\n");
+            // **ST-1426**: `defer` chạy cả khi test trap/`panic` (ST-1416); `before_each`
+            // trap thì teardown không chạy.
+            s.push_str("    defer after_each()\n");
         }
+        s.push_str("    __vis_fixture_test_than()\n");
     }
     Some(s)
 }

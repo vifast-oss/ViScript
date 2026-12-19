@@ -229,7 +229,7 @@ vis test --update-snapshots      # cập nhật/tạo .snap (bí danh --snapshot
   khớp hoặc tạo `.snap` mới cho fixture chưa có `.out/.snap/.err/.trap/.out_prefix`; không đi với
   `--list`/`--jobs > 1`; báo `# snapshots: đã ghi N tệp .snap` ra stderr. **Giới hạn:** stdout được đọc
   dạng UTF-8 lossy nên byte không hợp lệ có thể bị thay — không dùng `.snap` khoá output nhị phân thô.
-- **Fixture hook (`ST-1402`)**: trong tệp có `test fn`, `fn before_each()`/`fn after_each()` (hàm thường, không `async`, 0 đối số) chạy quanh mỗi test (`before_each` → test → `after_each`); hook lỗi ⇒ ca đỏ; `--filter`/`--list` không chạy hook; fixture không có `test fn` không bị áp hook; trap trong setup/test bỏ qua `after_each`.
+- **Fixture hook (`ST-1402`, `ST-1426`)**: trong tệp có `test fn`, `fn before_each()`/`fn after_each()` (hàm thường, không `async`, 0 đối số) chạy quanh mỗi test (`before_each` → test → `after_each`); hook lỗi ⇒ ca đỏ; `--filter`/`--list` không chạy hook; fixture không có `test fn` không bị áp hook; `after_each` dùng `defer` nên vẫn chạy khi thân test trap/`panic`; trap trong `before_each` vẫn bỏ qua `after_each`.
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
 - `--filter <từ khoá>` lọc theo tên `test fn` hoặc đường dẫn hiển thị: không phân biệt hoa/thường;
   nhiều từ cách nhau bởi khoảng trắng là AND (mỗi từ khớp tên hoặc đường dẫn).

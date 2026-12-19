@@ -180,7 +180,7 @@ vis test --update-snapshots      # .snap 갱신/생성 (별칭 --snapshot-update
 - `vis test`는 `--`나 프로그램 인수를 받지 않습니다. 이 명령은 테스트를 실행하며, `main`을 실행하지 않습니다.
 - 픽스처는 `<이름>.vis` + `.out` 쌍으로 구성되며, stdout 바이트를 비교합니다(`.out`의 선두 SPDX 줄은 무시합니다). `<이름>.snap`이 있으면 원본 stdout과 바이트 단위로 정확히 비교하며(SPDX 제거 안 함, 끝 개행 포함) `.snap`이 `.out`보다 우선합니다. `.err`/`.trap`/`.out_prefix`는 기존 동작을 유지하며 `.snap`을 사용하지 않습니다. `.err`는 올바른 코드로 실패해야 함을 요구합니다(`VS05xx` ⇒ 종료 코드 101, 그 외는 2).
 - `--update-snapshots`(별칭 `--snapshot-update`): 종료 코드가 일치할 때만 원본 stdout으로 기존 `.snap`을 덮어쓰고, `.out/.snap/.err/.trap/.out_prefix`가 없는 픽스처에는 새 `.snap`을 만듭니다. 심볼릭 링크/테스트 루트 밖 대상은 거부하고 원자적으로 쓰며 `# snapshots: đã ghi N tệp .snap`을 stderr에 출력합니다. `--list` 또는 `--jobs > 1`과 함께 쓸 수 없습니다(종료 코드 2). **제한:** stdout은 비교/기록 전에 UTF-8 lossy로 읽으므로 잘못된 UTF-8 바이트가 치환될 수 있습니다. 바이너리 출력 고정용으로 `.snap`을 쓰지 마십시오.
-- **픽스처 훅(`ST-1402`)**: `test fn`이 있는 파일에서 일반 최상위 함수 `fn before_each()`/`fn after_each()`(비`async`, 인자 0개)가 각 테스트를 `before_each` → 테스트 → `after_each` 순서로 감쌉니다. 훅 실패 시 케이스 실패; `--filter`/`--list`는 훅을 실행하지 않음; `test fn`이 없는 픽스처에는 적용되지 않음; setup/테스트 중 trap은 `after_each`를 건너뜁니다.
+- **픽스처 훅(`ST-1402`)**: `test fn`이 있는 파일에서 일반 최상위 함수 `fn before_each()`/`fn after_each()`(비`async`, 인자 0개)가 각 테스트를 `before_each` → 테스트 → `after_each` 순서로 감쌉니다. 훅 실패 시 케이스 실패; `--filter`/`--list`는 훅을 실행하지 않음; `test fn`이 없는 픽스처에는 적용되지 않음; `after_each`는 `defer`로 생성되어 테스트 본문의 trap/`panic`でも 실행됩니다. `before_each`의 trap은 여전히 `after_each`를 건너뜁니다.
 - `--timeout <ms>`는 `test fn`과 픽스처 모두에 적용됩니다.
 - `--filter <키워드>`는 `test fn` 이름 또는 표시 경로로 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 AND이며 각 단어가 이름 또는 경로에 일치).
 - `--interp`는 HIR 인터프리터 엔진을 선택합니다(VM이 기본값이며, `--vm`은 제거되었습니다). `--strict-caps`/`--no-strict-caps`는 `vis run`과 동일하게 동작합니다.
