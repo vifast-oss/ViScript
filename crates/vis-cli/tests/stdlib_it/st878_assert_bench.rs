@@ -580,3 +580,112 @@ fn st1187_bench_compare_baseline_va_loi_dung() {
     assert_eq!(c, 2, "{o}");
     assert!(o.is_empty());
 }
+
+/// **ST-1400** — `vis bench --compare <baseline> --threshold <pct>`: cổng CI theo median_ns;
+/// vượt ngưỡng/thiếu baseline/benchmark lỗi ⇒ exit 1 kèm tổng kết stderr; stdout giữ nguyên;
+/// dùng `--threshold` không có `--compare`/giá trị âm/rỗng/lặp ⇒ exit 2.
+#[test]
+fn st1400_bench_compare_threshold_cong_ci() {
+    let d = super::TamDir::moi("vis-st1400-threshold");
+    let f = d.0.join("cham.vis");
+    std::fs::write(
+        &f,
+        "bench fn cham():
+    var s = 0
+    for i in 0..200:
+        s = s + i
+    assert s == 19900
+",
+    )
+    .unwrap();
+    let fs = f.to_string_lossy().to_string();
+    let high = d.0.join("high.json");
+    std::fs::write(
+        &high,
+        "{\"benchmarks\":[{\"name\":\"cham\",\"file\":\"cham.vis\",\"ok\":true,\"median_ns\":1000000000000}]}",
+    )
+    .unwrap();
+    let hs = high.to_string_lossy().to_string();
+    let low = d.0.join("low.json");
+    std::fs::write(
+        &low,
+        "{\"benchmarks\":[{\"name\":\"cham\",\"file\":\"cham.vis\",\"ok\":true,\"median_ns\":1}]}",
+    )
+    .unwrap();
+    let ls = low.to_string_lossy().to_string();
+    let thieu = d.0.join("thieu.json");
+    std::fs::write(
+        &thieu,
+        "{\"benchmarks\":[{\"name\":\"khac\",\"file\":\"khac.vis\",\"ok\":true,\"median_ns\":1000}]}",
+    )
+    .unwrap();
+    let ts = thieu.to_string_lossy().to_string();
+    let common = [
+        "--interp",
+        "--no-strict-caps",
+        "--warmup",
+        "0",
+        "--iters",
+        "1",
+        "--samples",
+        "1",
+    ];
+
+    let mut a = vec!["bench", "--compare", &hs, "--threshold", "10"];
+    a.extend(common);
+    a.push(&fs);
+    let (c, o, e) = chay(&d.0, &a);
+    assert_eq!(c, 0, "threshold đạt phải exit 0: {o}\n{e}");
+    assert!(o.contains("bench cham"), "{o}");
+    assert!(e.contains("ngưỡng hồi quy 10%: PASS"), "{e}");
+    assert!(!e.contains("VƯỢT NGƯỠNG"), "{e}");
+
+    let mut a = vec!["bench", "--compare", &ls, "--threshold=0%"];
+    a.extend(common);
+    a.push(&fs);
+    let (c, o, e) = chay(&d.0, &a);
+    assert_eq!(c, 1, "vượt ngưỡng phải exit 1: {o}\n{e}");
+    assert!(!o.is_empty(), "stdout vẫn in bảng");
+    assert!(e.contains("VƯỢT NGƯỠNG 0%"), "{e}");
+    assert!(e.contains("ngưỡng hồi quy 0%: FAIL"), "{e}");
+    assert!(e.contains("1 vượt ngưỡng"), "{e}");
+
+    let mut a = vec!["bench", "--compare", &ts, "--threshold", "50"];
+    a.extend(common);
+    a.push(&fs);
+    let (c, o, e) = chay(&d.0, &a);
+    assert_eq!(c, 1, "thiếu baseline phải exit 1: {o}\n{e}");
+    assert!(e.contains("không có baseline"), "{e}");
+    assert!(e.contains("1 thiếu baseline"), "{e}");
+
+    let mut a = vec!["bench", "--compare", &hs, "--json", "--threshold", "10"];
+    a.extend(common);
+    a.push(&fs);
+    let (c, o, e) = chay(&d.0, &a);
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.starts_with('{'), "--json giữ stdout: {o}");
+    assert!(e.contains("ngưỡng hồi quy 10%: PASS"), "{e}");
+
+    for bad in [
+        vec!["bench", "--threshold", "10", &fs],
+        vec!["bench", "--compare", &hs, "--threshold", "-1", &fs],
+        vec!["bench", "--compare", &hs, "--threshold", "abc", &fs],
+        vec!["bench", "--compare", &hs, "--threshold", "", &fs],
+        vec![
+            "bench",
+            "--compare",
+            &hs,
+            "--threshold",
+            "1",
+            "--threshold",
+            "2",
+            &fs,
+        ],
+        vec!["bench", "--compare", &hs, "--threshold"],
+        vec!["bench", "--compare=", "--threshold=5", &fs],
+    ] {
+        let (c, o, _e) = chay(&d.0, &bad);
+        assert_eq!(c, 2, "{bad:?}: stdout={o}");
+        assert!(o.is_empty(), "{bad:?}: lỗi dùng không in stdout: {o}");
+    }
+}

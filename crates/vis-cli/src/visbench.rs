@@ -37,7 +37,7 @@ const TRAN_SAMPLES: u64 = 10_000;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--json-out <path>] [--compare <baseline.json>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
+    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--json-out <path>] [--compare <baseline.json>] [--threshold <pct>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
     s.push_str("  --warmup <N>: số vòng khởi động trước mỗi mẫu (mặc định 2)\n");
     s.push_str("  --iters <N>: số vòng cố định mỗi mẫu; bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu\n");
     s.push_str("  --samples <N>: số mẫu mỗi bench (mặc định 5, tối đa 10000)\n");
@@ -46,6 +46,7 @@ fn usage_text() -> String {
         "  --json/--json-out: đầu ra máy đọc; --json-out ghi thêm ra tệp (stdout vẫn bảng)\n",
     );
     s.push_str("  --compare <baseline.json>: đọc baseline (shape --json-out), in delta median_ns ra stderr (không đổi stdout/exit); không đi với --list, không lặp cờ\n");
+    s.push_str("  --threshold <pct>: (cần --compare) thoát 1 nếu median_ns tăng quá <pct>% (nhận hậu tố %, vd 10 hoặc 10%); thiếu baseline cũng tính là lỗi; in thêm tổng kết ra stderr\n");
     s
 }
 
@@ -511,7 +512,28 @@ fn doc_baseline(path: &str) -> Result<BTreeMap<(String, String), u64>, String> {
 }
 
 /// In delta median_ns ra **stderr** cho từng bench đo được; stdout/exit giữ nguyên.
-fn in_compare(kq: &[KetQua], base: &BTreeMap<(String, String), u64>) {
+/// Kết quả so sánh baseline cho `--threshold` (ST-1400).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+struct SoSanh {
+    /// Số benchmark hiện tại không có mục tương ứng trong baseline.
+    thieu: usize,
+    /// Số benchmark vượt ngưỡng hồi quy (khi có `--threshold`).
+    vuot: usize,
+    /// Tổng số benchmark đã so (bỏ qua benchmark lỗi chạy — lỗi đó đã làm exit 1).
+    da_so: usize,
+}
+
+/// So sánh kết quả với baseline; trả số liệu cho ngưỡng và in delta ra stderr.
+///
+/// **ST-1400**: `nguong: Some(pct)` bật chế độ CI — benchmark không có baseline hoặc có
+/// `median_ns` tăng quá `pct`% (so với baseline; `old == 0` thì mọi `new > 0` bị coi là vượt)
+/// được đếm vào [`SoSanh`] để caller thoát 1. Không có `--threshold` ⇒ giữ nguyên hành vi cũ
+/// (chỉ in delta, exit 0 nếu mọi benchmark chạy thành công).
+fn in_compare(
+    kq: &[KetQua],
+    base: &BTreeMap<(String, String), u64>,
+    nguong: Option<f64>,
+) -> SoSanh {
     // **ST-1187** fallback theo tên chỉ khi duy nhất ở cả hai phía (đổi cwd/đường dẫn).
     let mut ten_kq: BTreeMap<&str, usize> = BTreeMap::new();
     for k in kq {
@@ -521,8 +543,10 @@ fn in_compare(kq: &[KetQua], base: &BTreeMap<(String, String), u64>) {
     for (_, ten) in base.keys() {
         *ten_base.entry(ten.as_str()).or_default() += 1;
     }
+    let mut kq_ss = SoSanh::default();
     for k in kq {
         let Ok(m) = &k.kq else { continue };
+        kq_ss.da_so += 1;
         let key = (k.tep.display().to_string(), k.ten.clone());
         let hit = base.get(&key).copied().or_else(|| {
             if ten_kq.get(k.ten.as_str()) == Some(&1) && ten_base.get(k.ten.as_str()) == Some(&1) {
@@ -535,23 +559,70 @@ fn in_compare(kq: &[KetQua], base: &BTreeMap<(String, String), u64>) {
         match hit {
             Some(old) => {
                 let delta = m.median as i128 - old as i128;
-                let pct = format!("{:+.2}%", delta as f64 * 100.0 / old as f64);
+                let pct_val = if old == 0 {
+                    if m.median == 0 {
+                        0.0
+                    } else {
+                        f64::INFINITY
+                    }
+                } else {
+                    delta as f64 * 100.0 / old as f64
+                };
+                let pct = if pct_val.is_infinite() {
+                    "+inf%".to_string()
+                } else {
+                    format!("{pct_val:+.2}%")
+                };
+                let vuot =
+                    nguong.is_some_and(|t| if old == 0 { m.median > 0 } else { pct_val > t });
+                if vuot {
+                    kq_ss.vuot += 1;
+                    eprintln!(
+                        "so với baseline {} ({}): median_ns {} -> {} ({:+}, {pct}) [VƯỢT NGƯỠNG {}%]",
+                        k.ten,
+                        k.tep.display(),
+                        old,
+                        m.median,
+                        delta,
+                        nguong.unwrap_or(0.0)
+                    );
+                } else {
+                    eprintln!(
+                        "so với baseline {} ({}): median_ns {} -> {} ({:+}, {pct})",
+                        k.ten,
+                        k.tep.display(),
+                        old,
+                        m.median,
+                        delta
+                    );
+                }
+            }
+            None => {
+                kq_ss.thieu += 1;
                 eprintln!(
-                    "so với baseline {} ({}): median_ns {} -> {} ({:+}, {pct})",
+                    "so với baseline {} ({}): không có baseline",
                     k.ten,
-                    k.tep.display(),
-                    old,
-                    m.median,
-                    delta
+                    k.tep.display()
                 );
             }
-            None => eprintln!(
-                "so với baseline {} ({}): không có baseline",
-                k.ten,
-                k.tep.display()
-            ),
         }
     }
+    kq_ss
+}
+
+/// Phân tích `--threshold <pct>`: số thực hữu hạn >= 0, nhận thêm hậu tố `%` (vd `10`, `10.5%`).
+fn doc_nguong(gia: &str) -> Result<f64, String> {
+    let goc = gia.trim();
+    let so = goc.strip_suffix('%').unwrap_or(goc).trim();
+    let n = so
+        .parse::<f64>()
+        .map_err(|_| format!("`--threshold` cần số phần trăm >= 0, được `{gia}`"))?;
+    if !n.is_finite() || n < 0.0 {
+        return Err(format!(
+            "`--threshold` cần số phần trăm hữu hạn >= 0, được `{gia}`"
+        ));
+    }
+    Ok(n)
 }
 
 pub fn run(args: &[String]) -> ExitCode {
@@ -574,6 +645,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut json = false;
     let mut json_out: Option<String> = None;
     let mut compare: Option<String> = None;
+    let mut nguong: Option<f64> = None;
     let mut warmup: u64 = 2;
     let mut iters: Option<u64> = None;
     let mut samples: u64 = 5;
@@ -647,6 +719,26 @@ pub fn run(args: &[String]) -> ExitCode {
                 compare = Some(v.clone());
                 i += 1;
             }
+            "--threshold" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--threshold` cần số phần trăm >= 0");
+                    return usage();
+                };
+                match doc_nguong(v) {
+                    Ok(n) => {
+                        if nguong.is_some() {
+                            eprintln!("vis bench: `--threshold` lặp lại");
+                            return usage();
+                        }
+                        nguong = Some(n);
+                    }
+                    Err(e) => {
+                        eprintln!("vis bench: {e}");
+                        return usage();
+                    }
+                }
+                i += 1;
+            }
             "--warmup" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis bench: `--warmup` cần số nguyên >= 0");
@@ -703,6 +795,22 @@ pub fn run(args: &[String]) -> ExitCode {
                 }
                 compare = Some(v.to_string());
             }
+            s if s.starts_with("--threshold=") => {
+                let v = &s["--threshold=".len()..];
+                match doc_nguong(v) {
+                    Ok(n) => {
+                        if nguong.is_some() {
+                            eprintln!("vis bench: `--threshold` lặp lại");
+                            return usage();
+                        }
+                        nguong = Some(n);
+                    }
+                    Err(e) => {
+                        eprintln!("vis bench: {e}");
+                        return usage();
+                    }
+                }
+            }
             s if s.starts_with("--") => {
                 eprintln!("vis bench: cờ không hỗ trợ `{s}`");
                 return usage();
@@ -719,6 +827,10 @@ pub fn run(args: &[String]) -> ExitCode {
     }
     if compare.is_some() && list {
         eprintln!("vis bench: `--compare` không đi với `--list`");
+        return usage();
+    }
+    if nguong.is_some() && compare.is_none() {
+        eprintln!("vis bench: `--threshold` chỉ dùng cùng `--compare`");
         return usage();
     }
     let baseline = match &compare {
@@ -831,8 +943,22 @@ pub fn run(args: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     }
+    let mut so_sanh = SoSanh::default();
     if let Some(base) = &baseline {
-        in_compare(&kq, base);
+        so_sanh = in_compare(&kq, base, nguong);
+    }
+    if let Some(pct) = nguong {
+        if so_sanh.vuot > 0 || so_sanh.thieu > 0 || failed > 0 {
+            eprintln!(
+                "vis bench: ngưỡng hồi quy {pct}%: FAIL ({} vượt ngưỡng, {} thiếu baseline, {} benchmark lỗi, {} đã so)",
+                so_sanh.vuot, so_sanh.thieu, failed, so_sanh.da_so
+            );
+            return ExitCode::from(1);
+        }
+        eprintln!(
+            "vis bench: ngưỡng hồi quy {pct}%: PASS ({} benchmark)",
+            so_sanh.da_so
+        );
     }
     if failed > 0 {
         ExitCode::from(1)
