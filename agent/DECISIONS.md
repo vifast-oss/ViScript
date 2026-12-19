@@ -13938,3 +13938,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-4C`; `VD-1015` (`defer` chạy LIFO khi trap/`panic`).
 - **Quyết định**: wrapper `vis test` sinh `defer after_each()` sau `before_each()` (thay vì gọi cuối), nhờ `ST-1416` teardown vẫn chạy khi thân test trap/`panic` (trap gốc thắng, ca vẫn đỏ; trap của `after_each` khi test bình thường làm ca đỏ); trap trong `before_each` vẫn bỏ qua `after_each`; không đổi API/std/`VBC1`/cache.
 - **Kiểm chứng**: `vis-cli --bin vis vistest` 14/14; `cli_it vis_test_fixture` 5/5 thêm `st1426_after_each_chay_khi_test_trap` (interp+VM, marker chứng minh after chạy; setup trap không chạy); gate ghi journal.
+
+### VD-1024 — Hoàn tất phân loại `Error.kind`/`code` toàn bộ stdlib (helper còn lại + `fs_net/dispatch.rs`) — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1C`; `VD-1016` (`Error.kind`/`code`).
+- **Quyết định**: chuyển nốt 22 site `fs_net/dispatch.rs` sang `err_std(name, …)` (kind `io`/`network`, code tên hàm) và phân loại 5 helper dùng chung: `crypto::err_res` (`crypto`), `shell::tra_kq` (`parse`), `coll::boc_list` (`data`), `testing::loi_assert` (`assertion`), `time_json::err_res` (kind `time`, code suy từ tiền tố `time.<fn>`); không đổi API/`VBC1`/cache.
+- **Kiểm chứng**: `vis-runtime --lib` 459/459; `vd_205::st1427_error_kind_code_helper_remaining` PASS; gate/vis-diff ghi journal.
