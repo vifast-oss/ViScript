@@ -844,3 +844,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1756 hàng QUEUE)/`gen_decisions_index --check` (986 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `b0012ca05` (0.12-46). Chưa bump/tag/push/release `0.12.0`.
 
+## 5au. Sóng bổ sung `0.12-49` (`VD-998`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1359` | LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên | **DONE**: nhánh enum variant trong `tra_loi_definition`; test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

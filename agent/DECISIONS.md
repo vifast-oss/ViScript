@@ -13740,3 +13740,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_bien_the_enum_co_truong` PASS; `lsp_hover` 45/45; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-998 — Sóng bổ sung `0.12-49`: LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-997`.
+- **Quyết định**: thêm `ST-1359` — trong `tra_loi_definition`, nếu token nằm sau `Mau.` (identifier trước dấu chấm, không phải biến) và `Mau` là enum cấp tệp có biến thể trùng `ten`, trả `Location` đúng biến thể đó (thu hẹp tên bằng `thu_hep_ten`) trước khi lọc theo tên chung; không đổi các đường khác.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+

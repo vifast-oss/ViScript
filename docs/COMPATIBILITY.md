@@ -135,8 +135,8 @@
   tên hàm sau `from std/<module> use ` (`ST-1338`) / item sau `from <module-địa-phương> use `
   (`ST-1339`) / biến thể enum sau `TenEnum.` (`kind=20`, `ST-1348`) / trường bản ghi trong literal
   `Ten { ...` (`kind=5`, `ST-1354`), hover trường trong literal xác định đúng chủ bản ghi (`ST-1355`),
-  `definition` trên nhãn trường literal nhảy đúng trường của chủ bản ghi (`ST-1356`), hover biến thể enum
-  có trường hiện chữ ký đầy đủ (`ST-1358`),
+  `definition` trên nhãn trường literal nhảy đúng trường của chủ bản ghi (`ST-1356`) / biến thể enum
+  nhảy đúng chủ dù trùng tên (`ST-1359`), hover biến thể enum có trường hiện chữ ký đầy đủ (`ST-1358`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`), trả cả ký
   hiệu lồng (trường/variant/phương thức trait, `ST-1342`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển

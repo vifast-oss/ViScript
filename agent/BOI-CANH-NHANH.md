@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-997``````````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-998``````````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -168,6 +168,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-47` (`VD-996`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1357` LSP `signatureHelp` hàm dựng biến thể enum có trường DONE (`2aae5e8a1`); test `lsp_signature_help_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `9226e561b`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.6s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (854s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-48` (`VD-997`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1358` LSP hover biến thể enum có trường hiện chữ ký đầy đủ DONE (`bd8d3afae`); test `lsp_hover_bien_the_enum_co_truong` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `70e61af17`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.8s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `b0012ca05`; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-49` (`VD-998`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1359` LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên DONE; test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
