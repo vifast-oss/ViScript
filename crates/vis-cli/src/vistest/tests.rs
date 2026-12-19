@@ -311,3 +311,62 @@ fn junit_body_sinh_testsuite_hop_le() {
     );
     assert!(xml.ends_with("</testsuite>\n"));
 }
+
+/// **ST-1402** — fixture MVP: `before_each`/`after_each` sinh wrapper main; không có hook giữ
+/// nguyên đường cũ; hook `async` bị bỏ qua; test tên `main` không đụng `fn main` người dùng.
+#[test]
+fn st1402_bien_doi_fixture_hook_wrapper() {
+    let khong = "test fn mot():\n    assert 1 == 1\n";
+    assert_eq!(
+        bien_doi_test_thanh_main(khong, "mot").as_deref(),
+        Some("fn main():\n    assert 1 == 1\n")
+    );
+
+    let co = "var state = 0\n\nfn before_each():\n    state = state + 1\n\nfn after_each():\n    assert state == 2\n\ntest fn mot():\n    assert state == 1\n    state = 2\n";
+    let out = bien_doi_test_thanh_main(co, "mot").expect("có test mot");
+    assert!(out.contains("fn __vis_fixture_test_than():"), "{out}");
+    let vi_main = out.find("fn main():").expect("wrapper main");
+    let goi_before = out.find("    before_each()\n").expect("gọi before");
+    let goi_test = out
+        .find("    __vis_fixture_test_than()\n")
+        .expect("gọi test");
+    let goi_after = out.find("    after_each()\n").expect("gọi after");
+    assert!(
+        vi_main < goi_before && goi_before < goi_test && goi_test < goi_after,
+        "{out}"
+    );
+    let parsed = vis_syntax::parse(&out, Mode::Script);
+    assert!(
+        parsed.diagnostics.is_empty(),
+        "wrapper phải parse sạch: {:?}",
+        parsed.diagnostics
+    );
+
+    let chi_before = "fn before_each():\n    let x = 1\n\ntest fn mot():\n    assert true\n";
+    let out = bien_doi_test_thanh_main(chi_before, "mot").expect("mot");
+    assert!(out.contains("    before_each()\n"));
+    assert!(!out.contains("    after_each()\n"));
+
+    let chi_after = "fn after_each():\n    let x = 1\n\ntest fn mot():\n    assert true\n";
+    let out = bien_doi_test_thanh_main(chi_after, "mot").expect("mot");
+    assert!(!out.contains("    before_each()\n"));
+    assert!(out.contains("    after_each()\n"));
+
+    // `async fn before_each` không phải hook.
+    let la = "async fn before_each() -> int:\n    return 1\n\ntest fn mot():\n    assert true\n";
+    let out = bien_doi_test_thanh_main(la, "mot").expect("mot");
+    assert!(out.contains("fn main():\n    assert true"), "{out}");
+    assert!(!out.contains("__vis_fixture_test_than"), "{out}");
+
+    // Test tên `main` + hook + `fn main` người dùng: wrapper main mới, main cũ đổi tên.
+    let trung = "fn main():\n    let x = 1\n\nfn before_each():\n    let y = 2\n\ntest fn main():\n    assert true\n";
+    let out = bien_doi_test_thanh_main(trung, "main").expect("main");
+    assert!(out.contains("__vis_test_main_goc"), "{out}");
+    assert!(out.contains("fn __vis_fixture_test_than():"), "{out}");
+    assert!(
+        out.contains("fn main():\n    before_each()\n    __vis_fixture_test_than()"),
+        "{out}"
+    );
+    let parsed = vis_syntax::parse(&out, Mode::Script);
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+}

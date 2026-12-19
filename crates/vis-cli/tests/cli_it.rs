@@ -136,6 +136,8 @@ mod vis_run_stdin;
 mod vis_test;
 #[path = "cli_it/vis_test_filter.rs"]
 mod vis_test_filter;
+#[path = "cli_it/vis_test_fixture.rs"]
+mod vis_test_fixture;
 #[path = "cli_it/vis_test_list.rs"]
 mod vis_test_list;
 #[path = "cli_it/vish_cmd_body.rs"]

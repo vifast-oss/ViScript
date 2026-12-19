@@ -192,12 +192,19 @@ fn ds_test(text: &str) -> Vec<(String, Span, Span)> {
 /// **ST-869 (VD-894)**: biến `test fn <tên_chon>` thành `fn main` trong **bộ đệm**, đổi tên
 /// `fn main` sẵn có thành `__vis_test_main_goc` để không trùng `VS0302`; giữ nguyên đường dẫn
 /// tệp gốc khi nạp (`use ./`, `use ../`, `vis.lock`).
+///
+/// **ST-1402 (fixture MVP)**: nếu tệp khai `fn before_each()` / `fn after_each()` (hàm thường
+/// cấp tệp, không `async`, khớp đúng tên) thì test được đổi tên thành hàm nội bộ
+/// `__vis_fixture_test_than` và sinh `fn main()` gọi hook theo thứ tự
+/// `before_each` → test → `after_each`. Không có hook ⇒ nguyên văn đường cũ (byte-identical).
 pub(crate) fn bien_doi_test_thanh_main(text: &str, ten_chon: &str) -> Option<String> {
     let norm = vis_syntax::lex::normalize_source(text);
     let parsed = vis_syntax::parse(&norm, Mode::Script);
     let cst = &parsed.cst;
     let mut chon: Option<(Span, Span)> = None;
     let mut main_span: Option<Span> = None;
+    let mut has_before = false;
+    let mut has_after = false;
     for n in cst.root.children() {
         if n.kind == NodeKind::TestDecl && chon.is_none() {
             let toks: Vec<&vis_syntax::Token> = n.tokens(&cst.tokens).collect();
@@ -207,25 +214,47 @@ pub(crate) fn bien_doi_test_thanh_main(text: &str, ten_chon: &str) -> Option<Str
                     chon = Some((test_tok.span, name_tok.span));
                 }
             }
-        } else if n.kind == NodeKind::FnDecl && main_span.is_none() {
+        } else if n.kind == NodeKind::FnDecl {
             let mut sau_fn = false;
+            let mut ten_ham: Option<&str> = None;
+            let mut la_async = false;
             for t in n.tokens(&cst.tokens) {
-                if t.kind == Kind::Kw && t.text == "fn" {
-                    sau_fn = true;
-                } else if sau_fn && t.kind == Kind::Ident && t.text == "main" {
-                    main_span = Some(t.span);
+                if !sau_fn {
+                    if t.kind == Kind::Kw && t.text == "async" {
+                        la_async = true;
+                    } else if t.kind == Kind::Kw && t.text == "fn" {
+                        sau_fn = true;
+                    }
+                } else if t.kind == Kind::Ident {
+                    ten_ham = Some(t.text.as_str());
+                    if t.text == "main" && main_span.is_none() {
+                        main_span = Some(t.span);
+                    }
                     break;
+                }
+            }
+            if !la_async {
+                match ten_ham {
+                    Some("before_each") => has_before = true,
+                    Some("after_each") => has_after = true,
+                    _ => {}
                 }
             }
         }
     }
     let (test_span, name_span) = chon?;
-    let mut edits: Vec<(usize, usize, &str)> = vec![(test_span.start, name_span.end, "fn main")];
+    let co_hook = has_before || has_after;
+    let ten_than = if co_hook {
+        "fn __vis_fixture_test_than"
+    } else {
+        "fn main"
+    };
+    let mut edits: Vec<(usize, usize, &str)> = vec![(test_span.start, name_span.end, ten_than)];
     if let Some(sp) = main_span {
         edits.push((sp.start, sp.end, "__vis_test_main_goc"));
     }
     edits.sort_by_key(|e| e.0);
-    let mut s = String::with_capacity(norm.len());
+    let mut s = String::with_capacity(norm.len() + 96);
     let mut pos = 0usize;
     for (start, end, rep) in edits {
         if start < pos || end > norm.len() {
@@ -236,6 +265,20 @@ pub(crate) fn bien_doi_test_thanh_main(text: &str, ten_chon: &str) -> Option<Str
         pos = end;
     }
     s.push_str(&norm[pos..]);
+    if co_hook {
+        if !s.ends_with('\n') {
+            s.push('\n');
+        }
+        s.push('\n');
+        s.push_str("fn main():\n");
+        if has_before {
+            s.push_str("    before_each()\n");
+        }
+        s.push_str("    __vis_fixture_test_than()\n");
+        if has_after {
+            s.push_str("    after_each()\n");
+        }
+    }
     Some(s)
 }
 
