@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1021** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1022** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1035,3 +1035,4 @@
 | VD-1030 | Graceful drain `http.serve` qua header nội bộ `X-Vis-Shutdown` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13979 |
 | VD-1031 | HTTP server event loop không ngủ 1 ms khi kết nối có tiến triển — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13986 |
 | VD-1032 | Hook tín hiệu OS (`SIGINT`/`SIGTERM`/Ctrl-C) cho `http.serve` drain — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13993 |
+| VD-1033 | Audit `cap[Net]` fail-closed toàn module (test + tài liệu bảo mật) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14000 |
