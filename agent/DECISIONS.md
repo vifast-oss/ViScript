@@ -13896,3 +13896,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. `Result.context` trên `Err(Error)` giữ `.source` và kế thừa `kind`/`code` của bản gốc; nguồn không phải `Error` mang `kind = "context"`, `code = ""`.
   4. Bump nhãn cache `-st1417errorkind` (khoá `ed63243a…`) do bytecode bản ghi `Error` đổi 5 trường.
 - **Kiểm chứng**: `vd_205` 31/31 + `st1417_error_kind_code_va_context` PASS (interp≡VM; sai kiểu `kind: 1` ⇒ VS0412); `vd267_panic`/`st876_sqlite`/`show_eq` PASS; clippy/gate/vis-diff ghi journal.
+
+### VD-1017 — `std/sync` MVP: `AtomicInt`/`AtomicBool`/`Mutex` closure-scoped, `Value::Sync` 32B, `API-STD = 579/35` — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042.
+- **Quyết định**: thêm module `std/sync` 14 hàm (12 atomic + `mutex_new`/`mutex_with`) vào `API-STD` 579/35 (`249 Result + 64 Option + 266 không kênh`), thêm `Value::Sync(Arc<SyncHandle>)` (Value 32B) + `SendValue::Sync`, `Mutex` RAII non-poisoning, tái nhập `Err`, `Pending` trap; giữ `API-CODES = 59`, `VBC1 = 2`, `vis.lock` v4, 0 `unsafe`, 0 dep mới. Non-goal MVP: `RwLock`/`Once`/`WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
+- **Kiểm chứng**: `stdlib_it/sync.rs` 2/2 PASS (atomic/mutex parity interp≡VM, chẩn đoán tĩnh), `vis-core sync::` 3/3 PASS, `stdid_tests` 5/5, `api_std_khop_code` PASS, docs/reference 5 ngữ + state check; gate/vis-diff ghi journal.
