@@ -157,6 +157,11 @@ Quyết định này ở trạng thái **`ACCEPTED`**. Cơ sở chốt là `VD-8
 - **Vòng sự kiện**: `TrangThai::GhiSse` + `http_sse::{TienSse,moi,buoc}` kéo **đúng một** sự kiện `Str` mỗi lượt, đóng gói `data: <dòng>\n…\n\n` (chuẩn hoá CRLF/CR→LF, chunk hex theo byte UTF-8) rồi ghi không chờ (`thu_ghi`) — chỉ một sự kiện nằm trong bộ nhớ, xong stream ghi chunk `0` (HTTP/1.1) hoặc đóng (HTTP/1.0). Stream trap/phần tử không phải `str` ⇒ log stderr, ghi chunk kết thúc rồi đóng; không tái dùng kết nối. `HEAD` trả `Content-Length: 0` và **không kéo** stream.
 - **Giới hạn trung thực**: vẫn một luồng, callback stream chạy trên event loop nên không được chặn lâu; không hỗ trợ `Last-Event-ID`/resume, không TLS server, không SIGTERM drain. `http.sse` có test unit định dạng + E2E loopback thật (chunked/HTTP/1.0/HEAD/parity interp≡VM/tyck) trong `net_pkg_it/http_sse.rs`.
 
+## Cập nhật `ST-1440` (2026-12-20; `VD-1036`)
+
+- **Nhịp nghỉ thích nghi**: khi một lượt không có tiến triển, nếu `lan_tien.elapsed() < CUA_SOM` (20 ms kể từ accept/đọc/ghi/xử lý gần nhất) thì `sleep(NHIP_SOM = 100 µs)`, quá cửa sổ thì về `NHIP_IDLE = 1 ms`. Nhờ đó keep-alive tuần tự không cộng ~1 ms mỗi vòng chờ trong lúc client gửi request kế tiếp, còn server nhàn rỗi lâu vẫn chỉ thức 1000 lần/s như cũ.
+- **Đo debug** (`cargo build -p vis-cli --bin vis`, 200 request keep-alive `/ok` tuần tự trên một socket, warm 5, median 3 mẫu): trước `244.9 ms` (`1224,5 µs/req`), sau `48.4 ms` (`241,8 µs/req`) — khoảng **−80%** độ trễ/request. Không đổi API/`API-STD` 594/35/cache/`Value` 32B.
+
 ## Cập nhật `ST-1435` (2026-12-20; `VD-1031`)
 
 - **Hiệu năng vòng lặp sự kiện**: `xu_ly_lat` trả `(Option<TrangThai>, bool có_tiến_triển)`; `vong` chỉ `sleep(NHIP_IDLE=1ms)` khi không accept/đóng/đọc/ghi/xử lý nào tiến triển. Trước đây mọi bước trạng thái (`DocDau → GhiDap → DocDau`) đều ngủ 1 ms vì `tien_tri` chỉ bật lúc accept/đóng. Các bước đọc/ghi được byte hoặc xử lý xong header/thân/handler/hủy kết nối được tính tiến triển; `thu_doc` `ChuaCo`/`thu_ghi` `Ok(0)` vẫn ngủ 1 ms (không quay nóng). `http_sse::buoc` trả `Buoc::Tiep(st, tien_tri)` (chỉ bước ghi được byte là tiến triển).

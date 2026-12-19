@@ -45,6 +45,11 @@ const MAX_REQ_CONN: usize = vis_core::limits::HTTP_MAX_REQ_CONN;
 const MAX_CONN: usize = vis_core::limits::HTTP_MAX_CONN;
 /// Nhịp nghỉ khi một turn không có tiến triển (chống quay nóng).
 const NHIP_IDLE: Duration = Duration::from_millis(1);
+/// **ST-1440**: nhịp ngắn trong cửa sổ vừa có tiến triển (keep-alive/pipelining phản hồi nhanh
+/// hơn mà không quay nóng khi nhàn rỗi lâu).
+const NHIP_SOM: Duration = Duration::from_micros(100);
+/// Cửa sổ giữ nhịp ngắn sau lần tiến triển gần nhất.
+const CUA_SOM: Duration = Duration::from_millis(20);
 /// **ST-1434** — hạn drain tối đa sau khi handler yêu cầu dừng (`X-Vis-Shutdown: 1`).
 const HAN_DRAIN: Duration = Duration::from_secs(5);
 /// Lát đọc tối đa mỗi lần.
@@ -275,6 +280,7 @@ fn vong(
     };
     let mut conns: Vec<Conn> = Vec::new();
     let mut da_nhan = 0usize;
+    let mut lan_tien = Instant::now() - CUA_SOM;
     loop {
         // **ST-1436**: hook tín hiệu OS đặt cờ dừng mềm ⇒ đi vào cùng đường drain `ST-1434`.
         if !cx.dung.get() && vis_core::signal::da_yeu_cau_dung() {
@@ -367,9 +373,17 @@ fn vong(
                 return Ok(());
             }
         }
-        // 4) Không accept/đọc/ghi/handler nào xong ⇒ nghỉ 1 ms (không quay nóng).
-        if !tien_tri {
-            std::thread::sleep(NHIP_IDLE);
+        // 4) Không accept/đọc/ghi/handler nào xong ⇒ nghỉ ngắn nếu vừa có hoạt động, còn
+        //    nhàn rỗi lâu thì về nhịp 1 ms (không quay nóng).
+        if tien_tri {
+            lan_tien = Instant::now();
+        } else {
+            let nhip = if lan_tien.elapsed() < CUA_SOM {
+                NHIP_SOM
+            } else {
+                NHIP_IDLE
+            };
+            std::thread::sleep(nhip);
         }
     }
 }
