@@ -422,6 +422,20 @@ impl Phien {
                             );
                         }
                     }
+                    // **ST-1413**: `:doc Instant.epoch_ms`/`PlainDate.add_days`… tra bảng
+                    // method sugar thời gian (một nguồn với tyck/runtime) trước `chu_ky` thô.
+                    if let Some((recv, method)) = ten.split_once('.') {
+                        if let Some(kind) = vis_hir::stdlib::time_kind_tu_ten(recv) {
+                            if let Some(fn_name) = vis_hir::stdlib::time_method_alias(kind, method)
+                            {
+                                if let Some(sig) =
+                                    vis_hir::stdlib::chu_ky(&format!("time.{fn_name}"))
+                                {
+                                    return (vec![SuKien::RaDong(format!("{ten}  {sig}"))], true);
+                                }
+                            }
+                        }
+                    }
                     return match vis_hir::stdlib::chu_ky(ten) {
                         Some(s) => (vec![SuKien::RaDong(format!("{ten}  {s}"))], true),
                         None => (

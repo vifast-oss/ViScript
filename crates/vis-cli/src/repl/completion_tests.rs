@@ -108,3 +108,26 @@ fn st1331_tab_doc_truong_va_bien_the_enum() {
         "Tab :doc chưa hoàn thành biến thể Mau.Do: out={out:?} err={err:?}"
     );
 }
+
+/// **ST-1413** — Tab `:doc` hoàn thành method sugar của 7 kiểu thời gian (`Instant.ep` →
+/// `Instant.epoch_ms`, `PlainDate.ad` → `PlainDate.add_days`, `timezone.n` → `timezone.name`).
+#[test]
+fn st1413_tab_doc_method_thoi_gian() {
+    let input = ":doc Instant.ep\t\r:doc PlainDate.ad\t\r:doc timezone.n\t\r:quit\r";
+    let (ma, out, err) = chay(input, true);
+    assert_eq!(ma, 0, "{err}");
+    assert!(
+        out.contains("Instant.epoch_ms  time.instant_ms(Instant) -> int"),
+        "Tab Instant.epoch_ms thiếu: out={out:?} err={err:?}"
+    );
+    assert!(
+        out.contains(
+            "PlainDate.add_days  time.date_add_days(PlainDate, int) -> Result[PlainDate, Error]"
+        ),
+        "Tab PlainDate.add_days thiếu: out={out:?} err={err:?}"
+    );
+    assert!(
+        out.contains("timezone.name  time.zone_name(TimeZone) -> str"),
+        "Tab timezone.name thiếu: out={out:?} err={err:?}"
+    );
+}

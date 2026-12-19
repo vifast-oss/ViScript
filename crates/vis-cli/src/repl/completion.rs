@@ -86,6 +86,16 @@ fn ten_std_doc() -> &'static [String] {
             }
         }
         v.push("panic".to_string());
+        // **ST-1413**: method sugar của 7 kiểu thời gian (`Instant.epoch_ms`, `PlainDate.add_days`, …)
+        // để Tab sau `:doc Instant.` hoàn thành.
+        for (ten, kind) in vis_hir::stdlib::TIME_TYPE_KINDS {
+            for nhan in [*ten, *kind] {
+                v.push(nhan.to_string());
+                for (method, _) in vis_hir::stdlib::time_method_aliases(kind) {
+                    v.push(format!("{nhan}.{method}"));
+                }
+            }
+        }
         v.sort();
         v.dedup();
         v

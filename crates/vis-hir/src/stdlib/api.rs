@@ -135,6 +135,40 @@ pub fn time_method_aliases(
         .map(|(_, ten, fn_name)| (*ten, *fn_name))
 }
 
+/// **ST-1413** — tên hiển thị chính tắc của bảy kiểu thời gian ↔ khóa loại dùng trong bảng
+/// alias (`Instant` ↔ `instant`, `PlainDate` ↔ `date`, …) — một nguồn cho REPL `:doc`/completion.
+pub const TIME_TYPE_KINDS: &[(&str, &str)] = &[
+    ("Instant", "instant"),
+    ("DateTime", "datetime"),
+    ("TimeZone", "timezone"),
+    ("ZonedDateTime", "zoned"),
+    ("PlainDate", "date"),
+    ("PlainTime", "plain_time"),
+    ("PlainDateTime", "plain_datetime"),
+];
+
+/// **ST-1413** — chấp nhận tên kiểu hiển thị (`Instant`, `PlainDate`, …), khóa loại (`instant`,
+/// `date`, …) và bí danh ngắn `zoned`/`plain_time`/`plain_datetime`; trả khóa loại.
+pub fn time_kind_tu_ten(recv: &str) -> Option<&'static str> {
+    if let Some((_, kind)) = TIME_TYPE_KINDS.iter().find(|(ten, _)| *ten == recv) {
+        return Some(*kind);
+    }
+    match recv {
+        "instant" | "datetime" | "timezone" | "zoned" | "date" | "plain_time"
+        | "plain_datetime" => Some(match recv {
+            "instant" => "instant",
+            "datetime" => "datetime",
+            "timezone" => "timezone",
+            "zoned" => "zoned",
+            "date" => "date",
+            "plain_time" => "plain_time",
+            _ => "plain_datetime",
+        }),
+        "Zoned" => Some("zoned"),
+        _ => None,
+    }
+}
+
 /// Mọi hàm thuộc module `m` (tên đầy đủ), theo thứ tự khai.
 pub fn funcs_cua(m: &str) -> impl Iterator<Item = &'static StdFn> {
     let tien = format!("{m}.");
