@@ -4,6 +4,8 @@
 //! Các tệp ca gốc nằm trong thư mục cùng tên; `#[path]` giữ nguyên nội dung, không copy test.
 //! Tổng số ca/assertion không đổi — chỉ đổi crate test binary.
 
+#[path = "net_pkg_it/cap_net_audit.rs"]
+mod cap_net_audit;
 #[path = "net_pkg_it/http.rs"]
 mod http;
 #[path = "net_pkg_it/http_server.rs"]

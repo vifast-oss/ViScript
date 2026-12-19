@@ -99,7 +99,7 @@ Khuyến nghị:
 
 Khuyến nghị:
 
-- Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết.
+- Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết. Audit `ST-1437` (`net_pkg_it/cap_net_audit.rs`) khoá fail-closed mọi lối TCP/TLS/HTTP/HTTP2/serve/UDP/DNS: thiếu cap ⇒ `VS0604` (async bọc `VS0506`, exit 101), cap khai hẹp không nới sang host/đích khác.
 - Từ `ST-1432`, đặt `VIS_SSRF_GUARD=1` để bật guard SSRF/DNS pinning: chặn loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu (kể cả IPv4-mapped IPv6 như `::ffff:127.0.0.1`), kiểm sau khi phân giải DNS và nối đúng `SocketAddr` đã duyệt (giữ nguyên SNI); một địa chỉ bị chặn trong tập kết quả ⇒ từ chối cả tập; `net.resolve` cũng fail-closed. Mặc định tắt để giữ tương thích test loopback; nên bật trong dịch vụ xử lý URL do người dùng cung cấp.
 - Coi lỗi chứng chỉ (`UnknownIssuer`, hết hạn, v.v.) là tín hiệu an toàn cần xử lý, không phải vật cản cần bỏ qua.
 - Với máy chủ, `http.serve`/`serve_once` **không cung cấp TLS** và chỉ nên lắng nghe trên `127.0.0.1`. Khi triển khai thực tế, nên đặt sau reverse proxy (ví dụ Caddy/nginx) để kết thúc TLS, giới hạn kích thước thân yêu cầu và bổ sung các chính sách bảo vệ.
