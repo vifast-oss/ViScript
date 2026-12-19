@@ -281,7 +281,15 @@ fn can_frame_expr(e: &vis_hir::hir::HExpr) -> bool {
             args,
             named,
             ..
-        } => can_frame_expr(callee) || ds(args) || named.iter().any(|(_, x)| can_frame_expr(x)),
+        } => {
+            // **ST-1441**: cú pháp `select:` hạ thành `$select_wait` — luôn cần frame driver.
+            matches!(
+                &**callee,
+                HExpr::Var { name, .. } if name == "$select_wait"
+            ) || can_frame_expr(callee)
+                || ds(args)
+                || named.iter().any(|(_, x)| can_frame_expr(x))
+        }
         HExpr::Field { base, .. } => can_frame_expr(base),
         HExpr::Index { base, index, .. } => can_frame_expr(base) || can_frame_expr(index),
         HExpr::List { items, .. }

@@ -37,7 +37,7 @@ Bảng sau tóm lược các tương ứng thường gặp. Các dòng có dấu
 | goroutine | `spawn` + `await` | `spawn` nhận lời gọi hàm/phương thức `async` hoặc closure/lambda nội tuyến; `await` là điểm chờ. |
 | `chan` | `chan[T](../n)` | Kênh có sức chứa; thao tác `send`/`recv`/`close` là phương thức. |
 | `WaitGroup` | `await` từng tác vụ, hoặc tổ chức theo `scope:` | Không có đối tượng đợi nhóm kiểu `WaitGroup`. |
-| `select` | Không có cú pháp `select` | Có thể dùng các hàm phối hợp kênh dạng `select_recv*`/`select_send*` trong ngữ cảnh bất đồng bộ khi phù hợp. |
+| `select` | Có `select:` (kênh `recv`/`send`, `timeout`, `else`, `guard`) | Tương đương `select` của Go cho kênh/timer; nhiều nhánh kênh quét xoay vòng tất định, `recv ... as x` nhận `T?`; chưa có nhánh `Future`/`Task`. Vẫn có `select_recv*`/`select_send*`. |
 | `defer` | Có `defer <expr>` LIFO theo phạm vi lexical (từ `v0.13.0`, `ST-1370`) | Chỉ một biểu thức, snapshot biến lúc gặp; từ `ST-1416` chạy LIFO cả khi trap/`panic` (giữ trap gốc; `Pending` chỉ treo nên không chạy); `return`/`break`/`continue`/`?` trong biểu thức `defer` bị chối tĩnh `VS0412`. |
 | `fmt.Println` / chuỗi định dạng | `print(...)`, nội suy chuỗi `"{x}"` | `print` in các đối số theo quy ước của hàm. |
 | `int` / `float64` | `int` (số nguyên 64-bit có dấu) / `float` | Phép `/` luôn cho kết quả số thực; phép `//` chia nguyên; tràn số nguyên bị chẩn đoán/trap. |
@@ -178,7 +178,7 @@ Các điểm sau thường là nguồn lỗi khi chuyển từ Go sang ViScript:
 4. **Truy cập khoá vắng trong `map` là lỗi.** Biểu thức kiểu `m["z"]` có thể gây trap khi khoá không tồn tại; khi cần truy vấn an toàn, dùng `get` hoặc `get_or`.
 5. **Cú pháp duyệt khác với Go.** Không có `for k, v := range m`; dùng `for (k, v) in m`. Khi duyệt theo phần tử của `map` có thể nhận cặp `[k, v]`, nhưng nên ưu tiên bóc mẫu `(k, v)` để rõ nghĩa.
 6. **Đồng thời hợp tác khác goroutine.** `spawn` phải nhận một lời gọi hợp lệ (ví dụ `spawn f(...)`), không phải chỉ tên hàm trần. Kết quả chỉ được quan sát khi `await` (hoặc thông qua cơ chế phối hợp phù hợp). Quên `close` kênh có thể dẫn tới treo chờ; gửi vào kênh đã đóng là lỗi.
-7. **Không có `select` tổng quát.** Cần thiết kế luồng phối hợp dựa trên `recv`/`send`, timeout, hoặc các hàm chọn kênh dạng `select_recv*`/`select_send*` trong ngữ cảnh bất đồng bộ.
+7. **`select:` cho kênh/timer.** Dùng `select:` với `recv`/`send`/`timeout`/`else`/guard (chỉ trong frame async); nhánh `Future`/`Task` chưa hỗ trợ.
 8. **Ngữ nghĩa số học nghiêm ngặt hơn ở một số điểm.** `/` luôn tạo số thực; `//` mới chia nguyên. Tràn `int` bị chẩn đoán/trap thay vì quấn vòng. Khi cần chuyển đổi, hãy dùng phép chuyển kiểu tường minh.
 9. **Quy tắc ràng buộc mô-đun rõ ràng.** `use ./lib` không tự đưa tên hàm vào phạm vi trần; gọi trần khi chưa nhập bằng `from ... use ...` sẽ là lỗi phân giải tên.
 

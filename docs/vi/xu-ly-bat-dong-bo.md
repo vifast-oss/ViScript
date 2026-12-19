@@ -185,11 +185,42 @@ fn main():
     print(await t2)
 ```
 
-### Mẫu chọn thao tác kiểu `select`
+### Chọn nhiều kênh: `select:`
 
-ViScript hiện **không** có cú pháp `select`. Tuy nhiên, hệ thống cung cấp các hàm dạng `select_recv*`/`select_send*` để phối hợp nhiều kênh trong ngữ cảnh bất đồng bộ. Cũng như `recv_timeout`/`send_timeout`, các hàm này chỉ dùng được trong frame bất đồng bộ.
+Từ `ST-1441` (`0.15`, `VD-1037`), ViScript có cú pháp `select:` (khối thụt lề như `match:`) để chọn
+một nhánh sẵn sàng giữa nhiều kênh `Chan[T]` (kể cả khác kiểu), timer và nhánh mặc định:
 
-Do không có cú pháp chuyên biệt, người viết chương trình nên tổ chức rõ ràng trình tự tạo tác vụ, gọi hàm chọn thao tác và xử lý kết quả trả về theo từng nhánh.
+```python
+fn main():
+    let hang = chan[int](1)
+    let tin = chan[int](1)
+    let _ = tin.send(7)
+    select:
+        recv hang as x:
+            print("hang", x)
+        recv tin as msg:
+            print("tin", msg)
+        timeout 100:
+            print("het gio")
+    select:
+        recv hang as y:
+            print("co", y)
+        else:
+            print("khong san sang")
+```
+
+- `recv <kênh> [as <pattern>] [if <guard>]:` — nhận giá trị đã có hoặc `None` khi kênh đã đóng;
+  `as <pattern>` nhận `T?` (ví dụ `as x` rồi `match x`), không có `as` chỉ tiêu thụ/dọn giá trị.
+- `send <kênh>, <giá trị> [if <guard>]:` — gửi khi kênh nhận được ngay; nhánh gửi trên kênh đã đóng
+  bị bỏ qua (không trap).
+- `timeout <ms> [if <guard>]:` — `ms=0` thăm dò tức thời; `ms>0` hẹn timer reactor (nhiều timeout
+  chọn `ms` nhỏ nhất); `else:` thắng khi không kênh nào sẵn sàng (mặc định).
+- Kênh, giá trị gửi, `ms`, guard được đánh giá **một lần** theo thứ tự nhánh khi vào `select`; guard
+  false bỏ nhánh đó. Các nhánh kênh sẵn sàng được quét xoay vòng tất định (fairness).
+- Nếu mọi nhánh kênh đều chờ và không có `timeout`/`else` mà không còn tác vụ nào chạy được ⇒
+  deadlock `VS0505`; gọi `select:` ngoài đường frame async bị từ chối bằng `VS0501`.
+- Vẫn giữ các hàm thấp `select_recv*`/`select_send*` cho trường hợp cùng một kiểu kênh hoặc cần
+  kết quả dạng chỉ số/record. Nhánh `Future`/`Task` trong `select:` là non-goal hiện tại.
 
 ## Trường hợp biên và giới hạn
 
@@ -200,7 +231,7 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 | Chạy tác vụ nền | `spawn` trên hàm/phương thức/giá trị hàm async + `await` |
 | Trao đổi dữ liệu giữa các tác vụ | `chan[T](../n)` với `send`/`recv`/`close` |
 | Chờ có giới hạn / thăm dò tức thời | `recv_timeout(ms)` / `send_timeout(ms, v)` trong `async fn` |
-| Phối hợp nhiều kênh | Các hàm `select_recv*` / `select_send*` trong frame async |
+| Phối hợp nhiều kênh/timer | Cú pháp `select:` (`recv`/`send`/`timeout`/`else`/guard) hoặc các hàm `select_recv*`/`select_send*` trong frame async |
 | Gom vòng đời tác vụ con | `scope:` (join khi thoát bình thường, hủy khi thoát bất thường) |
 | Hủy hoặc chờ tác vụ có hạn | `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` |
 | Duyệt lười dữ liệu trong bộ nhớ | `list.stream()` (đồng bộ) |
@@ -213,9 +244,9 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 - **Closure chụp theo snapshot**: ghi vào biến bị chụp là lỗi tĩnh `VS0413`. Khi chạy `--workers > 1`, closure cấp chương trình bị chặn bởi `VS0508`; closure cục bộ bên trong thân tác vụ worker vẫn được phép.
 - **Đóng kênh đúng thời điểm**: quên `close()` có thể khiến `recv()` chờ vô hạn đến deadlock `VS0505`; gửi sau khi đóng gây `VS0504`; kênh dung lượng `0` không có bên nhận cũng có thể deadlock.
 - **Thứ tự in không phải hợp đồng ngữ nghĩa khi đa worker**: ở chế độ mặc định một worker, đầu ra dễ quan sát hơn; ở `--workers > 1`, nên `await` rồi mới in tổng kết.
-- **Những gì chưa có**: không có kiểu `Future` công khai, không có cú pháp `select`, không có `for await`. Những gì đã có gồm `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` và `scope:`.
+- **Những gì chưa có**: không có kiểu `Future` công khai, không có `for await`; cú pháp `select:` đã có cho kênh/timer/else/guard nhưng chưa nhận nhánh `Future`/`Task`. Những gì đã có gồm `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` và `scope:`.
 - **Hàm `async` trong trait**: ViScript hỗ trợ khai báo và gọi hàm `async` trong trait, kể cả gọi qua đối tượng trait động; `await k.lay()` trả về đúng kiểu và `spawn k.lay()` tạo tác vụ tương ứng.
-- **Ràng buộc ngữ cảnh của timeout/select**: `recv_timeout`/`send_timeout` và các hàm `select_*` gọi ở `main` đồng bộ sẽ bị `VS0501`; cần đặt trong `async fn`.
+- **Ràng buộc ngữ cảnh của timeout/select**: `recv_timeout`/`send_timeout`, `select_*` và cú pháp `select:` gọi ở runtime đồng bộ (không có `async fn`/kênh bị động) sẽ bị `VS0501`; chương trình có `select:` được CLI định tuyến sang frame async.
 - **`sleep_ms` trong frame bất đồng bộ**: trong frame được bật, `sleep_ms(0)` trả ngay; `sleep_ms(ms > 0)` nhường lịch hợp tác theo timer (không chặn worker). Chỉ giá trị âm hoặc vượt trần mới trả `Err`.
 - **Giới hạn tài nguyên**: vượt ngân sách thực thi ngữ nghĩa (40.000.000) gây `VS0510`; ngoài ra có trần 200.000 lượt của bộ lập lịch. Vòng lặp tác vụ vô hạn sẽ bị dừng bởi các giới hạn này.
 

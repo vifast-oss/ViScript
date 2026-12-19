@@ -65,6 +65,9 @@ pub fn la_builtin(name: &str) -> bool {
             | "panic"
             // **ST-821**: `in`/`not in` hạ thành builtin nội bộ `$in` (phí khớp interp).
             | "$in"
+            // **ST-1441**: cú pháp `select:` hạ thành builtin nội bộ.
+            | "$select_wait"
+            | "$select_take"
             // **ST-293 (VD-274/VD-280)**: select nhiều kênh.
             | "select_recv"
             | "select_recv_timeout"

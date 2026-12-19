@@ -810,8 +810,10 @@ Ngữ nghĩa số:
   chạy đúng với `--workers > 1`.
 - Chương trình có `async` hoặc kênh chạy trên **runtime frame suspend/resume + reactor/timer**
   (cả interp và VM); thứ tự khởi tạo/enqueue tất định, kênh FIFO.
-- Chưa có cú pháp `select` tổng quát (kênh có `recv_timeout`/`send_timeout` +
-  `select_recv*`/`select_send*`).
+- Cú pháp `select:` (`ST-1441`/`ADR-045`): nhánh `recv`/`send`/`timeout`/`else`/guard trên nhiều
+  `Chan[T]` (kể cả khác kiểu), quét xoay vòng tất định, deadlock `VS0505`, huỷ dọn sạch; nhánh
+  `Future`/`Task` trong `select` còn là non-goal. Vẫn giữ `recv_timeout`/`send_timeout` +
+  `select_recv*`/`select_send*`.
 - Lỗi trong thân task bọc `VS0506` (kèm mã gốc); `await`/join ném lại.
 
 ### 5.2 Kênh
@@ -1666,7 +1668,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`. Tại mốc phát hành `
 
 | Derives `Default` / `Ord` / `Hash` (`ST-1388`) | **Đã có trong `v0.13.0`** (`ADR-038`): `type`/`enum` concrete + generic nhận thêm `Default`/`Ord`/`Hash` (derive lạ vẫn từ chối); `T.default()`/`T.default[int]()` dựng giá trị mặc định (enum chọn biến thể đầu tiên dựng được; record/enum/container/Option/Result lồng nhau); `Ord` sinh `cmp(self, other) -> int` (-1/0/1, lexicographic theo thứ tự trường/variant khai báo, hỗ trợ lồng list/set/map/Option/Result/record/enum); `Hash` sinh `hash(self) -> int` FNV-1a 64-bit trả int 63-bit không âm, set/map không phụ thuộc thứ tự chèn; thêm phương thức phổ quát `x.cmp(y)`/`x.hash()` và ràng buộc `[T: Ord]`/`[T: Hash]`; impl người dùng ưu tiên | **Giới hạn:** `float`/`fn` và kiểu không so/băm được bị chối `VS0403` cho `Ord`/`Hash` (`t0628`/`t0629`), `Default` chối trường fn/đệ quy vô hạn/enum không dựng được (`t0630`/`t0631`); chưa có attribute `#[default]` để chọn biến thể enum; trường là instantiation generic lồng chưa dò sâu. `t0627` là thông điệp `cap[Env] @`, không dùng cho derive |
 | `vis run --profile <tệp>` (`ST-1390`, cập nhật `ST-1398`) | **Đã có subset trong `v0.13.0`** (`ADR-040`): ghi báo cáo JSON một dòng sau runtime (`schema_version:1`, `engine`, `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions[{name,calls}]` sắp theo byte tên; lambda `<lambda>`, bỏ tiền tố module/`$async`); `--profile=<tệp>` cũng nhận; không đi với `--dry`/`--dump-bytecode`/`--dump-deps`; lặp/rỗng/thiếu ⇒ exit 2; lỗi trước runtime không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi stdout/stderr/exit; bộ đếm toàn cục (`ST-1398`) đếm đủ worker/async task/`async fn main`, không đổi VBC1/cache | **Giới hạn:** debugger DAP/coverage lcov vẫn non-goal |
-| `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; cú pháp `select { ... }` (`ADR-036`) vẫn là **non-goal trong `v0.13.0`** |
+| `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh, `select_recv*`/`select_send*` và cú pháp `select:` (`ST-1441`/`ADR-045`, kênh/timer/else/guard); nhánh `Future`/`Task` trong `select` vẫn là non-goal hiện tại |
 | `spawn` closure/lambda inline | **Đã có** (ST-844c/c2): `spawn f(…)`, `spawn (fn…)(…)`, `spawn obj.m(…)`; `--tên` cho closure; capture chỉ đọc `VS0413`; `VS0508` khi `--workers > 1` | `spawn f` không gọi vẫn là lỗi cú pháp/kiểu |
 | `async` trait method | **Đã có** (ST-845/845b): khai báo `async` trong trait + `await` trên `dyn`; `spawn d.m()` | `async` chỉ hỗ trợ trên `fn`/method, không trên biến |
 | `path(x)` | **Đã có** (`ST-1292`/`VD-950`, `0.12-1`): `path(str) -> path` tường minh | Chỉ nhận `str` (sai kiểu `VS0412`, sai arity `VS0401`); tương đương literal `p"..."`, kể cả `p"…{expr}…"` có nội suy. `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |

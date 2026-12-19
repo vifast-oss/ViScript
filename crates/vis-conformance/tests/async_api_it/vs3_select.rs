@@ -531,3 +531,297 @@ fn select_sai_kieu_bi_tyck_chan() {
         t.diags
     );
 }
+
+// ---------------------------------------------------------------------------
+// **ST-1441 (0.15-2A/VD-1037)** — cú pháp `select:` (kênh recv/send, timeout, else,
+// guard, fairness, đóng kênh, deadlock). Hạ thành builtin nội bộ `$select_wait` +
+// `$select_take`, nên cả interp lẫn VM dùng chung đường runtime.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st1441_select_cu_phap_recv_chon_kenh() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c1 = chan[int](1)
+    let c2 = chan[int](1)
+    let _ = c2.send(20)
+    select:
+        recv c1 as x:
+            print("c1")
+            print(x)
+        recv c2 as y:
+            print("c2")
+            print(y)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "c2\nSome(20)\n");
+    }
+}
+
+#[test]
+fn st1441_select_else_khi_khong_kenh_san_sang() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c = chan[int](1)
+    select:
+        recv c as x:
+            print("co", x)
+        else:
+            print("trong")
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "trong\n");
+    }
+}
+
+#[test]
+fn st1441_select_timeout_khi_cho() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c = chan[int](1)
+    select:
+        recv c as x:
+            print("co", x)
+        timeout 20:
+            print("het gio")
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "het gio\n");
+    }
+}
+
+#[test]
+fn st1441_select_send_rendezvous_voi_task() {
+    let (i, v) = chay_hai(
+        r#"async fn nhan(c: Chan[int]) -> int:
+    print(c.recv())
+    1
+
+fn main():
+    let c = chan[int](0)
+    let t = spawn nhan(c)
+    select:
+        send c, 9:
+            print("da gui")
+        timeout 100:
+            print("timeout")
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "Some(9)\nda gui\n");
+    }
+}
+
+#[test]
+fn st1441_select_fairness_xoay_vong() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c1 = chan[int](8)
+    let c2 = chan[int](8)
+    let c3 = chan[int](8)
+    var i = 0
+    while i < 6:
+        let _ = c1.send(10)
+        let _ = c2.send(20)
+        let _ = c3.send(30)
+        i = i + 1
+    var j = 0
+    while j < 6:
+        select:
+            recv c1 as a:
+                print("1")
+            recv c2 as b:
+                print("2")
+            recv c3 as c:
+                print("3")
+        j = j + 1
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "1\n2\n3\n1\n2\n3\n");
+    }
+}
+
+#[test]
+fn st1441_select_kenh_dong_nhan_none() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c1 = chan[int](1)
+    let c2 = chan[int](1)
+    c1.close()
+    select:
+        recv c1 as x:
+            print("dong", x)
+        recv c2 as y:
+            print("mo", y)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "dong None\n");
+    }
+}
+
+#[test]
+fn st1441_select_guard_va_kieu_kenh_khac_nhau() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let ci = chan[int](1)
+    let cs = chan[str](1)
+    let _ = cs.send("chao")
+    select:
+        recv ci as a if false:
+            print("sai", a)
+        recv cs as b:
+            print("dung", b)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "dung Some(chao)\n");
+    }
+}
+
+#[test]
+fn st1441_select_treo_tat_ca_vs0505() {
+    let src = r#"fn main():
+    let c = chan[int](0)
+    select:
+        recv c as x:
+            print(x)
+"#;
+    let (i, v) = chay_hai(src);
+    for out in [&i, &v] {
+        assert_eq!(out.exit, 1);
+        assert_eq!(
+            out.diagnostics.first().map(|d| d.code.short),
+            Some("VS0505")
+        );
+    }
+}
+
+#[test]
+fn st1441_select_cancel_don_sach() {
+    let src = r#"async fn cho(c: Chan[int]) -> int:
+    print("pre")
+    select:
+        recv c as x:
+            print("post", x)
+    1
+
+fn main():
+    let c = chan[int](0)
+    let t = spawn cho(c)
+    print("main")
+"#;
+    let (hir, syms, tys) = tien_trinh(src);
+    frame_cancel_clear_triggers_for_test();
+    frame_cancel_after_turns_for_test(3, 1);
+    let i = run_i(src, &hir, &syms, &tys, &[], FrameConfig::default());
+    frame_cancel_clear_triggers_for_test();
+    let m = vis_bytecode::compile(&hir, &syms, src).expect("compile");
+    frame_cancel_after_turns_for_test(3, 1);
+    let v = run_v(&m, src, &[], FrameConfig::default());
+    frame_cancel_clear_triggers_for_test();
+    for out in [&i, &v] {
+        assert_eq!(out.exit, 0, "{:?}", out.diagnostics);
+        assert!(!out.stdout.contains("post"), "{:?}", out.stdout);
+        assert!(out.log.iter().any(|l| l == "cancel:1"), "{:?}", out.log);
+        assert_eq!(
+            out.snapshot,
+            vis_core::frame::DiagSnapshot::default(),
+            "{:?}",
+            out.log
+        );
+    }
+    assert_eq!(i.stdout, v.stdout);
+}
+
+#[test]
+fn st1441_select_chi_timeout_khong_kenh() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    select:
+        timeout 15:
+            print("mot minh")
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "mot minh\n");
+    }
+}
+
+#[test]
+fn st1441_select_break_trong_vong() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let c = chan[int](4)
+    let _ = c.send(1)
+    let _ = c.send(2)
+    var tong = 0
+    loop:
+        select:
+            recv c as x:
+                match x:
+                    Some(v): tong = tong + v
+                    None: break
+            timeout 5:
+                break
+    print(tong)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "3\n");
+    }
+}
+
+#[test]
+fn st1441_select_sai_kieu_kenh_bi_tyck_chan() {
+    let src = r#"fn main():
+    select:
+        recv 1 as x:
+            print(x)
+"#;
+    let p = parse(src, Mode::Script);
+    let l = lex(src, Mode::Script);
+    let h = vis_types::lower_with(&p.cst, &l, vis_types::LowerOptions::default());
+    let t = vis_types::check(&h.hir, &h.symbols, &h.types);
+    assert!(
+        t.diags.iter().any(|d| d.code.short == "VS0412"),
+        "phải báo VS0412: {:?}",
+        t.diags
+    );
+}
+
+#[test]
+fn st1441_select_send_sai_kieu_bi_tyck_chan() {
+    let src = r#"fn main():
+    let c = chan[int](1)
+    select:
+        send c, "sai":
+            print("khong")
+"#;
+    let p = parse(src, Mode::Script);
+    let l = lex(src, Mode::Script);
+    let h = vis_types::lower_with(&p.cst, &l, vis_types::LowerOptions::default());
+    let t = vis_types::check(&h.hir, &h.symbols, &h.types);
+    assert!(
+        t.diags.iter().any(|d| d.code.short == "VS0412"),
+        "phải báo VS0412: {:?}",
+        t.diags
+    );
+}
+
+#[test]
+fn st1441_select_van_la_dinh_danh_binh_thuong() {
+    let (i, v) = chay_hai(
+        r#"fn main():
+    let select = 4
+    print(select + 1)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "5\n");
+    }
+}

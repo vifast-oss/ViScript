@@ -49,6 +49,7 @@ mod kieu;
 mod namespace;
 mod pat;
 mod quyen;
+mod select;
 mod sig;
 mod stmt;
 mod sugar;

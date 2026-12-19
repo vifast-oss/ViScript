@@ -25,3 +25,9 @@
   một lần (giữ `Rc<RefCell<VisStream>>`, không clone trạng thái). Tyck nhận cả hai kiểu trả;
   `list.flat_map` giữ nguyên nghĩa. `Value::Stream` không đổi kích thước `Value` (32B); GC duyệt
   thêm `inner`; runtime kiểm tra `.inner` phải là stream, còn lại trap `VS0501` (`stream_flat_map`).
+
+## Cập nhật `ST-1441` (2026-12-20; `VD-1037`)
+
+- Cú pháp `select { ... }` được cụ thể hoá thành khối thụt lề `select:` (kênh `recv`/`send`,
+  `timeout`, `else`, guard) — xem [`ADR-045`](ADR-045-cu-phap-select.md). Nhánh `Future`/`Task`
+  trong `select` vẫn là non-goal của lát này.

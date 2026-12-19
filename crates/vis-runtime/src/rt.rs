@@ -13,6 +13,7 @@ pub mod ops;
 pub mod reactor_io;
 pub mod sched;
 pub mod select;
+pub mod select_any;
 
 pub use frame_test::*;
 pub use ops::*;

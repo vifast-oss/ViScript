@@ -29,6 +29,13 @@ impl<'a> Checker<'a> {
                 }
                 return Type::Int;
             }
+            // **ST-1441**: cú pháp `select:` hạ thành hai builtin nội bộ này.
+            if name == "$select_wait" {
+                return self.kiem_select_wait(args, span);
+            }
+            if name == "$select_take" {
+                return self.kiem_select_take(args, span);
+            }
             // **ST-821**: `in`/`not in` hạ thành `$in` — kiểm 5 kiểu vế phải, trả `bool`.
             if name == "$in" {
                 return self.kiem_in(args, span);

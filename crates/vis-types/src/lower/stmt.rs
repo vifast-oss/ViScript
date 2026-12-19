@@ -200,6 +200,7 @@ impl<'a> Lowerer<'a> {
             }
             NodeKind::IfStmt => Some(self.lower_if(node, None)),
             NodeKind::MatchStmt => Some(self.lower_match(node, None)),
+            NodeKind::SelectStmt => Some(self.lower_select(node)),
             NodeKind::ExprStmt => {
                 let e = node
                     .children()

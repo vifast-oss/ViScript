@@ -7,10 +7,11 @@ use std::rc::Rc;
 use std::time::Instant;
 
 use vis_core::trap::Trap;
+use vis_core::value::Value;
 
 use super::{
-    select, FrameReactorBackend, ReactorOp, Wait, FRAME_CANCEL_BYTES, FRAME_CANCEL_TEST,
-    FRAME_CANCEL_TURNS,
+    select, select_any, FrameReactorBackend, ReactorOp, Wait, FRAME_CANCEL_BYTES,
+    FRAME_CANCEL_TEST, FRAME_CANCEL_TURNS,
 };
 
 pub(crate) use vis_core::frame::{DiagSnapshot, FakeEvent, ReactorEvent, ReactorOutcome};
@@ -156,6 +157,10 @@ pub struct FrameTest {
     pub select: HashMap<u32, select::SelectState>,
     /// **ST-293** — bộ đếm turn chọn để xoay vòng điểm bắt đầu giữa các lần gọi.
     pub select_turn: u64,
+    /// **ST-1441** — trạng thái cú pháp `select:` (kênh hỗn hợp recv/send + timer/else).
+    pub select_any: HashMap<u32, select_any::SelectAnyState>,
+    /// **ST-1441** — giá trị nhánh recv đã chọn, chờ `$select_take(kênh)` lấy (`T?`).
+    pub select_result: HashMap<u32, Value>,
 }
 
 /// **VD-257/C (chỉ test)**: đăng ký "khi event `seq` fire thì ghi nhận huỷ task `id`".

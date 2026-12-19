@@ -136,6 +136,7 @@ impl<'a> Interp<'a> {
             if builtin_name(name).is_some()
                 || name.starts_with("$json:")
                 || name.starts_with("$derive:")
+                || matches!(name.as_str(), "$select_wait" | "$select_take")
             {
                 let (mut pos, nm) = self.eval_args(args, named)?;
                 // **ST-783 (VD-241 parity)**: hàm dựng sẵn không có bảng tên tham số — VM đẩy

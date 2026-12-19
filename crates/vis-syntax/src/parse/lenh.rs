@@ -103,6 +103,9 @@ impl<'a> Parser<'a> {
     }
 
     fn simple_stmt(&mut self) -> PResult<Node> {
+        if self.at_select_stmt() {
+            return self.select_stmt();
+        }
         match self.tok().kind {
             Kind::Kw => match self.tok().text.as_str() {
                 "return" => self.return_stmt(),
@@ -227,6 +230,9 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn stmt(&mut self) -> PResult<Node> {
+        if self.at_select_stmt() {
+            return self.select_stmt();
+        }
         // **ST-630 (VD-696)**: người quen Python viết `import`/`def`/`class` ở đầu câu.
         // Hai định danh liền nhau không hợp lệ trong ViScript, nên chỉ gợi ý khi chắc chắn.
         if self.tok().kind == Kind::Ident && self.tok_at(1).kind == Kind::Ident {
@@ -399,6 +405,105 @@ impl<'a> Parser<'a> {
     fn continue_stmt(&mut self) -> PResult<Node> {
         let elems = vec![self.bump()];
         Ok(self.node(NodeKind::ContinueStmt, elems))
+    }
+
+    /// **ST-1441 (0.15-2A)** — `select:` là soft keyword ở đầu câu: chỉ nhận khi `select`
+    /// theo sau trực tiếp bởi `:`, nên tên `select` trong biểu thức/lệnh vẫn là định danh.
+    fn at_select_stmt(&self) -> bool {
+        self.at_ident("select") && self.peek_punct(1, ":")
+    }
+
+    fn select_stmt(&mut self) -> PResult<Node> {
+        let mut elems = vec![self.bump(), self.expect_punct(":")?];
+        let body = self.select_body()?;
+        Self::push_node(&mut elems, body);
+        Ok(self.node(NodeKind::SelectStmt, elems))
+    }
+
+    /// `NEWLINE INDENT select_arm+ DEDENT`.
+    /// `arm := (recv expr ['as' pattern] | send expr ',' expr | timeout expr) ['if' expr] ':' suite`
+    /// `     | else ':' suite`.
+    fn select_body(&mut self) -> PResult<Node> {
+        let mut elems = Vec::new();
+        elems.push(self.expect_newline()?);
+        elems.push(self.expect_indent()?);
+        while !self.at_kind(Kind::Dedent) && !self.at_eof() {
+            if self.at_kind(Kind::Newline) {
+                // dòng trống không sinh NEWLINE theo SPEC-lex; phòng thủ để không kẹt.
+                elems.push(self.bump());
+                continue;
+            }
+            let arm = self.select_arm()?;
+            Self::push_node(&mut elems, arm);
+            self.require_line_end(&mut elems)?;
+        }
+        if let Some(d) = self.take_dedent() {
+            elems.push(d);
+        }
+        if !elems
+            .iter()
+            .any(|e| matches!(e, Elem::Node(n) if n.kind == NodeKind::SelectArm))
+        {
+            return Err(self.err_here_mau("t0413", &[]));
+        }
+        Ok(self.node(NodeKind::Suite, elems))
+    }
+
+    fn select_arm(&mut self) -> PResult<Node> {
+        let mut arm = Vec::new();
+        let head = if self.at_ident("recv") {
+            "recv"
+        } else if self.at_ident("send") {
+            "send"
+        } else if self.at_ident("timeout") {
+            "timeout"
+        } else if self.at_kw("else") {
+            "else"
+        } else {
+            return Err(self.err_here_mau(
+                "t0423",
+                &[
+                    "recv/send/timeout/else".to_string(),
+                    self.tok().text.clone(),
+                    String::new(),
+                ],
+            ));
+        };
+        arm.push(self.bump()); // từ khoá nhánh (soft keyword ident hoặc `else`)
+        let mut can_guard = true;
+        match head {
+            "recv" => {
+                let ch = self.expr()?;
+                Self::push_node(&mut arm, ch);
+                if self.at_ident("as") {
+                    arm.push(self.bump());
+                    let p = self.parse_pattern()?;
+                    Self::push_node(&mut arm, p);
+                }
+            }
+            "send" => {
+                let ch = self.expr()?;
+                Self::push_node(&mut arm, ch);
+                arm.push(self.expect_punct(",")?);
+                let v = self.expr()?;
+                Self::push_node(&mut arm, v);
+            }
+            "timeout" => {
+                let ms = self.expr()?;
+                Self::push_node(&mut arm, ms);
+            }
+            "else" => can_guard = false,
+            _ => unreachable!(),
+        }
+        if can_guard && self.at_kw("if") {
+            arm.push(self.bump());
+            let g = self.expr()?;
+            Self::push_node(&mut arm, g);
+        }
+        arm.push(self.expect_punct(":")?);
+        let s = self.suite()?;
+        Self::push_node(&mut arm, s);
+        Ok(self.node(NodeKind::SelectArm, arm))
     }
 
     fn for_stmt(&mut self) -> PResult<Node> {

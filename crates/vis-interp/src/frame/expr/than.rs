@@ -168,7 +168,7 @@ pub(crate) fn call_value<'a>(
 
 /// Tên builtin được frame evaluator chấp nhận: 8 tên ngắn (`SIGS`) **và** `std.*`.
 pub(crate) fn is_builtin_name(name: &str) -> bool {
-    frame_builtin_name(name).is_some()
+    frame_builtin_name(name).is_some() || matches!(name, "$select_wait" | "$select_take")
 }
 
 /// **ST-888**: payload ngắn (`&'static str`) của tên builtin/std — cùng dạng `builtin_name`

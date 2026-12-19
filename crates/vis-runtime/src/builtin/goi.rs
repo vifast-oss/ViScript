@@ -129,6 +129,10 @@ pub fn call(
                 )),
             };
         }
+        // **ST-1441 (0.15-2A/VD-1037)**: builtin nội bộ của cú pháp `select:`.
+        if kieu == "select_wait" || kieu == "select_take" {
+            return crate::rt::select_any::call(host, name, args, span);
+        }
         // **ST-61 (VD-96)**: `$kenh(n)` — tạo kênh đệm `n` (`n ≥ 0`; âm ⇒ `VS0501`).
         if kieu == "kenh" {
             return match args.into_iter().next() {

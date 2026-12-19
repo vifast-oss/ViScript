@@ -628,6 +628,7 @@ fn don_dep_kenh(host: &mut dyn Host, ids: &[u32], frame: u32, xoa_value: bool) {
 
 /// `frame_cancel_one` gọi: dọn select của frame bị huỷ (state + timer + dấu vết kênh).
 pub(crate) fn huy_frame(sched: &mut Scheduler, frame: u32) {
+    super::select_any::huy_frame(sched, frame);
     if let Some(s) = sched.frame.select.remove(&frame) {
         let _ = s;
     }
@@ -646,15 +647,29 @@ pub(crate) fn huy_frame(sched: &mut Scheduler, frame: u32) {
 
 /// Claim `select_recv` cho frame trên kênh `id`; `true` nếu frame không select hoặc thắng claim.
 pub(crate) fn claim_recv(host: &mut dyn Host, frame: u32, id: u32) -> bool {
-    claim(host, frame, id)
+    claim(host, frame, id, false)
 }
 /// Claim `select_send` cho frame trên kênh `id`.
 pub(crate) fn claim_send(host: &mut dyn Host, frame: u32, id: u32) -> bool {
-    claim(host, frame, id)
+    claim(host, frame, id, true)
 }
 
-fn claim(host: &mut dyn Host, frame: u32, id: u32) -> bool {
+fn claim(host: &mut dyn Host, frame: u32, id: u32, send: bool) -> bool {
     let mut s = host.sched().borrow_mut();
+    // **ST-1441**: cú pháp `select:` (hỗn hợp) có bảng claim riêng — ưu tiên tra trước.
+    if let Some(st) = s.frame.select_any.get(&frame) {
+        if st.claim.borrow().is_some() {
+            return false;
+        }
+        let Some(op) = st.ops.iter().find(|o| o.id == id && (o.kind == 1) == send) else {
+            return false;
+        };
+        let idx = op.idx;
+        *st.claim.borrow_mut() = Some(idx);
+        let msg = format!("selclaim:{}:{}:{}", frame, id, idx);
+        s.frame.log.push(msg);
+        return true;
+    }
     let Some(st) = s.frame.select.get(&frame) else {
         return true;
     };
@@ -697,7 +712,7 @@ pub(crate) fn pop_recv_waiter(host: &mut dyn Host, id: u32, ch: &mut Chan) -> Op
     None
 }
 
-fn dang_ky_timer(host: &mut dyn Host, frame: u32, ms: i64) -> (u64, u64) {
+pub(crate) fn dang_ky_timer(host: &mut dyn Host, frame: u32, ms: i64) -> (u64, u64) {
     let now = Instant::now();
     let deadline = now
         .checked_add(Duration::from_millis(ms as u64))
@@ -742,7 +757,7 @@ fn dang_ky_timer(host: &mut dyn Host, frame: u32, ms: i64) -> (u64, u64) {
     (key, gen)
 }
 
-fn probe_timer(host: &mut dyn Host, key: u64, gen: u64) -> bool {
+pub(crate) fn probe_timer(host: &mut dyn Host, key: u64, gen: u64) -> bool {
     let mut s = host.sched().borrow_mut();
     let fired = s.frame.reactor.fired.get(&key).copied() == Some(gen);
     let out = s.frame.reactor.results.remove(&key);
@@ -758,7 +773,11 @@ fn probe_timer(host: &mut dyn Host, key: u64, gen: u64) -> bool {
 }
 
 fn xoa_timer(host: &mut dyn Host, st: &SelectState) {
-    if let Some((key, _)) = st.timer {
+    xoa_timer_key(host, st.timer);
+}
+
+pub(crate) fn xoa_timer_key(host: &mut dyn Host, timer: Option<(u64, u64)>) {
+    if let Some((key, _)) = timer {
         let mut s = host.sched().borrow_mut();
         s.frame.reactor.results.remove(&key);
         s.frame.reactor.fired.remove(&key);
