@@ -436,9 +436,11 @@ vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
   manifest v3 có thêm `timeout_ms:`, `memory_max:`, `fuel:` khi các khoá này được khai.
 - Manifest ABI v3 thêm khoá tuỳ chọn (chỉ hợp lệ khi `abi=3`; manifest v1/v2 dùng khoá v3 ⇒
   `VS0501`): `timeout_ms` trong `1..=120000` (mặc định 20000; runner thực thi hạn thật mỗi lượt
-  `call`, hết hạn ⇒ kill và `VS0501`), `memory_max` trong `1..=4294967296` byte (chỉ kiểm tĩnh
-  section 5 của wasm; **không** giới hạn bộ nhớ động runtime), `fuel` trong `1..=1000000000000`
-  (chỉ parse/validate, **chưa cưỡng chế runtime** — non-goal). Khoá lạ/trùng/ngoài miền hoặc thiếu
+  `call`, hết hạn ⇒ kill và `VS0501`), `memory_max` trong `1..=4294967296` byte (kiểm tĩnh
+  section 5 của wasm và **cưỡng chế động** theo runtime: wasmtime `-W max-memory-size`, Python
+  `Store.set_limits`, Node `--wasm-max-mem-pages`), `fuel` trong `1..=1000000000000`
+  (cưỡng chế động ở wasmtime CLI/Python wasmtime; runtime không hỗ trợ như Node bị **fail-closed**
+  `VS0501` thay vì bỏ qua — `ST-1401`). Khoá lạ/trùng/ngoài miền hoặc thiếu
   `ok`/`module=`/`abi=` ⇒ `VS0501`.
 - Manifest chỉ nhận `cap=<Kind>;ro|rw` (hoặc `read`/`write`) với `Kind` ∈
   `Dir|File|Net|Proc|Env|Term`; kind lạ/trùng hoặc quyền lạ ⇒ `VS0501`. **Giới hạn/non-goal:** bytes streaming

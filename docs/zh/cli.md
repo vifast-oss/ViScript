@@ -297,7 +297,7 @@ vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 
 - 支持 ABI **v1/v2/v3**（`VIS_PLUGIN_ABI_V3 = 3`，向后兼容 V1/V2）：插件必须导出且仅导出一个 marker `vis_plugin_abi_v1`/`v2`/`v3`，在 `abi` 模式下返回对应的 handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3`，并在 manifest 中声明 `abi=1|2|3`；三层必须一致，不一致、缺失/重复 marker 或未知 ABI 都会报 `VS0501`。
 - `vis plugin check` 输出 `plugin:`、`abi: <1|2|3>`、`runtime:`、函数列表、`cap yêu cầu:`；对于 v3 manifest，若声明了 `timeout_ms:`、`memory_max:`、`fuel:` 也会一并输出。
-- Manifest ABI v3 新增可选键（仅 `abi=3` 合法；在 v1/v2 manifest 中使用 v3 键会报 `VS0501`）：`timeout_ms` 取 `1..=120000`（默认 20000；runner 对每次 `call` 实际执行该期限，超时会杀掉子进程并报 `VS0501`）、`memory_max` 取 `1..=4294967296` 字节（仅静态检查 wasm 第 5 节 memory 的最小/最大页数，**不**限制运行时动态内存）、`fuel` 取 `1..=1000000000000`（仅解析/校验，**尚未在运行时强制执行** — non-goal）。未知/重复/越界键或缺少 `ok`/`module=`/`abi=` 均报 `VS0501`。
+- Manifest ABI v3 新增可选键（仅 `abi=3` 合法；在 v1/v2 manifest 中使用 v3 键会报 `VS0501`）：`timeout_ms` 取 `1..=120000`（默认 20000；runner 对每次 `call` 实际执行该期限，超时会杀掉子进程并报 `VS0501`）、`memory_max` 取 `1..=4294967296` 字节（静态检查 wasm 第 5 节 memory 的最小/最大页数，并按运行时**动态强制**：wasmtime `-W max-memory-size`、Python `Store.set_limits`、Node `--wasm-max-mem-pages`）、`fuel` 取 `1..=1000000000000`（在 wasmtime CLI/Python wasmtime 动态强制；Node 等无法强制的运行时按 **fail-closed** 返回 `VS0501`，不会静默忽略限制 — `ST-1401`）。未知/重复/越界键或缺少 `ok`/`module=`/`abi=` 均报 `VS0501`。
 - Manifest 的 `cap=<Kind>;ro|rw`（或 `read`/`write`）仅接受 `Kind` ∈ `Dir|File|Net|Proc|Env|Term`；未知或重复类型以及未知权限均报 `VS0501`。**限制/非目标：** bytes streaming 尚未实现；WASI 沙箱仍然只授予 `cap[Dir]`，不提供 net/proc/env/term/sqlite。
 - 参数值格式：`int:5`、`str:abc`、`bool:true`、`float:1.5`、`bytes:<hex>`、`unit`；无前缀时视为 `str`。
 - `--cap-dir` 将 `cap[Dir]` 授予 `/cap0`、`/cap1` 等挂载点；默认为 `ro`。

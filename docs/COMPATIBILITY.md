@@ -139,9 +139,11 @@ Bản `v0.13.0` (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0
 - **Plugin**: WASI/WASM, `v0.14.0` hỗ trợ ABI v3 (từ `v0.13.0`) (`VIS_PLUGIN_ABI_V3 = 3`) tương thích V2/V1 (lịch sử `v0.12.0`: V2
   tương thích V1); kiểm ABI bắt buộc ba lớp export/handshake/manifest, lệch/đa/thiếu/ABI lạ ⇒ `VS0501`;
   manifest v3 chỉ hợp lệ với `abi=3`, thêm `timeout_ms` (1..=120000 ms, thực thi thật trong runner),
-  `memory_max` (1..=4294967296 byte, chỉ kiểm tĩnh section 5 wasm), `fuel` (1..=1000000000000, chỉ
-  parse/validate, **chưa cưỡng chế runtime**); cap manifest chỉ nhận `Dir|File|Net|Proc|Env|Term`; **bytes
-  streaming chưa làm**; sandbox WASI vẫn chỉ trao `cap[Dir]`.
+  `memory_max` (1..=4294967296 byte, kiểm tĩnh section 5 wasm + **cưỡng chế động**: wasmtime
+  `-W max-memory-size`, Python `Store.set_limits`, Node `--wasm-max-mem-pages`), `fuel` (1..=1000000000000,
+  cưỡng chế động ở wasmtime/Python; **fail-closed** `VS0501` ở Node nơi không enforce được — `ST-1401`);
+  cap manifest chỉ nhận `Dir|File|Net|Proc|Env|Term`; **bytes streaming chưa làm**; sandbox WASI vẫn chỉ
+  trao `cap[Dir]`.
 - **Thư viện chuẩn**: xem bảng §1; `v0.2.0` từng thêm `std/math`/`base64`/`env`/`io`/`rand`/`url`/`csv`/
   `regex`/`proc`/`bytes`/`toml`/`args`/`log`/`ini`/`semver` cùng helpers `json`/`list`/`str`/`fs`/`map`;
   bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
@@ -324,8 +326,9 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
 7. **Plugin ABI v3** (`ST-1384`, `ADR-040`) — `VIS_PLUGIN_ABI_V3 = 3` (vẫn nhận v1/v2); export marker đúng
    một trong `vis_plugin_abi_v{1,2,3}`, handshake `VIS_PLUGIN_ABI_V{1,2,3}=<n>`, manifest `abi=<1|2|3>` phải
    khớp nhau, lệch/đa/thiếu/ABI lạ ⇒ `VS0501`; manifest v3 thêm `timeout_ms` (1..=120000, mặc định 20000,
-   thực thi thật), `memory_max` (1..=4294967296 byte, kiểm tĩnh trên wasm), `fuel` (1..=1000000000000,
-   parse/validate nhưng **chưa cưỡng chế runtime**), chỉ hợp lệ với `abi=3`; cap manifest chỉ nhận
+   thực thi thật), `memory_max` (1..=4294967296 byte, kiểm tĩnh + cưỡng chế động theo runtime),
+   `fuel` (1..=1000000000000, cưỡng chế động ở wasmtime/Python; Node fail-closed `VS0501` — `ST-1401`),
+   chỉ hợp lệ với `abi=3`; cap manifest chỉ nhận
    `Dir|File|Net|Proc|Env|Term`; `vis plugin check` in thêm `timeout_ms:`/`memory_max:`/`fuel:`; bytes
    streaming chưa làm; WASI vẫn chỉ trao `cap[Dir]`.
 8. **Profiler subset `vis run --profile <tệp>`** (`ST-1390`, `ADR-040`) — ghi JSON một dòng

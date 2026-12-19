@@ -1526,11 +1526,13 @@ Crate `vis-plugin-abi` + `vis-plugin-macros` cung cấp ABI Rust **ổn định*
   `VS0501`):
   - `timeout_ms=1..=120000` (ms): hạn thực thi **thật** cho mỗi lượt `call` qua runner (thay mặc định
     20 s; hết hạn ⇒ kill tiến trình con và trả `VS0501`); mặc định khi không khai là 20 000 ms.
-  - `memory_max=1..=4294967296` (byte, tối đa 4 GiB): **kiểm tĩnh** trên section 5 của wasm — memory
-    tối thiểu hoặc max khai báo (trang 64 KiB) vượt trần ⇒ `VS0501`; **không** can thiệp/giới hạn bộ nhớ
-    động lúc chạy (non-goal).
-  - `fuel=1..=1000000000000`: chỉ **parse/kiểm cấu trúc** và ghi nhận trong manifest; **chưa cưỡng chế
-    runtime** (non-goal ghi rõ).
+  - `memory_max=1..=4294967296` (byte, tối đa 4 GiB): **kiểm tĩnh** trên section 5 của wasm (memory
+    tối thiểu/max khai báo vượt trần ⇒ `VS0501`) và **cưỡng chế động** theo runtime (`ST-1401`): wasmtime
+    `-W max-memory-size=N`, Python `Store.set_limits(memory_size=N)`, Node V8 `--wasm-max-mem-pages=<trang 64 KiB>`.
+    Hàm xin vượt trần bị runtime chặn (trap/abort) ⇒ host trả `VS0501`.
+  - `fuel=1..=1000000000000`: **cưỡng chế động** ở wasmtime CLI (`-W fuel=N`) và Python wasmtime
+    (`Config.consume_fuel` + `Store.set_fuel(N)`); runtime không cưỡng chế được (Node `node:wasi`) bị
+    **fail-closed** `VS0501` khi nạp plugin hoặc gọi runner (`ST-1401`), không âm thầm bỏ qua giới hạn.
   Khoá lạ, giá trị ngoài miền, khoá khai trùng hoặc thiếu `ok`/`module=`/`abi=` ⇒ `VS0501`; lỗi cấu trúc
   manifest v1/v2 cũng là `VS0501`.
 - `vis plugin check` in `abi: 3` kèm `timeout_ms:`, `memory_max:`, `fuel:` khi manifest v3 khai; `vis plugin`
@@ -1543,7 +1545,8 @@ Crate `vis-plugin-abi` + `vis-plugin-macros` cung cấp ABI Rust **ổn định*
 - Sandbox: chỉ preopen đúng `cap[Dir]` được trao tại `/cap0`, `/cap1`, …; không quyền ngầm;
   đường ngoài preopen bị WASI từ chối (`VS0604`). Các kind `File`/`Net`/`Proc`/`Env`/`Term` chỉ được kiểm
   cấu trúc trong manifest ABI v3 (host tương lai), **WASI vẫn chỉ trao `cap[Dir]`**; không cấp
-  net/proc/env/term/sqlite. Streaming bytes và cưỡng chế `fuel`/bộ nhớ động là non-goal ở mốc này.
+  net/proc/env/term/sqlite. Streaming bytes vẫn là non-goal; `fuel`/`memory_max` đã được cưỡng chế động
+  (fail-closed nếu runtime không hỗ trợ fuel).
 - Giới hạn: wasm ≤ 64 MiB; một lượt chạy mặc định 20 s (đổi bằng `timeout_ms` v3, trần 120 s); output mỗi
   luồng ≤ 8 MiB; runtime dò `wasmtime` CLI → Python `wasmtime` → Node `node:wasi`, ghim bằng
   `VIS_WASI_RUNTIME`.
@@ -1629,7 +1632,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`. Tại mốc phát hành `
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi hàm `std/<module>` |
 | `if let v = x` irrefutable | Được chấp nhận, phát cảnh báo `VS0418` (exit 0) | Khác thiết kế “phải là pattern”; pattern `Some(v)`/`Ok(v)`/`Err(e)` không cảnh báo; dùng `let` khi luôn khớp |
 | `let xs = []`/`let m = {}` | Chấp nhận khi có chú thích đích, rỗng-sinh-từ-rỗng, hoặc suy từ generic; phần tử `{error}` không nguồn generic tới kiểu cuối bị chối `VS0412` | Gợi ý chú thích kiểu tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n; xem §4.3) |
-| `vis plugin` ABI v3 và liên kết tĩnh | **Đã có ABI v3 trong `v0.13.0`** (`ST-1384`; `VIS_PLUGIN_ABI_V3 = 3`, nhận v1/v2, thương lượng export/handshake/manifest, manifest v3 `timeout_ms`/`memory_max`/`fuel`); bản `vis` phát hành vẫn không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến cho plugin tĩnh. **Giới hạn ABI v3:** `timeout_ms` thực thi thật, `memory_max` chỉ kiểm tĩnh trên wasm, `fuel` **chưa cưỡng chế runtime** (non-goal); bytes streaming **chưa làm**; WASI vẫn chỉ trao `cap[Dir]`; chưa có test 3-OS đầy đủ cho mọi host plugin |
+| `vis plugin` ABI v3 và liên kết tĩnh | **Đã có ABI v3 trong `v0.13.0`** (`ST-1384`; `VIS_PLUGIN_ABI_V3 = 3`, nhận v1/v2, thương lượng export/handshake/manifest, manifest v3 `timeout_ms`/`memory_max`/`fuel`); bản `vis` phát hành vẫn không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến cho plugin tĩnh. **Giới hạn ABI v3:** `timeout_ms` thực thi thật, `memory_max` kiểm tĩnh + cưỡng chế động, `fuel` cưỡng chế động ở wasmtime/Python và fail-closed ở Node (`ST-1401`); bytes streaming **chưa làm**; WASI vẫn chỉ trao `cap[Dir]`; chưa có test 3-OS đầy đủ cho mọi host plugin |
 | `vis lsp` đặc tả giao thức đầy đủ | **Đã có** tài liệu canonical [`lsp-jsonrpc.md`](vi/lsp-jsonrpc.md) (`ST-1294`, 0.12.0): khung `Content-Length`, vòng đời, capabilities, method/params/result, giới hạn | Nguồn sự thật vẫn là `crates/vis-lsp`; tài liệu liên kết mã/test để đối chiếu |
 | `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/làm tròn (R10); ca cực trị cần kiểm riêng | Tràn phép tính `percent` báo `VS0507` |
 | `bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr` | **Đã có** `std/bit` (`ST-875`) với tên `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` | Bảy hàm trên `int`; đếm dịch chuyển ngoài `0..63` ⇒ `Err` dữ liệu (`Result[int, Error]`); `|` không phải bit-or (xem §4.6) |
