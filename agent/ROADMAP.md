@@ -5,7 +5,7 @@
 
 ## 1. Nguyên tắc & bất biến
 
-- **Bất biến**: `API-STD = 469/31`, `API-CODES = 59`, `VBC1 VERSION = 2`, `LOCK_PHIEN_BAN = 4`, `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài mới (ngoại lệ lịch sử duy nhất `regex-lite`), `R8 ≤ 40` (hiện 37/40), R1 cứng 1500 dòng/tệp, **0 tệp >1.000** dòng trong `crates/*/src` (max 985 dòng `crates/vis-lsp/src/features/goi_y.rs`), không `vis migrate`.
+- **Bất biến**: `API-STD = 469/31`, `API-CODES = 59`, `VBC1 VERSION = 2`, `LOCK_PHIEN_BAN = 4`, `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài mới (ngoại lệ lịch sử duy nhất `regex-lite`), `R8 ≤ 40` (hiện 37/40), R1 cứng 1500 dòng/tệp, **0 tệp >1.000** dòng trong `crates/*/src` (max 953 dòng `crates/vis-cli/src/cli/check/mod.rs`), không `vis migrate`.
 - **Quy trình**: Agent 0 (Architect, chat-only handoff một tệp) + Agent 2 (Builder); Agent 1 đã nghỉ; `antigravity-planner`/`agy` không phải Agent 0, mặc định `gemini-helium-xhigh` (`VD-1002`), chỉ tham khảo. Commit tiếng Việt có dấu, tách `[ST-###]`/`[ST-00]`; nhánh `plan/<việc>`, merge `--ff-only`, xoá nhánh. Không sửa `agent/archive/**` (`VD-142`); không retag `v0.1.0..v0.11.0` (và `v0.12.0` sau khi công bố).
 - **Phát hành**: Pre-Freeze đầy đủ (`gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-targets`/`--wasm`, 3-OS native full `ps`/`mps`/`psvn`, web-build/docs/state/report/web-sync, soak 10 vòng, fuzz parser/lex ngắn, browser QA, staging/asset ký Ed25519). **Không tuyên bố soak 24h/fuzz 8h khi chưa thực sự chạy** — hai bộ dài này để dành cho mốc `1.0.0`.
 
