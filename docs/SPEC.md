@@ -508,8 +508,9 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
 - `SqlValue`/`RowSet` chỉ hiện khi `from std/sqlite use SqlValue` / `from std/sqlite use RowSet` (hoặc qua namespace `sqlite`; `use std/sqlite` một mình không đổ tên trần).
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
-- **`ref[T]` / `weak[T]`** (`ST-1369`, từ `v0.13.0`): `ref(expr)` tạo ô
-  nhớ heap mới (`Value::Ref(Rc<RefCell<Value>>)`), thay hẳn hành vi identity cũ; `weak(r)` (chỉ nhận
+- **`ref[T]` / `weak[T]`** (`ST-1369`, từ `v0.13.0`; từ `ST-1407` ô nhớ bọc `VisRef` để Drop
+  lặp — `Value::Ref(Rc<VisRef>)` chỉ là chi tiết cài đặt, ngữ nghĩa/API ngôn ngữ không đổi): `ref(expr)` tạo ô
+  nhớ heap mới, thay hẳn hành vi identity cũ; `weak(r)` (chỉ nhận
   `ref[T]`) hoặc `r.weak()` tạo `weak[T]`. Phương thức lõi: `ref[T]` có `get() -> T`, `set(v: T)`,
   `replace(v: T) -> T`, `weak() -> weak[T]`, `is_alive() -> bool` (luôn `true`); `weak[T]` có
   `upgrade() -> ref[T]?` (`Some` khi ô nhớ còn sống, `None` sau khi `ref` cuối bị huỷ) và
@@ -747,8 +748,12 @@ Ngữ nghĩa số:
   ngữ nghĩa.
 - Cài đặt **RC + copy-on-write** (`size_of::<Value>() == 32`) kết hợp **`CycleTracker`** (bộ thu
   hồi chu trình Bacon–Rajan 0 `unsafe` cho `Env <-> Closure` và `Chan` tự giữ, gọi tự động khi dọn cuối
-  chạy). Không có GC dừng toàn cục (stop-the-world). **Giới hạn `ref`/`weak`** (`ST-1369`): `ref[T]` là
-  `Value::Ref(Rc<RefCell<Value>>)`, `weak[T]` là `Value::Weak`; `weak` phá được vòng chu trình nhưng
+  chạy). Không có GC dừng toàn cục (stop-the-world). **Drop lặp (`ST-1407`)**: payload
+  `VisList`/`VisMap`/`VisSet`/`VisRecord`/`VisEnum`/`VisRef` cài `Drop` dùng worklist — giải phóng
+  đồ thị `list`/`map`/`set`/`record`/`enum`/`ref` lồng 50 000 tầng trên thread stack 1 MiB không tràn
+  (test `drop_iter::tests::drop_lap_*`); `Value` vẫn `size_of == 32`, `Deref` của `VisList`/`VisRef`
+  giữ thao tác cũ; chu trình `Rc` vẫn không thu. **Giới hạn `ref`/`weak`** (`ST-1369`): `ref[T]` là
+  `Value::Ref(Rc<VisRef>)`, `weak[T]` là `Value::Weak`; `weak` phá được vòng chu trình nhưng
   `CycleTracker` **chưa tích hợp** truy hồi chu trình cho ô `ref` (vòng `ref` thuần có thể rò rỉ — chủ động
   dùng `weak` hoặc tránh vòng). Mọi thao tác dùng `try_borrow`/`try_borrow_mut`; xung đột mượn trả trap
   `VS0501` (`t0626`), không panic Rust. `ref`/`weak` so sánh theo danh tính ô nhớ, `Show` in `<ref>`/`<weak>`,

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1804` QUEUE (cuối `ST-1406`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1805` QUEUE (cuối `ST-1407`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -34,5 +34,6 @@
 | `0.15-3D` web VM | DONE `ST-1404` — worker.js truyền `--vm` để web chạy VM thật | `6b1eb3f33`; `web/server/static/worker.js` |
 | `0.15-4C` fmt wrap | DONE `ST-1405` — `vis fmt --line-width N` ngắt dòng lossless/idempotent, CLI + test + docs | `155fbc5ce`; `crates/vis-fmt/src/ngat_dong.rs`; `fmt_line_width_ngat_dong_va_idempotent` |
 | `0.15-4B` :doc time | DONE `ST-1406` — `:doc Instant.`/`PlainDate.`/`timezone.` liệt kê method sugar từ bảng alias một nguồn | `08947785c`; `crates/vis-hir/src/stdlib/api.rs`; `repl_term` |
+| `0.15-1A` Drop lặp | DONE `ST-1407` — payload `VisList/VisMap/VisSet/VisRecord/VisEnum/VisRef` Drop worklist lặp; 50k lồng stack 1 MiB | `crates/vis-core/src/value/drop_iter.rs`; `Value` vẫn 32B; `drop_iter::tests` 7/7 |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
