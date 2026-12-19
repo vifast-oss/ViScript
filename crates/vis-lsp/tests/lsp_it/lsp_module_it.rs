@@ -901,3 +901,27 @@ fn lsp_hover_bien_the_enum_co_truong() {
     );
     assert!(body.contains("biến thể của `Mau`"), "{body}");
 }
+
+/// **ST-1359 (VD-998)** — `definition` trên `Mau.Cap(...)` nhảy đúng biến thể `Cap` của enum `Mau`
+/// (dòng 2), không lẫn `Cap` của enum `Khac` (dòng 4).
+#[test]
+fn lsp_definition_bien_the_enum() {
+    let text = "enum Mau:\n    Do\n    Cap(r: int)\n\nenum Khac:\n    Cap(x: int)\n\nfn main():\n    let a = Mau.Cap(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/definition", URI, 8, 17))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""start":{"line":2,"character":4}"#),
+        "phải tới Cap của Mau: {body}"
+    );
+    assert!(
+        !body.contains(r#""start":{"line":5,"character":4}"#),
+        "không lẫn Cap của Khac: {body}"
+    );
+}

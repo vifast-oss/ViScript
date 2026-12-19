@@ -455,6 +455,43 @@ pub fn tra_loi_definition(
             );
         }
     }
+    // **ST-1359 (VD-998)**: `Mau.Cap(...)` nhảy đúng biến thể `Cap` của enum `Mau` dù enum khác
+    // cũng có biến thể cùng tên.
+    if let Some(truoc) = kq.text[..start].trim_end().strip_suffix('.') {
+        let truoc = truoc.trim_end();
+        let i = truoc
+            .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .map(|i| i + 1)
+            .unwrap_or(0);
+        let recv = &truoc[i..];
+        if !recv.is_empty() && !kq.bien.iter().any(|(n, _)| n == recv) {
+            if let Some(span) = kq.hir.items.iter().find_map(|it| match it {
+                HItem::Enum(e) if e.name == recv => {
+                    e.variants.iter().find(|v| v.name == ten).map(|v| v.span)
+                }
+                _ => None,
+            }) {
+                let sp = thu_hep_ten(&kq.text, &ten, span);
+                let ((l0, c0), (l1, c1)) = khoang(&kq.text, sp);
+                let pos = |line: u32, character: u32| {
+                    m(vec![
+                        ("line", Value::Int(line as i64)),
+                        ("character", Value::Int(character as i64)),
+                    ])
+                };
+                return phan_hoi(
+                    id,
+                    Value::list(vec![m(vec![
+                        ("uri", s(uri)),
+                        (
+                            "range",
+                            m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
+                        ),
+                    ])]),
+                );
+            }
+        }
+    }
     let mut ds: Vec<&DinhNghia> = kq.dinh_nghia.iter().filter(|d| d.ten == ten).collect();
     if ds.is_empty() {
         // **ST-826**: khai báo cấp tệp của module đã nạp — không cần quét cả workspace.
