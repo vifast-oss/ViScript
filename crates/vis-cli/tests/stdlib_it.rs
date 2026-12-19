@@ -54,6 +54,8 @@ mod json_patch;
 mod list_analytics;
 #[path = "stdlib_it/st1373_text_compress.rs"]
 mod st1373_text_compress;
+#[path = "stdlib_it/st1382_blake3.rs"]
+mod st1382_blake3;
 
 #[path = "stdlib_it/goi_y_kieu.rs"]
 mod goi_y_kieu;

@@ -19,6 +19,7 @@ use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::Value;
 use vis_hir::stdlib::StdId;
 
+pub(crate) mod blake3;
 mod dispatch;
 mod fs_net;
 pub(crate) mod helper;
@@ -313,7 +314,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CryptoHexDecode
         | StdId::CryptoRandomBytes
         | StdId::CryptoRandomToken
-        | StdId::CryptoUuidV4 => dispatch::crypto::goi(id, args, span),
+        | StdId::CryptoUuidV4
+        | StdId::CryptoBlake3
+        | StdId::CryptoBlake3Bytes => dispatch::crypto::goi(id, args, span),
         id @ (StdId::TextNormalize
         | StdId::TextCasefold
         | StdId::TextGraphemes

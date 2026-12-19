@@ -651,6 +651,9 @@ std_registry! {
     TimeAddMs => "time.add_ms": [Ty::Int, Ty::Int] -> Ty::ResultIntErr,
     TimeStartOfDay => "time.start_of_day": [Ty::Int] -> Ty::ResultIntErr,
     TimeNowRfc3339 => "time.now_rfc3339": [] -> Ty::ResultStrErr,
+    // ----- ST-1382 (VD-1007/ADR-039): crypto.blake3 + blake3_bytes (append cuối, index cũ giữ nguyên) -----
+    CryptoBlake3 => "crypto.blake3": [Ty::Str] -> Ty::Str,
+    CryptoBlake3Bytes => "crypto.blake3_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

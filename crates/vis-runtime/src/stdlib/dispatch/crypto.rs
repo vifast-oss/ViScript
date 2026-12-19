@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use sha2::{Digest, Sha256, Sha512};
 
+use super::super::blake3::blake3_hex;
 use super::super::*;
 
 pub(crate) fn hex_lower(bytes: &[u8]) -> String {
@@ -255,6 +256,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mac = hmac_sha512(key.as_bytes(), msg.as_bytes());
             Ok(Value::Str(hex_lower(&mac)))
         }
+        StdId::CryptoBlake3 => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(Value::Str(blake3_hex(s.as_bytes())))
+        }
+        StdId::CryptoBlake3Bytes => match bytes_tu_list_result(&args[0]) {
+            Ok(bs) => Ok(Value::ok(Value::Str(blake3_hex(&bs)))),
+            Err(e) => err_res(format!("crypto.blake3_bytes: {e}")),
+        },
         StdId::CryptoCtEq => {
             let a = chuoi(name, &args[0], 0, span)?;
             let b = chuoi(name, &args[1], 1, span)?;
@@ -378,6 +387,56 @@ mod tests {
         assert_eq!(&id[14..15], "4");
         assert!(matches!(&id[19..20], "8" | "9" | "a" | "b"));
         assert_eq!(id, "00000000-0000-4000-8000-000000000000");
+    }
+
+    #[test]
+    fn blake3_va_bytes_loi_du_lieu() {
+        use vis_hir::stdlib::StdId;
+        use vis_syntax::Span;
+        let span = Span::default();
+        let ok =
+            goi(StdId::CryptoBlake3, &[Value::Str("abc".to_string())], span).expect("không trap");
+        let Value::Str(ok_hex) = &ok else {
+            panic!("phải str")
+        };
+        assert_eq!(
+            ok_hex,
+            "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
+        );
+        let bytes = goi(
+            StdId::CryptoBlake3Bytes,
+            &[Value::list(vec![
+                Value::Int(97),
+                Value::Int(98),
+                Value::Int(99),
+            ])],
+            span,
+        )
+        .expect("không trap");
+        let Value::Enum(e) = &bytes else {
+            panic!("phải Result")
+        };
+        assert_eq!(e.variant.as_ref(), "Ok");
+        let Value::Str(hex) = &e.args.as_slice()[0] else {
+            panic!("Ok phải chứa str")
+        };
+        assert_eq!(
+            hex,
+            "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
+        );
+        // Ngoài 0..=255 và phần tử không phải int ⇒ Err(Error) dữ liệu, không trap.
+        for bad in [
+            Value::list(vec![Value::Int(256)]),
+            Value::list(vec![Value::Int(-1)]),
+            Value::list(vec![Value::Str("x".to_string())]),
+            Value::Str("abc".to_string()),
+        ] {
+            let v = goi(StdId::CryptoBlake3Bytes, &[bad], span).expect("không trap");
+            let Value::Enum(e) = v else {
+                panic!("phải Result")
+            };
+            assert_eq!(e.variant.as_ref(), "Err");
+        }
     }
 
     #[cfg(unix)]

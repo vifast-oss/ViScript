@@ -61,6 +61,8 @@ compress.gzip_decode	(bytes) -> Result[bytes, Error]
 compress.gzip_encode	(bytes) -> Result[bytes, Error]
 compress.zlib_decode	(bytes) -> Result[bytes, Error]
 compress.zlib_encode	(bytes) -> Result[bytes, Error]
+crypto.blake3	(str) -> str
+crypto.blake3_bytes	(list[int]) -> Result[str, Error]
 crypto.ct_eq	(str, str) -> bool
 crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]
