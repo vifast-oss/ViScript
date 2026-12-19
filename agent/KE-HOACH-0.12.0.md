@@ -828,7 +828,7 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `lech=0` (`tong=100000`, `chay=94611`, 84.6s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
 `bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.272.327 B);
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1755 hàng QUEUE)/`gen_decisions_index --check` (985 mục)/
-`web-sync-check` PASS; soak xanh gần nhất 10/10 trên `b0012ca05` (0.12-46). Chưa bump/tag/push/release `0.12.0`.
+`bin/vis-soak` **10/10 vòng PASS** (`854s`, log `/home/ps/vislogs/soak-v012-01248-20261219.log`); `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
 ## 5at. Sóng bổ sung `0.12-48` (`VD-997`, giờ thấp điểm tới 10:00 JST 2026-12-19)
 
