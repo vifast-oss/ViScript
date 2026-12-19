@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-997`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-998`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **986** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **987** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1000,3 +1000,4 @@
 | VD-995 | Sóng bổ sung `0.12-46`: LSP `definition` nhãn trường trong literal nhảy đúng chủ bản ghi (Agent 0, 2026-12-19) | đã chốt | 13722 |
 | VD-996 | Sóng bổ sung `0.12-47`: LSP `signatureHelp` hàm dựng biến thể enum có trường (Agent 0, 2026-12-19) | đã chốt | 13729 |
 | VD-997 | Sóng bổ sung `0.12-48`: LSP hover biến thể enum có trường hiện chữ ký đầy đủ (Agent 0, 2026-12-19) | đã chốt | 13736 |
+| VD-998 | Sóng bổ sung `0.12-49`: LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên (Agent 0, 2026-12-19) | đã chốt | 13743 |
