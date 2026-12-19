@@ -46,9 +46,9 @@ use helper::{
     pop_n, run_arm_body, take_call_args_names, type_name, underflow,
 };
 use params::{env_for_params, khoi_tao_bien_cap_tep_frame, opt_depth_ty};
-use proc::process_work;
+use proc::{bat_dau_trap, process_work};
 pub use state::IFrame;
-use state::{CallFrame, LoopKindState, LoopState, ThanBody};
+use state::{CallFrame, LoopKindState, LoopState, ThanBody, TrapCleanup};
 use step::eval_expr_in;
 pub use step::run_frame_for_test;
 #[cfg(test)]

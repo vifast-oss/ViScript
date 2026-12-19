@@ -581,8 +581,10 @@ struct Emit<'g> {
     push_stmt: Option<u32>,
     /// **ST-844b (ADR-022 §3)**: số `scope:` đang mở trong **hàm hiện tại** (reset mỗi hàm).
     scope_depth: usize,
-    /// **0.13-1c**: `defer` đang treo trong hàm hiện tại (slot closure, span) theo thứ tự đăng ký.
-    defer_pending: Vec<(u16, Span)>,
+    /// **0.13-1c**: `defer` đang treo trong hàm hiện tại (span) theo thứ tự đăng ký.
+    /// **ST-1416**: closure nằm trên stack runtime của frame (`$defer_push`/`$defer_pop`),
+    /// không còn cất ở slot cục bộ.
+    defer_pending: Vec<Span>,
     /// **0.13-1c**: đáy của từng khối lexical đang mở — `defer` trong khối chạy khi rời khối.
     defer_bases: Vec<usize>,
 }

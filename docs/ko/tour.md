@@ -129,7 +129,8 @@ fn main():
 ```
 
 `defer <표현식>`은 문장 시작의 소프트 키워드로, 그 시점의 변수를 스냅샷하고 어휘 범위를 벗어날 때
-LIFO로 실행합니다(`return`/`break`/`continue`/`?` 포함; trap/`panic`/취소된 태스크에서는 실행되지 않음):
+LIFO로 실행합니다(`return`/`break`/`continue`/`?` 포함; `ST-1416`부터 trap/`panic`에서도 대기 중인 `defer`를
+블록/호출을 넘어 LIFO로 실행하며 원래 trap을 유지합니다; `Pending`은 종료가 아닌 일시 중단입니다):
 
 ```vis
 fn main():

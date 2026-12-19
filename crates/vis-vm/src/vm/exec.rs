@@ -29,7 +29,75 @@ use crate::vm_frame::{MethodKind, MethodLoop};
 mod than;
 
 impl<'m> Th<'m> {
+    /// **ST-1416 (0.15-1A)**: vòng thực thi có gỡ trap — nếu instruction/trap xảy ra, gom
+    /// mọi `defer` còn treo của các khung (khung trong trước) rồi chạy LIFO bằng khung gọi
+    /// mới trên cùng `Th`; `Pending` được trả nguyên vẹn (treo, không phải thoát).
     pub(crate) fn exec(&mut self, vm: &mut Vm<'_>) -> R<Value> {
+        loop {
+            if self.trap_cleanup.is_some() && self.frames.is_empty() {
+                self.st.clear();
+                self.locals.clear();
+                self.iters.clear();
+                self.methods.clear();
+                let next = self.trap_cleanup.as_mut().and_then(|tc| tc.pending.pop());
+                if let Some((f, sp)) = next {
+                    match self.launch_defer(vm, f, sp) {
+                        Ok(()) => {}
+                        Err(Abort::Trap(t)) => self.bat_dau_trap(t),
+                        Err(e) => return Err(e),
+                    }
+                    continue;
+                }
+                let tc = self.trap_cleanup.take().expect("trap_cleanup");
+                return Err(Abort::Trap(tc.goc));
+            }
+            match self.exec_raw(vm) {
+                Ok(v) if self.trap_cleanup.is_none() => return Ok(v),
+                Ok(_) => continue,
+                Err(Abort::Trap(t)) => self.bat_dau_trap(t),
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    /// **ST-1416**: bắt đầu/tiếp tục gỡ trap — giữ trap gốc, gom defer các khung theo thứ
+    /// tự gọi (khung ngoài → trong) vào stack `pending` để `pop()` chạy LIFO khung trong trước.
+    fn bat_dau_trap(&mut self, t: Trap) {
+        let had = self.trap_cleanup.is_some();
+        if !had {
+            self.trap_cleanup = Some(super::TrapCleanup {
+                goc: t,
+                pending: Vec::new(),
+            });
+        }
+        let mut moi: Vec<(Value, Span)> = Vec::new();
+        for fr in self.frames.iter_mut() {
+            moi.extend(fr.take_defers());
+        }
+        self.frames.clear();
+        self.st.clear();
+        self.locals.clear();
+        self.iters.clear();
+        self.methods.clear();
+        if let Some(tc) = self.trap_cleanup.as_mut() {
+            tc.pending.extend(moi);
+        }
+    }
+
+    /// **ST-1416**: gọi một defer trong lúc gỡ trap — closure VM đẩy khung cùng `Th`,
+    /// giá trị khác gọi như `CallValue` (kết quả bỏ qua ở vòng dọn).
+    fn launch_defer(&mut self, vm: &mut Vm<'_>, f: Value, span: Span) -> R<()> {
+        match f {
+            Value::Vm(vf) => self.push_vm_frame(vm, &vf, Vec::new(), span),
+            other => {
+                let v = builtin::Host::call(vm, &other, Vec::new(), span)?;
+                self.st.push(v);
+                Ok(())
+            }
+        }
+    }
+
+    fn exec_raw(&mut self, vm: &mut Vm<'_>) -> R<Value> {
         let m = self.m;
         loop {
             if !self.methods.is_empty() {
@@ -312,6 +380,31 @@ impl<'m> Th<'m> {
                                     _ => Value::Unit,
                                 };
                                 self.st.push(v);
+                            }
+                            ResolvedBuiltin::DeferPush => {
+                                if args.len() != 1 {
+                                    return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])));
+                                }
+                                let Some(fr) = self.frames.last_mut() else {
+                                    return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])));
+                                };
+                                let value = args.into_iter().next().expect("đã kiểm 1");
+                                fr.defer_mut().push((value, sp));
+                                self.st.push(Value::Unit);
+                            }
+                            ResolvedBuiltin::DeferPop => {
+                                if !args.is_empty() {
+                                    return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])));
+                                }
+                                let Some(fr) = self.frames.last_mut() else {
+                                    return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])));
+                                };
+                                match fr.pop_defer() {
+                                    Some((v, _)) => self.st.push(v),
+                                    None => {
+                                        return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])))
+                                    }
+                                }
                             }
                             res => {
                                 let v =

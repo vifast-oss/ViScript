@@ -734,6 +734,33 @@ fn buoc_frame_dong_bo<'a>(
     dong_bo: &mut DongBo,
 ) -> R<Option<Value>> {
     loop {
+        // **ST-1416 (0.15-1A)**: đồng bộ từng nhánh với `step_frame_owned` — gỡ trap +
+        // chạy `defer` LIFO trước khi trả trap gốc.
+        if frame.trap.is_some() && frame.calls.is_empty() {
+            frame.vals.clear();
+            let next = frame.trap.as_mut().and_then(|tc| tc.defers.pop());
+            if let Some(f) = next {
+                let f_luu = f.clone();
+                match super::expr::call_value(it, frame, f, Vec::new(), Vec::new(), Span::new(0, 0))
+                {
+                    Ok(()) => {}
+                    Err(Abort::Pending(p)) => {
+                        if let Some(tc) = frame.trap.as_mut() {
+                            tc.defers.push(f_luu);
+                        }
+                        return Err(Abort::Pending(p));
+                    }
+                    Err(Abort::Trap(t)) => super::bat_dau_trap(t, frame),
+                    Err(e) => return Err(e),
+                }
+                continue;
+            }
+            let tc = frame.trap.take().expect("trap");
+            for h in tc.scopes {
+                crate::rt::scope_abort_handle(it, h, Span::new(0, 0));
+            }
+            return Err(Abort::Trap(tc.goc));
+        }
         if frame.done() {
             return Ok(frame.vals.pop());
         }
@@ -764,7 +791,11 @@ fn buoc_frame_dong_bo<'a>(
                 if let Some(sym) = sym_ghi {
                     dong_bo.ghi(it, frame, sym, frame_id);
                 }
-                res?;
+                match res {
+                    Ok(()) => {}
+                    Err(Abort::Trap(t)) => super::bat_dau_trap(t, frame),
+                    Err(e) => return Err(e),
+                }
             }
             None => {
                 // Hết work ⇒ kết thúc khung con: hoàn nguyên tham số, nâng ret, đẩy giá trị.

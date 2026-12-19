@@ -130,7 +130,8 @@ fn main():
 
 `defer <expression>` is a soft statement keyword: it snapshots variables at the point of
 the statement and runs LIFO when leaving the lexical scope (`return`/`break`/`continue`/`?`
-included; trap/`panic`/cancelled tasks do not run `defer`):
+included; since `ST-1416`, trap/`panic` also runs pending defers LIFO across blocks/calls,
+keeping the original trap; `Pending` is suspension, not exit):
 
 ```vis
 fn main():

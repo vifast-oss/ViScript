@@ -272,9 +272,10 @@ fn main(goc: cap[Dir] @ p"." (write)):
 ```
 
 `defer <expr>` (`ST-1370`) là từ khoá mềm đầu câu lệnh: chụp snapshot biến lúc gặp và chạy LIFO khi rời
-phạm vi lexical (khối/thân hàm/cấp tệp) trên `return`/`break`/`continue`/`?`; `return`/`break`/`continue`/`?`
-trong biểu thức `defer` bị từ chối tĩnh `VS0412`. **Giới hạn:** trap/`panic`/task bị huỷ (`Pending`) chưa
-chạy `defer`; `defer` chỉ nhận một biểu thức.
+phạm vi lexical (khối/thân hàm/cấp tệp) trên `return`/`break`/`continue`/`?`; từ `ST-1416` trap/`panic` cũng
+chạy defer LIFO xuyên khối/hàm (giữ trap gốc, defer lỗi vẫn chạy tiếp defer còn lại); `Pending` chỉ treo nên
+không chạy defer. `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. **Giới
+hạn:** `defer` chỉ nhận một biểu thức; huỷ tác vụ ở frame purge sâu chưa gỡ defer.
 
 ## Trường hợp biên/giới hạn
 

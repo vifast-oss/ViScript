@@ -269,3 +269,201 @@ fn main():
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+fn trap_parity(tag: &str, src: &str, stdout: &str, err_contains: &str, err_khong: Option<&str>) {
+    let [a, b] = hai_duong(tag, src);
+    assert_eq!(
+        (a.0, &a.1, &a.2),
+        (b.0, &b.1, &b.2),
+        "{tag}: interp ≠ VM (exit/stdout/stderr)\n  interp: {a:?}\n  vm: {b:?}"
+    );
+    assert_eq!(a.0, 101, "{tag}: trap phải exit 101, stderr: {}", a.2);
+    assert_eq!(a.1, stdout, "{tag}: stdout");
+    assert!(
+        a.2.contains("VS0501") && a.2.contains(err_contains),
+        "{tag}: stderr thiếu `{err_contains}`: {}",
+        a.2
+    );
+    if let Some(xau) = err_khong {
+        assert!(
+            !a.2.contains(xau),
+            "{tag}: stderr không được chứa `{xau}`: {}",
+            a.2
+        );
+    }
+}
+
+/// **ST-1416 (0.15-1A)** — `defer` chạy LIFO cả khi trap: body trap giữ trap gốc, defer lỗi
+/// vẫn chạy tiếp defer còn lại; defer lồng trong khối/hàm/vòng/`map`/`scope` đúng thứ tự;
+/// top-level không `main` cũng chạy defer; interp ≡ VM byte-for-byte.
+#[test]
+fn defer_chay_khi_trap_lifo_va_giu_trap_goc() {
+    trap_parity(
+        "trap-fn",
+        r#"fn g():
+    defer print("g1")
+    if true:
+        defer print("g2")
+        panic("boom")
+
+fn main():
+    defer print("m")
+    g()
+    defer print("never")
+    print("no")
+"#,
+        "g2\ng1\nm\n",
+        "boom",
+        None,
+    );
+    trap_parity(
+        "trap-top",
+        r#"defer print("t1")
+if true:
+    defer print("t2")
+    panic("top")
+defer print("never")
+"#,
+        "t2\nt1\n",
+        "top",
+        None,
+    );
+    trap_parity(
+        "trap-map",
+        r#"fn g():
+    defer print("g1")
+    let xs = [1, 2, 3]
+    let ys = xs.map(x => if x == 2: panic("in-map") else: x)
+    print(ys)
+
+fn main():
+    defer print("m1")
+    g()
+    defer print("never")
+    print("no")
+"#,
+        "g1\nm1\n",
+        "in-map",
+        None,
+    );
+    trap_parity(
+        "trap-loop",
+        r#"fn f():
+    defer print("f1")
+    for i in [1, 2, 3]:
+        defer print("loop-{i}")
+        if i == 2:
+            print("trap-now")
+            panic("in-loop")
+    print("no")
+
+fn main():
+    f()
+"#,
+        "loop-1\ntrap-now\nloop-2\nf1\n",
+        "in-loop",
+        None,
+    );
+    trap_parity(
+        "trap-scope",
+        r#"fn main():
+    defer print("m")
+    scope:
+        defer print("s1")
+        if true:
+            defer print("s2")
+            panic("scoped")
+"#,
+        "s2\ns1\nm\n",
+        "scoped",
+        None,
+    );
+    // Body trap + defer trap: defer d2 trap bị bỏ qua, d1 vẫn chạy, chẩn đoán giữ "body".
+    trap_parity(
+        "trap-defer-kep",
+        r#"fn f():
+    defer print("d1")
+    defer panic("d2")
+    defer print("d3")
+    panic("body")
+
+fn main():
+    f()
+"#,
+        "d3\nd1\n",
+        "body",
+        Some("d2"),
+    );
+    // Thoát thường: defer d2 trap thay kết quả, d1 vẫn chạy; lỗi đầu tiên theo LIFO thắng.
+    trap_parity(
+        "normal-defer-trap",
+        r#"fn f() -> int:
+    defer print("d1")
+    defer panic("d2")
+    defer print("d3")
+    return 5
+
+fn main():
+    print(f())
+"#,
+        "d3\nd1\n",
+        "d2",
+        Some("body"),
+    );
+}
+
+/// **ST-1416** — cùng ngữ nghĩa qua **frame evaluator** (cả interp lẫn VM): dùng `chan(0)` để
+/// buộc chương trình đi đường frame (async/Pending), kiểm defer LIFO trên trap và trap gốc.
+#[test]
+fn defer_trap_duong_frame_parity() {
+    trap_parity(
+        "frame-trap",
+        r#"fn g():
+    defer print("g1")
+    if true:
+        defer print("g2")
+        panic("boom")
+
+fn main():
+    let _c: Chan[int] = chan[int](0)
+    defer print("m")
+    g()
+    defer print("never")
+    print("no")
+"#,
+        "g2\ng1\nm\n",
+        "boom",
+        None,
+    );
+    trap_parity(
+        "frame-defer-trap",
+        r#"fn f() -> int:
+    defer print("d1")
+    defer panic("d2")
+    defer print("d3")
+    return 5
+
+fn main():
+    let _c: Chan[int] = chan[int](0)
+    print(f())
+"#,
+        "d3\nd1\n",
+        "d2",
+        None,
+    );
+    trap_parity(
+        "frame-scope",
+        r#"fn main():
+    let _c: Chan[int] = chan[int](0)
+    defer print("m")
+    scope:
+        defer print("s1")
+        if true:
+            defer print("s2")
+            panic("scoped")
+"#,
+        "s2\ns1\nm\n",
+        "scoped",
+        None,
+    );
+}

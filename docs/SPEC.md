@@ -311,10 +311,13 @@ match_arm   := pattern ['if' expr] ':' suite
 - `defer <expr>` (từ khoá mềm đầu câu lệnh, `ST-1370`): chụp **snapshot** giá trị biến tại thời điểm gặp
   `defer` (như closure 0 tham số) và chạy **LIFO** khi rời phạm vi lexical (khối `if`/`for`/`while`/`loop`,
   thân hàm, hoặc cấp tệp khi chương trình kết thúc) trên mọi đường thoát thông thường (`return`/`break`/
-  `continue`/`?` với `Err`/`None`), parity interp ↔ VM ↔ frame. `return`/`break`/`continue`/`?` **trong biểu
-  thức `defer`** bị từ chối tĩnh bằng `VS0412` (lambda lồng là hàm riêng nên không bị cấm). **Giới hạn:**
-  trap runtime/`panic`/tác vụ bị huỷ (`Pending`) chưa chạy `defer` (ghi ở §12). `defer` ở chỗ khác vẫn là
-  định danh; `fmt`/`check`/`run` hỗ trợ.
+  `continue`/`?` với `Err`/`None`), parity interp ↔ VM ↔ frame. Từ `ST-1416` (`0.15-1A`), trap runtime/`panic`
+  cũng chạy toàn bộ `defer` còn treo theo LIFO xuyên khối/hàm (khung trong → ngoài): trap gốc thắng và
+  không bị thay bởi trap của `defer` (defer lỗi vẫn chạy tiếp defer còn lại); khi thoát thường mà một
+  `defer` trap, defer đầu tiên theo LIFO thắng kết quả và các defer còn lại vẫn chạy. `Abort::Pending` chỉ là
+  **treo** để resume nên không chạy `defer`; huỷ tác vụ ở tầng frame purge sâu chưa gỡ defer (ghi §12).
+  `return`/`break`/`continue`/`?` **trong biểu thức `defer`** bị từ chối tĩnh bằng `VS0412` (lambda lồng là
+  hàm riêng nên không bị cấm). `defer` ở chỗ khác vẫn là định danh; `fmt`/`check`/`run` hỗ trợ.
 - `match` phải có ít nhất một nhánh; guard `if` **không** tính vào phủ.
 - `scope` (nhãn tuỳ chọn) là **structured concurrency**: task tạo trong khối là con của scope;
   ra khối bình thường thì join theo thứ tự tạo, `return`/`break`/trap xuyên khối thì huỷ anh em
@@ -1315,7 +1318,7 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
   người dùng vẫn đổi tên `__vis_test_main_goc`, wrapper `fn main()` sinh thêm. Hook lỗi ⇒ ca đỏ;
   `--filter`/`--list` không chạy hook; không khai hook ⇒ byte-identical hành vi cũ; hook chỉ áp cho
   `test fn`, không áp cho fixture không có `test fn`. **Giới hạn:** trap trong `before_each`/test bỏ qua
-  `after_each` (chưa có cơ chế bắt trap như `defer` chưa chạy trên trap); chưa có `before_all`/`after_all`.
+  `after_each` (chưa có cơ chế bắt trap để chạy teardown); chưa có `before_all`/`after_all`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`), **hoặc**
   byte-khớp `.snap` nếu có (`.snap` ưu tiên hơn `.out` khi cả hai tồn tại; `.snap` là stdout thô
   byte-chính-xác, không bỏ dòng SPDX, kể cả newline cuối; lệch ⇒ đỏ kèm gợi ý `--update-snapshots`;
@@ -1645,7 +1648,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`. Tại mốc phát hành `
 
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
-| `ref[T]`, `weak[T]`, `defer` | **Đã có trong `v0.13.0`** (`ST-1369`/`ST-1370`): ô nhớ heap `Value::Ref`/`Value::Weak`, phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive`, `ref(expr)` bỏ hẳn identity cũ; `defer <expr>` từ khoá mềm đầu câu, LIFO theo phạm vi lexical | **Giới hạn:** mượn xung đột `VS0501` (`t0626`), `ref`/`weak` không `Sendable` (`VS0508`), `CycleTracker` chưa tích hợp cho `ref` (dùng `weak` phá vòng); `defer` chưa chạy khi trap/`panic`/`Pending`; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. Xem §3.2/§4.1/§4.9 |
+| `ref[T]`, `weak[T]`, `defer` | **Đã có trong `v0.13.0`** (`ST-1369`/`ST-1370`): ô nhớ heap `Value::Ref`/`Value::Weak`, phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive`, `ref(expr)` bỏ hẳn identity cũ; `defer <expr>` từ khoá mềm đầu câu, LIFO theo phạm vi lexical; từ `ST-1416` (`0.15-1A`) `defer` cũng chạy LIFO khi trap/`panic` (interp/VM/frame, giữ trap gốc; `Pending` chỉ treo nên không chạy) | **Giới hạn:** mượn xung đột `VS0501` (`t0626`), `ref`/`weak` không `Sendable` (`VS0508`), `CycleTracker` chưa tích hợp cho `ref` (dùng `weak` phá vòng); huỷ tác vụ ở frame purge sâu chưa gỡ defer; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. Xem §3.2/§4.1/§4.9 |
 | `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**22** phương thức lõi: 8 gốc + 12 adapter/tiêu thụ từ `ST-1386` + `try_collect`/`try_for_each` từ `ST-1415`) và `for` lười trên range **đã có**; chưa có `Future[T]`/`Iterator[T]` tổng quát. **Non-goal trong `v0.13.0`:** `Future[T]` lười/`Task[T]` redesign, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `select {}` (`ADR-036`) |
 | `stream[T]` adapter lười (`ST-1386`, `ST-1415`) | **Đã có**: `v0.13.0` thêm 12 phương thức (tổng 20) — lười `flat_map(fn(T) -> list[U])`, `take_while(fn(T) -> bool)`, `drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int,T]` như `list.enumerate`), `chain(stream\|list)`, `zip(stream\|list)`; tiêu thụ `fold(init, fn(U,T)->U)`, `any(fn)`, `all(fn)`, `find(fn)->T?`, `last()->T?`, `nth(int)->T?`; `ST-1415` thêm `try_collect() -> Result[list[T], E]` và `try_for_each(fn(T) -> ()) -> Result[(), E]` cho `stream[Result[T, E]]` (dừng sớm ở `Err`, không kéo tiếp, giữ payload `Err`); tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM, GC xử lý op mới, `Value` vẫn 32B | **Giới hạn:** `flat_map` chỉ callback trả `list[U]` (chưa trả stream); chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `zip` đã kéo phía ngắn hơn trước/không kéo thừa phía dài khi ước lượng được độ dài (`ST-1409`), còn 1 phần tử khi không ước lượng được |
 | `datetime`, `instant`, IANA timezone/DST | **Đã có trong `v0.14.0`** (`ST-1393`): bảy kiểu thời gian hạng nhất (`Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`) + 63 hàm `std/time` (tổng 85; `API-STD = 565/34`, mô hình lỗi `248 Result + 64 Option + 253 không kênh`); DST gap/fold `reject\|earlier\|later\|compatible`; provider tzdb IANA hệ thống/`VIS_TZDIR`/`TZDIR` + fallback nhúng 33 múi giờ native, WASM không nhúng; `std/toml` local date/time/date-time dạng chuỗi canonical. Lịch sử `v0.13.0`: 6 hàm RFC 3339/số học + 2 hàm IANA/DST `time.zone_offset`/`time.format_rfc3339_zone` (`ST-1375`/`ST-1385`) | **Giới hạn:** không phải toàn bộ Temporal — chỉ 7 kiểu trên, mili-giây (không nano), năm `0000..=9999`, chỉ lịch Gregorian, chưa có format tuỳ biến; `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset (footer POSIX TZ cơ bản); bảng nhúng 33 múi giờ native-only, tên IANA khác cần tzdb hệ thống/`VIS_TZDIR`, WASM thiếu tzdb ⇒ `Err`; `sleep_ms` vẫn đồng bộ |

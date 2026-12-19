@@ -18,3 +18,19 @@
 - `Value` thêm biến thể `Ref`/`Weak`; interp/VM/WASM parity; tyck nhận `ref[T]`/`weak[T]`, `ref(expr)` trả `ref[T]`.
 - Test bắt buộc: get/set qua hai alias, weak Some/None, borrow conflict, chu trình weak, `defer` LIFO + return/break/continue/Err, `vis-diff 100k lech=0`.
 - Breaking: code dựa vào `ref(x)` identity hoặc `ref[T]` lỗi cũ không còn tương thích; không có `vis migrate`.
+
+## Cập nhật `ST-1416` (0.15-1A, 2026-12-19; theo `VD-1014`)
+
+- **Ngữ nghĩa `defer` khi trap/`panic`**: mọi `defer` còn treo của các khối/hàm đang mở được chạy
+  **LIFO** xuyên khối và khung gọi (khung trong trước), ở cả interp non-frame, frame evaluator và VM.
+  Trap gốc (`T0`) được giữ nguyên và thắng; nếu một `defer` trap trong lúc dọn trap, trap của nó bị bỏ
+  qua nhưng các `defer` còn lại vẫn chạy tiếp (defer lồng bên trong vẫn gỡ scope của chính nó).
+- **Thoát thường + defer trap**: các `defer` còn lại vẫn chạy tiếp; trap **đầu tiên** theo LIFO thay thế
+  kết quả thường (như trước nhưng không bỏ các defer sau).
+- **`Abort::Pending` là treo, không phải thoát**: không chạy `defer`; trạng thái frame/VM trap-cleanup
+  được giữ nguyên để resume (nếu defer đang chạy trong lúc dọn mà yield `Pending`).
+- **VM**: không thêm opcode/`VBC1 VERSION`; codegen phát hai builtin nội bộ `$defer_push`/`$defer_pop`
+  (stack defer nằm trong `FrameExtras.defer` của `vis-vm`), nhãn cache thêm `-st1416defertrap`.
+  Frame evaluator dùng `IFrame.trap: Option<TrapCleanup>`; non-frame dùng `chay_defer_va_trap`.
+- **Giới hạn ghi nhận**: huỷ tác vụ ở tầng frame purge sâu chưa gỡ `defer` (non-frame worker trap `t0558`
+  đi đường trap nên có chạy).

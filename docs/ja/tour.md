@@ -124,8 +124,9 @@ fn main():
 ```
 
 `defer <式>` は文頭のソフトキーワードで、変数をその時点でスナップショットし、字句スコープを
-抜けるとき LIFO で実行します（`return`/`break`/`continue`/`?` を含む。trap/`panic`/キャンセルされた
-タスクでは実行されません）:
+抜けるとき LIFO で実行します（`return`/`break`/`continue`/`?` を含む。`ST-1416` 以降、trap/`panic` でも
+保留中の `defer` をブロック/呼び出しを越えて LIFO で実行し、元の trap を保持します。`Pending` は中断ではなく
+一時停止です）:
 
 ```vis
 fn main():

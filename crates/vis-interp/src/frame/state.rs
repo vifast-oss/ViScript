@@ -65,6 +65,15 @@ pub(super) struct CallFrame<'a> {
     pub(super) defer_marks: Vec<usize>,
 }
 
+/// **ST-1416 (0.15-1A)**: trạng thái gỡ trap của frame — giữ trap gốc và stack `defer`
+/// còn treo (phần tử cuối là defer chạy kế tiếp). `Pending` không đụng trạng thái này.
+pub(super) struct TrapCleanup {
+    pub(super) goc: Trap,
+    pub(super) defers: Vec<Value>,
+    /// Handle `scope:` gom theo thứ tự đóng (trong → ngoài) để huỷ khi gỡ xong.
+    pub(super) scopes: Vec<u32>,
+}
+
 /// **Frame thật của interp trên heap** (đối trọng với `Th` của VM).
 pub struct IFrame<'a> {
     pub(super) calls: Vec<CallFrame<'a>>,
@@ -73,6 +82,8 @@ pub struct IFrame<'a> {
     pub(super) mutable: Rc<RefCell<HashSet<u32>>>,
     /// **VD-258**: env cấp tệp (const/hằng) — hàm tên phải thấy như interp thật.
     pub(super) globals: Env,
+    /// **ST-1416**: đang gỡ trap (chạy defer LIFO) — `None` ở đường thường.
+    pub(super) trap: Option<TrapCleanup>,
 }
 
 /// **ST-844c (ADR-022 §4)**: thân frame của task — thân hàm (`Stmts`) hoặc thân closure
@@ -123,6 +134,7 @@ impl<'a> IFrame<'a> {
             vals: Vec::new(),
             mutable,
             globals: globals.clone(),
+            trap: None,
         }
     }
 
@@ -146,6 +158,7 @@ impl<'a> IFrame<'a> {
             vals: Vec::new(),
             mutable,
             globals: env.clone(),
+            trap: None,
         }
     }
 

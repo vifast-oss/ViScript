@@ -11,6 +11,44 @@ mod proc_expr;
 /// **VD-270** — bước đích gán đường (định nghĩa cạnh helper `thu_duong` ở `frame/expr.rs`).
 use super::expr::NutGan;
 
+/// **ST-1416 (0.15-1A)** — bắt đầu gỡ trap: gom mọi `defer` còn treo từ khung trong ra
+/// ngoài (kể cả `Work::RunDefers` đang dở) thành stack LIFO, xoá continuation/locals để
+/// vòng step chạy dọn dẹp; trap đầu tiên (`goc`) được giữ, trap kép không ghi đè.
+pub(super) fn bat_dau_trap<'a>(t: Trap, frame: &mut IFrame<'a>) {
+    if frame.trap.is_none() {
+        frame.trap = Some(TrapCleanup {
+            goc: t,
+            defers: Vec::new(),
+            scopes: Vec::new(),
+        });
+    }
+    let mut moi: Vec<Value> = Vec::new();
+    let mut scopes: Vec<u32> = Vec::new();
+    for cf in frame.calls.iter_mut().rev() {
+        // `Work::RunDefers` đang nằm trên work stack (đỉnh = cuối vec) chạy trước `cf.defers`.
+        for w in cf.work.iter().rev() {
+            if let Work::RunDefers { defers, .. } = w {
+                moi.extend(defers.iter().rev().cloned());
+            }
+        }
+        moi.extend(cf.defers.iter().rev().cloned());
+        cf.work.clear();
+        cf.loops.clear();
+        cf.defers.clear();
+        cf.defer_marks.clear();
+        scopes.extend(cf.scopes.drain(..).rev());
+    }
+    frame.vals.clear();
+    frame.calls.clear();
+    let tc = frame.trap.as_mut().expect("vừa đặt trap");
+    // Stack `defers`: phần tử cuối là kế tiếp. Đẩy ngược `moi` để `moi[0]` nằm trên cùng
+    // ⇒ chạy trước cả defer còn treo của lần trap trước (trap kép trong lúc dọn).
+    for v in moi.into_iter().rev() {
+        tc.defers.push(v);
+    }
+    tc.scopes.extend(scopes);
+}
+
 /// Xử lý một work-item: tiêu thụ giá trị trên `vals`, đẩy continuation mới.
 pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'a>) -> R<()> {
     match w {

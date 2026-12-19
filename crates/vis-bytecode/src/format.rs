@@ -99,6 +99,11 @@ pub const BI_MATCH_NO_ARM: &str = "$vis_match_no_arm";
 /// thêm opcode/tag/MAGIC/VERSION: codegen phát `CallBuiltin` với hai tên này, VM xử lý trực tiếp.
 pub const BI_MAU_LIST_GE: &str = "$mau:list-ge";
 pub const BI_MAU_LIST_TAIL: &str = "$mau:list-duoi";
+/// **ST-1416 (0.15-1A)** — hai builtin nội bộ cho runtime `defer` của VM (tên `$` ⇒ người
+/// dùng không viết được): `$defer_push` cất closure vào frame (span của lệnh), `$defer_pop`
+/// lấy closure kế tiếp ra khỏi stack theo LIFO (trước `CallValue`, tránh chạy lại khi trap).
+pub const BI_DEFER_PUSH: &str = "$defer_push";
+pub const BI_DEFER_POP: &str = "$defer_pop";
 
 /// Hằng trong **const pool** — giữ **nguyên văn** literal HIR (cùng `LitKind`) để không mất mát.
 #[derive(Debug, Clone, PartialEq, Eq)]

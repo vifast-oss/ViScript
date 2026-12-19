@@ -368,12 +368,14 @@ impl Emit<'_> {
                 Ok(())
             }
             // **0.13-1c**: `defer expr` — chụp snapshot môi trường vào closure 0 tham số, cất vào
-            // ô tạm; chạy khi rời khối (thường/`return`/`break`/`continue`/`?`).
+            // stack defer runtime của frame; chạy khi rời khối (thường/`return`/`break`/
+            // `continue`/`?`) hoặc khi gỡ trap (**ST-1416**).
             HStmt::Defer { expr, span } => {
                 self.defer_tao_closure(expr, *span)?;
-                let slot = self.f.tam()?;
-                self.f.push(Instr::StoreLocal(slot), *span, -1);
-                self.defer_pending.push((slot, *span));
+                let c = self.g.cst_str(crate::BI_DEFER_PUSH);
+                self.f.push(Instr::CallBuiltin(c, 1), *span, 0);
+                self.f.push(Instr::Pop, *span, -1);
+                self.defer_pending.push(*span);
                 Ok(())
             }
             HStmt::Match {
@@ -504,11 +506,13 @@ impl Emit<'_> {
     }
 
     /// **0.13-1c**: phát lời gọi LIFO các `defer` từ `base..` (không đụng giá trị đang trên ngăn xếp).
+    /// **ST-1416**: `$defer_pop` lấy closure ra trước rồi mới `CallValue` ⇒ defer lỗi/trap
+    /// không bị chạy lại lần hai; các defer còn lại vẫn nằm trên stack runtime cho dọn trap.
     pub(super) fn phat_defer_den(&mut self, base: usize) {
-        let ds: Vec<(u16, Span)> =
-            self.defer_pending[base.min(self.defer_pending.len())..].to_vec();
-        for (slot, span) in ds.into_iter().rev() {
-            self.f.push(Instr::LoadLocal(slot), span, 1);
+        let ds: Vec<Span> = self.defer_pending[base.min(self.defer_pending.len())..].to_vec();
+        for span in ds.into_iter().rev() {
+            let c = self.g.cst_str(crate::BI_DEFER_POP);
+            self.f.push(Instr::CallBuiltin(c, 0), span, 1);
             self.f.push(Instr::CallValue(0), span, 0);
             self.f.push(Instr::Pop, span, -1);
         }

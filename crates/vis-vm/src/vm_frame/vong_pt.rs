@@ -90,6 +90,7 @@ impl<'m> Th<'m> {
                 captured,
                 writeback,
                 loop_ends: None,
+                defer: None,
             })),
         });
         Ok(())
@@ -193,6 +194,8 @@ pub(crate) fn call_builtin_frame(
         ResolvedBuiltin::MauListTail => {
             builtin::call(vm, vis_bytecode::BI_MAU_LIST_TAIL, args, span)
         }
+        ResolvedBuiltin::DeferPush => builtin::call(vm, vis_bytecode::BI_DEFER_PUSH, args, span),
+        ResolvedBuiltin::DeferPop => builtin::call(vm, vis_bytecode::BI_DEFER_POP, args, span),
     };
     if !vm.sched.borrow().frame.enabled {
         return goi(vm, args);

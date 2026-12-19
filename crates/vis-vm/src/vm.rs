@@ -9,7 +9,8 @@ use std::collections::HashMap;
 
 use vis_bytecode::fee::{FeeEntry, FeeTable};
 use vis_bytecode::{
-    Func, Instr, Module, BI_MATCH_NO_ARM, BI_MAU_LIST_GE, BI_MAU_LIST_TAIL, GLOBAL_SLOT_BASE,
+    Func, Instr, Module, BI_DEFER_POP, BI_DEFER_PUSH, BI_MATCH_NO_ARM, BI_MAU_LIST_GE,
+    BI_MAU_LIST_TAIL, GLOBAL_SLOT_BASE,
 };
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::{self, Value};
@@ -43,6 +44,17 @@ pub(crate) enum ResolvedBuiltin<'a> {
     MauListGe,
     /// `$mau:list-duoi` — pattern list `[a, ..r]`.
     MauListTail,
+    /// **ST-1416**: `$defer_push` — cất closure defer vào stack runtime của frame hiện tại.
+    DeferPush,
+    /// **ST-1416**: `$defer_pop` — lấy closure defer kế tiếp (LIFO) khỏi frame hiện tại.
+    DeferPop,
+}
+
+/// **ST-1416 (0.15-1A)**: trạng thái gỡ trap của `Th` — giữ trap gốc và stack defer còn
+/// treo (phần tử cuối là defer chạy kế tiếp). `Pending` không đụng trạng thái này.
+pub(crate) struct TrapCleanup {
+    pub(crate) goc: Trap,
+    pub(crate) pending: Vec<(Value, Span)>,
 }
 
 /// Chạy một module VBC1 (đường tắt tiện dụng).
@@ -303,6 +315,8 @@ impl<'a> Vm<'a> {
                         BI_MATCH_NO_ARM => ResolvedBuiltin::MatchNoArm,
                         BI_MAU_LIST_GE => ResolvedBuiltin::MauListGe,
                         BI_MAU_LIST_TAIL => ResolvedBuiltin::MauListTail,
+                        BI_DEFER_PUSH => ResolvedBuiltin::DeferPush,
+                        BI_DEFER_POP => ResolvedBuiltin::DeferPop,
                         ten => match ten.strip_prefix("std/") {
                             // `builtin::call` dùng `trim_start_matches("std/")` — giữ y hệt
                             // (kể cả bytecode đột biến có tiền tố lặp).
@@ -562,6 +576,8 @@ pub(crate) struct Th<'m> {
     pub(crate) iters: Vec<ForIter>,
     /// **VD-258**: các vòng callback đang mở (chỉ khác rỗng trên đường frame test).
     pub(crate) methods: Vec<MethodLoop>,
+    /// **ST-1416**: đang gỡ trap + chạy defer LIFO — `None` ở đường thường.
+    pub(crate) trap_cleanup: Option<TrapCleanup>,
 }
 
 impl<'m> Th<'m> {
@@ -583,6 +599,7 @@ impl<'m> Th<'m> {
             locals,
             iters: Vec::new(),
             methods: Vec::new(),
+            trap_cleanup: None,
         }
     }
 
@@ -600,6 +617,7 @@ impl<'m> Th<'m> {
         self.locals.clear();
         self.iters.clear();
         self.methods.clear();
+        self.trap_cleanup = None;
         let copy_n = args.len().min(nlocals);
         self.locals.extend(args.into_iter().take(copy_n));
         if nlocals > copy_n {
@@ -631,6 +649,7 @@ impl<'m> Th<'m> {
         self.locals.clear();
         self.iters.clear();
         self.methods.clear();
+        self.trap_cleanup = None;
         self.locals.push(arg);
         if nlocals > 1 {
             self.locals.resize(nlocals, Value::Unit);
@@ -654,6 +673,7 @@ impl<'m> Th<'m> {
         self.locals.clear();
         self.iters.clear();
         self.methods.clear();
+        self.trap_cleanup = None;
     }
 
     #[inline(always)]

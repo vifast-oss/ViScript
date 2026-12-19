@@ -289,10 +289,12 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
    thật (`get`/`set`/`replace`/`weak`/`is_alive`, `weak.upgrade`/`is_alive`); `ref[T]`/`weak[T]` hợp lệ (không
    còn `VS0303`); so sánh theo danh tính, `Show` in `<ref>`/`<weak>`; mượn xung đột ⇒ trap `VS0501` (`t0626`);
    `ref`/`weak` không `Sendable` ⇒ `VS0508`; `weak` phá vòng chu trình, `CycleTracker` chưa tích hợp cho `ref`.
-2. **`defer <expr>`** (`ST-1370`) — từ khoá mềm đầu câu lệnh (chỗ khác vẫn là định danh), snapshot biến lúc
-   gặp, LIFO khi rời phạm vi lexical trên khối/`return`/`break`/`continue`/`?` (`Err`/`None`); `return`/
-   `break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`; trap/`panic`/`Pending` chưa chạy
-   `defer`.
+2. **`defer <expr>`** (`ST-1370`, cập nhật `ST-1416`) — từ khoá mềm đầu câu lệnh (chỗ khác vẫn là định
+   danh), snapshot biến lúc gặp, LIFO khi rời phạm vi lexical trên khối/`return`/`break`/`continue`/`?`
+   (`Err`/`None`); `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`; từ
+   `ST-1416` trap/`panic` cũng chạy defer LIFO xuyên khối/hàm, trap gốc thắng (defer lỗi vẫn chạy tiếp
+   defer còn lại; thoát thường thì defer trap đầu tiên thắng); `Pending` là treo nên không chạy defer;
+   huỷ tác vụ ở frame purge sâu chưa gỡ defer.
 3. **Stdlib `API-STD = 502/34`** (`ST-1373`..`ST-1385`) — thêm `std/text`, `std/compress`, `std/coll`,
    `std/testing`, `std/shell`; `time` RFC 3339 và IANA/DST `time.zone_offset`/`time.format_rfc3339_zone`
    (đọc TZif v1–v4, `VIS_TZDIR`/`TZDIR` tuyệt đối, chặn traversal/symlink/>1 MiB, thiếu tzdb/Windows/WASI ⇒

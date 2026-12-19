@@ -41,6 +41,32 @@ pub(super) fn step_frame_owned<'a>(
     frame: &mut IFrame<'a>,
 ) -> R<Option<Value>> {
     loop {
+        // **ST-1416 (0.15-1A)**: đang gỡ trap — khi mọi khung đã dọn, chạy tiếp `defer`
+        // LIFO (mỗi defer có thể đẩy khung gọi riêng); xong hết mới trả trap gốc.
+        if frame.trap.is_some() && frame.calls.is_empty() {
+            frame.vals.clear();
+            let next = frame.trap.as_mut().and_then(|tc| tc.defers.pop());
+            if let Some(f) = next {
+                let f_luu = f.clone();
+                match call_value(it, frame, f, Vec::new(), Vec::new(), Span::new(0, 0)) {
+                    Ok(()) => {}
+                    Err(Abort::Pending(p)) => {
+                        if let Some(tc) = frame.trap.as_mut() {
+                            tc.defers.push(f_luu);
+                        }
+                        return Err(Abort::Pending(p));
+                    }
+                    Err(Abort::Trap(t)) => bat_dau_trap(t, frame),
+                    Err(e) => return Err(e),
+                }
+                continue;
+            }
+            let tc = frame.trap.take().expect("trap");
+            for h in tc.scopes {
+                crate::rt::scope_abort_handle(it, h, Span::new(0, 0));
+            }
+            return Err(Abort::Trap(tc.goc));
+        }
         // VD-257/D — hết hạn ngạch: yield về ĐUÔI ready, KHÔNG trap. Điểm này là
         // continuation point: `frame` đang chứa toàn bộ `calls/work/vals/loops/
         // restore` và sẽ được `step_frame` cất lại nguyên vẹn (xem :1057). Work-item
@@ -62,7 +88,11 @@ pub(super) fn step_frame_owned<'a>(
         }
         let w = frame.cur().work.pop();
         match w {
-            Some(w) => process_work(it, frame, w)?,
+            Some(w) => match process_work(it, frame, w) {
+                Ok(()) => {}
+                Err(Abort::Trap(t)) => bat_dau_trap(t, frame),
+                Err(e) => return Err(e),
+            },
             None => {
                 // Hết work ⇒ kết thúc khung con: hoàn nguyên tham số, nâng ret, đẩy giá trị.
                 let cf = frame.calls.pop().expect("khung");

@@ -425,12 +425,25 @@ impl<'a> Interp<'a> {
             }
         }
         let ds = self.defer_scopes.pop().unwrap_or_default();
-        let chay = matches!(&kq, Ok(_) | Err(Abort::Ret(_)));
-        if chay && !ds.is_empty() {
-            self.chay_defer(ds)?;
-        }
         match kq {
-            Ok(_) => Ok(last),
+            Ok(_) => {
+                if !ds.is_empty() {
+                    self.chay_defer(ds)?;
+                }
+                Ok(last)
+            }
+            Err(Abort::Ret(v)) => {
+                if !ds.is_empty() {
+                    self.chay_defer(ds)?;
+                }
+                Err(Abort::Ret(v))
+            }
+            Err(Abort::Trap(t)) => {
+                if !ds.is_empty() {
+                    self.chay_defer_va_trap(ds);
+                }
+                Err(Abort::Trap(t))
+            }
             Err(e) => Err(e),
         }
     }
@@ -468,27 +481,60 @@ impl<'a> Interp<'a> {
             }
         }
         let ds = self.defer_scopes.pop().unwrap_or_default();
-        let chay = matches!(&kq, Ok(_) | Err(Abort::Ret(_)));
-        if chay && !ds.is_empty() {
-            self.chay_defer(ds)?;
+        match kq {
+            Ok(c) => {
+                if !ds.is_empty() {
+                    self.chay_defer(ds)?;
+                }
+                Ok(c)
+            }
+            Err(Abort::Ret(v)) => {
+                if !ds.is_empty() {
+                    self.chay_defer(ds)?;
+                }
+                Err(Abort::Ret(v))
+            }
+            Err(Abort::Trap(t)) => {
+                if !ds.is_empty() {
+                    self.chay_defer_va_trap(ds);
+                }
+                Err(Abort::Trap(t))
+            }
+            other => other,
         }
-        kq
     }
 
-    /// **0.13-1c**: chạy danh sách `defer` theo LIFO, giữ nguyên `last` của khối/giá trị trả.
+    /// **ST-1416 (0.15-1A)**: chạy danh sách `defer` theo LIFO khi thoát thường; nếu một
+    /// `defer` lỗi vẫn chạy tiếp phần còn lại, lỗi đầu tiên (theo LIFO) thắng.
     pub(crate) fn chay_defer(&mut self, ds: Vec<(Value, Span)>) -> R<()> {
         let luu = self.last.take();
-        let mut kq = Ok(());
+        let mut dau: Option<Abort> = None;
         for (v, sp) in ds.into_iter().rev() {
             if let Value::Fn(c) = v {
                 if let Err(e) = self.call_closure(&c, Vec::new(), sp) {
-                    kq = Err(e);
-                    break;
+                    if dau.is_none() {
+                        dau = Some(e);
+                    }
                 }
             }
         }
         self.last = luu;
-        kq
+        match dau {
+            Some(e) => Err(e),
+            None => Ok(()),
+        }
+    }
+
+    /// **ST-1416 (0.15-1A)**: chạy toàn bộ `defer` khi đang gỡ trap (LIFO), bỏ qua lỗi của
+    /// từng `defer` để giữ trap gốc; defer lồng bên trong vẫn tự gỡ trap ở scope của nó.
+    pub(crate) fn chay_defer_va_trap(&mut self, ds: Vec<(Value, Span)>) {
+        let luu = self.last.take();
+        for (v, sp) in ds.into_iter().rev() {
+            if let Value::Fn(c) = v {
+                let _ = self.call_closure(&c, Vec::new(), sp);
+            }
+        }
+        self.last = luu;
     }
 
     /// **B′**: gắn bảng ghi ngược literal→đích từ tyck (đổi `RecId` sang số).

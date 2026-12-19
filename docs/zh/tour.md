@@ -130,7 +130,8 @@ fn main():
 ```
 
 `defer <表达式>` 是语句头部的软关键字：在遇到时快照变量，并在离开词法作用域时按 LIFO 执行
-（含 `return`/`break`/`continue`/`?`；trap/`panic`/被取消的任务不会执行 `defer`）：
+（含 `return`/`break`/`continue`/`?`；自 `ST-1416` 起 trap/`panic` 也会跨块/跨调用按 LIFO 执行待运行 `defer`
+并保留原始 trap；`Pending` 只是挂起而非退出）：
 
 ```vis
 fn main():

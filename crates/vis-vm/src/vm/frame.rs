@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use vis_core::value::{Value, VmFunc};
+use vis_syntax::Span;
 
 /// **ST-238 (VD-242, ca 8)**: ô chia sẻ của closure và cặp `(ô cục bộ mirror, chỉ số ô bắt)`.
 pub(crate) type ClosureCells = Rc<RefCell<Vec<Value>>>;
@@ -51,6 +52,8 @@ pub(crate) struct FrameExtras {
     pub(crate) writeback: Option<(ClosureCells, CapturedMirror)>,
     #[allow(clippy::box_collection)]
     pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
+    /// **ST-1416 (0.15-1A)**: stack `defer` runtime của khung (đăng ký tăng dần, LIFO khi lấy).
+    pub(crate) defer: Option<Vec<(Value, Span)>>,
 }
 
 /// **ST-421c (VD-504)** — cấp `FrameExtras` **lười**: khung không capture & không writeback
@@ -69,6 +72,7 @@ pub(crate) fn frame_extras(
             captured,
             writeback,
             loop_ends: None,
+            defer: None,
         }))
     }
 }
@@ -110,6 +114,7 @@ impl Frame {
                 captured: CapturedEnv::Empty,
                 writeback: None,
                 loop_ends: None,
+                defer: None,
             }));
         }
         Some(&mut self.extras.as_mut().unwrap().writeback)
@@ -122,10 +127,47 @@ impl Frame {
                 captured: CapturedEnv::Empty,
                 writeback: None,
                 loop_ends: None,
+                defer: None,
             }));
         }
         Some(&mut self.extras.as_mut().unwrap().loop_ends)
     }
+    /// **ST-1416**: stack `defer` của khung (cấp `extras` lười khi cần).
+    #[inline]
+    pub(crate) fn defer_mut(&mut self) -> &mut Vec<(Value, Span)> {
+        if self.extras.is_none() {
+            self.extras = Some(Box::new(FrameExtras {
+                captured: CapturedEnv::Empty,
+                writeback: None,
+                loop_ends: None,
+                defer: None,
+            }));
+        }
+        self.extras
+            .as_mut()
+            .unwrap()
+            .defer
+            .get_or_insert_with(Vec::new)
+    }
+
+    /// **ST-1416**: lấy defer kế tiếp (LIFO) khỏi khung, rỗng ⇒ `None`.
+    #[inline]
+    pub(crate) fn pop_defer(&mut self) -> Option<(Value, Span)> {
+        self.extras
+            .as_mut()
+            .and_then(|e| e.defer.as_mut())
+            .and_then(|d| d.pop())
+    }
+
+    /// **ST-1416**: lấy toàn bộ defer còn treo của khung (đăng ký cũ → mới).
+    #[inline]
+    pub(crate) fn take_defers(&mut self) -> Vec<(Value, Span)> {
+        self.extras
+            .as_mut()
+            .and_then(|e| e.defer.take())
+            .unwrap_or_default()
+    }
+
     #[inline(always)]
     pub(crate) fn has_loop_ends(&self) -> bool {
         self.extras
