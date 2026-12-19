@@ -33,7 +33,7 @@ Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ) + `i18n/languages.j
 (`.html`, `/index.html`, slug VI cũ) sang URL sạch; `sitemap.xml`, canonical, hreflang và mọi link nội bộ
 đều dùng URL sạch; `/` là tiếng Việt, `/en/`, `/ja/`, `/zh/`, `/ko/` là các bản dịch.
 
-**Nội dung guide một nguồn (`ST-1284`, 0.11.0)**: nội dung `tour`, `getting-started`,
+**Nội dung guide một nguồn (`ST-1284`, 0.12.0)**: nội dung `tour`, `getting-started`,
 `common-errors` là Markdown trong `docs/<lang>/guide/*.md` — dùng chung GitHub và website. 15 tệp
 HTML nội dung tĩnh cũ đã bị xoá; giữ HTML cho trang chủ, `playground`, `mini-game` và `reference`
 (trang tham chiếu sinh từ API). Server render động theo request bằng `lib/content.vis` +
