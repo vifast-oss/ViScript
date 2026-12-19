@@ -488,6 +488,7 @@ time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]
 time.format_rfc3339	(int) -> Result[str, Error]
 time.format_rfc3339_offset	(int, int) -> Result[str, Error]
+time.format_rfc3339_zone	(int, str) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
 time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
@@ -502,6 +503,7 @@ time.parts	(int) -> Result[map[str, int], Error]
 time.sleep_ms	(int) -> Result[(), Error]
 time.start_of_day	(int) -> Result[int, Error]
 time.weekday	(int) -> int
+time.zone_offset	(int, str) -> Result[int, Error]
 toml.decode	(str) -> Result[Json, Error]
 toml.encode	(Json) -> Result[str, Error]
 url.build_query	(map[str, str]) -> str

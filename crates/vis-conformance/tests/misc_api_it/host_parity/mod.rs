@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 126 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 126] = [
+/// 128 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 128] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -138,7 +138,7 @@ pub const HOST_69: [&str; 126] = [
     "http.get_timeout",
     "http.head",
     "http.head_timeout",
-    // time (20 — VD-765 weekday/add_days/parts; ST-1375 thêm 6 hàm RFC 3339/số học ms)
+    // time (22 — VD-765 weekday/add_days/parts; ST-1375 thêm 6 hàm RFC 3339/số học ms; ST-1385 thêm 2 hàm TZif)
     "time.format",
     "time.format_utc",
     "time.format_duration",
@@ -159,6 +159,8 @@ pub const HOST_69: [&str; 126] = [
     "time.format_rfc3339",
     "time.format_rfc3339_offset",
     "time.start_of_day",
+    "time.zone_offset",
+    "time.format_rfc3339_zone",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -389,8 +391,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        126,
-        "StdId host phải đúng 126 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS): {tu_all:?}"
+        128,
+        "StdId host phải đúng 128 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
@@ -498,6 +500,12 @@ fn main():
     match time.format_rfc3339_offset(rfc, -330):
         Ok(v): print(v == "2026-11-30T18:30:00.000-05:30")
         Err(_): print("err")
+    match time.zone_offset(ms, "UTC"):
+        Ok(v): print(v == 0)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(ms, "UTC"):
+        Ok(v): print(v == "2026-12-01T00:00:00.000+00:00")
+        Err(_): print("err")
     match time.add_ms(rfc, 86400000):
         Ok(v): print(v == ms + 86400000)
         Err(_): print("err")
@@ -531,7 +539,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nnow ok\n",
+        out, "true\ntrue\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nnow ok\n",
         "time: {err}"
     );
 }

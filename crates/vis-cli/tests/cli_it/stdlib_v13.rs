@@ -15,12 +15,13 @@ fn tmp_dir(tag: &str) -> PathBuf {
     d
 }
 
-fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .current_dir(cwd)
-        .args(args)
-        .output()
-        .expect("chạy vis");
+fn vis_env(cwd: &PathBuf, args: &[&str], envs: &[(&str, &str)]) -> (i32, String, String) {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    c.current_dir(cwd).args(args);
+    for (k, v) in envs {
+        c.env(k, v);
+    }
+    let o = c.output().expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
@@ -29,12 +30,16 @@ fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
 }
 
 fn chay_hai_duong(tag: &str, src: &str) -> String {
+    chay_hai_duong_env(tag, src, &[])
+}
+
+fn chay_hai_duong_env(tag: &str, src: &str, envs: &[(&str, &str)]) -> String {
     let d = tmp_dir(tag);
     let script = d.join("main.vis");
     std::fs::write(&script, src).expect("write script");
     let sp = script.to_str().unwrap();
-    let (ci, oi, ei) = vis(&d, &["run", "--no-strict-caps", "--interp", sp]);
-    let (cv, ov, ev) = vis(&d, &["run", "--no-strict-caps", sp]);
+    let (ci, oi, ei) = vis_env(&d, &["run", "--no-strict-caps", "--interp", sp], envs);
+    let (cv, ov, ev) = vis_env(&d, &["run", "--no-strict-caps", sp], envs);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(ci, 0, "interp lỗi [{tag}]: {ei}\nstdout: {oi}");
     assert_eq!(cv, 0, "vm lỗi [{tag}]: {ev}\nstdout: {ov}");
@@ -290,6 +295,177 @@ fn main():
     assert_eq!(
         out,
         "2026-12-01T00:00:00.000Z\ntrue\ntrue\n2024-02-29T00:00:00.120Z\nerr\nerr\nok\nok\n2026-12-01T07:00:00.000+07:00\n2026-11-30T18:30:00.000-05:30\nerr\n2026-12-02T00:00:00.000Z\nerr\n2026-12-01T00:00:00.000Z\n1969-12-31T00:00:00.000Z\nnow ok\n"
+    );
+}
+
+fn tz_days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = y as i128 - if m <= 2 { 1 } else { 0 };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let m = m as i128;
+    let d = d as i128;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    (era * 146_097 + doe - 719_468) as i64
+}
+
+fn tz_epoch(y: i64, m: i64, d: i64, h: i64, mi: i64, s: i64) -> i64 {
+    tz_days_from_civil(y, m, d) * 86_400 + h * 3600 + mi * 60 + s
+}
+
+fn tz_header(version: u8, timecnt: usize, typecnt: usize, charcnt: usize) -> Vec<u8> {
+    let mut h = Vec::with_capacity(44);
+    h.extend_from_slice(b"TZif");
+    h.push(version);
+    h.extend_from_slice(&[0u8; 15]);
+    for v in [0usize, 0, 0, timecnt, typecnt, charcnt] {
+        h.extend_from_slice(&(v as u32).to_be_bytes());
+    }
+    h
+}
+
+fn tz_block(tsize: usize, transitions: &[(i64, u8)], types: &[(i32, u8, &str)]) -> Vec<u8> {
+    let mut chars = Vec::new();
+    let mut abbr = Vec::new();
+    for &(_, _, name) in types {
+        abbr.push(chars.len() as u8);
+        chars.extend_from_slice(name.as_bytes());
+        chars.push(0);
+    }
+    let mut out = Vec::new();
+    for &(t, _) in transitions {
+        if tsize == 4 {
+            out.extend_from_slice(&(t as i32).to_be_bytes());
+        } else {
+            out.extend_from_slice(&t.to_be_bytes());
+        }
+    }
+    for &(_, idx) in transitions {
+        out.push(idx);
+    }
+    for (i, &(off, dst, _)) in types.iter().enumerate() {
+        out.extend_from_slice(&off.to_be_bytes());
+        out.push(dst);
+        out.push(abbr[i]);
+    }
+    out.extend_from_slice(&chars);
+    out
+}
+
+fn ghi_tzif_v2(
+    root: &std::path::Path,
+    name: &str,
+    transitions: &[(i64, u8)],
+    types: &[(i32, u8, &str)],
+    footer: &str,
+) {
+    let charcnt: usize = types.iter().map(|(_, _, n)| n.len() + 1).sum();
+    let mut out = tz_header(b'2', transitions.len(), types.len(), charcnt);
+    out.extend_from_slice(&tz_block(4, transitions, types));
+    out.extend_from_slice(&tz_header(b'2', transitions.len(), types.len(), charcnt));
+    out.extend_from_slice(&tz_block(8, transitions, types));
+    out.push(b'\n');
+    out.extend_from_slice(footer.as_bytes());
+    out.push(b'\n');
+    let p = root.join(name);
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, out).unwrap();
+}
+
+/// **ST-1385 (0.13-4a/ADR-037)** — parity interp≡VM cho `time.zone_offset` và
+/// `time.format_rfc3339_zone` bằng tzdb fixture TZif v2 (không phụ thuộc tzdb hệ thống).
+#[test]
+fn st1385_time_zone_parity() {
+    let d = tmp_dir("time-zone");
+    let root = d.join("zoneinfo");
+    std::fs::create_dir_all(&root).unwrap();
+    ghi_tzif_v2(&root, "Asia/Tokyo", &[], &[(32400, 0, "JST")], "JST-9");
+    let ny_trans = [
+        (tz_epoch(2026, 3, 8, 7, 0, 0), 1u8),
+        (tz_epoch(2026, 11, 1, 6, 0, 0), 0u8),
+    ];
+    let ny_types = [(-18000, 0, "EST"), (-14400, 1, "EDT")];
+    ghi_tzif_v2(
+        &root,
+        "America/New_York",
+        &ny_trans,
+        &ny_types,
+        "EST5EDT,M3.2.0,M11.1.0",
+    );
+    let root_s = root.to_str().unwrap().to_string();
+    let src = r#"use std/time
+
+fn main():
+    let ms = match time.parse_rfc3339("2026-01-15T20:30:00.000Z"):
+        Ok(v): v
+        Err(_): -1
+    match time.zone_offset(ms, "Asia/Tokyo"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(ms, "Asia/Tokyo"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    let ny_w = match time.parse_rfc3339("2026-01-15T12:00:00Z"):
+        Ok(v): v
+        Err(_): 0
+    match time.zone_offset(ny_w, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(ny_w, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    let ny_s = match time.parse_rfc3339("2026-07-15T12:00:00Z"):
+        Ok(v): v
+        Err(_): 0
+    match time.zone_offset(ny_s, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(ny_s, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    let truoc = match time.parse_rfc3339("2026-03-08T06:59:59Z"):
+        Ok(v): v
+        Err(_): 0
+    let sau = match time.parse_rfc3339("2026-03-08T07:00:00Z"):
+        Ok(v): v
+        Err(_): 0
+    match time.zone_offset(truoc, "America/New_York"):
+        Ok(v): print(v == -300)
+        Err(_): print("err")
+    match time.zone_offset(sau, "America/New_York"):
+        Ok(v): print(v == -240)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(truoc, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(sau, "America/New_York"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.zone_offset(ny_w, "UTC"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.zone_offset(ny_w, "utc"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.format_rfc3339_zone(ny_w, "UTC"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    for bad in ["", "../etc/passwd", "/etc/passwd", "Khong/Co"]:
+        match time.zone_offset(ny_w, bad):
+            Ok(_): print("ok")
+            Err(_): print("err")
+        match time.format_rfc3339_zone(ny_w, bad):
+            Ok(_): print("ok")
+            Err(_): print("err")
+    match time.format_rfc3339_zone(253402300799999, "Asia/Tokyo"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+"#;
+    let out = chay_hai_duong_env("time-zone", src, &[("VIS_TZDIR", &root_s)]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(
+        out,
+        "540\n2026-01-16T05:30:00.000+09:00\n-300\n2026-01-15T07:00:00.000-05:00\n-240\n2026-07-15T08:00:00.000-04:00\ntrue\ntrue\n2026-03-08T01:59:59.000-05:00\n2026-03-08T03:00:00.000-04:00\n0\n0\n2026-01-15T12:00:00.000+00:00\nerr\nerr\nerr\nerr\nerr\nerr\nerr\nerr\nerr\n"
     );
 }
 

@@ -694,12 +694,35 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Err(e) => err_res(format!("`{name}`: {e}")),
             }
         }
+        // ----- ST-1385 (0.13-4a/ADR-037): IANA tzdb TZif + DST -----
+        // `format_rfc3339_zone` tái dùng `format_rfc3339_offset_ms` ⇒ UTC in `+00:00`.
+        StdId::TimeZoneOffset => {
+            let ms = so(name, &args[0], 0, span)?;
+            let tz = chuoi(name, &args[1], 1, span)?;
+            match vis_core::tzif::zone_offset_minutes(ms, tz) {
+                Ok(off) => Ok(Value::ok(Value::Int(off))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeFormatRfc3339Zone => {
+            let ms = so(name, &args[0], 0, span)?;
+            let tz = chuoi(name, &args[1], 1, span)?;
+            match vis_core::tzif::zone_offset_minutes(ms, tz) {
+                Ok(off) => match vis_core::rfc3339::format_rfc3339_offset_ms(ms, off) {
+                    Ok(s) => Ok(Value::ok(Value::Str(s))),
+                    Err(e) => err_res(format!("`{name}`: {e}")),
+                },
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),
     }
 }
 
 #[cfg(test)]
 mod tests_duration {
+    // ST-1385: ca tzdb thật tách sang `time_json/tests_st1385.rs` để giữ R1 ≤ 1000 dòng.
+
     use super::*;
 
     #[test]
@@ -835,6 +858,90 @@ mod tests_duration {
         assert!(matches!(parsed, Value::Int(_)));
     }
 
+    fn st1385_ms(s: &str) -> i64 {
+        vis_core::rfc3339::parse_rfc3339_ms(s).expect("mốc hợp lệ")
+    }
+
+    #[test]
+    fn st1385_zone_offset_va_format_zone_utc_va_loi() {
+        let sp = Span::new(0, 0);
+        for ms in [0, i64::MAX, i64::MIN] {
+            let v = lay_ok(
+                goi(
+                    StdId::TimeZoneOffset,
+                    &[Value::Int(ms), Value::Str("UTC".into())],
+                    sp,
+                )
+                .unwrap(),
+            );
+            assert!(matches!(v, Value::Int(0)), "{}", v.show());
+        }
+        let ms = st1385_ms("2026-01-15T12:00:00Z");
+        let off = lay_ok(
+            goi(
+                StdId::TimeZoneOffset,
+                &[Value::Int(ms), Value::Str("utc".into())],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(matches!(off, Value::Int(0)), "{}", off.show());
+        let s = lay_ok(
+            goi(
+                StdId::TimeFormatRfc3339Zone,
+                &[Value::Int(ms), Value::Str("UTC".into())],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(
+            matches!(s, Value::Str(ref x) if x == "2026-01-15T12:00:00.000+00:00"),
+            "{}",
+            s.show()
+        );
+        for bad in ["", "../etc/passwd", "/etc/passwd", "Asia/Tokyo\0"] {
+            assert!(lay_err(
+                goi(
+                    StdId::TimeZoneOffset,
+                    &[Value::Int(ms), Value::Str(bad.into())],
+                    sp,
+                )
+                .unwrap()
+            )
+            .contains("time.zone_offset"));
+            assert!(lay_err(
+                goi(
+                    StdId::TimeFormatRfc3339Zone,
+                    &[Value::Int(ms), Value::Str(bad.into())],
+                    sp,
+                )
+                .unwrap()
+            )
+            .contains("time.format_rfc3339_zone"));
+        }
+        let e = lay_err(
+            goi(
+                StdId::TimeZoneOffset,
+                &[Value::Int(ms), Value::Str("Khong/CoZoneNay".into())],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(e.contains("không đọc được tz"), "{e}");
+        let e = lay_err(
+            goi(
+                StdId::TimeFormatRfc3339Zone,
+                &[
+                    Value::Int(253_402_300_799_999),
+                    Value::Str("Asia/Tokyo".into()),
+                ],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(!e.is_empty());
+    }
+
     #[test]
     fn encode_lines_noi_bang_newline_va_all_or_nothing() {
         let ok = Value::list(vec![Value::Int(1), Value::Bool(true)]);
@@ -859,3 +966,6 @@ mod tests_duration {
         }
     }
 }
+
+#[cfg(test)]
+mod tests_st1385;

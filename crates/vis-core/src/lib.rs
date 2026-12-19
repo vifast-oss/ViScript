@@ -31,6 +31,7 @@ pub mod run;
 pub mod semver;
 pub mod toml;
 pub mod trap;
+pub mod tzif;
 pub mod value;
 
 pub use frame::{DiagSnapshot, FakeEvent, FrameConfig, FrameOutput, ReactorEvent, ReactorOutcome};

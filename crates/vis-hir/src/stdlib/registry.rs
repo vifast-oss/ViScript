@@ -668,6 +668,9 @@ std_registry! {
     ShellJoinWindows => "shell.join_windows": [Ty::ListStr] -> Ty::ResultStrErr,
     ShellSplitPosix => "shell.split_posix": [Ty::Str] -> Ty::ResultListStrErr,
     ShellSplitWindows => "shell.split_windows": [Ty::Str] -> Ty::ResultListStrErr,
+    // ----- ST-1385 (0.13-4a/ADR-037): múi giờ IANA + DST từ TZif (append cuối, index cũ giữ nguyên) -----
+    TimeZoneOffset => "time.zone_offset": [Ty::Int, Ty::Str] -> Ty::ResultIntErr,
+    TimeFormatRfc3339Zone => "time.format_rfc3339_zone": [Ty::Int, Ty::Str] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
