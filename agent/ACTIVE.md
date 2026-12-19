@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1019` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 588/35 module · `1819` QUEUE (cuối `ST-1421`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1019` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 588/35 module · `1820` QUEUE (cuối `ST-1422`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -49,5 +49,6 @@
 | `0.15-1C` Error kind host | DONE `ST-1419` — `hop_nhat_fs_ten` gắn kind/code cho fs/net/http/io/env/sqlite | `stdlib/helper/chung.rs`; `fs_net/*`; `dispatch/*`; `vd_205.rs` |
 | `0.15-2B` sync rwlock/once | DONE `ST-1420` — `RwLock` (`read`/`write`, reentrant `Err`) + `Once` (`once_with` chạy một lần, lỗi reset) closure-scoped; `API-STD = 584/35` | `vis-core/value/sync.rs`; `dispatch/sync.rs`; `registry.rs`; `stdlib_it/sync.rs` |
 | `0.15-2B` sync waitgroup | DONE `ST-1421` — `WaitGroup` `new/add/done/wait(timeout_ms)` (không treo vô hạn, âm/underflow ⇒ Err); `API-STD = 588/35` | `vis-core/value/sync.rs`; `dispatch/sync.rs`; `registry.rs`; `stdlib_it/sync.rs` |
+| `0.15-1C` Error kind all | DONE `ST-1422` — 192 site dispatch còn lại gắn `kind`/`code` qua `err_std(name, msg)` | 27 tệp `stdlib/dispatch/*`; `stdlib/fs_net/fs.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
