@@ -171,7 +171,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-49` (`VD-998`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1359` LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên DONE (`2559881a3`); test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `02de770d5`: `gate --fast` PASS, `vis-diff 100k lech=0` (86.2s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (850s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-50` (`VD-999`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1360` REPL `:doc std.<module>[.<fn>]` bí danh module chuẩn DONE; test `st1360_doc_biet_danh_std_module` PASS; docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-50` (`VD-999`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1360` REPL `:doc std.<module>[.<fn>]` bí danh module chuẩn DONE (`534a1e800`); test `st1360_doc_biet_danh_std_module` PASS; docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `58360828f`: `gate --fast` PASS, `vis-diff 100k lech=0` (88.2s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `02de770d5` (0.12-49); chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
