@@ -3,6 +3,23 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.13.0 — 2026-12-19
+
+Phát hành 0.13.0 (dòng `0.x`, **chỉ tag `v0.13.0`, không phải `1.0.0`**; bản feature-complete hướng `1.0.0`, phá vỡ tương thích có kiểm soát, không shim, **không có `vis migrate`**; quyết định phát hành dự kiến `VD-1008`). Bất biến: `API-STD = 502` hàm / **34 module**, `API-CODES = 59`, `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (dùng `unicode-normalization`/`flate2` đã có trong workspace); `MsgId` catalog **631** mẫu 5 ngữ (`vi/en/ja/zh/ko`). Nhãn cache `0.13.0+v013-2026-12-19-0.13-refweak-defer-lint-time-net-shell-caps-abi3`, khoá cache ghim `52e4fdc7761e8d010e6b62d83b2911635faa0a1a8267617020118a95f8ca5375`. Bằng chứng phát hành: xem `agent/JOURNAL/2026-12-19-v0.13.0-release.md` và `agent/reports/R203-viscript.md`.
+
+**Thay đổi chính so với v0.12.0**
+
+- **Bộ nhớ & ngôn ngữ** — `ref[T]`/`weak[T]` thật (`ST-1369`): `ref(expr)` tạo ô nhớ heap, bỏ hẳn identity cũ (**breaking**), `get`/`set`/`replace`/`weak`/`is_alive`, `weak.upgrade`/`is_alive`, so sánh theo danh tính, mượn xung đột trap `VS0501` (`t0626`), không `Sendable` (`VS0508`); `defer <expr>` từ khoá mềm LIFO theo phạm vi lexical (`ST-1370`); derives `Default`/`Ord`/`Hash` cho `type`/`enum` cụ thể và generic, kèm `x.cmp(y)`/`x.hash()` phổ quát và ràng buộc `[T: Ord]`/`[T: Hash]` (`ST-1388`, `ADR-038`).
+- **Stream adapter lười** (`ST-1386`, `ADR-036`) — `stream[T]` thêm 12 phương thức (`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`), tổng **20**; tổng phương thức lõi **97**.
+- **Thư viện chuẩn mở rộng lên `API-STD = 502/34`** — `std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `std/time` RFC 3339 + IANA/DST qua `time.zone_offset`/`time.format_rfc3339_zone` (`ST-1385`, TZif v1–v4); `std/net` UDP/DNS (`ST-1379`); `std/crypto` BLAKE3 (`blake3`/`blake3_bytes`, `ST-1382`); `std/toml` offset date-time; mô hình lỗi `502 = 216 Result + 64 Option + 222 không kênh`.
+- **Cưỡng chế quyền** (`ST-1387`, `ADR-039`) — `cap[Env]` (allowlist `@ "TÊN"`/`@ "*"`/trần, lọc `env.vars`) và `cap[Term]` (toàn bộ `term.*` + `io.is_tty`/`read_line`/`read_stdin`); thiếu ⇒ trap `VS0604` (exit 2), chỉ nêu tên biến.
+- **Công cụ phát triển** — `vis lint` L001–L005 (allow/deny, JSON/SARIF, fix an toàn L004, `[lint]` trong `vis.toml`, `ST-1371`); `vis test` xuất JUnit XML (`--reporter junit`/`--junit`/`--junit-out`, `ST-1377`) và snapshot `.snap`/`--update-snapshots` (`ST-1383`); `vis check --format text|json|sarif` (`ST-1378`); `vis run --profile <path>` ghi JSON một dòng subset (`ST-1390`, `ADR-040`; giới hạn `--workers > 1`/entry async có thể thiếu `main`); REPL giữ trạng thái qua khối/biểu thức, `:load` nguyên tử, không tự chạy `fn main`, top-level `await` (`ST-1372`); LSP tách `goi_y` + auto-import `use std/<module>` (`ST-1374`).
+- **Plugin ABI v3** (`ST-1384`, `ADR-040`) — `VIS_PLUGIN_ABI_V3 = 3`, thương lượng export/handshake/manifest v1/v2/v3; manifest v3 `timeout_ms` thực thi thật, `memory_max` kiểm tĩnh trên wasm, `fuel` parse/validate (**chưa cưỡng chế runtime**), cap manifest chỉ nhận `Dir|File|Net|Proc|Env|Term`; **chưa có** bytes streaming.
+
+**Giới hạn / non-goal trung thực của v0.13.0**
+
+Chưa có `Future[T]` lười/`Task[T]` redesign, trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, `select {}`/`std/sync`, kiểu hạng nhất `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, ViShell job control, debugger DAP/coverage lcov; `ref` chưa tích hợp `CycleTracker`; `defer` chưa chạy khi trap/`Pending`; `flat_map` chỉ nhận callback trả `list[U]`; derives chưa có `#[default]` và chưa dò sâu instantiation generic lồng; plugin ABI v3 chưa có bytes streaming/fuel runtime; soak 24h/fuzz 8h chưa chạy trên bản này. Không tuyên bố hoàn tất đóng băng dài hạn hay tag `1.0.0`.
+
 ## v0.12.0 — 2026-12-19
 
 Phát hành 0.12.0 (dòng `0.x`, chưa phải `1.0.0`; kế hoạch `VD-950`, hoàn tất `0.12-0..0.12-50` và chốt phát hành `VD-1000`): kiểu `path`/`PathLike` cho thư viện chuẩn, website render toàn bộ `docs/` đa ngữ kèm tìm kiếm, mở rộng mạnh LSP/REPL/CLI, tối ưu hiệu năng có đo và vá an toàn TOCTOU đọc `fsio`. Giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/vi/nang-cap-0.11-len-0.12.md`).

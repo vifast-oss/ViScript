@@ -3,23 +3,23 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.12.0 và các bổ sung đã hợp nhất trên `main` cho `0.13.0` chưa phát hành (RFC 3339 và IANA timezone/DST), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.13.0 (gồm RFC 3339 và IANA timezone/DST), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
-Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.12.0, bao gồm:
+Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.13.0, bao gồm:
 
 - biểu diễn mốc thời gian theo epoch Unix (mili-giây, UTC);
 - dựng mốc từ thành phần lịch (`from_utc`) và trích xuất thành phần (`parts`, `weekday`, `add_days`);
 - định dạng và phân tích chuỗi thời gian (`format_utc`, `format`, `parse_with`, `parse_utc`);
 - biểu diễn và chuyển đổi khoảng thời gian (`parse_duration`, `format_duration`) cùng literal `Duration`;
 - đo thời gian và tạm dừng (`now_ms`, `monotonic_ms`, `sleep_ms`);
-- trên `main` (`0.13.0` chưa phát hành): RFC 3339 (`parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`,
+- từ `v0.13.0`: RFC 3339 (`parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`,
   `add_ms`, `start_of_day`, `now_rfc3339`) và IANA timezone/DST qua `time.zone_offset(ms, tz)` /
   `time.format_rfc3339_zone(ms, tz)`.
 
 Tài liệu **không** bao gồm kiểu hạng nhất cho ngày-giờ có múi giờ (`instant`/`datetime`/`timezone`/
-`PlainDate`/`ZonedDateTime` vẫn chưa hợp nhất) hay TOML local date/time/local date-time. Các hàm IANA/DST
+`PlainDate`/`ZonedDateTime` vẫn là non-goal trong `v0.13.0`) hay TOML local date/time/local date-time. Các hàm IANA/DST
 đọc tzdb TZif (subset) và trả `Err` khi thiếu tzdb/Windows/WASI; offset cố định ±23:59 ở
 `format_rfc3339_offset`/`parse_rfc3339` vẫn là offset RFC 3339 thuần. Các tác vụ lập lịch định kỳ
 (fixed-rate, khoá chống chồng, timer/cron) được trình bày riêng tại
@@ -27,7 +27,7 @@ Tài liệu **không** bao gồm kiểu hạng nhất cho ngày-giờ có múi g
 
 ## Mô hình thời gian UTC và epoch
 
-`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình lõi vẫn dùng UTC; ngôn ngữ **chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime` và không gắn múi giờ vào giá trị epoch. Trên `main` (`0.13.0` chưa phát hành), hai hàm `time.zone_offset`/`time.format_rfc3339_zone` đọc tzdb IANA để diễn giải múi giờ/DST tại một mốc UTC (xem mục riêng dưới).
+`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình lõi vẫn dùng UTC; ngôn ngữ **chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime` và không gắn múi giờ vào giá trị epoch. Từ `v0.13.0`, hai hàm `time.zone_offset`/`time.format_rfc3339_zone` đọc tzdb IANA để diễn giải múi giờ/DST tại một mốc UTC (xem mục riêng dưới).
 
 ### Dựng mốc từ thành phần lịch
 
@@ -161,7 +161,7 @@ Từ `0.13-4` (`ST-1375`), `std/time` bổ sung:
 - `time.start_of_day(ms)` trả mốc `00:00:00.000` UTC của ngày chứa `ms` (dùng chia Euclid cho mốc âm).
 - `time.now_rfc3339()` trả thời điểm hiện tại dạng `format_rfc3339(time.now_ms())`.
 
-### Múi giờ IANA và DST trên `main` (`ST-1385`, `0.13.0` chưa phát hành)
+### Múi giờ IANA và DST (từ `v0.13.0`, `ST-1385`)
 
 `std/time` bổ sung 2 hàm đọc tzdb TZif (RFC 8536) thuần Rust:
 
@@ -273,7 +273,7 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Các điểm cần lưu ý khi sử dụng `std/time` trong v0.12.0 và các bổ sung trên `main` (`0.13.0` chưa phát hành):
+Các điểm cần lưu ý khi sử dụng `std/time` trong v0.13.0:
 
 - **UTC + offset cố định + IANA/DST qua hàm (chưa có kiểu hạng nhất)**: `std/time` vẫn lấy mốc epoch
   `int` ms UTC; `parse_rfc3339`/`format_rfc3339_offset` nhận offset cố định ±23:59, còn

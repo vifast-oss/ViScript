@@ -14,7 +14,7 @@
 | 1 | [はじめに](guide/getting-started.md) | インストール、最初のプログラム、CLI 終了コードの規約。 |
 | 2 | [構文ツアー](tour.md) | 型、`Option`/`Result`、`enum`/`match`、trait、並行処理などの中核概念。 |
 | 3 | [CLI リファレンス](cli.md) | コマンド体系と主要フラグ。 |
-| 4 | [標準ライブラリ概要](stdlib-overview.md) | 標準ライブラリのモジュール一覧（`main` は 502 関数 / 34 モジュール、`v0.12.0` は 461/29）。 |
+| 4 | [標準ライブラリ概要](stdlib-overview.md) | 標準ライブラリのモジュール一覧（`v0.13.0` は 502 関数 / 34 モジュール、履歴 `v0.12.0` は 461/29）。 |
 | 5 | [Web ツアー](guide/tour.md) | そのまま実行できる23レッスン（Web ページと共通の原稿）。 |
 | 6 | [よくあるエラー](guide/common-errors.md) | 終了コードと頻出エラー（Web ページと共通の原稿）。 |
 
@@ -26,7 +26,7 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.12.0`（2026-12-19; 全 docs の Web 表示と 5 言語検索、`path`/`PathLike`、LSP/REPL 拡張、`API-STD = 461/29` は不変）。日本語版は `docs/ja/`、英語版は `docs/en/`、ベトナム語正本は `docs/README.md` にあります。詳細は [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md)。
-- `0.12` → `0.13.0` のアップグレードガイド（開発中・未リリース、現時点ではベトナム語のみ）: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
+- 現在の文書化対象リリース: `v0.13.0`（2026-12-19; 制御された非互換変更：実体の `ref[T]`/`weak[T]`、`defer`、`API-STD = 502/34`、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`vis lint`/JUnit/SARIF/snapshot/profile、REPL/LSP auto-import、遅延 stream、derives、IANA/DST など。履歴 `v0.12.0 = 461/29`）。日本語版は `docs/ja/`、英語版は `docs/en/`、ベトナム語正本は `docs/README.md` にあります。詳細は [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
+- `0.12` → `v0.13.0` アップグレードガイド（2026-12-19 リリース、現時点ではベトナム語のみ、`vis migrate` なし）: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
 - [ブラウザ Playground](https://viscript.vifast.org/ja/playground) では、ローカルインストールなしで ViScript を WebAssembly 上で実行できる。
 - 完全な文書一覧（ベトナム語版が正本）は [`../README.md`](../README.md) を参照。

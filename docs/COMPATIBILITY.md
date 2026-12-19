@@ -1,42 +1,39 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.12.0` (phát hành 2026-12-19; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.13.0` (phát hành 2026-12-19; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.12.0` (2026-12-19, `VD-1000`); trước đó `v0.11.0` (2026-12-18, `VD-943`), `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.13.0` (2026-12-19, `VD-1008`); trước đó `v0.12.0` (2026-12-19, `VD-1000`), `v0.11.0` (2026-12-18, `VD-943`), `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Dòng phát hành**: dòng `0.x` tiếp tục; bản kế tiếp dự kiến `v0.13.0` (chưa phát hành; kế hoạch [`../agent/KE-HOACH-0.13.0.md`](../agent/KE-HOACH-0.13.0.md), `VD-1006`) là bản **feature-complete theo nghĩa `1.0.0`** nhưng chỉ tag `0.13.0`, **phá vỡ tương thích có kiểm soát** (không shim, không `vis migrate`; có thể đổi `Value`/VBC1/plugin ABI/lock/API/ngữ nghĩa); không tag `1.0.0` cho tới chu kỳ dùng thử + ổn định dài.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.12.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Dòng phát hành**: dòng `0.x` tiếp tục; `v0.13.0` (phát hành 2026-12-19, `VD-1008`, kế hoạch [`../agent/KE-HOACH-0.13.0.md`](../agent/KE-HOACH-0.13.0.md)) là bản **feature-complete theo nghĩa `1.0.0`** nhưng **chỉ tag `v0.13.0`**, **phá vỡ tương thích có kiểm soát** (không shim, không `vis migrate`; cho phép đổi `Value`/VBC1/plugin ABI/lock/API/ngữ nghĩa); **không tag `1.0.0`** cho tới chu kỳ dùng thử + ổn định dài. Bản kế tiếp (nếu có) theo quy trình `0.x` thông thường.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.13.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-> **Nâng cấp `0.12` → `0.13` (đang phát triển, chưa phát hành)**: xem [`vi/nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md) (tiếng Việt; chưa có bản dịch) cho các thay đổi `0.13.0` đã hợp nhất trên `main` (`ref[T]`/`weak[T]` thật bỏ identity cũ, `defer`, `API-STD = 502/34` với `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`, `time` RFC 3339 + IANA/DST (`zone_offset`/`format_rfc3339_zone`), adapter lười `stream[T]` (+12 phương thức), derives `Default`/`Ord`/`Hash`, `vis run --profile <tệp>`, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time, `vis lint`, `vis check --format text|json|sarif`, `vis test` JUnit + snapshot `.snap`, REPL trạng thái/`:load`/`await`, LSP auto-import `use std/<module>`, plugin ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`), cưỡng chế `cap[Env]`/`cap[Term]`).
+> **Nâng cấp `0.12` → `0.13` (`v0.13.0` phát hành 2026-12-19)**: xem [`vi/nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md) (tiếng Việt; chưa có bản dịch) cho các thay đổi của `v0.13.0` (`ref[T]`/`weak[T]` thật bỏ identity cũ, `defer`, `API-STD = 502/34` với `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`, `time` RFC 3339 + IANA/DST (`zone_offset`/`format_rfc3339_zone`), adapter lười `stream[T]` (+12 phương thức), derives `Default`/`Ord`/`Hash`, `vis run --profile <tệp>`, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time, `vis lint`, `vis check --format text|json|sarif`, `vis test` JUnit + snapshot `.snap`, REPL trạng thái/`:load`/`await`, LSP auto-import `use std/<module>`, plugin ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`), cưỡng chế `cap[Env]`/`cap[Term]`).
 > **Nâng cấp `0.11` → `0.12`**: xem [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) cho `path`/`PathLike`, website toàn bộ docs + tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI và tối ưu hiệu năng (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.10` → `0.11`**: xem [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) cho bản dọn tài liệu ưu tiên tiếng Việt (giữ 5 ngữ) + tối ưu web (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.9` → `0.10`**: xem [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) cho bản vá ổn định/an toàn (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.8` → `0.9`**: xem [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) cho các thay đổi hành vi nhỏ (error model stdlib, tag `proc.spawn`, `vis doc --std --lang`, `vis completion powershell`) — không có thay đổi phá vỡ API/format và không có `vis migrate`.
 > **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
 
-## 1. Bất biến phát hành `v0.12.0`
+## 1. Bất biến phát hành `v0.13.0`
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 502` hàm, **34 module** (`main` hiện hành 502/34: `ST-1373` thêm `std/text`+`std/compress` 8 hàm; `ST-1375` thêm 6 hàm `time.*`; `ST-1376` thêm `std/coll` 5 hàm + `std/testing` 6 hàm; `ST-1379` thêm 6 hàm UDP/DNS `net.*`; `ST-1380` thêm `std/shell` 6 hàm; `ST-1382` thêm 2 hàm `crypto.blake3*`; `ST-1385` thêm 2 hàm `time.zone_offset`/`time.format_rfc3339_zone`; phát hành `v0.12.0` 2026-12-19 là 461/29; `v0.11.0`/`v0.9.0` 461/29, `v0.8.0` 461/29, `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`), hai module `std/bit`, `std/term`, và năm module mới trên `main` `std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell` (kèm `time` RFC 3339 + IANA/DST qua hàm, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time). `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns`, `zone_offset`, `format_rfc3339_zone` |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 502` hàm, **34 module** tại `v0.13.0` (`main` hiện hành 502/34: `ST-1373` thêm `std/text`+`std/compress` 8 hàm; `ST-1375` thêm 6 hàm `time.*`; `ST-1376` thêm `std/coll` 5 hàm + `std/testing` 6 hàm; `ST-1379` thêm 6 hàm UDP/DNS `net.*`; `ST-1380` thêm `std/shell` 6 hàm; `ST-1382` thêm 2 hàm `crypto.blake3*`; `ST-1385` thêm 2 hàm `time.zone_offset`/`time.format_rfc3339_zone`; lịch sử `v0.12.0` phát hành 2026-12-19 là 461/29; `v0.11.0`/`v0.9.0` 461/29, `v0.8.0` 461/29, `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`), hai module `std/bit`, `std/term`, và năm module mới của `v0.13.0` `std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell` (kèm `time` RFC 3339 + IANA/DST qua hàm, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time). `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns`, `zone_offset`, `format_rfc3339_zone` |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
-| Mô hình lỗi stdlib (`main`) | `502 = 216 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi` (`v0.12.0`: 461 = 181 + 64 + 216, kiểm toán ST-1245; `ST-1373` thêm 5 `Result` + 3 không kênh, `ST-1375` thêm 6 `Result` (`time`), `ST-1376` thêm 9 `Result` + 2 không kênh (`coll`/`testing`), `ST-1379` thêm 6 `Result` (`net` UDP/DNS), `ST-1380` thêm 6 `Result` (`shell`), `ST-1382` thêm 1 `Result` + 1 không kênh (`crypto.blake3*`), `ST-1385` thêm 2 `Result` (`time.zone_offset`/`format_rfc3339_zone`)); **56** hàm không `Result` + **6** hàm `Option` vẫn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/`NaN`/callback sai kiểu theo tài liệu từng hàm; lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo |
+| Mô hình lỗi stdlib (`v0.13.0`) | `502 = 216 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi` (`v0.12.0`: 461 = 181 + 64 + 216, kiểm toán ST-1245; `ST-1373` thêm 5 `Result` + 3 không kênh, `ST-1375` thêm 6 `Result` (`time`), `ST-1376` thêm 9 `Result` + 2 không kênh (`coll`/`testing`), `ST-1379` thêm 6 `Result` (`net` UDP/DNS), `ST-1380` thêm 6 `Result` (`shell`), `ST-1382` thêm 1 `Result` + 1 không kênh (`crypto.blake3*`), `ST-1385` thêm 2 `Result` (`time.zone_offset`/`format_rfc3339_zone`)); **56** hàm không `Result` + **6** hàm `Option` vẫn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/`NaN`/callback sai kiểu theo tài liệu từng hàm; lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo |
 | Chẩn đoán đa ngữ | `MsgId::Catalog(u16)` 631 mẫu 5 ngữ (`vi/en/ja/zh/ko`) cho Tier-1 + 59 mã `API-CODES` đủ 5 ngữ; `vi` mặc định nguyên văn (mới `t0628`..`t0631` cho derive) |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
-| ABI plugin (`crates/vis-plugin-abi`) | `main`: `VIS_PLUGIN_ABI_V3 = 3`, tương thích ngược `V2 = 2`/`V1 = 1` (`v0.12.0`: `VIS_PLUGIN_ABI_V2 = 2`) |
+| ABI plugin (`crates/vis-plugin-abi`) | `v0.13.0`: `VIS_PLUGIN_ABI_V3 = 3`, tương thích ngược `V2 = 2`/`V1 = 1` (lịch sử `v0.12.0`: `VIS_PLUGIN_ABI_V2 = 2`) |
 | Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 4` (TOML gọn, **không có `files[]`**; `[root]`, `deps = ["alias = name@ver"]`, `entry`, `archive_sha256`, `tree_sha256`, `sig`) |
 | Giá trị lõi | `size_of::<Value>() == 32` |
 | Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
 
-### 1.1 Trạng thái `main` cho `0.13.0` (chưa phát hành)
+### 1.1 Phạm vi `v0.13.0` đã phát hành (2026-12-19)
 
-Bản phát hành công khai hiện hành vẫn là **`v0.12.0`** (2026-12-19; `API-STD = 461/29`). Nhánh
-`main` đã hợp nhất một phần kế hoạch `0.13.0` (`VD-1006`/`VD-1007`, `ADR-035`..`ADR-041`) tới commit
-`f02bba95f` và hiện có `API-STD = 502` hàm / **34 module** (thêm `std/text`, `std/compress`,
+Bản phát hành công khai hiện hành là **`v0.13.0`** (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0`: `461/29`). Bản `v0.13.0` đã phát hành các hạng mục đã chốt của kế hoạch `0.13.0` (`VD-1006`/`VD-1007`, `ADR-035`..`ADR-041`, `ST-1369`..`ST-1390`) và có `API-STD = 502` hàm / **34 module** (thêm `std/text`, `std/compress`,
 `std/coll`, `std/testing`, `std/shell`; `net` UDP/DNS; `time` RFC 3339 + IANA/DST và `toml` offset
 date-time; `crypto.blake3*`), giữ `API-CODES = 59` (`VS0501`, `VS0508` đã có sẵn), `VBC1 VERSION = 2`,
 `VIS_PLUGIN_ABI_V3 = 3` (tương thích V1/V2; `v0.12.0`: V2), `vis.lock` v4,
-`size_of::<Value>() == 32`, 0 `unsafe`, không thêm dependency Cargo ngoài workspace. Các thay đổi đã hợp
-nhất trên `main` (chưa phát hành) gồm: `ref[T]`/`weak[T]` thật — `ref(expr)` tạo ô nhớ heap, bỏ hẳn identity
+`size_of::<Value>() == 32`, 0 `unsafe`, không thêm dependency Cargo ngoài workspace. Các thay đổi đã phát hành trong `v0.13.0` gồm: `ref[T]`/`weak[T]` thật — `ref(expr)` tạo ô nhớ heap, bỏ hẳn identity
 cũ (`ST-1369`), `defer` từ khoá mềm LIFO theo phạm vi lexical (`ST-1370`), `vis lint` (`ST-1371`, L001..L005,
 JSON/SARIF, allow/deny, fix an toàn L004), REPL giữ trạng thái/`:load`/không tự chạy `fn main`/top-level
 `await` (`ST-1372`), `std/text` + `std/compress` (`ST-1373`), LSP tách `goi_y.rs` + auto-import
@@ -69,13 +66,13 @@ sắp byte tên; không đi với `--dry`/`--dump-bytecode`/`--dump-deps`; lỗi
 thể thiếu `main`, chưa có debugger DAP/coverage lcov).
 Chi tiết, bảng thay đổi và ví dụ trước/sau: [`vi/nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md)
 (tiếng Việt; các bản dịch chỉ liên kết bản tiếng Việt cho tới khi có bản dịch riêng).
-Các hạng mục còn lại/non-goal chưa hợp nhất trên `main` tại mốc này (`Future[T]` lười/`Task[T]` redesign,
+Các hạng mục còn lại là **non-goal trong `v0.13.0`** (`Future[T]` lười/`Task[T]` redesign,
 `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, `select {}`/`std/sync`, kiểu hạng nhất
 `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time/local date-time, async
 I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`,
 ViShell job control, debugger DAP/coverage lcov; soak 24h/fuzz 8h chưa chạy trên bản này) **không** được xem
-là đã có; `0.13.0` dự kiến phá vỡ tương thích có kiểm soát theo kế hoạch, **không có `vis migrate`**,
-không tuyên bố `0.13.0` đã phát hành hay tag `1.0.0`.
+là đã có. `v0.13.0` phá vỡ tương thích có kiểm soát, **không có `vis migrate`**; chỉ tag `v0.13.0`,
+**không tag `1.0.0`**; không tuyên bố hoàn tất đóng băng dài hạn (soak 24h/fuzz 8h chưa chạy).
 
 > **Trong `v0.7.0` (2026-12-15)**: gom trọn Pha 4A/4B/5 (`ST-868..880d`, đóng `R175..R181`):
 > Module v2.1 dùng `/` thống nhất (`std/fs`, `pkg/...`, `./...`, `../...`), hệ 3 mức tầm nhìn
@@ -104,7 +101,7 @@ không tuyên bố `0.13.0` đã phát hành hay tag `1.0.0`.
 - **`Error.span`** là `Span?` (Option), `AnyError` là alias của bản ghi `Error`.
 - **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`).
 - **An ninh mặc định**: `--strict-caps` bật mặc định (cờ tắt tường minh `--no-strict-caps`); `NamePolicy::Strict` mặc định cho định danh.
-- **Quyền `cap[...]` trên `main`** (`ST-1387`, `ADR-039`): `cap[Dir]`/`cap[File]` (root + `(write)`),
+- **Quyền `cap[...]` trong `v0.13.0`** (`ST-1387`, `ADR-039`): `cap[Dir]`/`cap[File]` (root + `(write)`),
   `cap[Net]` (host + `(write)`), `cap[Proc]` (allowlist lệnh), `cap[Env]` (trần/`@ "*"` = mọi biến,
   `@ "NAME"` = đúng tên, nhiều tham số hợp allowlist; `@` chỉ nhận **str literal**, `@ p"…"` ⇒ `VS0412`),
   `cap[Term]` (không nhận `@`; `@` ⇒ `VS0412`). `env.get`/`has`/`get_or`/`require` kiểm theo tên; thiếu ⇒
@@ -168,7 +165,7 @@ không tuyên bố `0.13.0` đã phát hành hay tag `1.0.0`.
   > `default`); `visup install <ver|channel>` (alias `toolchain install`), `visup update` idempotent,
   `visup check`, `visup doctor [--json]`, `visup self update`, `auto_install`/`default_registry` trong
   `settings.toml`; kênh phát hành **`visup-channel2`** gồm cả `vis` lẫn `visup` (từ chối channel1).
-- **Plugin**: WASI/WASM, `main` hỗ trợ ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`) tương thích V2/V1 (`v0.12.0`: V2
+- **Plugin**: WASI/WASM, `v0.13.0` hỗ trợ ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`) tương thích V2/V1 (lịch sử `v0.12.0`: V2
   tương thích V1); kiểm ABI bắt buộc ba lớp export/handshake/manifest, lệch/đa/thiếu/ABI lạ ⇒ `VS0501`;
   manifest v3 chỉ hợp lệ với `abi=3`, thêm `timeout_ms` (1..=120000 ms, thực thi thật trong runner),
   `memory_max` (1..=4294967296 byte, chỉ kiểm tĩnh section 5 wasm), `fuel` (1..=1000000000000, chỉ
@@ -179,7 +176,7 @@ không tuyên bố `0.13.0` đã phát hành hay tag `1.0.0`.
   bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
   (diff cấu trúc), `bench fn` + lệnh `vis bench`, và CSPRNG Windows `ring` bật mặc định ở `vis-cli`.
 
-### 3.1 CLI (`v0.12.0`)
+### 3.1 CLI (`v0.13.0`)
 
 - `vis run`/`vis test`/`vis check`/`vis fmt`/`vis bench`/`vis doc` chạy không tham số trong dự án có
   `vis.toml` (kèm `-p <member>` cho `[workspace]`); `vis init`/`vis new` sinh `vis.toml`.
@@ -193,6 +190,7 @@ không tuyên bố `0.13.0` đã phát hành hay tag `1.0.0`.
   `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox`; lặp/rỗng/thiếu ⇒ exit 2; lỗi trước runtime
   không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi stdout/stderr/exit. Giới hạn: `--workers > 1` có thể
   không cộng worker vào `functions`, entry async đặc biệt có thể thiếu `main`.
+- Công cụ phát triển trong `v0.13.0`: `vis lint` L001–L005 (`--json`/`--format sarif`, `--allow`/`--deny`, `--fix` an toàn L004, cấu hình `[lint]` trong `vis.toml`); `vis check --format text|json|sarif`; `vis test --reporter tap|json|junit` (alias `--junit`, `--junit-out <tệp>`) và snapshot `.snap`/`--update-snapshots`; REPL giữ trạng thái qua `if`/`for`/biểu thức, `:load` nguyên tử, không tự chạy `fn main`, top-level `await`; LSP tách `goi_y` + code action auto-import `use std/<module>`.
 - Tự định tuyến `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
 - Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
 - `vis repl` giữ engine interp; `:doc <receiver>.` liệt kê thành viên std/method/phiên (`ST-1327`); `:doc Type.field`/`:doc Enum.Variant` tra trường/biến thể trong phiên (`ST-1330`), và Tab hoàn thành chúng sau `:doc` (`ST-1331`).
@@ -310,9 +308,9 @@ Chi tiết và cách xử lý: [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-le
 3. **Web & tra cứu** — website render toàn bộ `docs/` động 5 ngữ + fallback `vi`, canonical/hreflang/sitemap SSR, tìm kiếm tĩnh 5 ngữ (`/search`); `vis doc --std --search` AND, `vis doc --std --methods [--module]`, `vis doc <path> --search`; `vis explain --search` gồm mô tả dài `--long`; bộ lọc `vis test`/`vis bench`/`workspace/symbol` CI + AND.
 4. **LSP & REPL** — mở rộng hover/completion/signatureHelp/definition/documentLink/foldingRange/semanticTokens/range/codeAction/workspace symbol (module, item nhập, namespace/alias, biến thể enum, trường literal, `extern cmd`, tham số `--tên`/`...rest`); REPL `:doc` tra phiên, liệt kê `receiver.`/`Enum.`/`std.`, bí danh `std.<module>[.<fn>]`, Tab hoàn thành; không đổi API/ABI/format, không có `vis migrate`.
 
-### 4.6 Thay đổi phá vỡ/đáng chú ý dự kiến trong `0.13.0` (chưa phát hành)
+### 4.6 Thay đổi hành vi đáng chú ý trong `v0.13.0` (so với `v0.12.0`)
 
-Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md). **Không có `vis migrate`**.
+Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md). `v0.13.0` phát hành 2026-12-19 (chỉ tag `v0.13.0`, không tag `1.0.0`); **không có `vis migrate`**.
 
 1. **`ref(expr)` và `ref[T]`/`weak[T]`** (`ST-1369`) — `ref(expr)` không còn là identity mà tạo ô nhớ heap
    thật (`get`/`set`/`replace`/`weak`/`is_alive`, `weak.upgrade`/`is_alive`); `ref[T]`/`weak[T]` hợp lệ (không
@@ -366,14 +364,15 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
    `--tap`/`--time`/`--sandbox`; lỗi trước runtime không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi
    stdout/stderr/exit; thread-local không đổi VBC1/cache. Giới hạn: `--workers > 1` có thể không cộng
    worker vào `functions`, entry async đặc biệt có thể thiếu `main`; debugger DAP/coverage lcov vẫn non-goal.
-9. **Chưa hợp nhất/non-goal (không phải tính năng đã có)** — `Future[T]` lười/`Task[T]` redesign,
+9. **Công cụ & DX** (`ST-1371`, `ST-1372`, `ST-1374`, `ST-1377`, `ST-1378`, `ST-1383`) — `vis lint` L001–L005 (allow/deny, JSON/SARIF, fix an toàn L004, `[lint]` trong `vis.toml`); `vis check --format text|json|sarif`; `vis test` JUnit XML (`--reporter junit`/`--junit`/`--junit-out`) và snapshot `.snap`/`--update-snapshots`; REPL giữ trạng thái qua khối/biểu thức, `:load` nguyên tử, không tự chạy `fn main`, top-level `await`; LSP tách `goi_y` + auto-import `use std/<module>`. Không đổi stdout/stderr/exit mặc định của chế độ cũ.
+10. **Non-goal trong `v0.13.0` (không phải tính năng đã có)** — `Future[T]` lười/`Task[T]` redesign,
    `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, `select {}`/`std/sync`, kiểu hạng nhất
    `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time/local date-time, async
    I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`,
    ViShell job control (`&`, `jobs`/`fg`/`bg`/`kill`), debugger DAP/coverage lcov; soak 24h/fuzz 8h chưa
    chạy trên bản này.
-10. **Bất biến `v0.12.0` giữ nguyên lịch sử** — `461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`,
-    `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B; `0.13.0` chưa phát hành, không tag `1.0.0`.
+11. **Lịch sử `v0.12.0` giữ nguyên** — `461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`,
+    `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B. `v0.13.0` đã phát hành 2026-12-19 (chỉ tag `v0.13.0`, không tag `1.0.0`), không có `vis migrate`.
 
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
@@ -395,5 +394,5 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
 - Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
   `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
   bằng chứng 3-OS hiện hành.
-- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-19-v0.12.0-release.md` và báo cáo `R202` tại
-  `agent/reports/` (trước đó `R201`/`R199`, `v0.11.0`, `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-19-v0.13.0-release.md` và báo cáo `R203` tại
+  `agent/reports/` (phiên chính tạo/hoàn thiện; trước đó `v0.12.0`: `agent/JOURNAL/2026-12-19-v0.12.0-release.md` + `R202`, cùng `R201`/`R199`, `v0.11.0`, `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).

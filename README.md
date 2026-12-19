@@ -11,7 +11,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`0.12.0`** (phát hành công khai hiện hành 2026-12-19) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer"><code>v0.11.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`0.13.0`** (phát hành công khai hiện hành 2026-12-19) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer"><code>v0.12.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và lộ trình 23 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -48,19 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.12.0
-visup --version   # visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.13.0
+visup --version   # visup 0.13.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.12.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.13.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.12.0.vsix
+code --install-extension viscript-0.13.0.vsix
 ```
 
-> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -182,7 +182,7 @@ vis run doc.vis --grant du_lieu=.
 
 - Muốn kiểm tra chương trình đòi những quyền gì trước khi chạy: `vis run --dry doc.vis`.
 - Muốn tắt tạm cơ chế kiểm quyền khi viết script thử nghiệm nhanh: thêm `--no-strict-caps` (hoặc `--audit-caps` để chỉ in cảnh báo).
-- Trên `main` (`0.13.0` chưa phát hành), `cap[Env]`/`cap[Term]` cũng được cưỡng chế: `env.get/has/get_or/require` cần `cap[Env] @ "TÊN"` (hoặc trần/`@ "*"`), `env.vars` lọc theo allowlist, `std/term.*` + `io.is_tty`/`read_line`/`read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (chỉ nêu tên biến).
+- Từ `v0.13.0`, `cap[Env]`/`cap[Term]` được cưỡng chế: `env.get/has/get_or/require` cần `cap[Env] @ "TÊN"` (hoặc trần/`@ "*"`), `env.vars` lọc theo allowlist, `std/term.*` + `io.is_tty`/`read_line`/`read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (chỉ nêu tên biến).
 - Trên Linux, thêm `--sandbox` để bật lớp cách ly hệ tệp bằng Landlock của nhân Linux.
 
 ### Hiểu và sửa lỗi tức thì
@@ -484,14 +484,14 @@ ok 2 - cong_so_am
 
 ## 5. Nền tảng hỗ trợ & Thư viện chuẩn
 
-| Nền tảng | Mức hỗ trợ (`v0.12.0`) |
+| Nền tảng | Mức hỗ trợ (`v0.13.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** - có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock); CSPRNG `crypto.*` dùng `ring::rand::SystemRandom` (feature `windows-csprng`, từ `v0.7.0`; bản cũ hơn trap `VS0604`) |
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 502`, 34 module trên `main`; `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 502`, 34 module, `v0.13.0`; lịch sử `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -501,10 +501,10 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; trên `main`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) và IANA/DST `zone_offset`/`format_rfc3339_zone` (TZif v1–v4, `VIS_TZDIR`/`TZDIR`; chưa có kiểu hạng nhất `datetime`/`instant`/`timezone`) |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`); trên `main`: `blake3`/`blake3_bytes` (32 byte hex thuần Rust, chưa keyed/derive/XOF/SIMD) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; từ `v0.13.0`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) và IANA/DST `zone_offset`/`format_rfc3339_zone` (TZif v1–v4, `VIS_TZDIR`/`TZDIR`; chưa có kiểu hạng nhất `datetime`/`instant`/`timezone`) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`); từ `v0.13.0`: `blake3`/`blake3_bytes` (32 byte hex thuần Rust, chưa keyed/derive/XOF/SIMD) |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write (theo cap); trên `main`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` và `resolve` DNS (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = chặn, non-UTF8 ⇒ `Err`) |
+| `std/net` | TCP connect/listen/read/write (theo cap); từ `v0.13.0`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` và `resolve` DNS (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = chặn, non-UTF8 ⇒ `Err`) |
 | `std/http` | client HTTP/1.1 keep-alive + HTTP/2, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | truy vấn tham số hoá, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
@@ -517,20 +517,20 @@ ok 2 - cong_so_am
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
 | `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
-| `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table); trên `main`: offset date-time RFC 3339 dạng chuỗi chuẩn hoá (local date/time chưa hỗ trợ) |
+| `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table); từ `v0.13.0`: offset date-time RFC 3339 dạng chuỗi chuẩn hoá (local date/time chưa hỗ trợ) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, hỗ trợ `--`/`--k=v`/gộp cờ |
 | `std/log` | `debug/info/warn/error/with_fields`, lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
 | `std/ini` | parse/encode INI phẳng `section.key`, comment `;`/`#` |
 | `std/semver` | `is_valid`/`compare` (SemVer 2.0.0, bỏ build metadata) |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
-| `std/text` | trên `main`: `normalize` (NFC/NFD/NFKC/NFKD), `casefold` xấp xỉ, `graphemes` xấp xỉ UAX #29, `word_count` |
-| `std/compress` | trên `main`: gzip/zlib trên `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, trần 64 MiB) |
-| `std/coll` | trên `main`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, lỗi khi chưa sắp/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
-| `std/testing` | trên `main`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
-| `std/shell` | trên `main`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
+| `std/text` | từ `v0.13.0`: `normalize` (NFC/NFD/NFKC/NFKD), `casefold` xấp xỉ, `graphemes` xấp xỉ UAX #29, `word_count` |
+| `std/compress` | từ `v0.13.0`: gzip/zlib trên `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, trần 64 MiB) |
+| `std/coll` | từ `v0.13.0`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, lỗi khi chưa sắp/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
+| `std/testing` | từ `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
+| `std/shell` | từ `v0.13.0`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
 
-> Ghi chú bản phát hành: `v0.12.0` giữ nguyên `461/29` và không phá vỡ API so với `v0.8.0` (đóng băng bề mặt tiền-1.0). Bổ sung kiểu `path` + `PathLike` cho stdlib, website render toàn bộ `docs/` kèm tìm kiếm 5 ngữ, mở rộng LSP/REPL (`:doc`, hover/completion/signature/definition) và tối ưu hiệu năng có đo; không có `vis migrate`.
+> Ghi chú bản phát hành: **`v0.13.0`** (2026-12-19) là bản feature-complete hướng `1.0.0` nhưng **chỉ tag `v0.13.0`**, phá vỡ tương thích có kiểm soát và **không có `vis migrate`**. Thay đổi lớn: `ref(expr)` thành ô nhớ heap thật (bỏ identity cũ), `defer` LIFO theo phạm vi lexical; thư viện chuẩn mở rộng lên **`API-STD = 502/34`** (`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`, `time` RFC 3339 + IANA/DST, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time); plugin ABI v3 (`VIS_PLUGIN_ABI_V3 = 3`, tương thích V1/V2); cưỡng chế `cap[Env]`/`cap[Term]`; `vis lint` L001–L005, `vis test` JUnit + snapshot `.snap`, `vis check --format text|json|sarif`, `vis run --profile <tệp>`, REPL giữ trạng thái/`:load`/top-level `await`, LSP auto-import, derives `Default`/`Ord`/`Hash`, stream adapter lười (20 phương thức). Giữ bất biến `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`; lịch sử `v0.12.0 = 461/29` giữ nguyên.
 
 ---
 
@@ -540,8 +540,8 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - các ví dụ chạy được: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.12.0` (phát hành 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - hướng dẫn nâng cấp 0.12 → 0.13.0 (bản đang phát triển, chưa phát hành; bản tiếng Việt; đã hợp nhất `ref[T]`/`weak[T]` thật, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, cưỡng chế `cap[Env]`/`cap[Term]`, IANA/DST `std/time`, stream adapter lười, derives `Default`/`Ord`/`Hash`, `vis run --profile`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.13.0` (phát hành 2026-12-19; SemVer `0.x`).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - hướng dẫn nâng cấp 0.12 → 0.13.0 (phát hành 2026-12-19; bản tiếng Việt; `ref[T]`/`weak[T]` thật, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, cưỡng chế `cap[Env]`/`cap[Term]`, IANA/DST `std/time`, stream adapter lười, derives `Default`/`Ord`/`Hash`, `vis run --profile`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.
 
@@ -568,7 +568,7 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` - 24 crate Rust trong workspace chính (`0.12.0` phát hành 2026-12-19), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` - 24 crate Rust trong workspace chính (`0.13.0` phát hành 2026-12-19), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` - workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` - bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

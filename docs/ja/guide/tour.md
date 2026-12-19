@@ -240,9 +240,9 @@ spawnでタスクを作りawaitで待つと、値がタスクを流れます。
 
 ---
 
-## `main` 向けの注記（`0.13.0` 未リリース）
+## `v0.13.0` 向けの注記（2026-12-19 リリース）
 
-上記レッスンに加え、`main` では次が追加されました（[`../../SPEC.md`](../../SPEC.md)、
+上記レッスンに加え、`v0.13.0` では次が追加されました（[`../../SPEC.md`](../../SPEC.md)、
 [`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md) 参照）:
 
 - `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` による IANA/DST（TZif 読み込み。

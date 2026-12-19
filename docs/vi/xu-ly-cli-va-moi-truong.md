@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std/args`, `std/env`, `std/io`, `std/log`, `std/proc` và (trên `main`/`0.13.0` chưa phát hành) `std/shell`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
+Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std/args`, `std/env`, `std/io`, `std/log`, `std/proc` và (từ `v0.13.0`) `std/shell`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.12.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
+Tài liệu áp dụng cho ViScript v0.13.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
 
 Một số quy ước chung cần nắm trước:
 
@@ -91,7 +91,7 @@ Các hàm cơ bản:
 - `env.os() -> str`, `env.arch() -> str`: trả thông tin nền tảng.
 - `env.home_dir() -> str?`, `env.temp_dir() -> Result[str, Error]`: trả thư mục nhà và thư mục tạm (phụ thuộc hệ thống).
 
-**Quyền `cap[Env]`** (trên `main`, `0.13.0` chưa phát hành, `ST-1387`/`ADR-039`): dưới chế độ quyền
+**Quyền `cap[Env]`** (từ `v0.13.0`, `ST-1387`/`ADR-039`): dưới chế độ quyền
 (`--strict-caps` mặc định hoặc chương trình có khai cap), `env.get`/`env.has`/`env.get_or`/`env.require`
 cần `cap[Env]` khớp **đúng tên biến** — `cap[Env]` trần hoặc `cap[Env] @ "*"` cho mọi biến, còn
 `cap[Env] @ "TÊN"` (str literal; `@ p"…"` báo `VS0412`) là allowlist, nhiều tham số `cap[Env] @ "A"`,
@@ -124,8 +124,8 @@ Các hàm chính:
 - `io.read_line() -> Result[str, Error]`: đọc một dòng từ stdin, bỏ ký tự xuống dòng `\n` và `\r` cuối dòng. Nếu dữ liệu không phải UTF-8 hợp lệ, hàm trả `Err`. Mỗi dòng bị giới hạn kích thước 8 MiB.
 - `io.read_stdin() -> Result[str, Error]`: đọc toàn bộ stdin đến EOF. EOF cho kết quả `Ok("")`. Dữ liệu không phải UTF-8 được chuyển đổi theo chế độ lossy. Tổng kích thước bị giới hạn 8 MiB.
 
-**Quyền `cap[Term]`** (trên `main`, `0.13.0` chưa phát hành, `ST-1387`): `io.is_tty`, `io.read_line` và
-`io.read_stdin` cần `cap[Term]` trên `main`; thiếu ⇒ trap `VS0604` (exit 2). `cap[Term]` là quyền terminal
+**Quyền `cap[Term]`** (từ `v0.13.0`, `ST-1387`): `io.is_tty`, `io.read_line` và
+`io.read_stdin` cần `cap[Term]` từ `v0.13.0`; thiếu ⇒ trap `VS0604` (exit 2). `cap[Term]` là quyền terminal
 không có `@` (`cap[Term] @ "x"` ⇒ `VS0412`). `io.eprint`/`io.eprintln` ghi stderr nên **không** cần
 `cap[Term]`; `print`/stdout cũng vậy.
 
@@ -151,7 +151,7 @@ Hành vi được điều khiển bởi biến môi trường:
 - `VIS_LOG_LEVEL`: `debug`, `info`, `warn`, `error`, hoặc `off`. Mặc định là `info` (ẩn `debug`). Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
 - `VIS_LOG_FORMAT`: `text` (mặc định) hoặc `json`. Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
 
-`std/log` ghi stderr nên **không** cần `cap[Term]`. Trên `main` (`ST-1387`), `std/log` (và `std/term`) đọc 6
+`std/log` ghi stderr nên **không** cần `cap[Term]`. Từ `v0.13.0` (`ST-1387`), `std/log` (và `std/term`) đọc 6
 biến cấu hình nội bộ cố định (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`, `NO_COLOR`, `CLICOLOR`, `TERM`,
 `COLORTERM`) qua `EnvHost::get_cau_hinh` để không phá hành vi; chương trình tự gọi `env.get("TERM")` trong
 mã người dùng vẫn cần `cap[Env]` cho `TERM`.
@@ -178,9 +178,9 @@ Với cấu hình mặc định, stdout chỉ có `xong`; stderr gồm các dòn
 
 Lưu ý: `log.with_fields` chỉ nhận mức `debug|info|warn|error` để phát log; mức `off` chỉ dùng cho cấu hình `VIS_LOG_LEVEL`.
 
-### 6. Chuẩn hoá dòng lệnh shell với `std/shell` (`main`)
+### 6. Chuẩn hoá dòng lệnh shell với `std/shell` (`v0.13.0`)
 
-`use std/shell` (`ST-1380`, trên `main`/`0.13.0` chưa phát hành) cung cấp 6 hàm **thuần**, không chạy shell:
+`use std/shell` (`ST-1380`, từ `v0.13.0`) cung cấp 6 hàm **thuần**, không chạy shell:
 `quote_posix`, `quote_windows`, `join_posix`, `join_windows`, `split_posix`, `split_windows` — đều trả
 `Result[..., Error]`, gặp NUL ⇒ `Err`. POSIX giữ nguyên tập an toàn `[A-Za-z0-9_@%+=:,./-]`, rỗng ⇒ `''`,
 còn lại bọc nháy đơn (`'` ⇒ `'\''`); Windows theo `CommandLineToArgvW`/MSVCRT (**không phải** escaping của
@@ -338,7 +338,7 @@ Kho mã nguồn có ví dụ kết hợp `std/args`, `std/log`, `std/env` và `p
 - **Phân tách đối số của `vis` và của chương trình:** dấu `--` đầu tiên thuộc về bộ phân tích của `vis`. Mọi token sau `--` được chuyển nguyên vào `argv` của chương trình, kể cả các token dạng `-v`.
 - **Thứ tự tham số của `args.parse`:** hàm nhận `(argv, spec)`. Đảo thứ tự sẽ gây lỗi.
 - **Kiểu dữ liệu kết quả của `args.parse`:** kết quả thành công là `Json` (cấu trúc có `values`, `flags`, `positionals`), không phải `map` thông thường.
-- **Ngữ nghĩa lỗi của `env.require`:** thiếu biến môi trường cho kết quả `Err` dữ liệu; đây không phải trap. Thiếu `cap[Env]` mới là trap `VS0604` (trên `main`, `0.13.0` chưa phát hành), và thông điệp lỗi chỉ nêu tên biến, không in giá trị.
+- **Ngữ nghĩa lỗi của `env.require`:** thiếu biến môi trường cho kết quả `Err` dữ liệu; đây không phải trap. Thiếu `cap[Env]` mới là trap `VS0604` (từ `v0.13.0`), và thông điệp lỗi chỉ nêu tên biến, không in giá trị.
 - **Quyền `cap[Env]`/`cap[Term]`:** dưới `--strict-caps` mặc định (hoặc khi chương trình khai ít nhất một cap), mọi truy cập `std/env`/`std/term`/`io.is_tty`/`io.read_line`/`io.read_stdin` thiếu cap tương ứng đều fail-closed `VS0604`. `env.parse`, `io.eprint`/`io.eprintln`, `print`/stdout, `std/log` không cần `cap[Env]`/`cap[Term]`. Chạy `vis run --audit-caps <tệp>` để rà trước; `--no-strict-caps` chỉ giữ hành vi cũ khi chương trình không khai cap nào.
 - **Khác biệt UTF-8 giữa các hàm đọc stdin:** `io.read_stdin` dùng chuyển đổi lossy và trả `Ok` với dữ liệu đã chuyển đổi; `io.read_line` trả `Err` nếu gặp byte không phải UTF-8 hợp lệ.
 - **Giới hạn kích thước đầu vào:** cả `io.read_stdin` và `io.read_line` áp dụng trần 8 MiB.

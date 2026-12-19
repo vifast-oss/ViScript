@@ -3,13 +3,13 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.12.0 và bổ sung hồ sơ tối thiểu `vis run --profile <tệp>` trên `main` (`0.13.0` chưa phát hành). Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
+Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.13.0, gồm hồ sơ tối thiểu `vis run --profile <tệp>`. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
 
 Các số liệu trong tài liệu mang tính định tính theo thứ tự độ lớn, dùng để minh hoạ xu hướng; chúng không phải chuẩn tuyệt đối cho mọi môi trường.
 
 ## Phạm vi
 
-- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.12.0.
+- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.13.0.
 - Các ví dụ sử dụng cú pháp và thư viện chuẩn (`std/str`, `std/list`, `std/map`) hiện có; tài liệu không giả định API ngoài những gì được minh hoạ.
 - Không bàn sâu về tối ưu hoá ở tầng trình biên dịch hay kiến trúc nội bộ; phần "ca quan sát" chỉ nêu kết quả đo được để hỗ trợ quyết định thực hành.
 
@@ -29,9 +29,9 @@ VM là động cơ mặc định (tuỳ chọn `--vm` đã được loại bỏ 
 
 Các số liệu tham chiếu ở phần sau được ghi nhận trên một máy cấu hình i5-1235U, bản dựng release, VM mặc định với `--no-cache`. Chúng chỉ dùng để so sánh thứ tự độ lớn giữa các mẫu trong cùng điều kiện.
 
-### 4. Hồ sơ hiệu năng tối thiểu: `vis run --profile <tệp>` (`ST-1390`, trên `main`)
+### 4. Hồ sơ hiệu năng tối thiểu: `vis run --profile <tệp>` (`ST-1390`, từ `v0.13.0`)
 
-`0.13.0` chưa phát hành thêm cờ `--profile <tệp>` (hoặc `--profile=<tệp>`) ghi **một dòng JSON +
+`v0.13.0` thêm cờ `--profile <tệp>` (hoặc `--profile=<tệp>`) ghi **một dòng JSON +
 newline** sau khi runtime chạy:
 
 ```json
@@ -202,6 +202,6 @@ Mức cải thiện dưới ngưỡng 5% nên không được chấp nhận là 
 
 - [Bắt đầu nhanh](guide/getting-started.md) — cách chạy chương trình và làm quen môi trường.
 - [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--profile`, `--no-cache`, `--interp`.
-- [Nâng cấp 0.12 → 0.13](nang-cap-0.12-len-0.13.md) — chi tiết `vis run --profile`, stream adapter, derives và IANA/DST trên `main`.
+- [Nâng cấp 0.12 → 0.13](nang-cap-0.12-len-0.13.md) — chi tiết `vis run --profile`, stream adapter, derives và IANA/DST trong `v0.13.0`.
 - [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md) — các giới hạn ngữ nghĩa và hành vi cần lưu ý khi thiết kế chương trình.
 - [FAQ](faq.md) — các câu hỏi thường gặp khi sử dụng ViScript.

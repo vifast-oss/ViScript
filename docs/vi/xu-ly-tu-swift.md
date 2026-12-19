@@ -7,7 +7,7 @@ Tài liệu này nhằm hỗ trợ người lập trình đã quen với Swift (
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.12.0 và các đặc điểm ngôn ngữ, thư viện chuẩn được mô tả trong bộ tài liệu đi kèm phiên bản này.
+Tài liệu áp dụng cho ViScript v0.13.0 và các đặc điểm ngôn ngữ, thư viện chuẩn được mô tả trong bộ tài liệu đi kèm phiên bản này.
 
 - Trọng tâm là ánh xạ từ các cấu trúc Swift phổ biến sang cấu trúc tương đương trong ViScript: biến, hàm, kiểu dữ liệu, điều khiển luồng, bộ sưu tập, xử lý lỗi và bất đồng bộ.
 - Tài liệu không trình bày chi tiết về triển khai nội bộ của trình biên dịch hay máy ảo; các chủ đề chuyên sâu được dẫn chiếu đến tài liệu chuyên đề tương ứng.
@@ -31,7 +31,7 @@ Tài liệu áp dụng cho ViScript v0.12.0 và các đặc điểm ngôn ngữ,
 | `String` / `Int` / `Double` / `Bool` / `Void` | `str` / `int` / `float` / `bool` / `()` | Tên kiểu cơ sở của ViScript. |
 | `throws` / `try` / `try?` | `Result[T, E]` + `?` / `match` | `try!` không có tương đương an toàn; tình huống bất khả phục dùng `panic`/trap. |
 | `async` / `await` / `Task` | `async fn` / `spawn` / `await` | Tác vụ bất đồng bộ được tạo bằng `spawn`. |
-| `guard let` / `defer` | Không có `guard let`; có `defer <expr>` LIFO theo phạm vi lexical (từ `main`/`0.13.0` chưa phát hành, `ST-1370`) | `guard` thay bằng `if let`/`match` + trả về sớm; `defer` chỉ một biểu thức, snapshot lúc gặp, chưa chạy khi trap/`panic`/`Pending`. |
+| `guard let` / `defer` | Không có `guard let`; có `defer <expr>` LIFO theo phạm vi lexical (từ `v0.13.0`, `ST-1370`) | `guard` thay bằng `if let`/`match` + trả về sớm; `defer` chỉ một biểu thức, snapshot lúc gặp, chưa chạy khi trap/`panic`/`Pending`. |
 | `switch` | `match` | Bắt buộc vét cạn (trình biên dịch báo lỗi khi thiếu nhánh). |
 | `"\(x)"` | `"{x}"` | Nội suy chuỗi dùng dấu ngoặc nhọn. |
 | `s.count` / `s.utf8.count` | `s.len()` / `str.byte_len(s)` | `len()` tính theo scalar; `str.byte_len` tính theo byte UTF-8. |
@@ -199,7 +199,7 @@ Nhận xét: `spawn` tạo tác vụ từ lời gọi hàm bất đồng bộ; `
 Các điểm sau thường gây lỗi khi chuyển mã từ Swift sang ViScript:
 
 1. **Mô hình hướng đối tượng**: ViScript không có kế thừa lớp, không có `class` theo nghĩa tham chiếu kế thừa của Swift. `type` là kiểu dữ liệu theo mô hình giá trị; hành vi dùng `trait`/`impl`.
-2. **Không có `guard`, `!`; `defer` khác Swift**: trên `main` (`0.13.0` chưa phát hành) có `defer <expr>` LIFO theo phạm vi lexical nhưng chỉ một biểu thức, snapshot biến lúc gặp và chưa chạy khi trap/`panic`/task bị huỷ. Luồng điều khiển dùng `if let`/`match` + trả về sớm; không có force-unwrap cho `Option`.
+2. **Không có `guard`, `!`; `defer` khác Swift**: từ `v0.13.0` có `defer <expr>` LIFO theo phạm vi lexical nhưng chỉ một biểu thức, snapshot biến lúc gặp và chưa chạy khi trap/`panic`/task bị huỷ. Luồng điều khiển dùng `if let`/`match` + trả về sớm; không có force-unwrap cho `Option`.
 3. **Ngữ nghĩa chuỗi**: `s.len()` trả về số scalar; độ dài byte UTF-8 lấy bằng `str.byte_len(s)`. Chuỗi không hỗ trợ đánh chỉ số dạng `s[i]`; cần dùng `str.char_at(s, i)` hoặc `str.slice(s, start, end)` tùy mục đích.
 4. **Phép chia số**: toán tử `/` luôn cho kết quả `float`. Với số nguyên, cần dùng `//` khi muốn chia lấy phần nguyên.
 5. **Bộ sưu tập copy-on-write**: các thao tác cập nhật danh sách trả về giá trị mới. Khi dùng biến có thể đổi, cần gán lại kết quả nếu muốn cập nhật tại chỗ theo biến.

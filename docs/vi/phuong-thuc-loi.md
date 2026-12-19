@@ -192,8 +192,7 @@ fn main():
 > **Mọi tên chỉ-method**; `stream.map(st, f)` lọt `check` nhưng chạy `VS0501` — không phải hàm.
 > Luồng dựng bằng builtin `stream(xs)` (hoặc `list.stream()`/`set.stream()`).
 
-Luồng **kéo lười** gồm **20 phương thức lõi**: 8 gốc + 12 adapter/tiêu thụ (`ST-1386` trên `main`,
-`0.13.0` chưa phát hành). `collect`/`count`/`first`/`fold`/`any`/`all`/`find`/`last`/`nth` sẽ
+Luồng **kéo lười** gồm **20 phương thức lõi**: 8 gốc + 12 adapter/tiêu thụ (`ST-1386`, từ `v0.13.0`). `collect`/`count`/`first`/`fold`/`any`/`all`/`find`/`last`/`nth` sẽ
 **tiêu thụ** luồng; `take`/`skip`/`take_while`/`drop_while`/`flat_map`/`chain`/`zip` giữ tính lười.
 
 | Phương thức | Chữ ký |
@@ -305,9 +304,9 @@ fn main():
 | `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
 | `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
 
-## 8b. `derives Default` / `Ord` / `Hash` (`main`, `ST-1388`, `0.13.0` chưa phát hành)
+## 8b. `derives Default` / `Ord` / `Hash` (từ `v0.13.0`, `ST-1388`)
 
-Ngoài `Eq`/`Show`/`Json`, `type`/`enum` cụ thể hoặc generic trên `main` nhận thêm `derives Default, Ord, Hash`
+Ngoài `Eq`/`Show`/`Json`, `type`/`enum` cụ thể hoặc generic từ `v0.13.0` nhận thêm `derives Default, Ord, Hash`
 (derive lạ vẫn bị từ chối). Đây là các **trait dựng sẵn** có thể `impl` tay; `impl` người dùng thắng derives.
 
 - `Default`: gọi tĩnh `T.default()` hoặc `T.default[int]()` (generic theo instantiation concrete) dựng giá

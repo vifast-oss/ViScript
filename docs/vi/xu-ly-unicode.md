@@ -7,12 +7,12 @@ Tài liệu này mô tả mô hình xử lý Unicode trong ViScript khi làm vi�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.12.0. Phạm vi bao gồm:
+Tài liệu áp dụng cho ViScript v0.13.0. Phạm vi bao gồm:
 
 - Kiểu chuỗi `str` và hàm dựng sẵn `len(s)`, phương thức `.len()` trên chuỗi.
 - Các hàm trong mô-đun `std/str`: `byte_len`, `char_count`, `slice`, `char_at`, `chars`, `from_chars`, `upper`, `lower`, `title`, `reverse`.
 - Một số hàm hỗ trợ trong `std/list` (`take`, `drop`, `sort`) khi thao tác trên danh sách ký tự.
-- Trên `main` (`0.13.0` chưa phát hành, `ST-1373`), module `std/text` bổ sung chuẩn hoá Unicode và duyệt
+- Từ `v0.13.0` (`ST-1373`), module `std/text` bổ sung chuẩn hoá Unicode và duyệt
   grapheme **xấp xỉ**: `text.normalize(s, form)` (NFC/NFD/NFKC/NFKD), `text.casefold(s)`,
   `text.graphemes(s)`, `text.word_count(s)` — xem mục cuối tài liệu và [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.1.
 
@@ -26,13 +26,13 @@ ViScript định nghĩa đơn vị logic của chuỗi là **scalar Unicode** (U
 |---|---|---:|---:|---:|
 | Byte UTF-8 | `str.byte_len(s)` | 6 | 4 | 18 |
 | Scalar Unicode | `s.len()`, `len(s)`, `str.char_count(s)` | 4 | 1 | 5 |
-| Grapheme cluster | `text.graphemes(s)` (xấp xỉ UAX #29, `main`/`0.13.0`) | 4 | 1 | (thường được cảm nhận là 1) |
+| Grapheme cluster | `text.graphemes(s)` (xấp xỉ UAX #29, `v0.13.0`) | 4 | 1 | (thường được cảm nhận là 1) |
 
 Các hệ quả quan trọng:
 
 - `.len()` trên `str` trả về số scalar Unicode, không phải số byte. Khi cần kích thước bộ nhớ/UTF-8, dùng `str.byte_len`.
 - `str.char_count(s)` cũng đếm theo scalar Unicode, cùng đơn vị với `len(s)`.
-- Các API `std/str` không duyệt theo grapheme cluster; `text.graphemes(s)` (trên `main`, xấp xỉ UAX #29)
+- Các API `std/str` không duyệt theo grapheme cluster; `text.graphemes(s)` (từ `v0.13.0`, xấp xỉ UAX #29)
   mới gom cụm. Chuỗi emoji gia đình `"👨‍👩‍👧"` gồm 5 scalar (gồm cả ZWJ) theo `str.chars`, dù về mặt thị
   giác thường được nhìn nhận là một cụm; `text.graphemes` có xử lý ZWJ và đa số emoji nhưng có giới hạn đã
   biết (Hangul jamo, Indic conjunct, keycap lạ, GB9c).
@@ -107,8 +107,8 @@ Một ký tự tiếng Việt có thể được biểu diễn ở dạng NFC (v
 
 Hệ quả thực hành:
 
-- Tiền tố `str` vẫn không có `str.normalize` và ngôn ngữ không tự chuẩn hoá chuỗi khi so sánh; trên `main`
-  (`0.13.0` chưa phát hành) có `use std/text` + `text.normalize(s, form)` trả `Result[str, Error]`
+- Tiền tố `str` vẫn không có `str.normalize` và ngôn ngữ không tự chuẩn hoá chuỗi khi so sánh; từ `v0.13.0`
+  có `use std/text` + `text.normalize(s, form)` trả `Result[str, Error]`
   (NFC/NFD/NFKC/NFKD, form lạ ⇒ `Err`); `text.casefold(s)` là **xấp xỉ** full casefold (chưa gộp `ﬁ`/`ﬀ…`).
 - Nếu cần so sánh dữ liệu do người dùng nhập từ nhiều nguồn, nên chuẩn hoá dữ liệu ở tầng nhập liệu (trình soạn thảo, biểu mẫu) hoặc gọi `text.normalize` trước khi đưa vào so sánh/chương trình.
 - Các hàm `char_count`, `byte_len` và `slice` đều thao tác trên biểu diễn hiện có của chuỗi; chuỗi NFD thường có số scalar và số byte lớn hơn chuỗi NFC tương đương.
@@ -171,7 +171,7 @@ Khi ứng dụng yêu cầu thứ tự tiếng Việt đúng quy ước từ đi
 
 Mọi API `std/str` nêu trong tài liệu đều thao tác theo scalar Unicode. Do đó, các grapheme cluster gồm nhiều
 scalar sẽ bị tách khi duyệt, cắt hoặc đảo chuỗi bằng `std/str`; dùng `use std/text` + `text.graphemes(s)`
-(trên `main`, xấp xỉ UAX #29) nếu cần chia cụm (chú ý giới hạn đã nêu).
+(từ `v0.13.0`, xấp xỉ UAX #29) nếu cần chia cụm (chú ý giới hạn đã nêu).
 
 - Emoji gia đình `👨‍👩‍👧` gồm 5 scalar (bao gồm hai ký tự ZWJ). `chars`, `slice` và `reverse` sẽ tách cụm này; `reverse` có thể tạo ra chuỗi hiển thị không còn đúng nghĩa thị giác ban đầu.
 - Cờ `🇻🇳` gồm 2 scalar (regional indicator). Cắt một nửa sẽ làm mất biểu diễn cờ.
@@ -201,17 +201,17 @@ fn main():
 | Duyệt chuỗi thành danh sách scalar | `str.chars(s)` |
 | Ghép danh sách scalar thành chuỗi | `str.from_chars(list)` |
 | Đổi chữ hoa/thường | `str.upper(s)`, `str.lower(s)`, `str.title(s)` |
-| Chuẩn hoá NFC/NFD/NFKC/NFKD (trên `main`) | `use std/text` + `text.normalize(s, form) -> Result[str, Error]` |
-| So khớp không phân biệt hoa/thường (xấp xỉ, trên `main`) | `text.casefold(s)` |
-| Tách cụm grapheme (xấp xỉ UAX #29, trên `main`) | `text.graphemes(s) -> list[str]` |
-| Đếm từ theo khoảng trắng Unicode (trên `main`) | `text.word_count(s) -> int` |
+| Chuẩn hoá NFC/NFD/NFKC/NFKD (từ `v0.13.0`) | `use std/text` + `text.normalize(s, form) -> Result[str, Error]` |
+| So khớp không phân biệt hoa/thường (xấp xỉ, từ `v0.13.0`) | `text.casefold(s)` |
+| Tách cụm grapheme (xấp xỉ UAX #29, từ `v0.13.0`) | `text.graphemes(s) -> list[str]` |
+| Đếm từ theo khoảng trắng Unicode (từ `v0.13.0`) | `text.word_count(s) -> int` |
 
 ### Các lỗi và giả định thường gặp
 
 - **Nhầm đơn vị độ dài**: `.len()` không phải số byte. Ví dụ `"Việt".len()` bằng 4, còn `str.byte_len("Việt")` bằng 6.
 - **Dùng cú pháp chỉ số chuỗi**: ViScript không có `s[i]` hay `s.get(i)`. Cần dùng `str.char_at` hoặc `str.slice`.
 - **Nhầm hành vi biên**: `str.slice` kẹp biên và trả chuỗi rỗng khi khoảng cắt không hợp lệ; trong khi `list.take`/`list.drop` có thể trap khi nhận chỉ số âm.
-- **Giả định có chuẩn hoá/collation/grapheme**: `std/str` không có `str.normalize` và không sắp xếp theo từ điển tiếng Việt; trên `main` dùng `use std/text` + `text.normalize`/`text.graphemes` (chuẩn hoá đầy đủ NFC/NFD/NFKC/NFKD; grapheme **xấp xỉ** UAX #29, còn giới hạn Hangul/Indic/keycap/GB9c).
+- **Giả định có chuẩn hoá/collation/grapheme**: `std/str` không có `str.normalize` và không sắp xếp theo từ điển tiếng Việt; từ `v0.13.0` dùng `use std/text` + `text.normalize`/`text.graphemes` (chuẩn hoá đầy đủ NFC/NFD/NFKC/NFKD; grapheme **xấp xỉ** UAX #29, còn giới hạn Hangul/Indic/keycap/GB9c).
 - **Truyền dữ liệu không hợp lệ cho `from_chars`**: mỗi phần tử phải đúng một scalar. Chuỗi như `"ab"` sẽ cho `Err`, không được tự động tách.
 - **Nhầm kiểu `char` và `str`**: `'a'` là `char`, khác với `"a"` (`str`). Khi nội suy chuỗi, `'{c}'` in ra dạng ký tự như `'a'`.
 

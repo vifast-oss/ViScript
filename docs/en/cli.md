@@ -3,14 +3,14 @@
 
 [Tiếng Việt](../vi/cli.md) · **English** · [日本語](../ja/cli.md) · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
 
-This document is the practical reference manual for the `vis` command-line interface in ViScript v0.12.0. It describes the command surface, commonly used options, and operational conventions for local use and continuous integration. For project structure (modules, tests, packages, and CI layout), see [Project handling](../vi/xu-ly-du-an.md). For the normative language and CLI specification, see [SPEC.md](../SPEC.md), §9.
+This document is the practical reference manual for the `vis` command-line interface in ViScript v0.13.0. It describes the command surface, commonly used options, and operational conventions for local use and continuous integration. For project structure (modules, tests, packages, and CI layout), see [Project handling](../vi/xu-ly-du-an.md). For the normative language and CLI specification, see [SPEC.md](../SPEC.md), §9.
 
 ## 1. Scope and conventions
 
 ### 1.1 Quick orientation
 
 ```sh
-vis --version             # vis 0.12.0
+vis --version             # vis 0.13.0
 vis run hello.vis         # execute (VM by default, with cache)
 vis check hello.vis       # parse and type-check only
 vis fmt --check hello.vis # CI: verify formatting
@@ -55,8 +55,8 @@ vis run --profile report.json app.vis      # write a one-line JSON profile after
 - `--dump-bytecode` prints bytecode. `--dump-deps` prints the dependency graph.
 - `--sandbox` runs inside the sandbox. `--audit-caps` records missing-capability accesses without blocking them.
 - `--grant <name>=<value>` **replaces the root/allowlist** of a declared capability (including `cap[Dir]`, `cap[Net]`, `cap[Proc]`, and `cap[Env]`, e.g. `--grant e=HOME`) — it does not add new permissions, and an undeclared name is a usage error (exit 2).
-- On `main` (`0.13.0` unreleased), `cap[Env]`/`cap[Term]` are enforced (`ST-1387`): `env.get/has/get_or/require` require a matching `cap[Env]` (bare or `@ "*"` allows every variable; multiple `@ "NAME"` form an allowlist); `env.vars` filters by allowlist; `std/term.*` plus `io.is_tty`/`io.read_line`/`io.read_stdin` require `cap[Term]`; a missing capability traps with `VS0604` (naming only the variable). `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, and `std/log` do not require `cap[Term]`.
-- `--profile <file>` / `--profile=<file>` (on `main`, `ST-1390`): writes a **one-line** JSON profile after runtime with fixed key order `schema_version` (= 1), `engine` (`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions` (array of `{name, calls}` counting real user-function calls, sorted by name bytes; module/type prefixes and `$async` suffix stripped, closures/lambdas as `<lambda>`). Allowed with `--interp`, `--stdin`, `-e`, `--tap`, `--time`, `--sandbox`; **not** with `--dry`/`--dump-bytecode`/`--dump-deps` (exit 2); repeated flags, empty path or missing value ⇒ exit 2; errors before runtime (load/parse/tyck/codegen) write no file; write failure ⇒ stderr + exit 2; on success program stdout/stderr/exit are unchanged. **Limits:** `--workers > 1` may not aggregate worker calls into `functions`; special async entries may omit `main`; debugger DAP/coverage lcov not included.
+- Since `v0.13.0`, `cap[Env]`/`cap[Term]` are enforced (`ST-1387`): `env.get/has/get_or/require` require a matching `cap[Env]` (bare or `@ "*"` allows every variable; multiple `@ "NAME"` form an allowlist); `env.vars` filters by allowlist; `std/term.*` plus `io.is_tty`/`io.read_line`/`io.read_stdin` require `cap[Term]`; a missing capability traps with `VS0604` (naming only the variable). `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, and `std/log` do not require `cap[Term]`.
+- `--profile <file>` / `--profile=<file>` (since `v0.13.0`, `ST-1390`): writes a **one-line** JSON profile after runtime with fixed key order `schema_version` (= 1), `engine` (`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions` (array of `{name, calls}` counting real user-function calls, sorted by name bytes; module/type prefixes and `$async` suffix stripped, closures/lambdas as `<lambda>`). Allowed with `--interp`, `--stdin`, `-e`, `--tap`, `--time`, `--sandbox`; **not** with `--dry`/`--dump-bytecode`/`--dump-deps` (exit 2); repeated flags, empty path or missing value ⇒ exit 2; errors before runtime (load/parse/tyck/codegen) write no file; write failure ⇒ stderr + exit 2; on success program stdout/stderr/exit are unchanged. **Limits:** `--workers > 1` may not aggregate worker calls into `functions`; special async entries may omit `main`; debugger DAP/coverage lcov not included.
 
 ## 3. Static checking (`vis check`, `vis fix`)
 

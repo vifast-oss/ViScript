@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.12.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
+Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.13.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
 
 ## Phạm vi
 
@@ -28,7 +28,7 @@ Ba nguồn/định dạng được xem xét có đặc tính khác nhau. Việc 
 | Biến môi trường của tiến trình | `env.get_or` / `env.require` | `str` hoặc `Result` |
 | Dữ liệu cấu hình lưu trên tệp | `fs.read` kết hợp bộ giải mã phù hợp | phụ thuộc bộ giải mã, cần `cap[Dir]` |
 
-Các hàm `toml.decode`, `ini.parse` và `env.parse` đều trả về `Result`. Lỗi cú pháp được biểu diễn bằng giá trị `Err` (dữ liệu), không làm chương trình dừng đột ngột. Với TOML, `toml.encode` chỉ chấp nhận giá trị gốc là đối tượng; `Null` không được hỗ trợ để mã hóa; trên `main` (`0.13.0` chưa phát hành, `ST-1375`), chuỗi offset date-time RFC 3339 hợp lệ được mã hoá thành date-time không quote, còn local date/time/local date-time chưa được hỗ trợ.
+Các hàm `toml.decode`, `ini.parse` và `env.parse` đều trả về `Result`. Lỗi cú pháp được biểu diễn bằng giá trị `Err` (dữ liệu), không làm chương trình dừng đột ngột. Với TOML, `toml.encode` chỉ chấp nhận giá trị gốc là đối tượng; `Null` không được hỗ trợ để mã hóa; từ `v0.13.0` (`ST-1375`), chuỗi offset date-time RFC 3339 hợp lệ được mã hoá thành date-time không quote, còn local date/time/local date-time chưa được hỗ trợ.
 
 ## Đọc/ghép/ưu tiên cấu hình
 

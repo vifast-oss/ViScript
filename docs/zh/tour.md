@@ -3,7 +3,7 @@
 
 [越南语文档](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
 
-`v0.12.0` 快速导览。以下每个片段都可通过
+`v0.13.0` 快速导览。以下每个片段都可通过
 `vis check` 类型检查。
 
 ## 变量与函数
@@ -115,9 +115,9 @@ fn main():
 ViScript 字节码 VM，或编译为 WebAssembly 以用于浏览器
 playground（不带文件系统/网络/进程能力）。
 
-## 引用单元与延迟清理（`main`，未发布的 0.13.0）
+## 引用单元与延迟清理（`v0.13.0`）
 
-在 `main` 上（`0.13.0` 尚未发布），`ref[T]` 是真正的堆单元（不再是旧的 identity `ref(expr)`），
+在 `v0.13.0` 中，`ref[T]` 是真正的堆单元（不再是旧的 identity `ref(expr)`），
 `weak[T]` 是其弱引用：
 
 ```vis
@@ -138,9 +138,9 @@ fn main():
     print("body")
 ```
 
-## 环境变量与终端能力（`main`，未发布的 0.13.0）
+## 环境变量与终端能力（`v0.13.0`）
 
-在 `main` 上（`0.13.0` 尚未发布），严格能力模式下会强制实施 `cap[Env]` 和 `cap[Term]`。
+在 `v0.13.0` 中，严格能力模式下会强制实施 `cap[Env]` 和 `cap[Term]`。
 用 `@ "NAME"` 仅允许某个变量（多个参数组成允许列表），裸写或 `@ "*"` 允许所有变量；
 `cap[Term]` 覆盖 `std/term.*` 以及 `io.read_line` 等交互式 `std/io` 函数：
 
@@ -156,9 +156,9 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 缺少所需能力会以 `VS0604` trap（消息只列变量名，不输出其值）；
 `env.parse`、`print`、`io.eprint` 和 `std/log` 不需要 `cap[Term]`。
 
-## IANA 时区与 DST（`main`，未发布的 0.13.0）
+## IANA 时区与 DST（`v0.13.0`）
 
-在 `main` 上（`0.13.0` 尚未发布），`std/time` 读取 TZif 数据：`time.zone_offset(ms, tz)` 返回
+在 `v0.13.0` 中，`std/time` 读取 TZif 数据：`time.zone_offset(ms, tz)` 返回
 分钟偏移，`time.format_rfc3339_zone(ms, tz)` 输出 `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM`（UTC 输出
 `+00:00`）。`"UTC"`/`"utc"` 始终可用；缺少 tzdb 的 Windows/WASI 返回 `Err`；尚无一等
 `datetime`/`instant`/`timezone` 类型：
@@ -171,7 +171,7 @@ fn main():
     print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
 ```
 
-## 惰性 stream adapter（`main`，未发布的 0.13.0）
+## 惰性 stream adapter（`v0.13.0`）
 
 `stream[T]` 从 8 个核心方法扩展到 **20** 个：新增惰性 `flat_map`、`take_while`、`drop_while`、
 `enumerate`、`chain`、`zip`，以及消费方法 `fold`、`any`、`all`、`find`、`last`、`nth`：
@@ -186,9 +186,9 @@ fn main():
 `flat_map` 回调只能返回 `list[U]`（不能返回 stream）；尚无 `Iterator[T]` trait、`.lazy()`、
 `for await`、`try_*`；较短一侧耗尽时 `zip` 可能从较长一侧多拉一个元素。
 
-## `Default`/`Ord`/`Hash` derives（`main`，未发布的 0.13.0）
+## `Default`/`Ord`/`Hash` derives（`v0.13.0`）
 
-在 `main` 上（`0.13.0` 尚未发布），具体与泛型 `type`/`enum` 除 `Eq`、`Show`、`Json` 外还支持
+在 `v0.13.0` 中，具体与泛型 `type`/`enum` 除 `Eq`、`Show`、`Json` 外还支持
 `derives Default, Ord, Hash`：
 
 ```vis

@@ -14,7 +14,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 | 1 | [Getting started](guide/getting-started.md) | Installation, first program, CLI exit codes and limitations. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
-| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`502` functions / `34` modules on `main`; `v0.12.0`: `461/29`). |
+| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`v0.13.0`: `502` functions / `34` modules; historical `v0.12.0`: `461/29`). |
 | 5 | [Web guide tour](guide/tour.md) | 23 runnable lessons (shared web page source). |
 | 6 | [Common errors](guide/common-errors.md) | Exit codes and frequent fixes (shared web page source). |
 
@@ -27,7 +27,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.12.0` (2026-12-19; full docs web + 5-language search, `path`/`PathLike`, LSP/REPL extensions; `API-STD = 461/29` unchanged). See [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md).
-- Upgrade `0.12` → `0.13.0` (in development, not yet released; Vietnamese only for now): [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
+- Current documented release: `v0.13.0` (2026-12-19; controlled breaking changes: real `ref[T]`/`weak[T]`, `defer`, `API-STD = 502/34`, plugin ABI v3, `cap[Env]`/`cap[Term]` enforcement, `vis lint`/JUnit/SARIF/snapshot/profile, REPL/LSP auto-import, lazy streams, derives, IANA/DST, and more; `v0.12.0 = 461/29` is historical). See [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
+- Upgrade guide `0.12` → `v0.13.0` (released 2026-12-19; Vietnamese only for now; no `vis migrate`): [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
 - The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
 - Japanese, Chinese, and Korean mirrors live in `../ja/`, `../zh/`, and `../ko/`.

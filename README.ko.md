@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.12.0`** (현재 공개 릴리스, 2026-12-19) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer"><code>v0.11.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.13.0`** (현재 공개 릴리스, 2026-12-19) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer"><code>v0.12.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 
@@ -44,19 +44,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 설치 후 확인
 
 ```sh
-vis --version     # vis 0.12.0
-visup --version   # visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.13.0
+visup --version   # visup 0.13.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 확장(선택 사항)
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a>에서 `viscript-0.12.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a>에서 `viscript-0.13.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
 
 ```sh
-code --install-extension viscript-0.12.0.vsix
+code --install-extension viscript-0.13.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
 
 ---
 
@@ -174,7 +174,7 @@ vis run read.vis --grant data=.
 
 - 실행 전에 프로그램이 요구하는 권한을 확인하려면: `vis run --dry read.vis`.
 - 빠른 실험 스크립트에서 권한 검사를 일시적으로 비활성화하려면 `--no-strict-caps`를 추가하십시오(경고만 출력하려면 `--audit-caps`).
-- `main`(`0.13.0` 미출시)에서는 `cap[Env]`/`cap[Term]`도 강제됩니다: `env.get/has/get_or/require`는 `cap[Env] @ "NAME"`(또는 맨 이름/`@ "*"`)이 필요하고, `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`read_line`/`read_stdin`은 `cap[Term]`이 필요합니다. 누락 시 `VS0604`로 trap합니다(변수 이름만 표시).
+- `v0.13.0`에서는 `cap[Env]`/`cap[Term]`도 강제됩니다: `env.get/has/get_or/require`는 `cap[Env] @ "NAME"`(또는 맨 이름/`@ "*"`)이 필요하고, `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`read_line`/`read_stdin`은 `cap[Term]`이 필요합니다. 누락 시 `VS0604`로 trap합니다(변수 이름만 표시).
 - Linux에서는 `--sandbox`를 추가하여 Linux 커널 Landlock 기반 파일 시스템 격리 계층을 활성화할 수 있습니다.
 
 ### 오류를 즉시 이해하고 수정하기
@@ -473,14 +473,14 @@ ok 2 - add_negative
 ---
 ## 5. 지원 플랫폼 및 표준 라이브러리
 
-| 플랫폼 | 지원 수준 (`v0.12.0`) |
+| 플랫폼 | 지원 수준 (`v0.13.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** - `.zip` 패키지, `visup.exe`(Landlock 없음, `FsGuard` 경로 기반 권한 검사). `v0.7.0`부터 `crypto.*` CSPRNG는 `ring::rand::SystemRandom`을 사용합니다(`windows-csprng` 기능; 이전 버전은 `VS0604` trap) |
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 502`, 34개 모듈, `main`; `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 502`, 34개 모듈, `v0.13.0`; 역사 `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -490,10 +490,10 @@ ok 2 - add_negative
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines`(NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms`(sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; `main` 추가: RFC 3339(`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) 및 IANA/DST `zone_offset`/`format_rfc3339_zone`(TZif v1–v4, `VIS_TZDIR`/`TZDIR`; 아직 일등 시민 `datetime`/`instant`/`timezone` 타입 없음) |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`(CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI는 `VS0604` trap); `main` 추가: `blake3`/`blake3_bytes`(32바이트 hex, 순수 Rust; keyed/derive/XOF/SIMD 미지원) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms`(sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; `v0.13.0` 추가: RFC 3339(`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) 및 IANA/DST `zone_offset`/`format_rfc3339_zone`(TZif v1–v4, `VIS_TZDIR`/`TZDIR`; 아직 일등 시민 `datetime`/`instant`/`timezone` 타입 없음) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`(CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI는 `VS0604` trap); `v0.13.0` 추가: `blake3`/`blake3_bytes`(32바이트 hex, 순수 Rust; keyed/derive/XOF/SIMD 미지원) |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write(cap 기반); `main` 추가: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close`와 DNS `resolve`(핸들 `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = 블록, 비UTF-8 ⇒ `Err`) |
+| `std/net` | TCP connect/listen/read/write(cap 기반); `v0.13.0` 추가: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close`와 DNS `resolve`(핸들 `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = 블록, 비UTF-8 ⇒ `Err`) |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 클라이언트, TLS, `gzip`; `request/get_json/...`; 서버 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | 매개변수화 질의, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
@@ -506,20 +506,20 @@ ok 2 - add_negative
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`(`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`(`ProcOut`), `spawn`/`spawn_with`(timeout/idle/stderr/process-group), `pid`/`exit` |
 | `std/bytes` | 실제 `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
-| `std/toml` | decode/encode 부분 집합(테이블, dotted key, 테이블 배열, inline table); `main` 추가: RFC 3339 offset date-time을 정규화 문자열로 decode/encode(local date/time 미지원) |
+| `std/toml` | decode/encode 부분 집합(테이블, dotted key, 테이블 배열, inline table); `v0.13.0` 추가: RFC 3339 offset date-time을 정규화 문자열로 decode/encode(local date/time 미지원) |
 | `std/args` | CLI spec `long|short:kind=default`를 `Json`으로 파싱, `--`/`--k=v`/결합 플래그 지원 |
 | `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL` 필터링, `VIS_LOG_FORMAT=text|json` |
 | `std/ini` | 평면 `section.key` INI parse/encode, `;`/`#` 주석 |
 | `std/semver` | `is_valid`/`compare`(SemVer 2.0.0, build metadata 무시) |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
-| `std/text` | `main` 추가: `normalize`(NFC/NFD/NFKC/NFKD), 근사 `casefold`, UAX #29 근사 `graphemes`, `word_count` |
-| `std/compress` | `main` 추가: `bytes` 대상 gzip/zlib(`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, 64 MiB 상한) |
-| `std/coll` | `main` 추가: `sorted_insert`/`sorted_remove`/`merge_sorted`(`Result[list[T], Error]`, 미정렬/`NaN` 시 오류), `rotate_left`/`rotate_right`(`list[T]`) |
-| `std/testing` | `main` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
-| `std/shell` | `main` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
+| `std/text` | `v0.13.0` 추가: `normalize`(NFC/NFD/NFKC/NFKD), 근사 `casefold`, UAX #29 근사 `graphemes`, `word_count` |
+| `std/compress` | `v0.13.0` 추가: `bytes` 대상 gzip/zlib(`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, 64 MiB 상한) |
+| `std/coll` | `v0.13.0` 추가: `sorted_insert`/`sorted_remove`/`merge_sorted`(`Result[list[T], Error]`, 미정렬/`NaN` 시 오류), `rotate_left`/`rotate_right`(`list[T]`) |
+| `std/testing` | `v0.13.0` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
+| `std/shell` | `v0.13.0` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
 
-> 릴리스 참고: `v0.12.0`은 `461/29`를 유지하며 `v0.8.0`과 API 호환됩니다(1.0 전 공개 표면 동결). `path`와 `PathLike`를 stdlib 전반에 추가하고, 웹에서 전체 `docs/` 렌더링 및 5개 언어 검색을 지원하며, LSP/REPL(`:doc`, hover/completion/signature/definition)을 확장하고 측정된 성능 개선을 반영했습니다. `vis migrate`는 없습니다.
+> 릴리스 참고: **`v0.13.0`**(2026-12-19)은 `1.0.0`을 향한 기능 완성판이지만 **`v0.13.0` 태그만** 붙이며, 통제된 호환성 파괴 변경을 포함하고 **`vis migrate`는 없습니다**. 주요 변경: `ref(expr)`가 실제 힙 셀이 되고(기존 identity 제거), 어휘 스코프 LIFO `defer`; 표준 라이브러리를 **`API-STD = 502/34`**로 확장(`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`, `time` RFC 3339 + IANA/DST, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time); 플러그인 ABI v3(`VIS_PLUGIN_ABI_V3 = 3`, V1/V2 호환); `cap[Env]`/`cap[Term]` 강제; `vis lint` L001–L005, `vis test` JUnit + `.snap` 스냅샷, `vis check --format text|json|sarif`, `vis run --profile <파일>`, 상태 유지 REPL/`:load`/최상위 `await`, LSP auto-import, `Default`/`Ord`/`Hash` derives, 지연 stream adapter(20개 메서드). 불변식 `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, `unsafe` 0건 유지; 역사 `v0.12.0 = 461/29`는 그대로입니다.
 
 ---
 ## 6. 더 알아보기 및 문서
@@ -528,8 +528,8 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제 모음: `xin-chao.vis`, `var-vong-lap.vis`(var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`(min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis`(args+log+env), `toml-config.vis`(TOML+merge_patch), `tsv-report.vis`(CSV delimiter TSV), `etl-sqlite.vis`(CSV→SQLite), `log-analyzer.vis`(regex captures), `version-gate.vis`(SemVer gate), `bao-cao-so.vis`(group_by + math), `json-cau-hinh.vis`(fs/JSON), `chuoi-unicode.vis`(scalar Unicode), `tong-hop.vis`(reduce + sort_desc + map.invert), `ten-tieng-viet.vis`(베트남어 성조 식별자), `ban-ghi-with.vis`(type + with), `enum-match.vis`(enum/match), `ket-qua-result.vis`(Result + ?), `closure-ham-bac-cao.vis`(closure/set), `bat-dong-bo-async.vis`(async/await + spawn), `trait-impl.vis`(trait/impl), `dyn-trait.vis`(dyn Trait), `kenh-chan.vis`(chan), `duong-dan.vis`(path), `chuoi-bao-cao.vis`(str), `json-sua.vis`(JSON patch), `csv-tong-hop.vis`(CSV), `url-truy-van.vis`(URL), `thoi-gian.vis`(time), `bytes-bam.vis`(bytes/SHA-256/base64), `thong-ke.vis`(list/map), `mang-echo.vis`(net loopback), `tep-walk.vis`(fs walk/glob), `don-thu-muc.vis`(fs remove_dir/remove_all), `http-get.vis`(http client + mock), `sqlite-giao-dich.vis`(transaction + NULL). 작업별 목차는 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)를 참조하십시오.
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.12.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(개발 중, 미출시; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제, `std/time` IANA/DST, 지연 stream adapter, `Default`/`Ord`/`Hash` derives, `vis run --profile` 포함).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.13.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(2026-12-19 릴리스; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제, `std/time` IANA/DST, 지연 stream adapter, `Default`/`Ord`/`Hash` derives, `vis run --profile` 포함).
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양입니다.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치 및 설정 안내입니다.
 
@@ -555,7 +555,7 @@ Windows에서는 이 절의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실
 
 ### 저장소 구조 및 기여
 
-- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.12.0`, 2026-12-19 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.13.0`, 2026-12-19 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 스위트, VS Code 확장.

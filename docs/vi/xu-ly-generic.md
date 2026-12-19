@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cơ chế generic trong ViScript v0.12.0 theo hướng thực hành: cách khai báo hàm và kiểu có tham số kiểu, cách hệ thống suy luận kiểu tại điểm gọi, cách ràng buộc và dẫn xuất phương thức (`derives`) tương tác với kiểu generic, cũng như các trường hợp biên cần lưu ý khi viết chương trình.
+Tài liệu này trình bày cơ chế generic trong ViScript v0.13.0 theo hướng thực hành: cách khai báo hàm và kiểu có tham số kiểu, cách hệ thống suy luận kiểu tại điểm gọi, cách ràng buộc và dẫn xuất phương thức (`derives`) tương tác với kiểu generic, cũng như các trường hợp biên cần lưu ý khi viết chương trình.
 
 ## Phạm vi
 
@@ -51,7 +51,7 @@ Ràng buộc dạng `fn f[T: Trait](x: T)` được kiểm tra tại điểm g�
 
 ### Dẫn xuất phương thức (`derives`) trên kiểu generic
 
-`derives Eq, Show, Json, Default, Ord, Hash` (ba derive sau trên `main`, `0.13.0` chưa phát hành, `ST-1388`) được hỗ trợ trên `type[T]` và `enum[T]` (cụ thể và generic). Các phương thức được sinh theo từng thể hiện hóa thực tế: chẳng hạn `Hop[int]` và `Hop[str]` có mô tả JSON riêng; `Hop.default[int]()`/`Hop.default[str]()` dựng mặc định theo instantiation. Với `Eq` (và `Ord`/`Hash`), việc kiểm tra phụ thuộc vào các trường sau khi đã thay tham số kiểu; vì vậy một khai báo generic như `Hop[T] derives Eq` có thể hợp lệ ở mức khai báo, nhưng thể hiện hóa `Hop[float]` bị từ chối (`VS0403`) khi tạo thể hiện hóa nếu kiểu thành phần không thỏa điều kiện (riêng `Default` chưa dò sâu trường là instantiation generic lồng). `Show`/`Eq` vẫn có thể được dùng trong thân hàm generic (ví dụ `fn mo_ta[T](h: Hop[T]) -> str: h.show()`); `Default`/`Ord`/`Hash` dùng được qua ràng buộc `[T: Default]`/`[T: Ord]`/`[T: Hash]`. Trait chuẩn `Default`/`Ord`/`Hash` cũng `impl` tay được và `impl` người dùng ưu tiên hơn derives; chưa có `#[default]`.
+`derives Eq, Show, Json, Default, Ord, Hash` (ba derive sau từ `v0.13.0`, `ST-1388`) được hỗ trợ trên `type[T]` và `enum[T]` (cụ thể và generic). Các phương thức được sinh theo từng thể hiện hóa thực tế: chẳng hạn `Hop[int]` và `Hop[str]` có mô tả JSON riêng; `Hop.default[int]()`/`Hop.default[str]()` dựng mặc định theo instantiation. Với `Eq` (và `Ord`/`Hash`), việc kiểm tra phụ thuộc vào các trường sau khi đã thay tham số kiểu; vì vậy một khai báo generic như `Hop[T] derives Eq` có thể hợp lệ ở mức khai báo, nhưng thể hiện hóa `Hop[float]` bị từ chối (`VS0403`) khi tạo thể hiện hóa nếu kiểu thành phần không thỏa điều kiện (riêng `Default` chưa dò sâu trường là instantiation generic lồng). `Show`/`Eq` vẫn có thể được dùng trong thân hàm generic (ví dụ `fn mo_ta[T](h: Hop[T]) -> str: h.show()`); `Default`/`Ord`/`Hash` dùng được qua ràng buộc `[T: Default]`/`[T: Ord]`/`[T: Hash]`. Trait chuẩn `Default`/`Ord`/`Hash` cũng `impl` tay được và `impl` người dùng ưu tiên hơn derives; chưa có `#[default]`.
 
 Với thao tác giải mã JSON tĩnh, có thể gọi tường minh `Hop.from_json[int](../j)`. Cũng có thể gọi `Hop.from_json(j)` khi chỉ có một thể hiện hóa phù hợp hoặc khi kiểu đích được suy ra rõ ràng từ ngữ cảnh.
 
@@ -193,7 +193,7 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Bảng sau tóm lược các tình huống thường gặp trong v0.12.0.
+Bảng sau tóm lược các tình huống thường gặp trong v0.13.0.
 
 | Chủ đề | Trạng thái hiện hành |
 |---|---|

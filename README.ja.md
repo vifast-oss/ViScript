@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.12.0`**（現在の公開リリース、2026-12-19） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer"><code>v0.11.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.13.0`**（現在の公開リリース、2026-12-19） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer"><code>v0.12.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -50,19 +50,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.12.0
-visup --version   # visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.13.0
+visup --version   # visup 0.13.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 拡張機能（任意）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.12.0</code></a> から `viscript-0.12.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.13.0</code></a> から `viscript-0.13.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
 
 ```sh
-code --install-extension viscript-0.12.0.vsix
+code --install-extension viscript-0.13.0.vsix
 ```
 
-> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.12.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
+> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.13.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
 
 ---
 ## 2. 60秒で使い始める
@@ -180,7 +180,7 @@ vis run doc.vis --grant du_lieu=.
 
 - 実行前にプログラムが要求する権限を確認したい場合：`vis run --dry doc.vis`。
 - 試作用スクリプトで権限検査を一時的に無効化したい場合：`--no-strict-caps` を付与します（警告のみを出力する場合は `--audit-caps`）。
-- `main`（`0.13.0` 未リリース）では `cap[Env]`/`cap[Term]` も強制されます：`env.get/has/get_or/require` には `cap[Env] @ "NAME"`（または裸/`@ "*"`）が必要で、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`read_line`/`read_stdin` には `cap[Term]` が必要です。不足時は `VS0604` で trap します（変数名のみ表示）。
+- `v0.13.0` では `cap[Env]`/`cap[Term]` が強制されます：`env.get/has/get_or/require` には `cap[Env] @ "NAME"`（または裸/`@ "*"`）が必要で、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`read_line`/`read_stdin` には `cap[Term]` が必要です。不足時は `VS0604` で trap します（変数名のみ表示）。
 - Linux では `--sandbox` を追加すると、Linux カーネルの Landlock によるファイルシステム隔離層を有効化できます。
 
 ### エラーを即時に理解し修正する
@@ -223,7 +223,7 @@ visup show                      # 現在使用中の vis バージョンを表�
 
 `visup` のデータは単一の `$VIS_HOME`（既定は `~/.vis`）に配置されます。プロジェクト単位のツールチェーンは `vis.toml` の `[toolchain] vis = "..."` で固定できます。詳細は [`docs/VISUP.md`](docs/VISUP.md) を参照してください。
 
-### セキュリティおよびリリース整合性（v0.12.0）
+### セキュリティおよびリリース整合性（v0.13.0）
 
 - `visup` の更新チャネル（`visup-channel2`）は Ed25519 署名付きマニフェスト（`channel-stable.json.sig`）を用います。`install` / `update` / `check` / `self update`（マニフェスト経路）は署名を検証し、署名が欠落または不正な場合は fail-closed で拒否します。`--allow-unsigned` はローカル／開発用チャネルに限り、明示指定した場合にのみ使用してください。
 - `visup self update --from-file/--url` では、明示的な鍵（`--key` または `VISUP_DIST_KEY`）が指定された場合、`.sig` の提示と Ed25519 検証が必須です。`visup update` / `self update` は既定でダウングレードを拒否し、意図的な場合に限り `--allow-downgrade` を指定します。
@@ -487,14 +487,14 @@ ok 2 - cong_so_am
 
 ## 5. 対応プラットフォームと標準ライブラリ
 
-| プラットフォーム | サポートレベル（`v0.12.0`） |
+| プラットフォーム | サポートレベル（`v0.13.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`、Landlock `--sandbox` を提供 |
 | **Windows `x86_64`** | **Tier 1** — `.zip` パッケージ、`visup.exe`（Landlock ではなくパスベースの `FsGuard` により権限を検査）。CSPRNG `crypto.*` は `ring::rand::SystemRandom` を使用（`windows-csprng` feature、`v0.7.0` 以降。旧版は `VS0604` で trap） |
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 502`、34 モジュール、`main`。`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 502`、34 モジュール、`v0.13.0`。履歴 `v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -504,10 +504,10 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`、`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`、`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`、`invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`、`get_path`/`set_path`/`remove_path`/pointer、`merge_patch`、`decode_lines`/`encode_lines`（NDJSON） |
-| `std/time` | UTC ISO-8601、`format`/`parse_with`、`sleep_ms`（sync）、`parse_duration`/`format_duration`、`weekday`/`add_days`/`parts`、`monotonic_ns`。`main` 追加：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`）と IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`。`datetime`/`instant`/`timezone` の型は未対応） |
-| `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`main` 追加：`blake3`/`blake3_bytes`（32 バイト hex、純粋 Rust。keyed/derive/XOF/SIMD は未対応） |
+| `std/time` | UTC ISO-8601、`format`/`parse_with`、`sleep_ms`（sync）、`parse_duration`/`format_duration`、`weekday`/`add_days`/`parts`、`monotonic_ns`。`v0.13.0` 追加：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`）と IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`。`datetime`/`instant`/`timezone` の型は未対応） |
+| `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`v0.13.0` 追加：`blake3`/`blake3_bytes`（32 バイト hex、純粋 Rust。keyed/derive/XOF/SIMD は未対応） |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write（cap に従う）。`main` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
+| `std/net` | TCP connect/listen/read/write（cap に従う）。`v0.13.0` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | パラメータ化クエリ、`row_maps`/`row_map`/`as_*`、`transaction` |
 | `std/math` | f64/i64、`gcd/lcm/is_prime`、`signum`/`clamp_int`/`min_int`/`max_int`、三角関数/双曲線関数 |
@@ -520,20 +520,20 @@ ok 2 - cong_so_am
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`）、`spawn`/`spawn_with`（timeout/idle/stderr）、`pid`/`exit` |
 | `std/bytes` | 真の `bytes`：`len/slice/concat/from_*`/`to_str`/`hex`/`list`、エンディアン `read/write_u16/32/64_le/be`、`get` |
-| `std/toml` | decode/encode サブセット（テーブル、dotted key、テーブル配列、inline table）。`main` 追加：RFC 3339 offset date-time を正規化文字列として decode/encode（local date/time は未対応） |
+| `std/toml` | decode/encode サブセット（テーブル、dotted key、テーブル配列、inline table）。`v0.13.0` 追加：RFC 3339 offset date-time を正規化文字列として decode/encode（local date/time は未対応） |
 | `std/args` | CLI spec `long|short:kind=default` を `Json` に解析。`--`/`--k=v`/結合フラグをサポート |
 | `std/log` | `debug/info/warn/error/with_fields`、`VIS_LOG_LEVEL` によるフィルタ、`VIS_LOG_FORMAT=text|json` |
 | `std/ini` | フラットな `section.key` 形式の INI parse/encode、コメント `;`/`#` |
 | `std/semver` | `is_valid`/`compare`（SemVer 2.0.0、build metadata は無視） |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
-| `std/text` | `main` 追加：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、UAX #29 近似 `graphemes`、`word_count` |
-| `std/compress` | `main` 追加：`bytes` 上の gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`。`MultiGzDecoder`、64 MiB 上限） |
-| `std/coll` | `main` 追加：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`、未整列/`NaN` でエラー）、`rotate_left`/`rotate_right`（`list[T]`） |
-| `std/testing` | `main` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
-| `std/shell` | `main` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
+| `std/text` | `v0.13.0` 追加：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、UAX #29 近似 `graphemes`、`word_count` |
+| `std/compress` | `v0.13.0` 追加：`bytes` 上の gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`。`MultiGzDecoder`、64 MiB 上限） |
+| `std/coll` | `v0.13.0` 追加：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`、未整列/`NaN` でエラー）、`rotate_left`/`rotate_right`（`list[T]`） |
+| `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
+| `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：`v0.12.0` は `461/29` を維持し、`v0.8.0` との API 互換性を保ちます（1.0 前の公開面凍結）。`path` と `PathLike` を stdlib に追加、Web で全 `docs/` をレンダリングし 5 言語検索に対応、LSP/REPL（`:doc`、hover/completion/signature/definition）を拡張し、計測済みの性能改善を実施しました。`vis migrate` はありません。
+> リリース注記：**`v0.13.0`**（2026-12-19）は `1.0.0` に向けた feature-complete 版ですが、**タグは `v0.13.0` のみ**で、制御された非互換変更を含み、**`vis migrate` はありません**。主な変更：`ref(expr)` が実体のヒープセルになり旧 identity を廃止、字句スコープの LIFO `defer`；標準ライブラリを **`API-STD = 502/34`** に拡張（`std/text`、`std/compress`、`std/coll`、`std/testing`、`std/shell`、`time` の RFC 3339 + IANA/DST、`net` UDP/DNS、`crypto.blake3*`、`toml` offset date-time）；プラグイン ABI v3（`VIS_PLUGIN_ABI_V3 = 3`、V1/V2 互換）；`cap[Env]`/`cap[Term]` 強制；`vis lint` L001–L005、`vis test` の JUnit + `.snap` スナップショット、`vis check --format text|json|sarif`、`vis run --profile <ファイル>`、状態保持 REPL/`:load`/トップレベル `await`、LSP auto-import、`Default`/`Ord`/`Hash` derives、遅延 stream adapter（20 メソッド）。不変条件 `API-CODES = 59`、`VBC1 VERSION = 2`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件を維持。履歴 `v0.12.0 = 461/29` はそのままです。
 
 ---
 
@@ -543,8 +543,8 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) — 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV 区切り文字 TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicode スカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（ベトナム語のアクセント付き名称）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.12.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（開発中・未リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 502/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`std/time` IANA/DST、遅延 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile` を掲載）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.13.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（2026-12-19 リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 502/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`std/time` IANA/DST、遅延 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile` を掲載）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 拡張機能の導入と設定。
 
@@ -576,7 +576,7 @@ Windows では、本節の `sh` コマンドを **Git Bash** または **WSL** �
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` — メインワークスペースの Rust クレート 24 個（`0.12.0`、2026-12-19 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
+- `crates/` — メインワークスペースの Rust クレート 24 個（`0.13.0`、2026-12-19 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
 - `vis-host-wasm/` — WASI ランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` — 開発・リリース用ツール群（`vis`、`vis-dev`、`vis-release`、`vis-targets` など）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` — 仕様、例、テスト一式、VS Code 拡張機能。

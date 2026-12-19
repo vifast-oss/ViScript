@@ -11,7 +11,7 @@
 
 **一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`0.12.0`**（当前公开发行版，2026-12-19） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer"><code>v0.11.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.13.0`**（当前公开发行版，2026-12-19） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer"><code>v0.12.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -43,19 +43,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 安装后验证
 
 ```sh
-vis --version     # vis 0.12.0
-visup --version   # visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.13.0
+visup --version   # visup 0.13.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a> 下载 `viscript-0.12.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a> 下载 `viscript-0.13.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
 
 ```sh
-code --install-extension viscript-0.12.0.vsix
+code --install-extension viscript-0.13.0.vsix
 ```
 
-> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
+> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.13.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
 
 ---
 
@@ -174,7 +174,7 @@ vis run doc.vis --grant du_lieu=.
 
 - 运行前检查程序所需权限：`vis run --dry doc.vis`。
 - 编写快速试验脚本时，可临时使用 `--no-strict-caps` 关闭权限检查（或使用 `--audit-caps` 仅输出警告）。
-- 在 `main`（`0.13.0` 尚未发布）上，`cap[Env]`/`cap[Term]` 也会被强制实施：`env.get/has/get_or/require` 需要 `cap[Env] @ "NAME"`（或裸写/`@ "*"`），`env.vars` 按允许列表过滤，`std/term.*` 与 `io.is_tty`/`read_line`/`read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（仅列出变量名）。
+- 自 `v0.13.0` 起强制实施 `cap[Env]`/`cap[Term]`：`env.get/has/get_or/require` 需要 `cap[Env] @ "NAME"`（或裸写/`@ "*"`），`env.vars` 按允许列表过滤，`std/term.*` 与 `io.is_tty`/`read_line`/`read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（仅列出变量名）。
 - 在 Linux 上，可附加 `--sandbox` 启用基于 Linux 内核 Landlock 的文件系统隔离层。
 
 ### 理解并即时修复错误
@@ -217,7 +217,7 @@ visup show                      # 显示当前正在使用的 vis 版本
 
 `visup` 的全部数据存放于单一 `$VIS_HOME` 根目录（默认 `~/.vis`）；可在 `vis.toml` 中通过 `[toolchain] vis = "..."` 按项目固定工具链版本。详见 [`docs/VISUP.md`](docs/VISUP.md)。
 
-安全与发布说明（`v0.12.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
+安全与发布说明（`v0.13.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
 
 ### 常用命令速查
 
@@ -477,14 +477,14 @@ ok 2 - cong_so_am
 
 ## 5. 支持平台与标准库
 
-| 平台 | 支持级别（`v0.12.0`） |
+| 平台 | 支持级别（`v0.13.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`，支持 Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1**——提供 `.zip` 包、`visup.exe`（按路径进行 `FsGuard` 权限检查，不支持 Landlock）；`crypto.*` 的 CSPRNG 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性，自 `v0.7.0` 起；更早版本以 `VS0604` 拒绝） |
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 502`，34 个模块，`main`；`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 502`，34 个模块，`v0.13.0`；历史 `v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -494,10 +494,10 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`，`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`，`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`，`invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`，`get_path`/`set_path`/`remove_path`/pointer，`merge_patch`，`decode_lines`/`encode_lines`（NDJSON） |
-| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns`；`main` 新增：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`）以及 IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`；尚无一等 `datetime`/`instant`/`timezone` 类型） |
-| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝）；`main` 新增：`blake3`/`blake3_bytes`（32 字节 hex，纯 Rust；尚未支持 keyed/derive/XOF/SIMD） |
+| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns`；`v0.13.0` 新增：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`）以及 IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`；尚无一等 `datetime`/`instant`/`timezone` 类型） |
+| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝）；`v0.13.0` 新增：`blake3`/`blake3_bytes`（32 字节 hex，纯 Rust；尚未支持 keyed/derive/XOF/SIMD） |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write（受 cap 约束）；`main` 新增：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` 与 DNS `resolve`（句柄 `U<n>`，`cap[Net]`，max_bytes 1..=65507，timeout 0 表示阻塞，非 UTF-8 ⇒ `Err`） |
+| `std/net` | TCP connect/listen/read/write（受 cap 约束）；`v0.13.0` 新增：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` 与 DNS `resolve`（句柄 `U<n>`，`cap[Net]`，max_bytes 1..=65507，timeout 0 表示阻塞，非 UTF-8 ⇒ `Err`） |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
 | `std/sqlite` | 参数化查询，`row_maps`/`row_map`/`as_*`，`transaction` |
 | `std/math` | f64/i64，`gcd/lcm/is_prime`，`signum`/`clamp_int`/`min_int`/`max_int`，三角/双曲函数 |
@@ -510,20 +510,20 @@ ok 2 - cong_so_am
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`），`spawn`/`spawn_with`（timeout/idle/stderr/process-group），`pid`/`exit` |
 | `std/bytes` | 真实 `bytes` 类型：`len/slice/concat/from_*`/`to_str`/`hex`/`list`，endian `read/write_u16/32/64_le/be`，`get` |
-| `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table）；`main` 新增：RFC 3339 offset date-time 规范化字符串 decode/encode（尚不支持 local date/time） |
+| `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table）；`v0.13.0` 新增：RFC 3339 offset date-time 规范化字符串 decode/encode（尚不支持 local date/time） |
 | `std/args` | 将 CLI spec `long|short:kind=default` 解析为 `Json`，支持 `--`/`--k=v`/短标志组合 |
 | `std/log` | `debug/info/warn/error/with_fields`，按 `VIS_LOG_LEVEL` 过滤，`VIS_LOG_FORMAT=text|json` |
 | `std/ini` | 扁平 INI `section.key` 的 parse/encode，注释支持 `;`/`#` |
 | `std/semver` | `is_valid`/`compare`（SemVer 2.0.0，忽略 build metadata） |
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
-| `std/text` | `main` 新增：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、近似 UAX #29 `graphemes`、`word_count` |
-| `std/compress` | `main` 新增：`bytes` 上的 gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`；`MultiGzDecoder`，64 MiB 上限） |
-| `std/coll` | `main` 新增：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`，未排序/`NaN` 报错）、`rotate_left`/`rotate_right`（`list[T]`） |
-| `std/testing` | `main` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
-| `std/shell` | `main` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
+| `std/text` | `v0.13.0` 新增：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、近似 UAX #29 `graphemes`、`word_count` |
+| `std/compress` | `v0.13.0` 新增：`bytes` 上的 gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`；`MultiGzDecoder`，64 MiB 上限） |
+| `std/coll` | `v0.13.0` 新增：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`，未排序/`NaN` 报错）、`rotate_left`/`rotate_right`（`list[T]`） |
+| `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
+| `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：`v0.12.0` 保持 `461/29` 不变，并与 `v0.8.0` API 兼容（1.0 前公开面冻结）。新增 `path` 与 `PathLike` 覆盖标准库，网站渲染全部 `docs/` 并支持 5 种语言搜索，扩展 LSP/REPL（`:doc`、hover/completion/signature/definition），并完成有度量的性能优化；无 `vis migrate`。
+> 版本说明：**`v0.13.0`**（2026-12-19）是面向 `1.0.0` 的功能完整版，但**只打 `v0.13.0` 标签**，包含受控的不兼容变更且**没有 `vis migrate`**。主要变更：`ref(expr)` 成为真正的堆单元（移除旧 identity），按词法作用域的 LIFO `defer`；标准库扩展到 **`API-STD = 502/34`**（`std/text`、`std/compress`、`std/coll`、`std/testing`、`std/shell`、`time` RFC 3339 + IANA/DST、`net` UDP/DNS、`crypto.blake3*`、`toml` offset date-time）；插件 ABI v3（`VIS_PLUGIN_ABI_V3 = 3`，兼容 V1/V2）；强制实施 `cap[Env]`/`cap[Term]`；`vis lint` L001–L005、`vis test` JUnit + `.snap` 快照、`vis check --format text|json|sarif`、`vis run --profile <文件>`、保留状态的 REPL/`:load`/顶层 `await`、LSP auto-import、`Default`/`Ord`/`Hash` derives、惰性 stream adapter（20 个方法）。保持不变量 `API-CODES = 59`、`VBC1 VERSION = 2`、`vis.lock` v4、`Value` 32B、0 `unsafe`；历史 `v0.12.0 = 461/29` 不变。
 
 ---
 
@@ -533,8 +533,8 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/)——可直接运行的示例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV delimiter TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（scalar Unicode）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（越南语带声调命名）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。按任务分类的目录见 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.12.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 0.12 → 0.13.0 升级指南（开发中、尚未发布；仅越南语版；覆盖真实 `ref[T]`/`weak[T]`、`defer`、`API-STD = 502/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制、`std/time` IANA/DST、惰性 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.13.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 0.12 → 0.13.0 升级指南（2026-12-19 发布；仅越南语版；覆盖真实 `ref[T]`/`weak[T]`、`defer`、`API-STD = 502/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制、`std/time` IANA/DST、惰性 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile`）。
 - [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。
 - [`editors/vscode/README.md`](editors/vscode/README.md)——VS Code 扩展的安装与配置说明。
 
@@ -560,7 +560,7 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`——主工作区中的 24 个 Rust crate（`0.12.0`，2026-12-19 发布），采用五层 DAG 架构，0 个 `unsafe`。
+- `crates/`——主工作区中的 24 个 Rust crate（`0.13.0`，2026-12-19 发布），采用五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`——WASI runner（`wasm32-wasip1`）的独立工作区。
 - `bin/`——开发与发布工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`——规范、示例、测试集与 VS Code 扩展。

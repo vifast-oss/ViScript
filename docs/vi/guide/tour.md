@@ -240,9 +240,9 @@ Bạn sẽ thấy: `nhận 10`, `đã nhận 3 giá trị, tổng = 60`.
 
 ---
 
-## Ghi chú cho `main` (`0.13.0` chưa phát hành)
+## Ghi chú cho `v0.13.0` (phát hành 2026-12-19)
 
-Ngoài các bài học trên, `main` bổ sung (xem [`../../SPEC.md`](../../SPEC.md) và
+Ngoài các bài học trên, `v0.13.0` bổ sung (xem [`../../SPEC.md`](../../SPEC.md) và
 [`../nang-cap-0.12-len-0.13.md`](../nang-cap-0.12-len-0.13.md)):
 
 - `std/time` có `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` cho IANA/DST (đọc TZif;

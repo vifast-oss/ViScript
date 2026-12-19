@@ -240,9 +240,9 @@ You’ll see: `received 10`, `received 3 values, total = 60`.
 
 ---
 
-## Notes for `main` (`0.13.0` unreleased)
+## Notes for `v0.13.0` (released 2026-12-19)
 
-Beyond the lessons above, `main` adds (see [`../../SPEC.md`](../../SPEC.md) and
+Beyond the lessons above, `v0.13.0` adds (see [`../../SPEC.md`](../../SPEC.md) and
 [`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md)):
 
 - `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` for IANA/DST via TZif

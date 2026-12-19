@@ -7,8 +7,7 @@ Tài liệu này trình bày mô hình kiểm thử của ViScript ở mức th�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.12.0 kèm các bổ sung đã hợp nhất trên `main` cho `0.13.0` chưa phát hành
-(`vis test` JUnit XML, snapshot `.snap`, `--update-snapshots`, module `std/testing`, `vis lint`/SARIF). Nội
+Tài liệu áp dụng cho ViScript v0.13.0 (gồm `vis test` JUnit XML, snapshot `.snap`, `--update-snapshots`, module `std/testing`, `vis lint`/SARIF). Nội
 dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng
 các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình
 bày trong [Xử lý dự án](xu-ly-du-an.md).
@@ -18,7 +17,7 @@ bày trong [Xử lý dự án](xu-ly-du-an.md).
 ViScript hỗ trợ hai hình thức kiểm thử bổ trợ cho nhau:
 
 - **Kiểm thử đơn vị trong tệp nguồn**: khai báo bằng `test fn`, dùng `assert` (builtin, sai ⇒ trap `VS0501`)
-  hoặc từ `main` (`0.13.0` chưa phát hành) `use std/testing` với `testing.assert_eq/assert_ne/assert_true/
+  hoặc từ `v0.13.0` `use std/testing` với `testing.assert_eq/assert_ne/assert_true/
   assert_false/assert_ok/assert_err` trả `Result[(), Error]` (không panic/trap; dùng `?`/`match` nếu cần báo
   lỗi mềm).
 - **Kiểm thử theo fixture**: đặt một chương trình `.vis` cạnh tệp kỳ vọng `.out`/`.snap`/`.err`/`.trap`/
@@ -50,7 +49,7 @@ Fixture là một cặp (hoặc một nhóm) tệp cùng tên gốc:
 - `<tên>.vis` (hoặc `.vish`) là chương trình cần chạy.
 - `<tên>.out` chứa đầu ra chuẩn kỳ vọng. Kết quả được so khớp **theo byte** (bỏ dòng SPDX đầu của `.out`);
   khác biệt nhỏ như thiếu ký tự xuống dòng cuối tệp cũng làm ca thất bại.
-- `<tên>.snap` (`ST-1383`, trên `main`) là **snapshot stdout thô**: so **byte-chính-xác** toàn bộ stdout,
+- `<tên>.snap` (`ST-1383`, từ `v0.13.0`) là **snapshot stdout thô**: so **byte-chính-xác** toàn bộ stdout,
   **không** bỏ dòng SPDX đầu, kể cả newline cuối; khi cả `.snap` lẫn `.out` tồn tại thì `.snap` được ưu tiên.
   `.err`/`.trap`/`.out_prefix` giữ hành vi cũ và không dùng `.snap`.
 - `<tên>.err` dùng cho ca kỳ vọng chương trình thất bại với một mã lỗi xác định (ví dụ `VS0501`). Với ca

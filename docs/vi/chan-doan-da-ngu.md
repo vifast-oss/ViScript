@@ -31,7 +31,7 @@
   (`Trap::mau`/`trap_mau`), stdlib; audit raw-string Tier-1 = 0 trên các crate này. Renderer phủ
   `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218),
   `vis fmt` (ST-1294: `FmtError` mang `msg_id`/`args` từ chẩn đoán parser) và LSP; các lỗi derive dùng mẫu
-  `t0628` (`Ord`), `t0629` (`Hash`), `t0630` (`Default` trường), `t0631` (`Default` enum) trên `main`
+  `t0628` (`Ord`), `t0629` (`Hash`), `t0630` (`Default` trường), `t0631` (`Default` enum) từ `v0.13.0`
   (`ST-1388`; `t0627` là thông điệp `cap[Env] @` của `ST-1387`, không dùng cho derive); chẩn đoán từ vựng
   (`VS01xx`, chưa có mẫu catalog) dùng câu ngắn sổ mã bản địa. Emitter raw-string CLI/LSP chưa nằm
   trong audit test. Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã theo ngôn ngữ,

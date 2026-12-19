@@ -240,9 +240,9 @@ Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本�
 
 ---
 
-## `main` 补充说明（`0.13.0` 尚未发布）
+## `v0.13.0` 补充说明（2026-12-19 发布）
 
-除上面的课程外，`main` 还新增（参见 [`../../SPEC.md`](../../SPEC.md) 与
+除上面的课程外，`v0.13.0` 还新增（参见 [`../../SPEC.md`](../../SPEC.md) 与
 [`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md)）：
 
 - `std/time`：`time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` 支持 IANA/DST（读取 TZif；

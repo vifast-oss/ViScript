@@ -8,7 +8,7 @@ Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `st
 ## Phạm vi
 
 - **`std/url`**: thao tác thuần túy trên chuỗi URL/query (phân tích, ghép, mã hóa/giải mã). Mô-đun này không thực hiện truy cập mạng và cho kết quả tất định.
-- **`std/net`**: TCP thô (`"C<n>"` kết nối, `"L<n>"` listener) và từ `main`/`0.13.0` chưa phát hành (`ST-1379`) thêm UDP (`"U<n>"`) + DNS `resolve`. Mọi thao tác mạng cần quyền `cap[Net]`.
+- **`std/net`**: TCP thô (`"C<n>"` kết nối, `"L<n>"` listener) và từ `v0.13.0` (`ST-1379`) thêm UDP (`"U<n>"`) + DNS `resolve`. Mọi thao tác mạng cần quyền `cap[Net]`.
 - Tài liệu không bao phủ HTTP ở mức giao thức ứng dụng; với nhu cầu HTTP/HTTPS, nên dùng `std/http` (xem tài liệu hướng dẫn HTTP).
 
 ### Lựa chọn mô-đun theo nhu cầu
@@ -18,7 +18,7 @@ Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `st
 | Tách hoặc ghép URL, xử lý query | `std/url` | Thuần chuỗi, không cần mạng |
 | Gọi HTTP/HTTPS | `std/http` + `cap[Net]` | Không cần tự ghép TCP |
 | Viết giao thức TCP tùy chỉnh | `std/net` + `cap[Net]` | TCP thô, tay cầm mờ `C<n>`/`L<n>` |
-| Gửi/nhận datagram UDP, phân giải DNS | `std/net` + `cap[Net]` | `udp_bind`/`udp_send_to`/`udp_recv_from`/`udp_close`, `resolve` (`main`/`0.13.0`) |
+| Gửi/nhận datagram UDP, phân giải DNS | `std/net` + `cap[Net]` | `udp_bind`/`udp_send_to`/`udp_recv_from`/`udp_close`, `resolve` (`v0.13.0`) |
 | Lắng nghe trên LAN/container | `net.listen` / `http.serve` với `0.0.0.0`, `[::]` hoặc IP LAN | Phía máy khách HTTP (`http://`) vẫn chỉ cho phép loopback |
 
 ## Xử lý URL và query
@@ -82,7 +82,7 @@ fn main():
         Err(e): print("decode lỗi: " + e.message)
 ```
 
-## UDP và DNS trên `main` (`0.13.0` chưa phát hành)
+## UDP và DNS (từ `v0.13.0`)
 
 Từ `ST-1379`, `std/net` có thêm 6 hàm host native (WASI ⇒ `VS0604`, frame async trả `Err` rõ thay vì chặn):
 
@@ -131,8 +131,8 @@ Các hàm chính:
 | `net.write(handle, data)` | Ghi toàn bộ chuỗi dữ liệu vào kết nối |
 | `net.close(handle)` | Đóng kết nối |
 | `net.close_listen(listener)` | Đóng listener |
-| `net.udp_bind/udp_local_addr/udp_send_to/udp_recv_from/udp_close` | UDP + `cap[Net]` (trên `main`/`0.13.0`) |
-| `net.resolve(host)` | DNS IP literal/tên miền + `cap[Net]` (trên `main`/`0.13.0`) |
+| `net.udp_bind/udp_local_addr/udp_send_to/udp_recv_from/udp_close` | UDP + `cap[Net]` (từ `v0.13.0`) |
+| `net.resolve(host)` | DNS IP literal/tên miền + `cap[Net]` (từ `v0.13.0`) |
 
 Ràng buộc quyền và địa chỉ:
 - Thiếu host mạng hoặc thiếu quyền `cap[Net]` dẫn đến trap `VS0604`.

@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.12.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.13.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.12.0:
+Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.13.0:
 
 - xử lý đường dẫn thuần (không chạm hệ thống tệp);
 - đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
@@ -247,9 +247,9 @@ Lựa chọn thực hành:
 
 Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô xem tại [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
 
-### Nén/giải nén tệp và `defer` dọn tệp tạm (`main`)
+### Nén/giải nén tệp và `defer` dọn tệp tạm (`v0.13.0`)
 
-Trên `main` (`0.13.0` chưa phát hành), `use std/compress` cung cấp 4 hàm trên `bytes`
+Từ `v0.13.0`, `use std/compress` cung cấp 4 hàm trên `bytes`
 (`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); gzip decode dùng
 `MultiGzDecoder` (nhận nhiều member nối tiếp), trần giải nén **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt
 trần trả `Err(Error)` dữ liệu. Kết hợp với `fs.read_raw`/`fs.write_raw`:
@@ -319,7 +319,7 @@ chạy `defer`; `defer` chỉ nhận một biểu thức.
 | `fs` — thư mục/liệt kê | `list`, `walk`, `glob`, `mkdir`, `mkdir_all`, `current_dir` |
 | `fs` — di chuyển/xoá/liên kết | `copy`, `copy_all`, `rename`, `replace`, `remove`, `remove_dir`, `remove_all`, `read_link`, `canonicalize` |
 
-Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.12.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
+Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.13.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
 
 Từ `v0.12.0`, giá trị `path` nhận method sugar của `std/path` (`ST-1300`/`VD-952`):
 `p.basename()`, `p.dirname()`, `p.ext()`, `p.normalize()`, `p.join("b")`, `p.with_extension("md")`…

@@ -1,25 +1,13 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `0.12` lên `0.13.0` — bản đang phát triển (chưa phát hành)
+# Nâng cấp từ `0.12` lên `v0.13.0` (phát hành 2026-12-19)
 
-> **Trạng thái:** `0.13.0` **chưa phát hành**. Bản phát hành công khai hiện hành vẫn là `v0.12.0`
-> (2026-12-19, `VD-1000`); nhánh `main` đã hợp nhất một phần kế hoạch `0.13.0` (`VD-1006`/`VD-1007`;
-> `ADR-035`..`ADR-041` đã chốt `ACCEPTED`). Tài liệu này chỉ liệt kê những thay đổi **đã hợp nhất trên `main`**
-> tính tới commit `f02bba95f` (`ST-1369`..`ST-1390`, gồm `ST-1384` plugin ABI v3, `ST-1385` IANA
-> timezone/DST cho `std/time`, `ST-1386` stream adapter lười, `ST-1387` cưỡng chế `cap[Env]`/`cap[Term]`,
-> `ST-1388` derives `Default`/`Ord`/`Hash` và `ST-1390` `vis run --profile`); các phần còn lại của kế
-> hoạch chưa hợp nhất không được
-> mô tả như tính năng đã có và sẽ được cập nhật khi `0.13.0` phát hành.
+> **Trạng thái:** `v0.13.0` **đã phát hành ngày 2026-12-19** (dòng `0.x`, **chỉ tag `v0.13.0`, không tag `1.0.0`**; bản feature-complete hướng `1.0.0`, phá vỡ tương thích có kiểm soát, không shim và **không có `vis migrate`**). Bản phát hành công khai hiện hành là `v0.13.0` (`VD-1008`); bản trước là `v0.12.0` (2026-12-19, `VD-1000`). Tài liệu này liệt kê toàn bộ thay đổi đã phát hành của `v0.13.0` (`ST-1369`..`ST-1390`, `ADR-035`..`ADR-041`), gồm các thay đổi phá vỡ tương thích có kiểm soát và giới hạn/non-goal còn lại.
 >
-> Dòng `0.x` không có `vis migrate`; `0.13.0` dự kiến là bản **phá vỡ tương thích có kiểm soát** theo
-> kế hoạch (`docs/COMPATIBILITY.md`, [`../../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)),
-> nên hãy đọc lại tài liệu này khi bản phát hành chính thức được chốt.
+> Các phần của kế hoạch `0.13.0` chưa triển khai là **non-goal trong `v0.13.0`**, không được mô tả như tính năng đã có (xem §4 mục 10); không tuyên bố hoàn tất đóng băng dài hạn hay tag `1.0.0`.
 >
-> **Bất biến tại mốc `main` này:** `API-STD = 502` hàm / **34 module** (`502 = 216 Result + 64 Option + 222 không kênh`), `API-CODES = 59`
-> (`VS0508` đã có sẵn trong sổ), `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4
-> (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, không thêm dependency Cargo ngoài workspace.
-> Chưa phát hành `0.13.0`, chưa tag `1.0.0`.
+> **Bất biến tại mốc phát hành `v0.13.0`:** `API-STD = 502` hàm / **34 module** (`502 = 216 Result + 64 Option + 222 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (dùng `unicode-normalization`/`flate2` đã có trong workspace), `MsgId` catalog 631 mẫu 5 ngữ. Bản phát hành chỉ tag `v0.13.0`, không tag `1.0.0`.
 
-## 1. Thay đổi đã hợp nhất trên `main`
+## 1. Thay đổi trong `v0.13.0`
 
 ### 1.1 `ref[T]` / `weak[T]` thật (`ST-1369`, `0.13-1a`)
 
@@ -41,7 +29,7 @@
 - Mượn động xung đột (borrow conflict) trả trap `VS0501` (mẫu catalog `t0626`: `` `ref` đang bị mượn — không
   thể {0} ``) ở cả interp lẫn VM, **không panic Rust**.
 - Worker/`Send`: `ref`/`weak` là ô nhớ một luồng, **không `Sendable`** — gửi sang worker bị từ chối bằng
-  `VS0508` (cả interp lẫn VM); mã gợi ý chia sẻ qua kênh hoặc `sync.Mutex[T]` (chưa có `std/sync` trên `main`).
+  `VS0508` (cả interp lẫn VM); mã gợi ý chia sẻ qua kênh hoặc `sync.Mutex[T]` (chưa có `std/sync` trong `v0.13.0`).
 - **Giới hạn chu trình:** `weak` phá được vòng tham chiếu; `CycleTracker` hiện chỉ phủ `Env <-> Closure`
   và `Chan` tự giữ — **chưa tích hợp** truy hồi chu trình cho `ref` (nên tránh vòng `ref` thuần hoặc chủ động
   dùng `weak`). Không có GC dừng toàn cục.
@@ -52,7 +40,7 @@
   let r = ref(x)      # 0.12: r chỉ là 1 (identity)
   ```
 
-  **Sau** (trên `main`):
+  **Sau** (từ `v0.13.0`):
 
   ```python
   fn main():
@@ -95,11 +83,11 @@
 
 ### 1.3 Bộ thư viện chuẩn mới — `API-STD = 502/34` (`ST-1373`, `ST-1375`, `ST-1376`, `ST-1379`, `ST-1380`, `ST-1382`, `ST-1385`)
 
-- `API-STD` tăng `461/29` (tại `v0.12.0`) lên **`502` hàm / `34` module** trên `main` (vẫn
+- `API-STD` tăng `461/29` (lịch sử `v0.12.0`) lên **`502` hàm / `34` module** tại `v0.13.0` (vẫn
   `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4, `Value` 32B). Không thêm
   dependency Cargo ngoài workspace (`unicode-normalization`, `flate2` đã có; BLAKE3, TZif và shell viết thuần Rust).
 - **Mô hình lỗi `API-STD`:** `502 = 216 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi`
-  (tại `v0.12.0`: `461 = 181 + 64 + 216`).
+  (lịch sử `v0.12.0`: `461 = 181 + 64 + 216`).
 - `use std/text` — 4 hàm:
   - `text.normalize(s, form) -> Result[str, Error]`: NFC/NFD/NFKC/NFKD; `form` lạ trả `Err(Error)`.
   - `text.casefold(s) -> str`: **xấp xỉ** full casefold (lowercase Unicode + `ß`/`ẞ` → `ss`, `ς` → `σ`);
@@ -298,7 +286,7 @@ ok
   `--audit-caps`) và chương trình **không khai cap nào** — khi đó giữ hành vi cũ (không chặn); `--audit-caps`
   ghi `[audit-caps] thiếu cap[Env]`/`[audit-caps] thiếu cap[Term]` ra stderr mà không chặn.
 - **`--grant`:** `--grant tên=giá-trị` thay allowlist/root của cap `Env` đã khai (tên không khai ⇒ lỗi dùng,
-  exit 2). Không có cách thêm cap chưa khai trên `main`.
+  exit 2). Không có cách thêm cap chưa khai trong `v0.13.0`.
 
 **Trước** (`v0.12.0`, không cần khai cap cho env/terminal):
 
@@ -308,7 +296,7 @@ fn main():
     print(ten ?? "khong-co")
 ```
 
-**Sau** (trên `main`, dưới `--strict-caps` mặc định — khai đúng biến cần dùng):
+**Sau** (từ `v0.13.0`, dưới `--strict-caps` mặc định — khai đúng biến cần dùng):
 
 ```python
 use std/env
@@ -449,7 +437,7 @@ vis run --profile ho-so.json app.vis
 
 ## 2. Bảng thay đổi API/hành vi
 
-| Hạng mục | Trước (`v0.12.0`) | Trên `main` (`0.13.0` chưa phát hành) |
+| Hạng mục | Trước (`v0.12.0`) | Trong `v0.13.0` (phát hành 2026-12-19) |
 |---|---|---|
 | `ref(expr)` | Hạ thành chính `expr` (identity) | Tạo ô nhớ heap `ref[T]` thật (phá vỡ tương thích) |
 | Kiểu `ref[T]`/`weak[T]` | `VS0303` “chưa hỗ trợ” | Hợp lệ; phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive` |
@@ -480,7 +468,7 @@ let r = ref(x)   # r == 1
 ```
 
 ```python
-# Sau (main) — ô nhớ thật
+# Sau (v0.13.0) — ô nhớ thật
 fn main():
     let r = ref(1)
     let r2 = ref(1)
@@ -521,7 +509,7 @@ fn main():
 ### 3.4 Plugin ABI v3: manifest tương thích và trường hợp lỗi
 
 ```text
-# Manifest v2 (v0.12.0) — vẫn chạy trên main
+# Manifest v2 (v0.12.0) — vẫn chạy trên v0.13.0
 module=calc
 abi=2
 func=add;i64,i64;i64
@@ -566,7 +554,7 @@ fn main(api: cap[Env] @ "API_KEY"):
 - Với `env.vars`, dùng `cap[Env] @ "A"`/`"B"` để chỉ nhận các biến cần thiết (hoặc `cap[Env]`/`@ "*"` khi
   thực sự cần toàn bộ); `env.os`/`env.arch` chỉ cần một `cap[Env]` bất kỳ.
 - Với CLI tương tác (`io.read_line`/`io.read_stdin`/`io.is_tty`) và trang trí (`term.paint`,
-  `term.width`, `term.supports_color`, `term.table`), thêm tham số `cap[Term]` trên `main`.
+  `term.width`, `term.supports_color`, `term.table`), thêm tham số `cap[Term]` trong `v0.13.0`.
 - Có thể chạy `vis run --audit-caps <tệp>` trước để liệt kê chỗ thiếu cap (không chặn), rồi bổ sung dần;
   tránh để chế độ `--no-strict-caps` trong CI/sản phẩm.
 
@@ -579,7 +567,7 @@ print(ms)  # 1768478400000
 ```
 
 ```python
-# Sau (main) — đọc tzdb IANA tại mốc UTC
+# Sau (v0.13.0) — đọc tzdb IANA tại mốc UTC
 use std/time
 
 fn main():
@@ -634,7 +622,7 @@ vis run --profile=ho-so.json --interp app.vis
 
 Hồ sơ ghi sau khi runtime chạy; không dùng chung với `--dry`/`--dump-bytecode`/`--dump-deps`.
 
-## 4. Việc cần làm khi thử `main` / khi `0.13.0` phát hành
+## 4. Việc cần làm khi nâng cấp lên `v0.13.0`
 
 1. **Không có `vis migrate`.** Kiểm lại mã dùng `ref(...)`: nếu trước đây dựa vào identity cũ (giá trị thô),
    hãy bỏ `ref` hoặc dùng đúng `ref[T]` như ô nhớ (`get`/`set`/`replace`). Không cần sửa `vis.toml`/`vis.lock`
@@ -653,9 +641,9 @@ Hồ sơ ghi sau khi runtime chạy; không dùng chung với `--dry`/`--dump-by
    `std/testing` trả `Result[(), Error]` không panic; `std/coll` trả `Err` khi list không sắp/`NaN`;
    `std/shell` từ chối NUL và không thực hiện expansion; `net.udp_recv_from` yêu cầu UTF-8 hợp lệ.
 7. Với `defer`: tránh dựa vào `defer` để chạy khi trap/`panic`/task bị huỷ (chưa chạy trên các đường đó).
-8. Với cưỡng chế `cap[Env]`/`cap[Term]` (`ST-1387`): trên `main` mặc định bật `--strict-caps`, nên chương
+8. Với cưỡng chế `cap[Env]`/`cap[Term]` (`ST-1387`): trong `v0.13.0` mặc định bật `--strict-caps`, nên chương
    trình gọi `std/env` (`get`/`has`/`get_or`/`require`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`),
-   `std/term.*` hoặc `io.is_tty`/`io.read_line`/`io.read_stdin` phải khai `cap[Env]`/`cap[Term]` trên `main`
+   `std/term.*` hoặc `io.is_tty`/`io.read_line`/`io.read_stdin` phải khai `cap[Env]`/`cap[Term]` trong `v0.13.0`
    (xem §1.10/§3.5); thiếu ⇒ trap `VS0604` (exit 2). `env.parse`, `io.eprint`/`io.eprintln`, `print`/stdout,
    `std/log` không cần `cap[Term]`. Chạy thử bằng `--audit-caps` để rà trước; `--no-strict-caps` chỉ nới khi
    chương trình không khai cap nào khác (có cap loại khác vẫn fail-closed).
@@ -663,14 +651,13 @@ Hồ sơ ghi sau khi runtime chạy; không dùng chung với `--dry`/`--dump-by
    `fuel`) phải khai `abi=3` và export/handshake/manifest đều v3 (xem §1.9/§3.4). `fuel` **chưa được cưỡng
    chế runtime**, `memory_max` chỉ kiểm tĩnh trên wasm, bytes streaming chưa làm, WASI vẫn chỉ trao
    `cap[Dir]`; bản `vis` phát hành chưa đăng ký sẵn plugin tĩnh.
-10. **Phần chưa hợp nhất/non-goal trên `main`** (không được xem là đã có): `Future[T]` lười/`Task[T]`
+10. **Non-goal trong `v0.13.0`** (không được xem là đã có): `Future[T]` lười/`Task[T]`
     redesign, `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, cú pháp `select {}`/`std/sync`, kiểu hạng
     nhất `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime` và TOML local date/time/local
     date-time, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho
     std, `@cfg`, `Decimal`, ViShell job control (`&`, `jobs`/`fg`/`bg`/`kill`), debugger DAP/coverage lcov;
-    soak 24h/fuzz 8h chưa chạy trên bản này — đang làm hoặc non-goal theo kế hoạch `0.13.0`; khi phát
-    hành, bản nâng cấp đầy đủ (kể cả thay đổi phá vỡ tương thích có kiểm soát theo `ADR-035`..`ADR-041`)
-    sẽ được bổ sung vào tài liệu này và `docs/COMPATIBILITY.md`.
+    soak 24h/fuzz 8h chưa chạy trên bản này; không tuyên bố hoàn tất đóng băng dài hạn hay tag `1.0.0`.
+    Các giới hạn còn lại của tính năng đã phát hành được ghi ở mục 15 và `docs/SPEC.md` §12.
 11. **Với `std/time` IANA/DST (`ST-1385`):** dùng `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)`
     cho tzdb chuẩn (`/usr/share/zoneinfo` hoặc `VIS_TZDIR`/`TZDIR` tuyệt đối); thiếu tzdb/Windows/WASI ⇒
     `Result` `Err` (đừng unwrap mù), `"UTC"`/`"utc"` luôn chạy; chưa có kiểu hạng nhất `datetime`/`instant`/
@@ -697,7 +684,7 @@ Hồ sơ ghi sau khi runtime chạy; không dùng chung với `--dry`/`--dump-by
 
 ## 5. Tài liệu liên quan
 
-- Hợp đồng tương thích & trạng thái `main`: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)
+- Hợp đồng tương thích & trạng thái `v0.13.0`: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)
 - Đặc tả ngôn ngữ/CLI: [`../SPEC.md`](../SPEC.md), §3.2/§4.1/§4.9 (ngôn ngữ), §8.3 (thư viện chuẩn) và §9 (CLI)
 - Sổ tay CLI: [`cli.md`](cli.md)
 - Thư viện chuẩn: [`thu-vien-chuan.md`](thu-vien-chuan.md)
@@ -708,5 +695,5 @@ Hồ sơ ghi sau khi runtime chạy; không dùng chung với `--dry`/`--dump-by
   [`ADR-038`](../adr/ADR-038-kieu-loi-va-cong-thai-hoc.md),
   [`ADR-039`](../adr/ADR-039-stdlib-mang-cap-va-dependency.md),
   [`ADR-040`](../adr/ADR-040-cong-cu-lsp-abi-va-phat-hanh.md)
-- Kế hoạch `0.13.0` (chưa hoàn tất): [`../../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)
+- Kế hoạch `0.13.0` (lịch sử; các phần chưa triển khai là non-goal): [`../../agent/KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md)
 - Hợp đồng/chữ ký chuẩn: [`../../agent/API-STD.txt`](../../agent/API-STD.txt)

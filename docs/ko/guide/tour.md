@@ -240,9 +240,9 @@ spawn으로 작업을 만들고 await로 기다려 값이 작업을 통해 흐�
 
 ---
 
-## `main` 참고 사항(`0.13.0` 미출시)
+## `v0.13.0` 참고 사항(2026-12-19 릴리스)
 
-위 레슨 외에 `main`에는 다음이 추가되었습니다([`../../SPEC.md`](../../SPEC.md),
+위 레슨 외에 `v0.13.0`에는 다음이 추가되었습니다([`../../SPEC.md`](../../SPEC.md),
 [`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md) 참조):
 
 - `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)`로 IANA/DST 지원(TZif 읽기;

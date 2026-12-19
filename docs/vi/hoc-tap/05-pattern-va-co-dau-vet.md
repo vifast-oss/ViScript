@@ -16,7 +16,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 - Đã nắm khái niệm giá trị `Ok(...)` và `Err(...)` trong ViScript.
 - Đã hiểu cách khai báo biến bằng `let`, chú thích kiểu cơ bản (`int`, `str`) và hàm có chú thích kiểu trả về `Result[...]`.
 - Đã làm quen với thông báo lỗi kiểu (ví dụ mã `VS0412`) ở mức nhận biết.
-- Có môi trường chạy được ví dụ ViScript phiên bản 0.12.0.
+- Có môi trường chạy được ví dụ ViScript phiên bản 0.13.0.
 
 ## Nội dung cốt lõi
 
@@ -110,7 +110,7 @@ fn main():
     print(w)                      # trong phiên bản hiện tại: bị chặn bởi VS0412
 ```
 
-Diễn giải: cổng kiểm tra kiểu cuối trước đây tập trung chặn `{error}` nằm lồng trong cấu trúc, nhưng có thể bỏ sót `{error}` trần vì một số trường hợp trần là hợp lệ (chẳng hạn ô kiểu ảo đã được điền tên đích). Điều này tạo nguy cơ "sai lặng": giá trị chuỗi bị ép vào vị trí cần `int` mà không bị báo lỗi. Trong phiên bản hiện tại (0.12.0), trình kiểm tra đã chặn trường hợp này bằng lỗi `VS0412` thay vì cho in lặng.
+Diễn giải: cổng kiểm tra kiểu cuối trước đây tập trung chặn `{error}` nằm lồng trong cấu trúc, nhưng có thể bỏ sót `{error}` trần vì một số trường hợp trần là hợp lệ (chẳng hạn ô kiểu ảo đã được điền tên đích). Điều này tạo nguy cơ "sai lặng": giá trị chuỗi bị ép vào vị trí cần `int` mà không bị báo lỗi. Trong phiên bản hiện tại (0.13.0), trình kiểm tra đã chặn trường hợp này bằng lỗi `VS0412` thay vì cho in lặng.
 
 ### 4. `pat_err_sym`: cờ dấu vết nguồn gốc
 
@@ -199,7 +199,7 @@ fn main():
     print(w)                 # bị chặn: dấu vết đi theo qua bí danh
 ```
 
-Trong phiên bản hiện tại (0.12.0), trường hợp bí danh qua biến (`let y = x`) đã được kiểm soát. Trường hợp còn mở là bí danh được lưu qua cấu trúc chứa (container) như danh sách hoặc bản đồ, rồi đọc lại phần tử (ví dụ `let ys = [x]` rồi dùng `ys[0]`).
+Trong phiên bản hiện tại (0.13.0), trường hợp bí danh qua biến (`let y = x`) đã được kiểm soát. Trường hợp còn mở là bí danh được lưu qua cấu trúc chứa (container) như danh sách hoặc bản đồ, rồi đọc lại phần tử (ví dụ `let ys = [x]` rồi dùng `ys[0]`).
 
 ### 7. Ba hướng sử dụng của biến có dấu vết
 
@@ -361,5 +361,5 @@ fn main():
 
 ### Ghi chú về phạm vi
 
-- Bài học mô tả hành vi ở mức ngôn ngữ và cơ chế kiểm tra kiểu của ViScript 0.12.0.
+- Bài học mô tả hành vi ở mức ngôn ngữ và cơ chế kiểm tra kiểu của ViScript 0.13.0.
 - Trường hợp bí danh qua biến đã được kiểm soát; trường hợp truyền giá trị có dấu vết qua cấu trúc chứa (ví dụ danh sách/bản đồ) rồi truy xuất phần tử là tình huống cần tiếp tục theo dõi trong các phiên bản tiếp theo.

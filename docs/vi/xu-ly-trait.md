@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cơ chế trait, khai báo `impl`, ràng buộc kiểu generic và đa hình thời gian chạy bằng `dyn Trait` trong ViScript v0.12.0. Mục tiêu là giúp người đọc hiểu mô hình ngữ nghĩa của trait, cách hệ thống kiểm tra phương thức tại điểm khai báo và điểm gọi, cũng như cách sử dụng các thuộc tính dẫn xuất (`derives`) một cách nhất quán.
+Tài liệu này trình bày cơ chế trait, khai báo `impl`, ràng buộc kiểu generic và đa hình thời gian chạy bằng `dyn Trait` trong ViScript v0.13.0. Mục tiêu là giúp người đọc hiểu mô hình ngữ nghĩa của trait, cách hệ thống kiểm tra phương thức tại điểm khai báo và điểm gọi, cũng như cách sử dụng các thuộc tính dẫn xuất (`derives`) một cách nhất quán.
 
 ## Phạm vi
 
@@ -199,7 +199,7 @@ fn main():
 
 ## Derives và tương tác với hệ kiểu
 
-ViScript hỗ trợ sáu thuộc tính dẫn xuất: `Show`, `Eq`, `Json` và (trên `main`, `0.13.0` chưa phát hành, `ST-1388`) `Default`, `Ord`, `Hash`.
+ViScript hỗ trợ sáu thuộc tính dẫn xuất: `Show`, `Eq`, `Json` và (từ `v0.13.0`, `ST-1388`) `Default`, `Ord`, `Hash`.
 
 - `Show` sinh phương thức `.show()` và cho phép giá trị được in bằng `print`.
 - `Eq` sinh phương thức `.eq()`; thuộc tính này cấm trường kiểu `float`.

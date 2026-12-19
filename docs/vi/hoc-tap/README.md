@@ -1,6 +1,6 @@
 # Học tập — Cẩm nang nhập môn trình kiểm kiểu ViScript
 
-*Tài liệu hướng dẫn dành cho người đọc mới tiếp cận ViScript 0.12.0.*
+*Tài liệu hướng dẫn dành cho người đọc mới tiếp cận ViScript 0.13.0.*
 
 ## Mục tiêu
 
@@ -14,7 +14,7 @@ Bộ tài liệu này nhằm giúp người đọc xây dựng hiểu biết có
 ## Phạm vi
 
 - **Đối tượng:** người học chưa có nền tảng sâu về lý thuyết kiểu hoặc trình biên dịch; tài liệu ưu tiên giải thích bằng ngôn ngữ tự nhiên trước khi đưa ví dụ mã.
-- **Nội dung:** 7 bài học (đánh số từ 00 đến 06) xoay quanh trình kiểm kiểu của ViScript ở phiên bản 0.12.0, bao gồm các chủ đề: nhãn lỗi kiểu, hàm tổng quát (generic), kiểu `Result`, bất đồng bộ (`async`/`await`/`spawn`), khớp mẫu, và phân biệt trạng thái chưa suy ra được kiểu với lỗi kiểu thực sự.
+- **Nội dung:** 7 bài học (đánh số từ 00 đến 06) xoay quanh trình kiểm kiểu của ViScript ở phiên bản 0.13.0, bao gồm các chủ đề: nhãn lỗi kiểu, hàm tổng quát (generic), kiểu `Result`, bất đồng bộ (`async`/`await`/`spawn`), khớp mẫu, và phân biệt trạng thái chưa suy ra được kiểu với lỗi kiểu thực sự.
 - **Giới hạn:** tài liệu này là cẩm nang học tập, không phải đặc tả ngôn ngữ và không thay thế mã nguồn, bộ kiểm thử hay các quyết định thiết kế của dự án. Khi có khác biệt, mã nguồn và kiểm thử trong kho mã là nguồn sự thật kỹ thuật.
 - **Thuật ngữ:** “corpus” (đọc là “co-pớt”) trong các bài học chỉ kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu; kho mẫu được nhắc đến trong bộ bài gồm 566 chương trình.
 
@@ -51,7 +51,7 @@ Người đọc có thể coi mình đạt mức hiểu cơ bản khi đáp ứn
 ## Tham chiếu
 
 - [Đặc tả từ vựng và ngữ pháp ViScript](../../SPEC-lex.md) — tài liệu đặc tả ngôn ngữ trong kho mã.
-- Mã nguồn và bộ kiểm thử của ViScript 0.12.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
+- Mã nguồn và bộ kiểm thử của ViScript 0.13.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
 - Hồ sơ quyết định thiết kế của dự án trong thư mục `agent/` — ngữ cảnh cho các thay đổi về hành vi kiểm kiểu.
 
 *Ghi chú:* Tài liệu này có chức năng dẫn nhập và định hướng học tập; không dùng làm căn cứ thay thế cho đặc tả hoặc kết quả kiểm thử.

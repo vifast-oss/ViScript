@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này nhằm hỗ trợ người đã quen với Go tiếp cận ViScript một cách có hệ thống. Trọng tâm của tài liệu không phải là liệt kê đầy đủ cú pháp của hai ngôn ngữ, mà là thiết lập ánh xạ khái niệm giữa các thói quen lập trình phổ biến trong Go và các cơ chế tương ứng trong ViScript phiên bản 0.12.0. Từ đó, người đọc có thể dự đoán được cách biểu diễn dữ liệu, tổ chức mô-đun, xử lý lỗi và phối hợp tác vụ bất đồng bộ khi chuyển mã nguồn hoặc chuyển cách tư duy thiết kế.
+Tài liệu này nhằm hỗ trợ người đã quen với Go tiếp cận ViScript một cách có hệ thống. Trọng tâm của tài liệu không phải là liệt kê đầy đủ cú pháp của hai ngôn ngữ, mà là thiết lập ánh xạ khái niệm giữa các thói quen lập trình phổ biến trong Go và các cơ chế tương ứng trong ViScript phiên bản 0.13.0. Từ đó, người đọc có thể dự đoán được cách biểu diễn dữ liệu, tổ chức mô-đun, xử lý lỗi và phối hợp tác vụ bất đồng bộ khi chuyển mã nguồn hoặc chuyển cách tư duy thiết kế.
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript phiên bản 0.12.0 và tập trung vào các khác biệt có ảnh hưởng trực tiếp đến việc viết chương trình hằng ngày:
+Tài liệu áp dụng cho ViScript phiên bản 0.13.0 và tập trung vào các khác biệt có ảnh hưởng trực tiếp đến việc viết chương trình hằng ngày:
 
 - Cú pháp và mô hình kiểu cơ bản (biến, hàm, cấu trúc dữ liệu, điều khiển luồng).
 - Mô hình lỗi và giá trị vắng mặt (`Result`, `Option`) so với cách dùng `error`/`nil` trong Go.
@@ -38,7 +38,7 @@ Bảng sau tóm lược các tương ứng thường gặp. Các dòng có dấu
 | `chan` | `chan[T](../n)` | Kênh có sức chứa; thao tác `send`/`recv`/`close` là phương thức. |
 | `WaitGroup` | `await` từng tác vụ, hoặc tổ chức theo `scope:` | Không có đối tượng đợi nhóm kiểu `WaitGroup`. |
 | `select` | Không có cú pháp `select` | Có thể dùng các hàm phối hợp kênh dạng `select_recv*`/`select_send*` trong ngữ cảnh bất đồng bộ khi phù hợp. |
-| `defer` | Có `defer <expr>` LIFO theo phạm vi lexical (từ `main`/`0.13.0` chưa phát hành, `ST-1370`) | Chỉ một biểu thức, snapshot biến lúc gặp; chưa chạy khi trap/`panic`/`Pending`; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị chối tĩnh `VS0412`. |
+| `defer` | Có `defer <expr>` LIFO theo phạm vi lexical (từ `v0.13.0`, `ST-1370`) | Chỉ một biểu thức, snapshot biến lúc gặp; chưa chạy khi trap/`panic`/`Pending`; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị chối tĩnh `VS0412`. |
 | `fmt.Println` / chuỗi định dạng | `print(...)`, nội suy chuỗi `"{x}"` | `print` in các đối số theo quy ước của hàm. |
 | `int` / `float64` | `int` (số nguyên 64-bit có dấu) / `float` | Phép `/` luôn cho kết quả số thực; phép `//` chia nguyên; tràn số nguyên bị chẩn đoán/trap. |
 
@@ -172,7 +172,7 @@ Ví dụ trên cũng cho thấy quy ước làm việc với kênh: gửi giá t
 
 Các điểm sau thường là nguồn lỗi khi chuyển từ Go sang ViScript:
 
-1. **`defer` có trên `main` (`0.13.0` chưa phát hành) nhưng không giống Go trọn vẹn; không có khối `{}` tự do.** `defer <expr>` chạy LIFO khi rời phạm vi lexical, snapshot giá trị biến tại thời điểm gặp, chỉ nhận một biểu thức, chưa chạy khi trap/`panic`/task bị huỷ; không dùng `return`/`break`/`continue`/`?` trong biểu thức `defer` (bị chối tĩnh `VS0412`). Với thao tác nhập/xuất, vẫn nên xử lý `Result` từng bước và dùng `defer` cho dọn dẹp đơn giản.
+1. **`defer` có từ `v0.13.0` nhưng không giống Go trọn vẹn; không có khối `{}` tự do.** `defer <expr>` chạy LIFO khi rời phạm vi lexical, snapshot giá trị biến tại thời điểm gặp, chỉ nhận một biểu thức, chưa chạy khi trap/`panic`/task bị huỷ; không dùng `return`/`break`/`continue`/`?` trong biểu thức `defer` (bị chối tĩnh `VS0412`). Với thao tác nhập/xuất, vẫn nên xử lý `Result` từng bước và dùng `defer` cho dọn dẹp đơn giản.
 2. **`None` không đồng nhất với tập rỗng.** `nil` của Go không có đối ứng trực tiếp cho mọi kiểu; giá trị vắng mặt biểu diễn bằng `None`/`T?`. Danh sách rỗng `[]` là giá trị hợp lệ.
 3. **Mô hình lỗi dựa trên `Result`/`Option`, không dựa trên cặp `(T, error)`.** Toán tử `?` chỉ áp dụng cho các ngữ cảnh tương thích với `Result`/`Option`. Lỗi bất biến (trap/panic) thuộc lớp lỗi khác và không được xử lý như lỗi nghiệp vụ thông thường.
 4. **Truy cập khoá vắng trong `map` là lỗi.** Biểu thức kiểu `m["z"]` có thể gây trap khi khoá không tồn tại; khi cần truy vấn an toàn, dùng `get` hoặc `get_or`.
@@ -209,7 +209,7 @@ Phần này đề xuất một lộ trình thực hành để chuyển mã hoặ
 - Thay goroutine bằng `async fn` + `spawn` + `await`.
 - Thay kênh Go bằng `chan[T](../n)`; bảo đảm quy ước đóng kênh (`close`) rõ ràng.
 - Với luồng có nhiều tác vụ con, cân nhắc dùng `scope:` để ràng buộc vòng đời tác vụ.
-- Rà lại thói quen `defer` của Go: trên `main` chỉ dùng một biểu thức `defer <expr>` (snapshot lúc gặp, LIFO theo phạm vi lexical, không chạy khi trap/`panic`/`Pending`); dọn dẹp quan trọng vẫn nên tường minh theo `Result`.
+- Rà lại thói quen `defer` của Go: từ `v0.13.0` chỉ dùng một biểu thức `defer <expr>` (snapshot lúc gặp, LIFO theo phạm vi lexical, không chạy khi trap/`panic`/`Pending`); dọn dẹp quan trọng vẫn nên tường minh theo `Result`.
 
 ### Bước 5: Kiểm chứng bằng công cụ của ViScript
 
