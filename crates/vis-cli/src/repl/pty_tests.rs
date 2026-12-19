@@ -293,3 +293,20 @@ fn st1353_doc_liet_ke_module_std() {
     );
     assert!(!err.contains("không thấy"), "không được báo lỗi: {err:?}");
 }
+
+/// **ST-1360 (VD-999)** — `:doc std.<module>` liệt kê thành viên module và
+/// `:doc std.<module>.<fn>` tra chữ ký như dạng không có tiền tố `std.`.
+#[test]
+fn st1360_doc_biet_danh_std_module() {
+    let input = ":doc std.str\r:doc std.str.split\r:doc std.fs.\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    for item in [
+        "str.split  str.split(str, str) -> list[str]",
+        "str.upper  str.upper(str) -> str",
+        "fs.read  fs.read(str | path) -> Result[str, Error]",
+    ] {
+        assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
+    }
+    assert!(!err.contains("không thấy"), "không được báo lỗi: {err:?}");
+}

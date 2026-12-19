@@ -353,8 +353,8 @@ impl Phien {
                 }
                 // **ST-710 (VD-761)**: tra chữ ký ngay trong REPL — `:doc str.split`, `:doc map.entries`.
                 "doc" | "d" => {
-                    let ten = rest.trim();
-                    if ten.is_empty() {
+                    let goc = rest.trim();
+                    if goc.is_empty() {
                         return (
                             vec![SuKien::Loi(
                                 "vis repl: :doc cần tên hàm (vd :doc str.split)".to_string(),
@@ -362,8 +362,20 @@ impl Phien {
                             true,
                         );
                     }
+                    // **ST-1360 (VD-999)**: `std.<module>[.<fn>]` là bí danh của `<module>...`;
+                    // `:doc std.<module>` (không có dấu chấm cuối) liệt kê thành viên module.
+                    let (ten, liet_ke_mod) = match goc.strip_prefix("std.") {
+                        Some(sau) if !sau.is_empty() => (
+                            sau,
+                            !sau.contains('.')
+                                && !sau.ends_with('.')
+                                && vis_hir::stdlib::MODULES.contains(&sau),
+                        ),
+                        _ => (goc, false),
+                    };
                     // **ST-1327 (VD-966)**: `:doc <receiver>.` liệt kê thành viên (std/method/phiên).
-                    if let Some(recv) = ten.strip_suffix('.') {
+                    if let Some(recv) = ten.strip_suffix('.').or_else(|| liet_ke_mod.then_some(ten))
+                    {
                         if !recv.is_empty() {
                             let loaded = self.cache.as_ref().map(|(l, _)| l);
                             let ds = than::liet_ke_thanh_vien(loaded, recv);
