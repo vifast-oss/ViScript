@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1812` QUEUE (cuối `ST-1414`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1813` QUEUE (cuối `ST-1415`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -42,5 +42,6 @@
 | `0.15-4B` REPL history | DONE `ST-1412` — lịch sử REPL bền `$VIS_HOME/repl-history` + `--history`/`--no-history`, mode 0600 | `crates/vis-cli/src/repl.rs`; `repl/pty_tests.rs`; `repl_term.rs` |
 | `0.15-4B` :doc alias | DONE `ST-1413` — `:doc Instant.epoch_ms`/`PlainDate.add_days`/Tab completion alias thời gian | `crates/vis-hir/src/stdlib/api.rs`; `repl.rs`; `completion.rs`; `completion_tests` |
 | `0.15-4A` bench mở rộng | DONE `ST-1414` — thêm `jsonbench`/`tombbench`/`compressbench` (8 chương trình) | `test/bench/*.vis`; `bin/vis-bench` |
+| `0.15-1B` try stream | DONE `ST-1415` — `stream[Result].try_collect`/`try_for_each` dừng sớm ở `Err`, callback nhận `T` | `vis-hir`; `tyck/expr/stream.rs`; `method/stream.rs`; `stream_adapters.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
