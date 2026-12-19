@@ -457,6 +457,20 @@ mod tests {
         let s = in_an_toan(&v);
         assert!(s.contains('…'), "lồng sâu phải cắt: {s:?}");
         assert!(s.len() <= MAX_KY_TU + 8);
+        // Tháo lặp từng lớp trước khi drop để không phụ thuộc drop đệ quy sâu
+        // (stack test thread Windows 1 MiB: drop 5.000 `Rc<Vec<Value>>` lồng nhau tràn stack).
+        let mut cur = v;
+        loop {
+            let next = match &cur {
+                Value::List(xs) => xs.first().cloned(),
+                _ => None,
+            };
+            match next {
+                Some(inner) => cur = inner,
+                None => break,
+            }
+        }
+        assert!(matches!(cur, Value::Int(1)));
         // Danh sách rộng bị cắt theo byte, không dựng khổng lồ.
         let rong = Value::list((0..100_000).map(Value::Int).collect());
         let s = in_an_toan(&rong);
