@@ -17,6 +17,8 @@ mod kenh;
 /// **ST-61**: phụ trợ thuần (tách cùng lý do R1).
 pub(super) mod phu;
 mod provenance;
+/// **ST-1369 (ADR-035 hướng A)**: kiểu `ref[T]`/`weak[T]` — tách khỏi `goi.rs` (R1-mềm).
+mod refweak;
 mod toan_tu;
 use phu::{builtin_value_ty, static_key};
 
@@ -492,9 +494,15 @@ impl<'a> Checker<'a> {
                     }
                 }
             }
-            // **ST-56 (VD-92)**: `ref(x)` **giữ nguyên kiểu** của `x` — hạ **identity** ở cả hai
-            // đường (interp/codegen). **Chưa có mượn thật**: `&T`, kiểm vòng đời là nợ **VS2+**.
-            HExpr::Ref { expr, .. } => self.kiem_expr(expr),
+            // **ST-1369 (ADR-035 hướng A)**: `ref(x)` tạo ô nhớ heap thật ⇒ kiểu `ref[T]`
+            // (thay identity cũ ST-56; bỏ hẳn hành vi giữ nguyên kiểu của `x`).
+            HExpr::Ref { expr, .. } => {
+                let t = self.kiem_expr(expr);
+                Type::TypeRef {
+                    name: "ref".into(),
+                    args: vec![t],
+                }
+            }
             // **ST-60 (VD-90/VD-95)**: `await` bỏ **một** lớp `Task[T]` ⇒ `T`; không phải `Task`
             // ⇒ `VS0412` (một quy tắc cho cả hai đường).
             // **ST-61 (VD-96)**: `chan[T](n)` — phần kiểu ở `kenh.rs` (`n` phải `int`, kết quả

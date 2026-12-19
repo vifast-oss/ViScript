@@ -465,9 +465,12 @@ impl<'a> Interp<'a> {
                 let c = self.eval(cap)?;
                 crate::builtin::call(self, "$kenh", vec![c], *span)
             }
-            // **ST-56 (VD-92)**: `ref(expr)` giữ **nguyên kiểu trong**, hạ **identity** — **không**
-            // tạo giá trị mới, **không** mượn thật (borrow/vòng đời là nợ **VS2+**).
-            HExpr::Ref { expr, .. } => self.eval(expr),
+            // **ST-1369 (ADR-035 hướng A)**: `ref(expr)` tạo ô nhớ heap thật qua `$ref_new`
+            // (cùng một hiện thực với VM/frame; bỏ hẳn identity cũ ST-56).
+            HExpr::Ref { expr, span } => {
+                let v = self.eval(expr)?;
+                crate::builtin::call(self, "$ref_new", vec![v], *span)
+            }
             // **ST-60 (VD-90)**: `await t` chạy tác vụ **tới hoàn tất** (hoặc trả cache).
             HExpr::Await { expr, span } => {
                 if let Some(a) = self.charge(crate::rt::fee::FeeKind::Await, *span) {

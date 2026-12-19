@@ -646,9 +646,14 @@ impl<'g> Emit<'g> {
                 // ST-54: HIR còn nút **lỗi** ⇒ từ chối, không phát chuỗi rỗng cho VM chạy "sạch".
                 Err(CodegenError::Unsupported("error-expr", *span))
             }
-            // **ST-56 (VD-92)**: `ref(expr)` hạ **identity** (không sinh lệnh) — hết
-            // `Unsupported("ref")`; **chưa** có mượn thật (nợ VS2+).
-            HExpr::Ref { expr, .. } => self.expr(expr),
+            // **ST-1369 (ADR-035 hướng A)**: `ref(expr)` ⇒ `$ref_new(expr)` — tạo ô nhớ heap
+            // thật (không thêm tag VBC1, giống `$kenh`/`$await`).
+            HExpr::Ref { expr, span } => {
+                self.expr(expr)?;
+                let b = self.g.cst_str("$ref_new");
+                self.f.push(Instr::CallBuiltin(b, 1), *span, 0);
+                self.net_stack(*span)
+            }
             // **ST-61 (VD-96)**: `chan[T](n)` ⇒ `$kenh(n)` — **không** thêm tag `VBC1` (như `$spawn`).
             HExpr::ChanNew { cap, span, .. } => {
                 self.expr(cap)?;

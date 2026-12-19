@@ -139,6 +139,12 @@ impl ProtoValue {
                     "`stream` không Sendable (VS0508): không thể gửi stream sang worker".into(),
                 )
             }
+            // **ST-1369**: `ref`/`weak` gắn heap một luồng — từ chối rõ qua prototype.
+            V::Ref(_) | V::Weak(_) => {
+                return Err(
+                    "`ref`/`weak` không Sendable (VS0508): không thể gửi sang worker".into(),
+                )
+            }
             V::Cap(c) => Self::Cap {
                 kind: c.kind.clone(),
                 root: c.root.clone(),
@@ -284,6 +290,8 @@ pub enum SendKind {
     Range,
     Stream,
     Closure,
+    /// **ST-1369**: `ref`/`weak` là ô nhớ một luồng (`Rc<RefCell<…>>`), không gửi được.
+    Ref,
 }
 
 impl SendKind {
@@ -293,6 +301,7 @@ impl SendKind {
             SendKind::Range => "range",
             SendKind::Stream => "stream",
             SendKind::Closure => "closure",
+            SendKind::Ref => "ref",
         }
     }
 }
@@ -305,6 +314,9 @@ impl std::fmt::Display for SendKind {
                 "`stream` không Sendable (VS0508): không thể gửi stream sang worker"
             }
             SendKind::Closure => "giá trị không Sendable (VS0508): closure/handle/Task/cap",
+            SendKind::Ref => {
+                "`ref`/`weak` không Sendable (VS0508): chỉ dùng trong một luồng — chia sẻ qua kênh hoặc sync.Mutex[T]"
+            }
         })
     }
 }
@@ -420,6 +432,8 @@ impl ToSend for vis_core::value::Value {
             }
             vis_core::value::Value::Range(_, _, _) => Err(SendKind::Range),
             vis_core::value::Value::Stream(_) => Err(SendKind::Stream),
+            // **ST-1369**: `ref`/`weak` không Sendable — từ chối rõ (không panic/không rò heap).
+            vis_core::value::Value::Ref(_) | vis_core::value::Value::Weak(_) => Err(SendKind::Ref),
             vis_core::value::Value::Builtin(_)
             | vis_core::value::Value::Fn(_)
             | vis_core::value::Value::Vm(_)

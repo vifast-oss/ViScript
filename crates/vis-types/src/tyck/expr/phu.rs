@@ -60,6 +60,7 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
             | "Some"
             | "None"
             | "ref"
+            | "weak"
             | "panic"
             | "sort_by"
             | "get"
@@ -732,6 +733,7 @@ pub(super) fn ten_duoc_mien(c: &super::super::Checker<'_>, name: &str) -> bool {
             | "first"
             | "pass"
             | "collect"
+            | "weak"
             | "Option"
             | "Result"
     ) {

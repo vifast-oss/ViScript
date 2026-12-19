@@ -628,4 +628,5 @@ pub(super) static ROWS: &[Mau] = &[
     Mau { key: "t0623", vi: "`run_with` chưa hỗ trợ ở host này", en: "`run_with` is not supported on this host", ja: "このホストでは `run_with` は未対応です", zh: "此宿主不支持 `run_with`", ko: "이 호스트에서는 `run_with`가 지원되지 않습니다" },
     Mau { key: "t0624", vi: "`spawn` chưa hỗ trợ ở host này", en: "`spawn` is not supported on this host", ja: "このホストでは `spawn` は未対応です", zh: "此宿主不支持 `spawn`", ko: "이 호스트에서는 `spawn`이 지원되지 않습니다" },
     Mau { key: "t0625", vi: "`spawn_with` chưa hỗ trợ ở host này", en: "`spawn_with` is not supported on this host", ja: "このホストでは `spawn_with` は未対応です", zh: "此宿主不支持 `spawn_with`", ko: "이 호스트에서는 `spawn_with`가 지원되지 않습니다" },
+    Mau { key: "t0626", vi: "`ref` đang bị mượn — không thể {0}", en: "`ref` is borrowed — cannot {0}", ja: "`ref` は借用中です — {0} できません", zh: "`ref` 正被借用 — 无法{0}", ko: "`ref`이(가) 빌려진 상태입니다 — {0}할 수 없습니다" },
 ];

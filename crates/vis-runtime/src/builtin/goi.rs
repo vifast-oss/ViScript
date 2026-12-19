@@ -107,6 +107,21 @@ pub fn call(
     // được. `Int` của chúng là **handle của host** (interp: `sym`; VM: chỉ số hàm bytecode),
     // **không** phải giá trị chương trình. Phòng thủ: bytecode đột biến ⇒ `VS0501`, **không** panic.
     if let Some(kieu) = name.strip_prefix('$') {
+        // **ST-1369**: `$ref_new(v)` — dựng ô nhớ `ref[T]` cho `ref(expr)` ở cả interp/VM.
+        if kieu == "ref_new" {
+            let so = args.len();
+            let mut it = args.into_iter();
+            return match (it.next(), it.next()) {
+                (Some(v), None) => Ok(Value::new_ref(v)),
+                _ => Err(trap_arity(
+                    "$ref_new",
+                    "1",
+                    so,
+                    "`$ref_new` cần 1 đối số",
+                    span,
+                )),
+            };
+        }
         // **ST-61 (VD-96)**: `$kenh(n)` — tạo kênh đệm `n` (`n ≥ 0`; âm ⇒ `VS0501`).
         if kieu == "kenh" {
             return match args.into_iter().next() {
@@ -824,13 +839,32 @@ pub fn call(
             }
         }
         "Some" | "None" | "Ok" | "Err" => some_ok_err(name, args, span),
-        // ST-56 (VD-92): `ref(x)` là **biểu thức** hạ identity — cái tên `ref` **không** phải hàm.
-        "ref" => Err(vis_core::trap::trap_mau(
-            crate::codes::RT,
-            "t0539",
-            span,
-            &[],
-        )),
+        // **ST-1369 (ADR-035 hướng A)**: `ref(x)` tạo ô nhớ heap thật (cùng ngữ nghĩa `$ref_new`).
+        "ref" => {
+            let so = args.len();
+            let mut it = args.into_iter();
+            match (it.next(), it.next()) {
+                (Some(v), None) => Ok(Value::new_ref(v)),
+                _ => Err(trap_arity("ref", "1", so, "`ref` cần 1 đối số", span)),
+            }
+        }
+        // **ST-1369**: `weak(r)` hạ cấp một `ref[T]` thành `weak[T]`.
+        "weak" => {
+            let so = args.len();
+            let mut it = args.into_iter();
+            match (it.next(), it.next()) {
+                (Some(Value::Ref(rc)), None) => Ok(Value::new_weak(&rc)),
+                (Some(other), None) => Err(trap_argtype(
+                    "weak",
+                    1,
+                    "ref[T]",
+                    other.show(),
+                    format!("`weak` cần `ref[T]`, được `{}`", other.show()),
+                    span,
+                )),
+                _ => Err(trap_arity("weak", "1", so, "`weak` cần 1 đối số", span)),
+            }
+        }
         other => Err(trap_dich(
             RT,
             format!("tên `{other}` chưa hỗ trợ ở VS0"),

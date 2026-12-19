@@ -16,7 +16,8 @@ pub struct BuiltinSig {
 // **ST-79**: `assert` (dùng cho `test fn`); **VD-267**: `panic`; **ST-293**: 4 `select_*` — 27 mục.
 // **ST-380a**: +`int`/`float` (ép kiểu lõi) — 29 mục.
 // **ST-1292**: +`path` (chuyển đổi tường minh `path(str) -> path`) — 39 mục.
-pub const SIGS: [BuiltinSig; 39] = [
+// **ST-1369**: +`weak` (hạ cấp `ref[T]` -> `weak[T]`) — 40 mục.
+pub const SIGS: [BuiltinSig; 40] = [
     BuiltinSig {
         name: "print",
         // **R6d (VD-178)**: `print(a, b, …)` — cách nhau 1 dấu cách; `print()` ⇒ `\n`.
@@ -165,6 +166,11 @@ pub const SIGS: [BuiltinSig; 39] = [
     },
     BuiltinSig {
         name: "ref",
+        min: 1,
+        max: 1,
+    },
+    BuiltinSig {
+        name: "weak",
         min: 1,
         max: 1,
     },

@@ -805,8 +805,13 @@ impl<'a> Checker<'a> {
                 if !arity(1) {
                     self.diag_mau(ARG_COUNT, "t0253", span, &[]);
                 }
-                Some(Type::Error)
+                Some(Type::TypeRef {
+                    name: "ref".into(),
+                    args: vec![t0()],
+                })
             }
+            // **ST-1369**: `weak(x)` — hạ cấp `ref[T]` thành `weak[T]`.
+            "weak" => Some(self.kiem_weak_builtin(args, &tys, span)),
             _ => None,
         }
     }

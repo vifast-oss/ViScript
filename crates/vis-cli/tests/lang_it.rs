@@ -20,6 +20,8 @@ mod p0_newtype;
 mod prelude;
 #[path = "lang_it/ref_identity.rs"]
 mod ref_identity;
+#[path = "lang_it/ref_weak.rs"]
+mod ref_weak;
 #[path = "lang_it/sap_xep.rs"]
 mod sap_xep;
 #[path = "lang_it/self_amp_hop_long.rs"]

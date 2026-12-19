@@ -732,6 +732,9 @@ fn ten_kieu_value(v: &Value) -> String {
         Value::Path(_) => "path".into(),
         Value::Unit => "()".into(),
         Value::Stream(_) => "stream".into(),
+        // **ST-1369**: danh tính kiểu cho dispatch động/trait.
+        Value::Ref(_) => "ref".into(),
+        Value::Weak(_) => "weak".into(),
         Value::Size(_) => "size".into(),
         Value::Duration(_) => "duration".into(),
         Value::Percent(_) => "percent".into(),

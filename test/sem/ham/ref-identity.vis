@@ -2,7 +2,9 @@
 type P:
     x: int
 
-print(ref(1) + 1)
-print(ref(ref("a")))
+let r = ref(1)
+print(r.get() + 1)
+let rr = ref(ref("a"))
+print(rr.get().get())
 let p: P = {x: 7}
-print(ref(p).x)
+print(ref(p).get().x)

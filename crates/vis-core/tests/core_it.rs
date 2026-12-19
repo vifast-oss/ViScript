@@ -92,6 +92,32 @@ fn value_kich_thuoc_va_map_cow() {
     assert_eq!(show(&bm), "{\"a\": 9, \"b\": 2}");
 }
 
+/// **ST-1369 (ADR-035 hướng A)**: `Value::Ref`/`Weak` giữ layout 32 B, `Show` `<ref>`/`<weak>`,
+/// `eq` theo danh tính, và `weak` chết khi `ref` cuối drop.
+#[test]
+fn ref_weak_layout_show_eq_va_weak_chet() {
+    let r = Value::new_ref(Value::Int(1));
+    let r2 = r.clone();
+    assert!(r.eq_value(&r2), "hai bản clone cùng ô phải bằng nhau");
+    let r3 = Value::new_ref(Value::Int(1));
+    assert!(!r.eq_value(&r3), "hai ô khác nhau phải khác theo danh tính");
+    assert_eq!(show(&r), "<ref>");
+    let w = match &r {
+        Value::Ref(c) => Value::new_weak(c),
+        _ => panic!("phải là ref"),
+    };
+    let w2 = w.clone();
+    assert!(w.eq_value(&w2));
+    assert_eq!(show(&w), "<weak>");
+    drop(r);
+    drop(r2);
+    match &w {
+        Value::Weak(c) => assert!(c.upgrade().is_none(), "ref cuối drop ⇒ weak hết sống"),
+        _ => panic!("phải là weak"),
+    }
+    assert_eq!(std::mem::size_of::<Value>(), 32);
+}
+
 #[test]
 fn json_decode_gop_truc_tiep_vis_map_last_wins() {
     // **ST-315b review F4**: decoder gộp thẳng vào `VisMap` (last-wins, giữ vị trí đầu), không

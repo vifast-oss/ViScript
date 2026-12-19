@@ -25,6 +25,7 @@ pub(crate) fn value_builtin(ten: &str) -> Option<Value> {
         "Err" => Some(Value::Builtin("Err")),
         "Some" => Some(Value::Builtin("Some")),
         "ref" => Some(Value::Builtin("ref")),
+        "weak" => Some(Value::Builtin("weak")),
         // **VD-267**: `panic` là giá trị gọi được (`let f = panic; f("x")`).
         "panic" => Some(Value::Builtin("panic")),
         // **ST-888**: thành viên `std.*` dùng như giá trị — payload ngắn `module.ham` (cùng

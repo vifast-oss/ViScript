@@ -380,6 +380,10 @@ pub(super) enum Work<'a> {
     BuildChan {
         span: Span,
     },
+    /// **ST-1369**: `ref(expr)` — dựng ô nhớ `ref[T]` sau khi biểu thức con đã eval (`$ref_new`).
+    BuildRef {
+        span: Span,
+    },
     /// Retry phương thức host (`send`/`recv`/…) sau `Abort::Pending`: đối số đã eval
     /// được giữ lại trong work ⇒ resume **không eval lại** (không lặp side-effect).
     /// **VD-258**: phương thức không resume được (Pending lần nữa) ⇒ trap rõ, không

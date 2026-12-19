@@ -17,7 +17,7 @@
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use vis_hir::hir::{HBody, HPat};
 
@@ -184,6 +184,11 @@ pub enum Value {
     /// **ST-412b (ADR-014 Pha 3A)**: stream lười — chỉ tiêu thụ khi collect/count/first/for.
     /// Bọc `Rc<RefCell<VisStream>>` để giữ `size_of::<Value>() == 32`.
     Stream(Rc<RefCell<VisStream>>),
+    /// **ST-1369 (ADR-035 hướng A)**: ô nhớ heap của `ref[T]` — chia sẻ qua `Rc<RefCell<Value>>`.
+    /// `Show` in `<ref>`, so sánh theo **danh tính** của ô nhớ; giữ `size_of::<Value>() == 32`.
+    Ref(Rc<RefCell<Value>>),
+    /// **ST-1369 (ADR-035 hướng A)**: `weak[T]` — không giữ ô nhớ sống; `Show` in `<weak>`.
+    Weak(Weak<RefCell<Value>>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///
@@ -316,6 +321,16 @@ impl Value {
     /// Dựng `Value::List` khi đã có sẵn `Rc` (không cấp phát thêm).
     pub fn list_rc(v: Rc<Vec<Value>>) -> Value {
         Value::List(v)
+    }
+
+    /// **ST-1369**: dựng ô nhớ `ref[T]` mới từ giá trị ban đầu.
+    pub fn new_ref(v: Value) -> Value {
+        Value::Ref(Rc::new(RefCell::new(v)))
+    }
+
+    /// **ST-1369**: hạ cấp một ô nhớ `ref[T]` thành `weak[T]`.
+    pub fn new_weak(cell: &Rc<RefCell<Value>>) -> Value {
+        Value::Weak(Rc::downgrade(cell))
     }
 
     /// **ST-410c (ADR-014 Pha 2B)**: dựng `set[T]` — khử trùng theo `eq_value`, giữ thứ tự chèn đầu tiên.

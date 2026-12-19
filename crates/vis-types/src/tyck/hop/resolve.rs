@@ -161,6 +161,20 @@ impl<'a> Checker<'a> {
                 return Type::Result(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
             }
             ("Option" | "option", 1) => return Type::Opt(Box::new(resolved[0].clone())),
+            // **ST-1369 (ADR-035 hướng A)**: `ref[T]`/`weak[T]` — tham chiếu heap thật dùng
+            // `TypeRef` (không thêm biến thể `Type`), chuẩn hoá chữ thường.
+            ("ref" | "Ref", 1) => {
+                return Type::TypeRef {
+                    name: "ref".into(),
+                    args: vec![resolved[0].clone()],
+                }
+            }
+            ("weak" | "Weak", 1) => {
+                return Type::TypeRef {
+                    name: "weak".into(),
+                    args: vec![resolved[0].clone()],
+                }
+            }
             // ST-11 mã hoá kiểu tuple là `TypeRef{name:"tuple"}` — giữ nguyên (kiểu cấu trúc).
             ("tuple", _) => {
                 return Type::TypeRef {
@@ -238,6 +252,8 @@ impl<'a> Checker<'a> {
             }
             "Chan" | "chan" => Some("1 tham số kiểu — dùng `Chan[T]`"),
             "Task" | "task" => Some("1 tham số kiểu — dùng `Task[T]`"),
+            "ref" | "Ref" => Some("1 tham số kiểu — dùng `ref[T]` (vd `ref[int]`)"),
+            "weak" | "Weak" => Some("1 tham số kiểu — dùng `weak[T]` (vd `weak[int]`)"),
             _ => None,
         } {
             self.diag_mau(

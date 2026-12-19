@@ -47,6 +47,10 @@ pub(super) fn thu(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> Str
                 ("closure", Lang::Ja) => "クロージャ/ハンドル/Task/キャパビリティ",
                 ("closure", Lang::Zh) => "闭包/句柄/Task/能力",
                 ("closure", Lang::Ko) => "클로저/핸들/Task/캡",
+                ("ref", Lang::En) => "a reference/weak reference",
+                ("ref", Lang::Ja) => "参照/弱参照",
+                ("ref", Lang::Zh) => "引用/弱引用",
+                ("ref", Lang::Ko) => "참조/약한 참조",
                 _ => return fallback.to_string(),
             };
             let them = if detail.is_empty() {

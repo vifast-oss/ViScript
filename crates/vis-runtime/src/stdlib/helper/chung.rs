@@ -94,6 +94,9 @@ pub(crate) fn ten_kieu(v: &Value) -> &'static str {
         Value::Builtin(_) | Value::Fn(_) | Value::Vm(_) => "fn",
         Value::Task(_) => "task",
         Value::Chan(_) => "channel",
+        // **ST-1369**: tên kiểu lúc chạy cho chẩn đoán phương thức/kiểu.
+        Value::Ref(_) => "ref",
+        Value::Weak(_) => "weak",
         _ => "giá trị",
     }
 }

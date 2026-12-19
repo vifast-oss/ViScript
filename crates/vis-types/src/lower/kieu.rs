@@ -118,7 +118,7 @@ impl<'a> Lowerer<'a> {
                 let inner = kids
                     .iter()
                     .find(|n| n.kind == NodeKind::Type)
-                    .map(|t| self.resolve_type(t))
+                    .map(|t| self.resolve_arg_type(t))
                     .unwrap_or(Type::Error);
                 Type::TypeRef {
                     name: head,
@@ -316,6 +316,20 @@ impl<'a> Lowerer<'a> {
                 let mut it = args.into_iter();
                 return Type::TypeRef {
                     name: "Task".into(),
+                    args: vec![it.next().unwrap_or(Type::Error)],
+                };
+            }
+            // **ST-1369 (ADR-035 hướng A)**: `ref[T]`/`weak[T]` — kiểu tham chiếu dùng lại
+            // `TypeRef` (như `Chan`/`Task`), chuẩn hoá chữ thường để mọi điểm khớp một tên.
+            ("ref" | "Ref", 1) | ("weak" | "Weak", 1) => {
+                let name = if name.eq_ignore_ascii_case("ref") {
+                    "ref"
+                } else {
+                    "weak"
+                };
+                let mut it = args.into_iter();
+                return Type::TypeRef {
+                    name: name.into(),
                     args: vec![it.next().unwrap_or(Type::Error)],
                 };
             }

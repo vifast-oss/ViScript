@@ -128,6 +128,8 @@ impl Value {
             Value::Task(_) => out.push_str("<tác vụ>"),
             Value::Chan(_) => out.push_str("<kênh>"),
             Value::Stream(_) => out.push_str("<stream>"),
+            Value::Ref(_) => out.push_str("<ref>"),
+            Value::Weak(_) => out.push_str("<weak>"),
             Value::Cap(c) => {
                 out.push_str("<cap[");
                 out.push_str(&c.kind);
@@ -191,6 +193,10 @@ impl Value {
             (Value::Char(a), Value::Char(b)) => a == b,
             (Value::Bytes(a), Value::Bytes(b)) => a == b,
             (Value::Unit, Value::Unit) => true,
+            // **ST-1369**: `ref[T]`/`weak[T]` so sánh theo danh tính ô nhớ (không đọc nội dung,
+            // tránh mượn chéo/chu trình khi so sánh).
+            (Value::Ref(a), Value::Ref(b)) => Rc::ptr_eq(a, b),
+            (Value::Weak(a), Value::Weak(b)) => std::rc::Weak::ptr_eq(a, b),
             (Value::List(a), Value::List(b)) => {
                 a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.eq_voi(y, memo))
             }

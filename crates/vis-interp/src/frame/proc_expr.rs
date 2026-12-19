@@ -422,6 +422,9 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     // **ST-844/844b2**: `t.cancel()` / `t.await_timeout(ms)` trên `Task[T]`
                     // (trước đây rơi nhánh `field_of` ⇒ `VS0501 không có trường cancel`).
                     | Value::Task(_)
+                    // **ST-1369**: phương thức lõi trên `ref[T]`/`weak[T]`.
+                    | Value::Ref(_)
+                    | Value::Weak(_)
             ) {
                 // **ST-811 (K3)**: chỉ ghi ngược `push` khi câu lệnh **độc lập** — cờ chỉ được
                 // đặt ở `HStmt::Expr`, và `take` ở đây nên call lồng thấy `None`.
@@ -812,6 +815,12 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             // Dùng đúng builtin nội bộ `$kenh` của runtime mặc định — tự created value
             // ở đây sẽ lệch quản lý `sched.kenh` (ownership/snapshot).
             let v = crate::builtin::call(it, "$kenh", vec![cap], span)?;
+            frame.push_val(v);
+            Ok(())
+        }
+        Work::BuildRef { span } => {
+            let val = frame.pop_val()?;
+            let v = crate::builtin::call(it, "$ref_new", vec![val], span)?;
             frame.push_val(v);
             Ok(())
         }

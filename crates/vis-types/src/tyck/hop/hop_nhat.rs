@@ -69,6 +69,21 @@ impl<'a> Checker<'a> {
                         _ => self.hop_nhat_loi(mau, that, ten, span),
                     };
                 }
+                // **ST-1369**: `ref[T]`/`weak[T]` trong chữ ký generic — buộc `T` theo vị trí.
+                if (name == "ref" || name == "Ref" || name == "weak" || name == "Weak")
+                    && args.len() == 1
+                {
+                    let cung_ho = |n: &str| {
+                        (name.eq_ignore_ascii_case("ref") && n.eq_ignore_ascii_case("ref"))
+                            || (name.eq_ignore_ascii_case("weak") && n.eq_ignore_ascii_case("weak"))
+                    };
+                    return match that {
+                        Type::TypeRef { name: n2, args: a2 } if cung_ho(n2) && a2.len() == 1 => {
+                            self.hop_nhat(&args[0], &a2[0], gens, bang, ten, span)
+                        }
+                        _ => self.hop_nhat_loi(mau, that, ten, span),
+                    };
+                }
                 // **VD-270**: kiểu nhận của phương thức `impl Hop[T]` là `TypeRef{"Hop",[T]}`;
                 // đối số thật thường là **instantiation** `Record(id)` (không phải `TypeRef`) ⇒
                 // buộc `T` theo **vị trí** từ `rec_inst_of`/`enum_inst_of`. Nhờ vậy `a.get()`

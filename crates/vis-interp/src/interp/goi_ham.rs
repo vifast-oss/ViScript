@@ -510,7 +510,17 @@ impl<'a> Interp<'a> {
             self.khoi_phuc_tham_so(&old);
             return Err(e);
         }
+        // **ST-1369**: hàm tên chạy trên env module (VD-210), nên `let`/`var`/pattern cục bộ
+        // phải được dọn khi khung kết thúc — nếu không, ô cục bộ giữ `ref[T]` sống mãi và
+        // `weak[T]` không chết như VM/frame (parity weak). Giữ `const` lazy memo.
+        let truoc: std::collections::HashSet<u32> = self.env.borrow().keys().copied().collect();
         let r = self.exec_body(&f.body);
+        {
+            let consts = &self.consts;
+            self.env
+                .borrow_mut()
+                .retain(|k, _| truoc.contains(k) || consts.contains_key(k));
+        }
         self.khoi_phuc_tham_so(&old);
         match r {
             Ok(v) => match &f.ret {

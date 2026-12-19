@@ -97,6 +97,19 @@ impl<'a> Checker<'a> {
             } if k == "Chan" && c_args.len() == 1 => {
                 return self.kiem_chan_method(c_args, name, &arg_tys, args, span);
             }
+            // **ST-1369 (ADR-035 hướng A)**: phương thức lõi `ref[T]`/`weak[T]` ở `refweak.rs`.
+            Type::TypeRef {
+                name: k,
+                args: c_args,
+            } if (k == "ref" || k == "Ref") && c_args.len() == 1 => {
+                return self.kiem_ref_method(false, c_args[0].clone(), name, &arg_tys, args, span);
+            }
+            Type::TypeRef {
+                name: k,
+                args: c_args,
+            } if (k == "weak" || k == "Weak") && c_args.len() == 1 => {
+                return self.kiem_ref_method(true, c_args[0].clone(), name, &arg_tys, args, span);
+            }
             // **ST-410b (ADR-014 Pha 2A)**: phương thức bản ghi dựng sẵn.
             Type::Record(rec_id) => {
                 let rec_name = self

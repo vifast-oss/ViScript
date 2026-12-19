@@ -66,6 +66,8 @@ impl<'a> Interp<'a> {
                 | Value::Chan(_)
                 | Value::Set(_)
                 | Value::Stream(_)
+                | Value::Ref(_)
+                | Value::Weak(_)
         ) || matches!(&v, Value::Record(r) if crate::value::ten_hien_thi(&r.name) == "Span");
         if la_loi {
             let (pos, _nm) = self.eval_args(args, named)?;

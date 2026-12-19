@@ -44,7 +44,8 @@ pub(crate) fn la_kieu_ngoai_vs0(name: &str) -> bool {
         name,
         // **VD-222**: `AnyError` và `Json` nay là dựng sẵn; **ST-805**: `cap`/`set`/`stream` đã là
         // kiểu dựng sẵn thật (nếu thiếu tham số `[T]` được báo rõ ở `resolve_named`).
-        "ref" | "weak" | "Future" | "datetime" | "bigint" | "decimal"
+        // **ST-1369**: `ref`/`weak` đã triển khai thật ⇒ không còn thuộc nhóm "kiểu ngoài VS0".
+        "Future" | "datetime" | "bigint" | "decimal"
     )
 }
 

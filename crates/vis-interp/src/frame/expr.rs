@@ -412,7 +412,8 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                 span: *span,
             });
         }
-        HExpr::Ref { expr, .. } => {
+        HExpr::Ref { expr, span } => {
+            frame.cur().work.push(Work::BuildRef { span: *span });
             frame.cur().work.push(Work::Eval(expr));
         }
         // **VD-257 / stream A**: `?` — hai dạng. `xs[i]?` là chỉ số có kiểm tra (VD-178 R8);

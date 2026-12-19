@@ -13,8 +13,10 @@ use crate::stdlib::helper::chung::{loi, ten_kieu};
 use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS, MAX_STR_BYTES};
 
 mod opt;
+mod refweak;
 mod stream;
 use opt::{option_method, result_method};
+use refweak::{ref_method, weak_method};
 use stream::stream_method;
 
 use super::{bin, call, trap, trap_argtype, trap_arity, trap_dich, Host};
@@ -156,6 +158,9 @@ pub fn method(
         }
         Value::Record(r) if r.name == "Span" => span_method(host, &r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
+        // **ST-1369 (ADR-035 hướng A)**: phương thức lõi `ref[T]`/`weak[T]`.
+        Value::Ref(rc) => ref_method(host, rc, name, args, span),
+        Value::Weak(w) => weak_method(host, w, name, args, span),
         other => {
             // ST-412c: fallback dyn dispatch cho user-impl method (receiver concrete
             // gồm cả kiểu nguyên thủy cài trait người dùng). Trượt thì giữ nguyên

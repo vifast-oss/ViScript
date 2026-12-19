@@ -60,6 +60,7 @@ pub fn la_builtin(name: &str) -> bool {
             | "Some"
             | "None"
             | "ref"
+            | "weak"
             // **VD-267**: `panic` là builtin phân kỳ (`never`).
             | "panic"
             // **ST-821**: `in`/`not in` hạ thành builtin nội bộ `$in` (phí khớp interp).

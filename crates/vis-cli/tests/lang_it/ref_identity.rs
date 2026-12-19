@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-56 (nợ lõi A.2)** — `ref(expr)` chạy được ở **cả hai** đường (VD-92).
-//!
-//! `ref(x)` **giữ nguyên kiểu** của `x` và hạ **identity**: **không** tạo giá trị mới, **không**
-//! mượn thật (borrow là nợ VS2+). Ca: `ref(1) + 1`, `ref(ref("a"))`, `ref(p).x`; interp ↔ `--vm`
-//! **cùng byte** (stdout + stderr + exit). `ref(1, 2)` vẫn là lỗi **cú pháp** `VS0201` (một đối số).
+//! **ST-1369 (ADR-035 hướng A)** — `ref(expr)` **không còn** là identity cũ (ST-56/VD-92):
+//! nay tạo ô nhớ heap thật `ref[T]`. Ca kiểm: `ref(1) + 1` và `ref(p).x` bị từ chối tĩnh vì
+//! `ref[int]`/`ref[P]` khác `int`/`P`; `print(ref(1))` in `<ref>`; `ref(x)` vẫn chụp **giá trị**
+//! ban đầu của `x` (không alias biến `x`); `ref(1, 2)` vẫn lỗi cú pháp `VS0201`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -53,52 +52,60 @@ fn hai_duong(d: &Path, ten: &str, src: &str) -> (i32, String, String) {
     a
 }
 
-#[test]
-fn ref_giu_kieu_va_identity_hai_duong() {
-    let d = tam("identity");
-    let src = "type P:\n    x: int\n\nfn main():\n    print(ref(1) + 1)\n    print(ref(ref(\"a\")))\n    \
-               let p: P = {x: 7}\n    print(ref(p).x)\n    print([ref(2), ref(3)])\n";
-    let (c, o, e) = hai_duong(&d, "identity", src);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(o, "2\na\n7\n[2, 3]\n");
-    let _ = std::fs::remove_dir_all(&d);
-}
-
-#[test]
-fn ref_khong_muon_that_chi_la_identity() {
-    // Nếu có **mượn thật** thì `r` phải thấy `x = 2`; identity (VD-92) thì `r` giữ **bản sao** `1`.
-    let d = tam("khong-muon");
-    let src =
-        "fn main():\n    var x = 1\n    let r = ref(x)\n    x = 2\n    print(r)\n    print(x)\n";
-    let (c, o, e) = hai_duong(&d, "khong-muon", src);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(
-        o, "1\n2\n",
-        "`ref` là identity (**chưa có borrow** — nợ VS2+)"
-    );
-    let _ = std::fs::remove_dir_all(&d);
-}
-
-#[test]
-fn ref_khong_con_chan_doan_khi_chay() {
-    // Trước ST-56: interp `VS0501` + codegen `Unsupported("ref")`. Nay **không** chẩn đoán nào.
-    let d = tam("sach");
-    let src = "fn main():\n    print(ref(1))\n";
-    let p = ghi(&d, "sach", src);
+fn check(d: &Path, ten: &str, src: &str) -> (i32, String, String) {
+    let p = ghi(d, ten, src);
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
         .arg(&p)
         .output()
         .expect("chạy `vis check`");
-    assert_eq!(
+    (
         o.status.code().unwrap_or(-1),
-        0,
-        "`check` phải sạch: {}",
-        String::from_utf8_lossy(&o.stderr)
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+#[test]
+fn ref_khong_con_la_identity() {
+    let d = tam("khong-identity");
+    // `ref(1)` là `ref[int]`, không cộng được với `int`; `ref(p).x` không đọc được trường.
+    let (c, out, err) = check(&d, "cong", "fn main():\n    print(ref(1) + 1)\n");
+    let all = format!("{out}{err}");
+    assert_ne!(c, 0, "`ref(1) + 1` phải bị chối tĩnh: {all}");
+    assert!(all.contains("VS0414"), "{all}");
+    let (c, out, err) = check(
+        &d,
+        "truong",
+        "type P:\n    x: int\nfn main():\n    let p: P = {x: 7}\n    print(ref(p).x)\n",
     );
+    let all = format!("{out}{err}");
+    assert_ne!(c, 0, "`ref(p).x` phải bị chối tĩnh: {all}");
+    assert!(all.contains("VS0403"), "{all}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn ref_chup_gia_tri_ban_dau_khong_alias_bien() {
+    // Ô nhớ tạo từ **giá trị** lúc gọi `ref(x)` (không phải tham chiếu biến `x`):
+    // gán lại `x` không đổi ô; đổi ô không đổi `x`.
+    let d = tam("khong-muon");
+    let src = "fn main():\n    var x = 1\n    let r = ref(x)\n    x = 2\n    print(r.get())\n    r.set(9)\n    print(x)\n    print(r.get())\n";
+    let (c, o, e) = hai_duong(&d, "khong-muon", src);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(o, "1\n2\n9\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn ref_khong_con_chan_doan_khi_chay() {
+    let d = tam("sach");
+    let src = "fn main():\n    print(ref(1))\n";
+    let (c, out, err) = check(&d, "sach", src);
+    assert_eq!(c, 0, "`check` phải sạch: {out}{err}");
     let (c, out, e) = hai_duong(&d, "sach", src);
     assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(out, "1\n");
+    assert_eq!(out, "<ref>\n");
     assert!(e.is_empty(), "không được có chẩn đoán: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }
