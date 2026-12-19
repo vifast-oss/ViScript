@@ -96,7 +96,9 @@ self.onmessage = async (ev) => {
       }
       const diagLang = ["vi", "en", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
-        msg.engine === "vm" ? ["vis-wasm-run", "--stdin"] : ["vis-wasm-run", "--interp", "--stdin"],
+        // **ST-1404**: `vis-wasm-run` mặc định là interp; web luôn khai engine "vm" nên truyền
+        // `--vm` tường minh để thực sự chạy máy ảo (khớp comments app/playground/mini-game/repl).
+        msg.engine === "vm" ? ["vis-wasm-run", "--vm", "--stdin"] : ["vis-wasm-run", "--interp", "--stdin"],
         [...(inputText ? [`VIS_INPUT=${inputText}`] : []), `VIS_LANG=${diagLang}`],
         [
           new OpenFile(new File(srcBytes, { readonly: true })),
