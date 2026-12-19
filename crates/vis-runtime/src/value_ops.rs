@@ -132,7 +132,7 @@ pub fn doc_truong(b: Value, name: &str, span: Span) -> R<Value> {
     match b {
         Value::Record(rc) => {
             let fields = match Rc::try_unwrap(rc) {
-                Ok(r) => r.fields,
+                Ok(mut r) => std::mem::take(&mut r.fields),
                 Err(rc) => rc.fields.clone(),
             };
             fields

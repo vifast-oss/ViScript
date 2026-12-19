@@ -731,7 +731,7 @@ pub fn run(args: &[String]) -> ExitCode {
                                         .and_then(|c| match c {
                                             Value::Map(cm) => jsonrpc::lay(cm, "diagnostics")
                                                 .and_then(|d| match d {
-                                                    Value::List(xs) => Some(xs.as_ref().clone()),
+                                                    Value::List(xs) => Some(xs.to_vec()),
                                                     _ => None,
                                                 }),
                                             _ => None,

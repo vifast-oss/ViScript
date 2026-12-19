@@ -376,8 +376,14 @@ impl VisSet {
     }
 
     /// Bóc toàn bộ phần tử (dùng khi đã sở hữu `VisSet`, ví dụ `Rc::try_unwrap`).
-    pub fn into_items(self) -> Vec<Value> {
-        self.items
+    /// **ST-1407** — lấy phần tử ra khỏi `&mut self` (dùng cho `Drop` lặp; không rời field khi
+    /// `VisSet` cài `Drop`).
+    pub(crate) fn take_items(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.items)
+    }
+
+    pub fn into_items(mut self) -> Vec<Value> {
+        std::mem::take(&mut self.items)
     }
 }
 

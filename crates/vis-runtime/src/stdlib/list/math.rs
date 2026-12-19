@@ -73,7 +73,7 @@ pub(crate) mod listchunksexact {
             )
             .expect("chunks_exact hợp lệ")
             {
-                Value::List(out) => std::rc::Rc::unwrap_or_clone(out),
+                Value::List(out) => std::rc::Rc::unwrap_or_clone(out).into_vec(),
                 other => panic!("phải trả list, được {other:?}"),
             }
         }

@@ -164,7 +164,13 @@ pub fn method(
         Value::List(xs) if name == "stream" && args.is_empty() => {
             stream_from_value(Value::List(xs), span)
         }
-        Value::List(xs) => list_method(host, std::rc::Rc::unwrap_or_clone(xs), name, args, span),
+        Value::List(xs) => list_method(
+            host,
+            std::rc::Rc::unwrap_or_clone(xs).into_vec(),
+            name,
+            args,
+            span,
+        ),
         Value::Str(s) => str_method(host, s, name, args, span),
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
@@ -415,7 +421,7 @@ fn list_method(
             }
             Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
                 vis_core::value::VisStream {
-                    src: vis_core::value::StreamSrc::List { items: std::rc::Rc::new(xs), idx: 0 },
+                    src: vis_core::value::StreamSrc::List { items: std::rc::Rc::new(vis_core::value::VisList::new(xs)), idx: 0 },
                     ops: Vec::new(),
                     done: false,
                 },

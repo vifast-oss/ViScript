@@ -486,8 +486,14 @@ impl VisMap {
     }
 
     /// Bóc toàn bộ entry (dùng khi đã sở hữu `VisMap`, ví dụ `Rc::try_unwrap`).
-    pub fn into_entries(self) -> Vec<(Value, Value)> {
-        self.entries
+    /// **ST-1407** — lấy entries ra khỏi `&mut self` (dùng cho `Drop` lặp; không rời field khi
+    /// `VisMap` cài `Drop`).
+    pub(crate) fn take_entries(&mut self) -> Vec<(Value, Value)> {
+        std::mem::take(&mut self.entries)
+    }
+
+    pub fn into_entries(mut self) -> Vec<(Value, Value)> {
+        std::mem::take(&mut self.entries)
     }
 }
 

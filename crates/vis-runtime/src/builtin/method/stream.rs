@@ -95,7 +95,7 @@ pub(super) fn stream_method(
             st.ops.push(match name {
                 "flat_map" => StreamOp::FlatMap {
                     f,
-                    cur: std::rc::Rc::new(Vec::new()),
+                    cur: std::rc::Rc::new(vis_core::value::VisList::new(Vec::new())),
                     idx: 0,
                 },
                 "take_while" => StreamOp::TakeWhile { f, stopped: false },

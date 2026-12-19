@@ -21,6 +21,7 @@ use std::rc::{Rc, Weak};
 
 use vis_hir::hir::{HBody, HPat};
 
+mod drop_iter;
 pub mod gc;
 mod hash_index;
 mod lit;
@@ -148,7 +149,7 @@ pub enum Value {
     Bytes(Vec<u8>),
     Char(char),
     Path(String),
-    List(Rc<Vec<Value>>),
+    List(Rc<VisList>),
     /// **ST-410c (ADR-014 Pha 2B)**: tập hợp có thứ tự chèn, không trùng (`set[T]`).
     /// **ST-418a (VD-499)**: `Rc<VisSet>` — chỉ mục băm lười + CoW O(1), giữ `size_of::<Value>() == 32`.
     Set(Rc<VisSet>),
@@ -199,9 +200,9 @@ pub enum Value {
     Stream(Rc<RefCell<VisStream>>),
     /// **ST-1369 (ADR-035 hướng A)**: ô nhớ heap của `ref[T]` — chia sẻ qua `Rc<RefCell<Value>>`.
     /// `Show` in `<ref>`, so sánh theo **danh tính** của ô nhớ; giữ `size_of::<Value>() == 32`.
-    Ref(Rc<RefCell<Value>>),
+    Ref(Rc<VisRef>),
     /// **ST-1369 (ADR-035 hướng A)**: `weak[T]` — không giữ ô nhớ sống; `Show` in `<weak>`.
-    Weak(Weak<RefCell<Value>>),
+    Weak(Weak<VisRef>),
     /// **ST-1393 (VD-1010)**: giá trị thời gian hạng nhất (`Instant`/`DateTime`/`TimeZone`/
     /// `ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`), bọc `Rc` giữ `Value` 32B.
     Time(Rc<TimeValue>),
@@ -227,6 +228,75 @@ pub fn ten_hien_thi(name: &str) -> &str {
 }
 
 /// **ST-317a** — payload `Value::Record`: tên kiểu (rỗng nếu ẩn danh) + trường theo thứ tự khai.
+/// **ST-1407** — payload `Value::List` bọc `Vec<Value>` để `Drop` lặp được thực thi khi `Rc` cuối
+/// cùng rụng (thay `Rc<Vec<Value>>` — `Vec` ngoài crate không thể có `Drop` riêng). `Deref` tới
+/// `Vec<Value>` giữ mọi thao tác cũ (`iter`, `len`, chỉ số, `Rc::make_mut`, …).
+#[derive(Debug, Clone, Default)]
+pub struct VisList {
+    pub(crate) items: Vec<Value>,
+}
+
+impl VisList {
+    pub fn new(items: Vec<Value>) -> Self {
+        VisList { items }
+    }
+    pub(crate) fn take_items(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.items)
+    }
+    pub fn into_vec(mut self) -> Vec<Value> {
+        std::mem::take(&mut self.items)
+    }
+}
+
+impl std::ops::Deref for VisList {
+    type Target = Vec<Value>;
+    fn deref(&self) -> &Vec<Value> {
+        &self.items
+    }
+}
+impl std::ops::DerefMut for VisList {
+    fn deref_mut(&mut self) -> &mut Vec<Value> {
+        &mut self.items
+    }
+}
+impl From<Vec<Value>> for VisList {
+    fn from(items: Vec<Value>) -> Self {
+        VisList { items }
+    }
+}
+impl IntoIterator for VisList {
+    type Item = Value;
+    type IntoIter = std::vec::IntoIter<Value>;
+    fn into_iter(mut self) -> Self::IntoIter {
+        self.take_items().into_iter()
+    }
+}
+
+/// **ST-1407** — ô nhớ `ref[T]` (`RefCell<Value>`) bọc newtype để `Drop` lặp được khi `Rc` cuối
+/// rụng; `Deref` tới `RefCell<Value>` giữ nguyên `borrow`/`borrow_mut`/`try_borrow*`.
+#[derive(Debug)]
+pub struct VisRef {
+    pub(crate) cell: RefCell<Value>,
+}
+
+impl VisRef {
+    pub fn new(v: Value) -> Self {
+        VisRef {
+            cell: RefCell::new(v),
+        }
+    }
+    pub(crate) fn take_inner(&mut self) -> Value {
+        std::mem::replace(self.cell.get_mut(), Value::Unit)
+    }
+}
+
+impl std::ops::Deref for VisRef {
+    type Target = RefCell<Value>;
+    fn deref(&self) -> &RefCell<Value> {
+        &self.cell
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct VisRecord {
     /// **ST-860**: tên kiểu nội bộ hoá (`Name` = `Rc<str>`) — clone không cấp phát; trước đây
@@ -313,6 +383,22 @@ pub struct VisEnum {
     pub args: EnumArgs,
 }
 
+impl VisRecord {
+    pub(crate) fn into_parts(mut self) -> (String, Vec<(String, Value)>) {
+        let fields = std::mem::take(&mut self.fields);
+        (self.name.to_string(), fields)
+    }
+}
+
+impl VisEnum {
+    pub(crate) fn into_parts(mut self) -> (Name, Name, Vec<Value>) {
+        let args = std::mem::replace(&mut self.args, EnumArgs::Zero).into_vec();
+        let variant = std::mem::replace(&mut self.variant, Name::new(""));
+        let enum_name = std::mem::replace(&mut self.enum_name, Name::new(""));
+        (enum_name, variant, args)
+    }
+}
+
 /// **ST-317a** — payload `Value::Cap` (xem [`Value::Cap`]).
 #[derive(Debug, Clone)]
 pub struct CapVal {
@@ -331,21 +417,21 @@ pub struct VmFunc {
 impl Value {
     /// **ST-316a (VD-292 §4.1)** — dựng `Value::List` từ `Vec` (bọc `Rc` một lần).
     pub fn list(v: Vec<Value>) -> Value {
-        Value::List(Rc::new(v))
+        Value::List(Rc::new(VisList::new(v)))
     }
 
     /// Dựng `Value::List` khi đã có sẵn `Rc` (không cấp phát thêm).
-    pub fn list_rc(v: Rc<Vec<Value>>) -> Value {
+    pub fn list_rc(v: Rc<VisList>) -> Value {
         Value::List(v)
     }
 
     /// **ST-1369**: dựng ô nhớ `ref[T]` mới từ giá trị ban đầu.
     pub fn new_ref(v: Value) -> Value {
-        Value::Ref(Rc::new(RefCell::new(v)))
+        Value::Ref(Rc::new(VisRef::new(v)))
     }
 
     /// **ST-1369**: hạ cấp một ô nhớ `ref[T]` thành `weak[T]`.
-    pub fn new_weak(cell: &Rc<RefCell<Value>>) -> Value {
+    pub fn new_weak(cell: &Rc<VisRef>) -> Value {
         Value::Weak(Rc::downgrade(cell))
     }
 
@@ -431,7 +517,7 @@ impl Value {
     pub fn into_enum(self) -> Option<(Name, Name, Vec<Value>)> {
         match self {
             Value::Enum(rc) => Some(match Rc::try_unwrap(rc) {
-                Ok(e) => (e.enum_name, e.variant, e.args.into_vec()),
+                Ok(e) => e.into_parts(),
                 Err(rc) => (
                     rc.enum_name.clone(),
                     rc.variant.clone(),
@@ -454,7 +540,7 @@ impl Value {
     pub fn into_record(self) -> Option<(String, Vec<(String, Value)>)> {
         match self {
             Value::Record(rc) => Some(match Rc::try_unwrap(rc) {
-                Ok(r) => (r.name.to_string(), r.fields),
+                Ok(r) => r.into_parts(),
                 Err(rc) => (rc.name.to_string(), rc.fields.clone()),
             }),
             _ => None,

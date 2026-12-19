@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use super::Value;
+use super::{Value, VisList};
 use crate::host::LineReader;
 
 /// **ST-874 (VD-898)** — con trỏ dùng chung tới reader dòng của host (giữ `StreamSrc: Clone`).
@@ -41,7 +41,7 @@ pub struct CsvStreamState {
 #[derive(Debug, Clone)]
 pub enum StreamSrc {
     List {
-        items: Rc<Vec<Value>>,
+        items: Rc<VisList>,
         idx: usize,
     },
     Set {
@@ -86,7 +86,7 @@ pub enum StreamOp {
     /// **ST-1386** — bung mỗi phần tử thành `list[U]` rồi phát lần lượt; giữ `cur`/`idx` để kéo lười.
     FlatMap {
         f: Value,
-        cur: Rc<Vec<Value>>,
+        cur: Rc<VisList>,
         idx: usize,
     },
     /// **ST-1386** — phát tới phần tử đầu tiên predicate sai (gồm cả phần tử đó không phát).

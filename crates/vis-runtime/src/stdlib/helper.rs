@@ -200,7 +200,7 @@ pub(crate) mod flatten {
 
         fn phang(xs: Vec<Value>) -> Vec<Value> {
             match goi("list.flatten", &xs).expect("flatten hợp lệ") {
-                Value::List(out) => std::rc::Rc::unwrap_or_clone(out),
+                Value::List(out) => std::rc::Rc::unwrap_or_clone(out).into_vec(),
                 other => panic!("phải trả list, được {other:?}"),
             }
         }

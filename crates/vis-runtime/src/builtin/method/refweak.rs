@@ -7,15 +7,16 @@
 
 use super::*;
 
-use std::cell::RefCell;
 use std::rc::{Rc, Weak};
+
+use vis_core::value::VisRef;
 
 fn loi_dang_muon(span: Span, thao_tac: &str) -> Abort {
     vis_core::trap::trap_mau(RT, "t0626", span, &[thao_tac.to_string()])
 }
 
 /// Đọc bản sao giá trị trong ô `ref[T]`. Trả trap nếu ô đang bị mượn đột biến.
-pub(super) fn doc_o(rc: &Rc<RefCell<Value>>, span: Span) -> vis_core::trap::R<Value> {
+pub(super) fn doc_o(rc: &Rc<VisRef>, span: Span) -> vis_core::trap::R<Value> {
     match rc.try_borrow() {
         Ok(g) => Ok(g.clone()),
         Err(_) => Err(loi_dang_muon(span, "đọc")),
@@ -23,7 +24,7 @@ pub(super) fn doc_o(rc: &Rc<RefCell<Value>>, span: Span) -> vis_core::trap::R<Va
 }
 
 /// Ghi đè giá trị vào ô `ref[T]`, trả bản cũ cho `replace` (hoặc `Unit` cho `set`).
-fn ghi_o(rc: &Rc<RefCell<Value>>, v: Value, tra_cu: bool, span: Span) -> vis_core::trap::R<Value> {
+fn ghi_o(rc: &Rc<VisRef>, v: Value, tra_cu: bool, span: Span) -> vis_core::trap::R<Value> {
     match rc.try_borrow_mut() {
         Ok(mut g) => {
             let cu = std::mem::replace(&mut *g, v);
@@ -35,7 +36,7 @@ fn ghi_o(rc: &Rc<RefCell<Value>>, v: Value, tra_cu: bool, span: Span) -> vis_cor
 
 pub(super) fn ref_method(
     host: &mut dyn Host,
-    rc: Rc<RefCell<Value>>,
+    rc: Rc<VisRef>,
     name: &str,
     args: Vec<Value>,
     span: Span,
@@ -116,7 +117,7 @@ pub(super) fn ref_method(
 
 pub(super) fn weak_method(
     host: &mut dyn Host,
-    w: Weak<RefCell<Value>>,
+    w: Weak<VisRef>,
     name: &str,
     args: Vec<Value>,
     span: Span,
@@ -165,7 +166,7 @@ mod tests {
     #[test]
     fn muon_dong_trap_khong_panic() {
         let sp = Span::new(0, 0);
-        let rc = Rc::new(RefCell::new(Value::Int(7)));
+        let rc = Rc::new(VisRef::new(Value::Int(7)));
         {
             let _giu = rc.borrow_mut();
             let e = doc_o(&rc, sp).expect_err("đang mượn phải lỗi");
@@ -185,7 +186,7 @@ mod tests {
     /// **ST-1369**: `weak` sống khi còn `ref`, chết (`upgrade` None) khi `ref` cuối drop.
     #[test]
     fn weak_het_song_theo_ref() {
-        let rc = Rc::new(RefCell::new(Value::Int(1)));
+        let rc = Rc::new(VisRef::new(Value::Int(1)));
         let w = Rc::downgrade(&rc);
         assert_eq!(w.strong_count(), 1);
         assert_eq!(

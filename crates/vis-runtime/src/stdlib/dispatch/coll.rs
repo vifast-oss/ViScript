@@ -251,7 +251,7 @@ mod tests {
                 assert_eq!(var.as_str(), "Ok");
                 match v {
                     Value::Enum(e) => match e.args.as_slice() {
-                        [Value::List(xs)] => (**xs).clone(),
+                        [Value::List(xs)] => xs.to_vec(),
                         other => panic!("Ok phải bọc list, được {other:?}"),
                     },
                     _ => panic!("không phải Result"),

@@ -358,7 +358,7 @@ fn task_arg(name: &str, args: &[Value], i: usize, span: Span) -> R<Rc<Task>> {
 
 fn list_arg(name: &str, args: &[Value], i: usize, span: Span) -> R<Vec<Value>> {
     match args.get(i) {
-        Some(Value::List(xs)) => Ok(std::rc::Rc::unwrap_or_clone(Rc::clone(xs))),
+        Some(Value::List(xs)) => Ok(std::rc::Rc::unwrap_or_clone(Rc::clone(xs)).into_vec()),
         Some(v) => Err(trap_argtype(
             name,
             i + 1,

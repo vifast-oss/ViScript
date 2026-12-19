@@ -197,7 +197,7 @@ fn cay_moi(
 }
 
 fn dem_list_con(
-    items: &Rc<Vec<Value>>,
+    items: &Rc<super::VisList>,
     cache: &mut DemCache,
     m: &mut HashMap<usize, (usize, usize)>,
 ) -> bool {

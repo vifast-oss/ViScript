@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
-use crate::value::{Closure, Value, VisRecord};
+use crate::value::{Closure, Value, VisList, VisRecord};
 use vis_hir::hir::HBody;
 
 fn mk_env() -> Env {
@@ -253,7 +253,7 @@ fn soundness_stream_chia_se_list_chan_khong_bi_xoa_nham() {
         recv_waiters: std::collections::VecDeque::new(),
         recv_values: HashMap::new(),
     }));
-    let xs: Rc<Vec<Value>> = Rc::new(vec![Value::Chan(Rc::clone(&c))]);
+    let xs: Rc<VisList> = Rc::new(VisList::new(vec![Value::Chan(Rc::clone(&c))]));
     let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
         src: super::super::stream::StreamSrc::List {
             items: Rc::clone(&xs),
@@ -292,7 +292,7 @@ fn cycle_qua_stream_map_closure_duoc_thu() {
     let cl = mk_closure(Rc::clone(&a));
     let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
         src: super::super::stream::StreamSrc::List {
-            items: Rc::new(vec![Value::Int(1)]),
+            items: Rc::new(VisList::new(vec![Value::Int(1)])),
             idx: 0,
         },
         ops: vec![super::super::stream::StreamOp::Map(cl)],
@@ -573,7 +573,7 @@ fn st966_pha1a_dag_list_sau_khop_oracle() {
 
 #[test]
 fn st966_pha1a_chia_se_record_enum_map_set_khop_oracle() {
-    let la: Rc<Vec<Value>> = Rc::new(vec![Value::Int(1), Value::Int(2)]);
+    let la: Rc<VisList> = Rc::new(VisList::new(vec![Value::Int(1), Value::Int(2)]));
     let list = Value::list_rc(Rc::clone(&la));
     let rec = Value::record(
         "R",
@@ -599,7 +599,7 @@ fn st966_pha1a_chia_se_record_enum_map_set_khop_oracle() {
 
 #[test]
 fn st966_pha1a_stream_borrow_fail_khong_bi_dong_bang_cache() {
-    let items: Rc<Vec<Value>> = Rc::new(vec![Value::Int(1)]);
+    let items: Rc<VisList> = Rc::new(VisList::new(vec![Value::Int(1)]));
     let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
         src: super::super::stream::StreamSrc::List {
             items: Rc::clone(&items),
@@ -736,7 +736,7 @@ fn st966_gom1b_dag_chia_se_giu_song() {
 fn st966_gom1b_hai_goc_cung_dag() {
     reset_for_test();
     let e = mk_chan_st966(71, Some(99));
-    let x: Rc<Vec<Value>> = Rc::new(vec![Value::Chan(Rc::clone(&e))]);
+    let x: Rc<VisList> = Rc::new(VisList::new(vec![Value::Chan(Rc::clone(&e))]));
     let a = mk_env();
     let self_cl = mk_closure(Rc::clone(&a));
     a.borrow_mut().insert(1, self_cl);
