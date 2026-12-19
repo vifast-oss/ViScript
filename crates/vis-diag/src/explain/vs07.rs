@@ -69,15 +69,15 @@ pub(super) fn tra(short: &str, lang: Lang) -> Option<(&'static str, &'static str
             // **ST-812**: không chép tay danh sách module (từng lệch 10/27) — trỏ nguồn sự thật.
             Lang::Vi => (
                 "`use std`/`use std/<m>` trỏ module `std` không tồn tại (hoặc bị hoãn).",
-                "Chọn một module có trong bảng `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
+                "Chọn một module `std/<module>` có trong `agent/API-STD.txt` / `vis doc --std` (vd `use std/fs`).",
             ),
             Lang::En => (
                 "`use std`/`use std/<m>` points to a `std` module that does not exist (or is deferred).",
-                "Pick a module listed in `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
+                "Pick a `std/<module>` listed in `agent/API-STD.txt` / `vis doc --std` (e.g. `use std/fs`).",
             ),
             Lang::Ja => (
                 "`use std`/`use std/<m>` が存在しない（または保留中の）`std` モジュールを指しています。",
-                "`std.*` の一覧（`agent/API-STD.txt` / `vis doc --std`）から選んでください。",
+                "`agent/API-STD.txt` / `vis doc --std` にある `std/<module>`（例: `use std/fs`）から選んでください。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },

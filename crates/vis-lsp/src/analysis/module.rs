@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! **ST-84 (VD-109)** — completion/hover **module-aware**: tệp chính có trên đĩa ⇒ nạp module (dùng
-//! [`modules::load_full_voi_text`]) và đưa item `pub` của module + hàm `std.*` đã `use` vào gợi ý.
+//! [`modules::load_full_voi_text`]) và đưa item `pub` của module + hàm `std/<module>` đã `use` vào gợi ý.
 //!
 //! Chỉ **item** (label/kind/detail); `span` không dùng cho completion/hover module. `detail` ghi rõ
 //! **nguồn** (`util: fn tinh(x: int) -> int`) để người dùng biết ký hiệu đến từ đâu.
@@ -116,7 +116,7 @@ fn phu_con_nguyen(phu: &[MucPhu]) -> bool {
     })
 }
 
-/// Tên hiển thị gọn cho `Ty` (`list[str]`, `Result[(), str]`, …) — dùng cho detail hàm `std.*`.
+/// Tên hiển thị gọn cho `Ty` (`list[str]`, `Result[(), str]`, …) — dùng cho detail hàm `std/<module>`.
 fn ten_ty(t: vis_hir::stdlib::Ty) -> &'static str {
     t.ten()
 }
@@ -141,7 +141,7 @@ fn goi_y_std(m: &str, f: &vis_hir::stdlib::StdFn) -> Option<GoiY> {
     })
 }
 
-/// Phân tích tệp **có trên đĩa** kèm item module + `std.*` đã `use`; `None` nếu nạp lỗi.
+/// Phân tích tệp **có trên đĩa** kèm item module + hàm `std/<module>` đã `use`; `None` nếu nạp lỗi.
 ///
 /// **ST-100**: tệp chính luôn phân tích lại từ `text`; chỉ **item do module phụ** được cache khi danh
 /// sách `use ./…` và `(mtime,size)` của mọi tệp phụ không đổi.

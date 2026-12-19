@@ -4,7 +4,8 @@
 //! Hai nguồn, cùng **một** hình dạng markdown:
 //! 1. Bảng dùng chung `vis_hir::builtin_method::METHODS` (**ST-516 S2-5**,
 //!    thay bảng `PHUONG_LOI` chép tay cũ). Chữ ký ghi tham số **gồm** người nhận.
-//! 2. **Sugar R5c** (`x.f(a) ≡ std.<module>.f(x, a)`) — lấy từ [`FUNCS`](vis_hir::stdlib::FUNCS),
+//! 2. **Sugar R5c** (`x.f(a)` ≡ `<module>.f(x, a)` với `use std/<module>`) — lấy từ
+//!    [`FUNCS`](vis_hir::stdlib::FUNCS),
 //!    chỉ nhận khi tham số đầu khớp kiểu người nhận (vd `str.join` có tham số đầu `list[str]` ⇒
 //!    `s.join(…)` **không** có hover, đúng như tyck từ chối).
 //!
@@ -27,7 +28,7 @@ pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
     if k == "str" {
         Some("str")
     } else if k == "path" {
-        // **ST-1301 (VD-952)**: giá trị `path` có method sugar `std/path.*` (ST-1300).
+        // **ST-1301 (VD-952)**: giá trị `path` có method sugar của `std/path` (`path.*`, ST-1300).
         Some("path")
     } else if k == "list" || k.starts_with("list[") {
         Some("list")
@@ -88,7 +89,7 @@ pub(super) fn khop_nhan(module: &str, dau: &Ty) -> bool {
     }
 }
 
-/// Chữ ký **sugar** `std.<module>.<ten>` nếu tham số đầu khớp người nhận.
+/// Chữ ký **sugar** của hàm `std/<module>` (`<module>.<ten>`) nếu tham số đầu khớp người nhận.
 fn chu_ky_sugar(module: &str, ten: &str) -> Option<String> {
     let f = vis_hir::stdlib::sig_of(&format!("{module}.{ten}"))?;
     if !khop_nhan(module, f.params.first()?) {
@@ -172,7 +173,7 @@ mod tests {
             assert!(!labels.contains(&fake), "nhãn giả {fake} phải vắng mặt");
         }
         assert_eq!(module_cua_kieu("Chan[int]"), Some("chan"));
-        // **ST-1301 (VD-952)**: receiver `path` ⇒ hover/completion từ `std/path.*` (PathLike).
+        // **ST-1301 (VD-952)**: receiver `path` ⇒ hover/completion từ `std/path` (`path.*`, PathLike).
         assert_eq!(module_cua_kieu("path"), Some("path"));
         assert!(khop_nhan("path", &Ty::PathLike));
         assert!(!khop_nhan("path", &Ty::ListStr));

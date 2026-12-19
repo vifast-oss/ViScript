@@ -139,9 +139,9 @@ pub(super) fn long_help_zh_ko(short: &str, lang: Lang) -> Option<LongHelp> {
             "순환을 끊으세요. 상수 하나를 함수/변수로 바꾸거나 의존 순서대로 배치하세요.",
         ),
         "VS0401" => (
-            "函数/`std.*` 调用的参数数量或顺序错误。",
+            "函数调用（包括 `std/<module>` 的函数，如 `fs.read`）的参数数量或顺序错误。",
             "在 `vis doc --std --module <module>`（或 API-STD）中对照签名；检查命名参数/位置参数顺序。",
-            "함수/`std.*` 호출의 인수 개수나 순서가 잘못되었습니다.",
+            "함수 호출(`std/<module>` 함수, 예: `fs.read`)의 인수 개수나 순서가 잘못되었습니다.",
             "`vis doc --std --module <module>`(또는 API-STD)에서 시그니처를 확인하고, 명명/위치 인수 순서를 점검하세요.",
         ),
         "VS0402" => (
@@ -338,9 +338,9 @@ pub(super) fn long_help_zh_ko(short: &str, lang: Lang) -> Option<LongHelp> {
         ),
         "VS0705" => (
             "`use std`/`use std/<m>` 指向不存在的 `std` 模块（或被推迟）。",
-            "从 `std.*` 表中选择模块（`agent/API-STD.txt` / `vis doc --std`）。",
+            "从 `agent/API-STD.txt` / `vis doc --std` 中选择 `std/<module>` 模块（如 `use std/fs`）。",
             "`use std`/`use std/<m>`가 존재하지 않는(또는 연기된) `std` 모듈을 가리킵니다.",
-            "`std.*` 표(`agent/API-STD.txt` / `vis doc --std`)에 있는 모듈을 고르세요.",
+            "`agent/API-STD.txt` / `vis doc --std`에 있는 `std/<module>`(예: `use std/fs`)을 고르세요.",
         ),
         "VS0706" => (
             "`use pkg/<名>` 无法加载包：未安装、名称/版本错误，或 `vis.lock` 出错。",

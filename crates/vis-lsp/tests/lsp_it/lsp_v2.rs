@@ -427,7 +427,7 @@ fn code_action_quickfix_them_use_std_fs() {
 fn code_action_ton_trong_context_only() {
     let d = tmp("ca-only");
     let f = d.join("a.vis");
-    // has formatting issue (\t indent) and missing std.fs
+    // has formatting issue (\t indent) and missing `use std/fs`
     let text = "fn main():\n\tfs.read(\"x\")\n";
     std::fs::write(&f, text).unwrap();
     let uri = uri_file(&f);

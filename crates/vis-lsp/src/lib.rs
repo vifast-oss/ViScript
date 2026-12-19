@@ -68,7 +68,7 @@ mod document_link;
 mod doi_ten;
 #[path = "features/gap.rs"]
 mod gap;
-#[path = "features/goi_y.rs"]
+#[path = "features/goi_y/mod.rs"]
 mod goi_y;
 #[path = "features/inlay_hint.rs"]
 mod inlay_hint;

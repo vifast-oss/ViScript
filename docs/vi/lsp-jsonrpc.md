@@ -211,8 +211,9 @@ rỗng/null như bảng.
   sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), biến thể
   enum sau `TenEnum.` (kind `20` EnumMember, `detail` dạng `Enum.Variant`, lọc theo tiền tố; `ST-1348`/
   `VD-987`), trường bản ghi trong literal `Ten { ...` (kind `5` Field, `detail` dạng `x: int`; chỉ ở vị trí
-  tên trường, không sau `:` giá trị; `ST-1354`/`VD-993`), thành viên namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
-  …), `module.` ⇒ hàm `std/<module>`; trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
+  tên trường, không sau `:` giá trị; `ST-1354`/`VD-993`), thành viên namespace đã `use`, `module.` ⇒ hàm
+  `std/<module>` (quy ước `use std/<module>` + `<module>.<fn>`, không có `std.*`; dạng cũ `std.` vẫn gợi ý
+  module để tương thích); trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
   ý tên module trong `MODULES`, còn đường dẫn tương đối (`./...`, `../...`/tên trần) gợi ý mục con trong thư
   mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
   phần đang gõ (`ST-1320`/`VD-960`); sau `from std/<module> use ` (kể cả tiền tố `pub`/`pub(pkg)` và
@@ -222,7 +223,10 @@ rỗng/null như bảng.
   `pub`/`pub(pkg)` (fn/cmd `kind=3`, type `22`, enum `13`, alias/newtype `25`, const `21`, trait `11`;
   `detail` dạng `<module>: <dòng-khai-báo>`; `ST-1339`/`VD-978`; bỏ `pkg/`/đường tuyệt đối).
   Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo byte của `label`, tối đa **200** mục.
-  Không có `textEdit`/`insertText`/`filterText`.
+  Không có `textEdit`/`insertText`/`filterText`. **Auto-import `use std/<module>`** (`ST-1374`): gợi ý
+  module chuẩn trần (`f` ⇒ `fs`, `kind=9`, `detail="std/fs"`) và các hàm sau `<module>.` khi chưa có
+  `use std/<module>` mang `additionalTextEdits` = một `TextEdit` chèn `use std/<module>` sau
+  pragma/comment `#` đầu tệp (hợp lệ, không thêm trùng khi đã `use`; tên module lạ không gợi ý).
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: tên module địa phương trong `use`/`from` (token nằm trong
   liên kết module `file://`; trả ``**`<module>`** — module địa phương (<tệp>)`` theo 5 ngôn ngữ;
@@ -241,7 +245,7 @@ rỗng/null như bảng.
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
   `ST-1333`/`VD-972`, mô tả 5 ngôn ngữ kèm số hàm + gợi ý `vis doc --std --module <module>`) →
   giá trị dựng sẵn (builtin có chữ ký như `panic` hiển thị `panic(str) -> never` + mô tả 5 ngôn ngữ;
-  `ST-1340`/`VD-979`; còn lại `<builtin …>`) → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar `std.*` → hàm
+  `ST-1340`/`VD-979`; còn lại `<builtin …>`) → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar của hàm `std/<module>` → hàm
   `std/<module>` gọi qua module (`str.trim`, `fs.read`; receiver trước dấu chấm là tên module trong
   `MODULES`, chữ ký từ `FUNCS`; `ST-1326`/`VD-965`, mô tả 5 ngôn ngữ). Không rõ người nhận/trùng
   tên ⇒ `null`. Nhãn mô tả theo locale phiên.
@@ -372,8 +376,9 @@ rỗng/null như bảng.
     bằng `vis_fmt::format_mode_opts` với `normalize_use: true` (gom/sắp/khử trùng `use`/`from`/`pub use`/
     `pub(pkg) use`), chỉ trả khi khác bản format thường (không trùng `source.fixAll`); `only` lọc theo
     kind như các action khác.
-  - `quickfix`: (a) thêm `use std/<module>` khi thiếu (từ HIR hoặc chẩn đoán `VS0301` trong
-    `context.diagnostics`); (b) thêm tham số `cap[Dir]`/`cap[Net]`/`cap[Proc]` còn thiếu vào `main`
+  - `quickfix`: (a) thêm `use std/<module>` khi thiếu (từ HIR — kể cả định danh module trần — hoặc
+    chẩn đoán `VS0301` trong `context.diagnostics`; chèn sau pragma/comment `#` đầu tệp, không thêm
+    trùng, tên module lạ ngoài `MODULES` không gợi ý); (b) thêm tham số `cap[Dir]`/`cap[Net]`/`cap[Proc]` còn thiếu vào `main`
     khi thân gọi `fs.*`/`net.*`/`proc.*` (và module đã `use`); (c) áp gợi ý cấu trúc
     `Diagnostic.suggestion` (thay vùng span); (d) thêm nhánh `match` còn thiếu cho `VS0402` (và `_` cho
     match chưa xác định) trên CST. Tiêu đề đi qua bộ dịch 5 ngữ, tiêu đề không có mẫu giữ nguyên.

@@ -193,7 +193,7 @@ fn lsp_hover_ham_module() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) `from std/str use split` ⇒ completion tiền tố `sp` thấy `split` (detail `std.str:`).
+/// (c) `from std/str use split` ⇒ completion tiền tố `sp` thấy `split` (detail `std/str: ...`).
 #[test]
 fn lsp_completion_thay_std_da_use() {
     let d = thu_muc("mod-std");
@@ -473,7 +473,7 @@ fn lsp_completion_receiver_ngoac_loc_tien_to() {
 }
 
 // ---------------------------------------------------------------------------
-// **ST-380c (VD-419 / Sóng 69)** — completion phương thức `std.str`/`list`/`map` sau `.` lấy từ
+// **ST-380c (VD-419 / Sóng 69)** — completion phương thức `str`/`list`/`map` (hàm `std/<module>`) sau `.` lấy từ
 // nguồn duy nhất `FUNCS`; `impl` alias/enum vẫn đi qua `ThanhVien` (không đổi).
 // ---------------------------------------------------------------------------
 

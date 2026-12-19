@@ -8,6 +8,8 @@ mod common;
 
 #[path = "lsp_it/lsp.rs"]
 mod lsp;
+#[path = "lsp_it/lsp_auto_import.rs"]
+mod lsp_auto_import;
 #[path = "lsp_it/lsp_code_action.rs"]
 mod lsp_code_action;
 #[path = "lsp_it/lsp_codelens.rs"]

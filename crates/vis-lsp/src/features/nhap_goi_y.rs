@@ -77,6 +77,7 @@ fn goi_y_std(module: &str, prefix: &str) -> Option<Vec<GoiY>> {
 
 /// Đường dẫn tệp module địa phương từ URI tài liệu hiện tại + đường dẫn module tương đối.
 fn tep_module_dia_phuong(kq: &KetQua, module: &str) -> Option<PathBuf> {
+    // Dạng cũ `std.` chỉ giữ để tương thích client cũ; quy ước là `use std/<module>`.
     if module.starts_with("std/")
         || module.starts_with("std.")
         || module.starts_with("pkg/")
@@ -207,6 +208,7 @@ pub(crate) fn goi_y_use_item(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
     if let Some(rest) = module
         .strip_prefix("std/")
         .or_else(|| module.strip_prefix("std."))
+    // dạng cũ, tương thích
     {
         return goi_y_std(rest, &prefix);
     }

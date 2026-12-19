@@ -37,15 +37,15 @@ pub(super) fn tra(short: &str, lang: Lang) -> Option<(&'static str, &'static str
         },
         "VS0401" => match lang {
             Lang::Vi => (
-                "Gọi hàm/`std.*` sai số lượng hoặc thứ tự đối số.",
+                "Gọi hàm (kể cả hàm `std/<module>`, vd `fs.read`) sai số lượng hoặc thứ tự đối số.",
                 "So chữ ký trong `vis doc --std --module <module>` (hoặc API-STD); kiểm đối số có tên/thứ tự.",
             ),
             Lang::En => (
-                "A function/`std.*` call has the wrong number or order of arguments.",
+                "A function call (including `std/<module>` functions such as `fs.read`) has the wrong number or order of arguments.",
                 "Compare the signature in `vis doc --std --module <module>` (or API-STD); check named/positional order.",
             ),
             Lang::Ja => (
-                "関数/`std.*` の引数の数または順序が違います。",
+                "関数呼び出し（`std/<module>` の関数、例: `fs.read`）の引数の数または順序が違います。",
                 "`vis doc --std --module <module>`（または API-STD）でシグネチャを確認し、引数の順序を見直します。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),

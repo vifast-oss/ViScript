@@ -660,7 +660,7 @@ pub(crate) fn lsp_completion_chua_mo() {
 
 // ---------------------------------------------------------------------------
 // **ST-80 (VD-108)** — LSP **module-aware**: chẩn đoán cho tệp **có trên đĩa** phải giống
-// `vis check` (nạp `use std.*` / `use ./x`), tệp **không** có trên đĩa giữ đường một tệp.
+// `vis check` (nạp `use std/<module>` / `use ./x`), tệp **không** có trên đĩa giữ đường một tệp.
 // ---------------------------------------------------------------------------
 
 use std::path::{Path, PathBuf};

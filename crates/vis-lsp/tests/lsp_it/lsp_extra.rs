@@ -174,9 +174,9 @@ fn lsp_folding_range_hai_ham() {
     assert!(body.contains(r#""startLine":0"#), "thiếu fn add: {body}");
     assert!(body.contains(r#""startLine":3"#), "thiếu fn main: {body}");
 }
-// ===== ST-276: completion sau module std.* =====
+// ===== ST-276: completion sau module std/<module> =====
 
-/// Ca 36 — `fs.` ⇒ gợi ý hàm của `std.fs` (kể cả helper mới).
+/// Ca 36 — `fs.` ⇒ gợi ý hàm của `std/fs` (kể cả helper mới).
 #[test]
 fn lsp_completion_sau_module_fs() {
     let text = "use std/fs\n\nfs.";
@@ -316,9 +316,10 @@ fn lsp_document_highlight_dem_hai() {
     );
 }
 
-// ===== ST-305: completion `std.` (module) =====
+// ===== ST-305: completion `std.` (dạng cũ, tương thích) =====
 
-/// Ca — `std.` ⇒ gợi ý module (`fs`, `str`, …), không chỉ hàm sau `fs.`.
+/// Ca — `std.` ⇒ gợi ý module (`fs`, `str`, …); quy ước hiện hành là
+/// `use std/<module>` + `<module>.<fn>` (giữ nhánh cũ để không phá client).
 #[test]
 fn lsp_completion_sau_std_lieu_module() {
     let text = "use std/fs\n\nstd.";

@@ -47,20 +47,6 @@ fn cho_phep(only: Option<&[String]>, kind: &str) -> bool {
     })
 }
 
-/// **ST-868 (VD-894)**: đã có namespace `std/<module>` chưa (kể cả `use std: a, b`,
-/// `use std/a, std/b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
-fn da_co_use(kq: &KetQua, module: &str) -> bool {
-    kq.hir.items.iter().any(|it| {
-        matches!(
-            it,
-            HItem::Use(u)
-                if u.mode == vis_hir::hir::UseMode::Namespace
-                    && u.path.first().map(String::as_str) == Some("std")
-                    && u.path.get(1).map(String::as_str) == Some(module)
-        )
-    })
-}
-
 /// Ánh xạ bí danh namespace → module `std/<m>` (`use std/fs as f` ⇒ `f -> fs`).
 fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
     let mut out = std::collections::HashMap::new();
@@ -79,40 +65,9 @@ fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
     out
 }
 
-/// Vị trí chèn `use std/<mod>`: ngay sau các dòng `#` đầu tệp.
-/// Trả `(line, character, new_text_prefix_newline)`.
-fn vi_tri_chen_use(text: &str) -> (u32, u32, bool) {
-    let mut dong: u32 = 0;
-    let mut chi_comment = true;
-    let mut thay_comment = false;
-    for line in text.split_inclusive('\n') {
-        let trimmed = line.trim_start_matches([' ', '\t']);
-        if trimmed.starts_with('#') {
-            thay_comment = true;
-            dong += 1;
-        } else {
-            chi_comment = false;
-            break;
-        }
-    }
-    if thay_comment && chi_comment && !text.is_empty() {
-        // Toàn tệp là comment; nếu dòng cuối không có \n, chèn "\nuse ..." tại EOF.
-        if !text.ends_with('\n') {
-            let (l, c) = super::vi_tri::vi_tri_utf16(text, text.len());
-            return (l, c, true);
-        }
-    }
-    (dong, 0, false)
-}
-
-fn tao_quickfix(uri: &str, module: &str, text: &str, lang: vis_diag::Lang) -> Value {
-    let (line, character, prefix_nl) = vi_tri_chen_use(text);
-    let new_text = if prefix_nl {
-        format!("\nuse std/{module}\n")
-    } else {
-        format!("use std/{module}\n")
-    };
-    m(vec![
+fn tao_quickfix(kq: &KetQua, uri: &str, module: &str, lang: vis_diag::Lang) -> Option<Value> {
+    let edit = super::goi_y::edit_use_std(kq, module)?;
+    Some(m(vec![
         (
             "title",
             s(&vis_diag::dich_tieu_de_goi_y(
@@ -123,36 +78,9 @@ fn tao_quickfix(uri: &str, module: &str, text: &str, lang: vis_diag::Lang) -> Va
         ("kind", s(LOAI_QUICKFIX)),
         (
             "edit",
-            m(vec![(
-                "changes",
-                m(vec![(
-                    uri,
-                    Value::list(vec![m(vec![
-                        (
-                            "range",
-                            m(vec![
-                                (
-                                    "start",
-                                    m(vec![
-                                        ("line", Value::Int(line as i64)),
-                                        ("character", Value::Int(character as i64)),
-                                    ]),
-                                ),
-                                (
-                                    "end",
-                                    m(vec![
-                                        ("line", Value::Int(line as i64)),
-                                        ("character", Value::Int(character as i64)),
-                                    ]),
-                                ),
-                            ]),
-                        ),
-                        ("newText", s(&new_text)),
-                    ])]),
-                )]),
-            )]),
+            m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),
         ),
-    ])
+    ]))
 }
 
 fn quet_expr(e: &HExpr, out: &mut BTreeSet<String>) {
@@ -284,7 +212,14 @@ fn quet_expr(e: &HExpr, out: &mut BTreeSet<String>) {
                 }
             }
         }
-        HExpr::Lit { .. } | HExpr::Var { .. } | HExpr::CmdBlock { .. } | HExpr::Error { .. } => {}
+        // **ST-1374**: định danh module chuẩn trần (`let f = fs`, `time.now_ms`) cũng cần
+        // quick-fix `use std/<module>`; tên lạ ngoài `MODULES` không gợi ý.
+        HExpr::Var { name, sym, .. } => {
+            if sym.is_none() && vis_hir::stdlib::MODULES.contains(&name.as_str()) {
+                out.insert(name.clone());
+            }
+        }
+        HExpr::Lit { .. } | HExpr::CmdBlock { .. } | HExpr::Error { .. } => {}
     }
 }
 
@@ -394,13 +329,14 @@ fn quet_hir_modules(kq: &KetQua, mode: Mode) -> BTreeSet<String> {
                     }
                 }
             }
+            HItem::Const(c) => quet_expr(&c.value, &mut out),
             _ => {}
         }
     }
     for s in &kq.hir.stmts {
         quet_stmt(s, &mut out);
     }
-    out.retain(|m| !da_co_use(kq, m));
+    out.retain(|m| !super::goi_y::da_co_use(kq, m));
     out
 }
 
@@ -446,7 +382,7 @@ fn quickfix_use_std(
             if !msg.contains(&pat) {
                 continue;
             }
-            if da_co_use(kq, module) {
+            if super::goi_y::da_co_use(kq, module) {
                 continue;
             }
             seen.insert(module.to_string());
@@ -456,7 +392,9 @@ fn quickfix_use_std(
         seen.insert(module);
     }
     for module in seen {
-        actions.push(tao_quickfix(uri, &module, &kq.text, lang));
+        if let Some(action) = tao_quickfix(kq, uri, &module, lang) {
+            actions.push(action);
+        }
     }
     actions
 }
