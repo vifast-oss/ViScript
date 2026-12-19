@@ -71,7 +71,7 @@ Bản `v0.13.0` (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0
 - **Kiểu thời gian hạng nhất (`v0.14.0`, `ST-1393`)**: `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`; độ chính xác mili-giây, năm `0000..=9999`, offset `±23:59`, lịch Gregorian; `DateTime` = instant + offset cố định (không phân biệt `-00:00`/`+00:00`), `ZonedDateTime` = instant + `TimeZone` + offset tính từ tzdb; `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `==`/`!=` theo giá trị, `cmp`/`hash`, `show`/`str`; method sugar qua `time_method_alias`; DST gap/fold policy `reject|earlier|later|compatible` tường minh; giá trị bất biến, gửi worker qua `SendValue::Time`.
 - **`dyn Trait`**: dispatch tra theo tên kiểu runtime + tên method, 0 `unsafe`; chỉ phương thức đối tượng an toàn.
 - **`Error`** (`ST-1417`): bản ghi dựng sẵn `{message: str, source: Error?, span: Span?, kind: str, code: str}`; `kind`/`code` máy đọc được (mặc định `"error"`/`""` khi viết dạng 3 trường hoặc literal có annot; explicit/`with` được; JSON encode có hai trường); `Result.context` kế thừa `kind`/`code` của `Error` gốc (nguồn không phải `Error` ⇒ `kind="context"`, `code=""`) và giữ chuỗi `.source` (`ST-1411`); hầu hết lỗi `std/*` đã gắn `kind`/`code` qua `hop_nhat_fs_ten`/`err_std` (`ST-1419`/`ST-1422`), vài helper nội bộ còn mặc định. `Error.span` là `Span?` (Option), `AnyError` là alias của bản ghi `Error`.
-- **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`).
+- **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ cho `Env`/`Chan`/`Ref` (0 `unsafe`, trial-deletion).
 - **An ninh mặc định**: `--strict-caps` bật mặc định (cờ tắt tường minh `--no-strict-caps`); `NamePolicy::Strict` mặc định cho định danh.
 - **Quyền `cap[...]` trong `v0.14.0`** (`ST-1387`, `ADR-039`, từ `v0.13.0`): `cap[Dir]`/`cap[File]` (root + `(write)`),
   `cap[Net]` (host + `(write)`), `cap[Proc]` (allowlist lệnh), `cap[Env]` (trần/`@ "*"` = mọi biến,
@@ -289,7 +289,7 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
 1. **`ref(expr)` và `ref[T]`/`weak[T]`** (`ST-1369`) — `ref(expr)` không còn là identity mà tạo ô nhớ heap
    thật (`get`/`set`/`replace`/`weak`/`is_alive`, `weak.upgrade`/`is_alive`); `ref[T]`/`weak[T]` hợp lệ (không
    còn `VS0303`); so sánh theo danh tính, `Show` in `<ref>`/`<weak>`; mượn xung đột ⇒ trap `VS0501` (`t0626`);
-   `ref`/`weak` không `Sendable` ⇒ `VS0508`; `weak` phá vòng chu trình, `CycleTracker` chưa tích hợp cho `ref`.
+   `ref`/`weak` không `Sendable` ⇒ `VS0508`; `weak` phá vòng chu trình; từ `ST-1425` `CycleTracker` theo dõi cả ô `ref` nên vòng `ref` thuần/qua container được thu khi không còn gốc ngoài.
 2. **`defer <expr>`** (`ST-1370`, cập nhật `ST-1416`) — từ khoá mềm đầu câu lệnh (chỗ khác vẫn là định
    danh), snapshot biến lúc gặp, LIFO khi rời phạm vi lexical trên khối/`return`/`break`/`continue`/`?`
    (`Err`/`None`); `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`; từ

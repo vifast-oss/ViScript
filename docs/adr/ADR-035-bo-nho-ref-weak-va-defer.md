@@ -34,3 +34,14 @@
   Frame evaluator dùng `IFrame.trap: Option<TrapCleanup>`; non-frame dùng `chay_defer_va_trap`.
 - **Giới hạn ghi nhận**: huỷ tác vụ ở tầng frame purge sâu chưa gỡ `defer` (non-frame worker trap `t0558`
   đi đường trap nên có chạy).
+
+## Cập nhật `ST-1425` (0.15-1A, 2026-12-19; theo `VD-1014`, `VD-1022`)
+
+- **`CycleTracker` theo dõi thêm `ref[T]`**: `TrackedNode/StrongNode::Ref(Weak/Rc<VisRef>)`, `track_ref`
+  đăng ký trong `Value::new_ref` (ngưỡng 1024 như Env/Chan); `with_node_values` đọc ô nhớ, `ext_rc` tính
+  `Rc::strong_count`, sweep đặt ô về `Value::Unit` để cắt vòng; `visit_edges` xem `Value::Ref` là nút được
+  theo dõi riêng (trừ `ext_rc` cho mọi cạnh tới `Ref` live, không đi xuyên ô để tránh trừ chéo; ref không
+  theo dõi gặp trong đồ thị thì duyệt bảo thủ `may_subtract=false`).
+- **Kiểm chứng**: `value::gc` 25/25 gồm self-cycle, 100 vòng 2 nút, 10k vòng `ref` 2 nút `live_after=0`,
+  và âm thanh: `ref` giữ từ ngoài / vòng có gốc ngoài không bị xoá nhầm; `Value` vẫn 32B, 0 `unsafe`.
+- Không đổi API/`VBC1`/cache; không có GC dừng toàn cục; `weak` vẫn là cách phá vòng tất định.

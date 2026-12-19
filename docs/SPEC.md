@@ -532,8 +532,9 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   `upgrade() -> ref[T]?` (`Some` khi ô nhớ còn sống, `None` sau khi `ref` cuối bị huỷ) và
   `is_alive() -> bool`. `==`/`!=` so theo **danh tính ô nhớ**; `Show`/`str` in `<ref>`/`<weak>`; mượn động
   xung đột trả trap `VS0501` (mẫu catalog `t0626`) ở cả interp lẫn VM, không panic Rust; `ref`/`weak` không
-  `Sendable` — gửi sang worker bị từ chối `VS0508`. `weak` phá được vòng chu trình; `CycleTracker` chưa
-  tích hợp truy hồi chu trình cho `ref` (xem §4.9/§12).
+  `Sendable` — gửi sang worker bị từ chối `VS0508`. `weak` phá được vòng chu trình; từ `ST-1425`
+  (`0.15-1A`) `CycleTracker` theo dõi thêm ô `ref` nên vòng `ref` thuần (và vòng qua `Env`/`Chan`/container/
+  closure) được thu tự động khi không còn gốc ngoài (xem §4.9/§12).
 - **Quyền `cap[...]`** (`ST-1387`): `cap[Env]` nhận `@ "TÊN"` hoặc `@ "*"` (**str literal**; `@ p"…"` ⇒ `VS0412`,
   mẫu `t0627`); `cap[Term]` **không** nhận `@` (`cap[Term] @ "x"` ⇒ `VS0412`, mẫu `t0044`); `(write)` chỉ
   cho `Dir`/`File`; nhiều tham số `cap[Env]` hợp thành allowlist. Cưỡng chế `cap[Env]`/`cap[Term]` ở §6.2/§6.3.
@@ -763,15 +764,16 @@ Ngữ nghĩa số:
 - Mọi kiểu trừ `cap`/`chan`/`task`/`fn`/`stream` có **ngữ nghĩa giá trị**; gán/sao chép độc lập về
   ngữ nghĩa.
 - Cài đặt **RC + copy-on-write** (`size_of::<Value>() == 32`) kết hợp **`CycleTracker`** (bộ thu
-  hồi chu trình Bacon–Rajan 0 `unsafe` cho `Env <-> Closure` và `Chan` tự giữ, gọi tự động khi dọn cuối
-  chạy). Không có GC dừng toàn cục (stop-the-world). **Drop lặp (`ST-1407`)**: payload
+  hồi chu trình Bacon–Rajan 0 `unsafe` cho `Env <-> Closure`, `Chan` tự giữ và (từ `ST-1425`) ô `ref`,
+  gọi tự động khi dọn cuối chạy). Không có GC dừng toàn cục (stop-the-world). **Drop lặp (`ST-1407`)**: payload
   `VisList`/`VisMap`/`VisSet`/`VisRecord`/`VisEnum`/`VisRef` cài `Drop` dùng worklist — giải phóng
   đồ thị `list`/`map`/`set`/`record`/`enum`/`ref` lồng 50 000 tầng trên thread stack 1 MiB không tràn
   (test `drop_iter::tests::drop_lap_*`); `Value` vẫn `size_of == 32`, `Deref` của `VisList`/`VisRef`
-  giữ thao tác cũ; chu trình `Rc` vẫn không thu. **Giới hạn `ref`/`weak`** (`ST-1369`): `ref[T]` là
-  `Value::Ref(Rc<VisRef>)`, `weak[T]` là `Value::Weak`; `weak` phá được vòng chu trình nhưng
-  `CycleTracker` **chưa tích hợp** truy hồi chu trình cho ô `ref` (vòng `ref` thuần có thể rò rỉ — chủ động
-  dùng `weak` hoặc tránh vòng). Mọi thao tác dùng `try_borrow`/`try_borrow_mut`; xung đột mượn trả trap
+  giữ thao tác cũ. **`ref`/`weak` & chu trình** (`ST-1369`, cập nhật `ST-1425`): `ref[T]` là
+  `Value::Ref(Rc<VisRef>)`, `weak[T]` là `Value::Weak`; `weak` phá được vòng; `CycleTracker` theo dõi
+  `Env`/`Chan`/`Ref` nên vòng `ref` thuần (kể cả qua list/map/record/enum/closure) được thu khi không còn
+  gốc ngoài (`gc::collect`, stress 10k vòng `ref` 0 rò rỉ). Vòng `ref` đi qua container trung gian có
+  refcount ngoài vẫn được giữ bảo thủ (không thu nhầm). Mọi thao tác dùng `try_borrow`/`try_borrow_mut`; xung đột mượn trả trap
   `VS0501` (`t0626`), không panic Rust. `ref`/`weak` so sánh theo danh tính ô nhớ, `Show` in `<ref>`/`<weak>`,
   và không gửi được sang worker (`VS0508`).
 - `map` giữ **thứ tự chèn** (`Value::Map(Rc<VisMap>)` CoW + chỉ mục băm lười); khoá trùng trong
@@ -1654,7 +1656,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`. Tại mốc phát hành `
 
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
-| `ref[T]`, `weak[T]`, `defer` | **Đã có trong `v0.13.0`** (`ST-1369`/`ST-1370`): ô nhớ heap `Value::Ref`/`Value::Weak`, phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive`, `ref(expr)` bỏ hẳn identity cũ; `defer <expr>` từ khoá mềm đầu câu, LIFO theo phạm vi lexical; từ `ST-1416` (`0.15-1A`) `defer` cũng chạy LIFO khi trap/`panic` (interp/VM/frame, giữ trap gốc; `Pending` chỉ treo nên không chạy) | **Giới hạn:** mượn xung đột `VS0501` (`t0626`), `ref`/`weak` không `Sendable` (`VS0508`), `CycleTracker` chưa tích hợp cho `ref` (dùng `weak` phá vòng); huỷ tác vụ ở frame purge sâu chưa gỡ defer; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. Xem §3.2/§4.1/§4.9 |
+| `ref[T]`, `weak[T]`, `defer` | **Đã có trong `v0.13.0`** (`ST-1369`/`ST-1370`): ô nhớ heap `Value::Ref`/`Value::Weak`, phương thức `get/set/replace/weak/is_alive`, `upgrade/is_alive`, `ref(expr)` bỏ hẳn identity cũ; `defer <expr>` từ khoá mềm đầu câu, LIFO theo phạm vi lexical; từ `ST-1416` (`0.15-1A`) `defer` cũng chạy LIFO khi trap/`panic` (interp/VM/frame, giữ trap gốc; `Pending` chỉ treo nên không chạy) | **Giới hạn:** mượn xung đột `VS0501` (`t0626`), `ref`/`weak` không `Sendable` (`VS0508`); `CycleTracker` đã thu vòng `ref`/`Env`/`Chan` (`ST-1425`) nhưng không quét dừng toàn cục, vòng qua ô ngoài chưa theo dõi (nếu có) giữ bảo thủ; huỷ tác vụ ở frame purge sâu chưa gỡ defer; `return`/`break`/`continue`/`?` trong biểu thức `defer` bị từ chối tĩnh `VS0412`. Xem §3.2/§4.1/§4.9 |
 | `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**22** phương thức lõi: 8 gốc + 12 adapter/tiêu thụ từ `ST-1386` + `try_collect`/`try_for_each` từ `ST-1415`) và `for` lười trên range **đã có**; chưa có `Future[T]`/`Iterator[T]` tổng quát. **Non-goal trong `v0.13.0`:** `Future[T]` lười/`Task[T]` redesign, `Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `select {}` (`ADR-036`) |
 | `stream[T]` adapter lười (`ST-1386`, `ST-1415`) | **Đã có**: `v0.13.0` thêm 12 phương thức (tổng 20) — lười `flat_map(fn(T) -> list[U] \| stream[U])` (callback trả `stream[U]` được bung lười từng phần tử, `ST-1423`), `take_while(fn(T) -> bool)`, `drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int,T]` như `list.enumerate`), `chain(stream\|list)`, `zip(stream\|list)`; tiêu thụ `fold(init, fn(U,T)->U)`, `any(fn)`, `all(fn)`, `find(fn)->T?`, `last()->T?`, `nth(int)->T?`; `ST-1415` thêm `try_collect() -> Result[list[T], E]` và `try_for_each(fn(T) -> ()) -> Result[(), E]` cho `stream[Result[T, E]]` (dừng sớm ở `Err`, không kéo tiếp, giữ payload `Err`); tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`), parity interp≡VM, GC xử lý op mới, `Value` vẫn 32B | **Giới hạn:** `flat_map` nhận callback trả `list[U]` hoặc `stream[U]` (stream con dùng chung được tiêu thụ một lần), chưa có trait `Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `zip` đã kéo phía ngắn hơn trước/không kéo thừa phía dài khi ước lượng được độ dài (`ST-1409`), còn 1 phần tử khi không ước lượng được |
 | `datetime`, `instant`, IANA timezone/DST | **Đã có trong `v0.14.0`** (`ST-1393`): bảy kiểu thời gian hạng nhất (`Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime`) + 63 hàm `std/time` (tổng 85; `API-STD = 565/34`, mô hình lỗi `248 Result + 64 Option + 253 không kênh`); DST gap/fold `reject\|earlier\|later\|compatible`; provider tzdb IANA hệ thống/`VIS_TZDIR`/`TZDIR` + fallback nhúng 33 múi giờ native, WASM không nhúng; `std/toml` local date/time/date-time dạng chuỗi canonical. Lịch sử `v0.13.0`: 6 hàm RFC 3339/số học + 2 hàm IANA/DST `time.zone_offset`/`time.format_rfc3339_zone` (`ST-1375`/`ST-1385`) | **Giới hạn:** không phải toàn bộ Temporal — chỉ 7 kiểu trên, mili-giây (không nano), năm `0000..=9999`, chỉ lịch Gregorian, chưa có format tuỳ biến; `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset (footer POSIX TZ cơ bản); bảng nhúng 33 múi giờ native-only, tên IANA khác cần tzdb hệ thống/`VIS_TZDIR`, WASM thiếu tzdb ⇒ `Err`; `sleep_ms` vẫn đồng bộ |

@@ -831,3 +831,108 @@ fn bay4_stream_set_chia_se_khong_xoa_nham() {
         other => panic!("set bị hỏng: {other:?}"),
     }
 }
+
+/// **ST-1425 (VD-1022)** — chu trình `ref` tự trỏ được thu; `weak` không giữ sống.
+#[test]
+fn collect_cycle_ref_self_va_hai_nut() {
+    reset_for_test();
+    let r = Value::new_ref(Value::Int(1));
+    let Value::Ref(rc) = &r else {
+        panic!("new_ref phải trả Value::Ref");
+    };
+    *rc.borrow_mut() = r.clone();
+    drop(r);
+    let st = collect();
+    assert_eq!(st.live_after, 0, "self-cycle ref phải được thu: {st:?}");
+    assert!(st.collected >= 1);
+
+    reset_for_test();
+    for _ in 0..100u32 {
+        let a = Value::new_ref(Value::Unit);
+        let b = Value::new_ref(Value::Unit);
+        let (Value::Ref(ra), Value::Ref(rb)) = (&a, &b) else {
+            unreachable!()
+        };
+        *ra.borrow_mut() = b.clone();
+        *rb.borrow_mut() = a.clone();
+    }
+    let st2 = collect();
+    assert_eq!(st2.live_after, 0, "vòng ref hai nút phải được thu: {st2:?}");
+}
+
+/// **ST-1425** — âm thanh: ref được giữ từ ngoài (hoặc trỏ tới từ vòng còn sống) không bị xoá.
+#[test]
+fn soundness_ref_chia_se_khong_bi_xoa_nham() {
+    reset_for_test();
+    let a = Value::new_ref(Value::Unit);
+    let b = Value::new_ref(Value::Int(42));
+    let (Value::Ref(ra), Value::Ref(rb)) = (&a, &b) else {
+        unreachable!()
+    };
+    *ra.borrow_mut() = b.clone();
+    *rb.borrow_mut() = a.clone();
+    // Chỉ giữ `b` từ ngoài; `a` chỉ sống vì `b` trỏ tới và ngược lại.
+    drop(a);
+    let st = collect();
+    assert!(st.live_after >= 1, "b còn sống ngoài: {st:?}");
+    match &b {
+        Value::Ref(rc) => match &*rc.borrow() {
+            Value::Ref(ra2) => match &*ra2.borrow() {
+                Value::Ref(rb2) => assert!(
+                    Rc::ptr_eq(rb, rb2),
+                    "b phải còn trỏ a và a còn trỏ lại đúng b"
+                ),
+                other => panic!("a phải còn trỏ b, được {}", other.show()),
+            },
+            other => panic!("b phải còn trỏ a, được {}", other.show()),
+        },
+        _ => unreachable!(),
+    }
+    drop(b);
+    let st2 = collect();
+    assert_eq!(
+        st2.live_after, 0,
+        "thả nốt gốc ngoài thì chu trình ref phải thu: {st2:?}"
+    );
+    // Ref ngoài không bị xoá dù nằm trong vòng bị thu: `b2` giữ 42 còn sống ngoài.
+    let b2 = Value::new_ref(Value::Int(42));
+    {
+        let a2 = Value::new_ref(Value::Unit);
+        let c2 = Value::new_ref(Value::Unit);
+        let (Value::Ref(ra2), Value::Ref(rc2)) = (&a2, &c2) else {
+            unreachable!()
+        };
+        *ra2.borrow_mut() = Value::list(vec![c2.clone(), b2.clone()]);
+        *rc2.borrow_mut() = a2.clone();
+        drop(a2);
+        drop(c2);
+    }
+    let st3 = collect();
+    assert_eq!(st3.live_after, 1, "chỉ b2 còn sống ngoài: {st3:?}");
+    match &b2 {
+        Value::Ref(rc) => assert_eq!(rc.borrow().show(), "42", "b2 không bị xoá nhầm"),
+        _ => unreachable!(),
+    }
+    drop(b2);
+    let st4 = collect();
+    assert_eq!(st4.live_after, 0, "hết gốc ngoài phải sạch: {st4:?}");
+}
+
+/// **ST-1425** — 10k vòng `ref` hai nút đều thu sạch (`live_after == 0`).
+#[test]
+fn stress_10k_ref_cycles_live_after_zero() {
+    reset_for_test();
+    for _ in 0..10_000u32 {
+        let a = Value::new_ref(Value::Unit);
+        let b = Value::new_ref(Value::Unit);
+        let (Value::Ref(ra), Value::Ref(rb)) = (&a, &b) else {
+            unreachable!()
+        };
+        *ra.borrow_mut() = b.clone();
+        *rb.borrow_mut() = a.clone();
+        // thả cả hai: chỉ còn vòng rác
+    }
+    let st = collect();
+    assert_eq!(st.live_after, 0, "live_after phải 0, got {st:?}");
+    assert!(st.collected >= 2);
+}

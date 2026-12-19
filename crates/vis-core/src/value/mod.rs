@@ -435,8 +435,11 @@ impl Value {
     }
 
     /// **ST-1369**: dựng ô nhớ `ref[T]` mới từ giá trị ban đầu.
+    /// **ST-1425 (VD-1022)**: đăng ký `CycleTracker` để thu hồi chu trình `ref` thuần.
     pub fn new_ref(v: Value) -> Value {
-        Value::Ref(Rc::new(VisRef::new(v)))
+        let rc = Rc::new(VisRef::new(v));
+        gc::track_ref(&rc);
+        Value::Ref(rc)
     }
 
     /// **ST-1369**: hạ cấp một ô nhớ `ref[T]` thành `weak[T]`.

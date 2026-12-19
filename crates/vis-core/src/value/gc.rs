@@ -11,11 +11,14 @@ use std::rc::{Rc, Weak};
 use super::runtime::Chan;
 use super::Env;
 use super::Value;
+use super::VisRef;
 
 #[derive(Clone)]
 enum TrackedNode {
     Env(Weak<RefCell<HashMap<u32, Value>>>),
     Chan(Weak<RefCell<Chan>>),
+    /// **ST-1425 (VD-1022)** — ô nhớ `ref[T]` (`Rc<VisRef>`) để thu hồi vòng `ref` thuần.
+    Ref(Weak<VisRef>),
 }
 
 impl TrackedNode {
@@ -23,18 +26,21 @@ impl TrackedNode {
         match self {
             TrackedNode::Env(w) => w.as_ptr() as usize,
             TrackedNode::Chan(w) => w.as_ptr() as usize,
+            TrackedNode::Ref(w) => w.as_ptr() as usize,
         }
     }
     fn strong_count(&self) -> usize {
         match self {
             TrackedNode::Env(w) => w.strong_count(),
             TrackedNode::Chan(w) => w.strong_count(),
+            TrackedNode::Ref(w) => w.strong_count(),
         }
     }
     fn upgrade(&self) -> Option<StrongNode> {
         match self {
             TrackedNode::Env(w) => w.upgrade().map(StrongNode::Env),
             TrackedNode::Chan(w) => w.upgrade().map(StrongNode::Chan),
+            TrackedNode::Ref(w) => w.upgrade().map(StrongNode::Ref),
         }
     }
 }
@@ -43,6 +49,7 @@ impl TrackedNode {
 enum StrongNode {
     Env(Rc<RefCell<HashMap<u32, Value>>>),
     Chan(Rc<RefCell<Chan>>),
+    Ref(Rc<VisRef>),
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -52,7 +59,9 @@ pub struct GcStats {
     pub live_after: usize,
 }
 
+mod duyet;
 mod than;
+use duyet::*;
 use than::*;
 
 const DEFAULT_THRESHOLD: usize = 1024;
@@ -83,6 +92,18 @@ pub fn track_env(env: &Env) {
     TRACKER.with(|t| {
         let mut tr = t.borrow_mut();
         tr.nodes.push(TrackedNode::Env(Rc::downgrade(env)));
+        if tr.nodes.len() >= tr.threshold {
+            drop(tr);
+            collect();
+        }
+    });
+}
+
+/// **ST-1425** — theo dõi ô nhớ `ref[T]` mới tạo để `collect()` thu được chu trình `ref`.
+pub fn track_ref(cell: &Rc<VisRef>) {
+    TRACKER.with(|t| {
+        let mut tr = t.borrow_mut();
+        tr.nodes.push(TrackedNode::Ref(Rc::downgrade(cell)));
         if tr.nodes.len() >= tr.threshold {
             drop(tr);
             collect();
@@ -143,6 +164,13 @@ fn with_node_values(node: &StrongNode, mut f: impl FnMut(&Value)) -> bool {
                 for v in c.recv_values.values() {
                     f(v);
                 }
+                true
+            }
+            Err(_) => false,
+        },
+        StrongNode::Ref(rc) => match rc.try_borrow() {
+            Ok(v) => {
+                f(&v);
                 true
             }
             Err(_) => false,
@@ -385,434 +413,6 @@ fn dem_cay_con(v: &Value, cache: &mut DemCache) -> Option<CayConGop> {
     }
 }
 
-/// **ST-1386** — duyệt `StreamSrc` + `ops` của `VisStream` (không tính node Rc của chính
-/// stream; `Value::Stream` đã tính node trước, còn `chain/zip.other` là `Box` nội bộ).
-#[allow(clippy::too_many_arguments)]
-fn visit_stream_no_node(
-    u: usize,
-    st: &super::stream::VisStream,
-    live: &HashMap<usize, StrongNode>,
-    ext_rc: &mut HashMap<usize, usize>,
-    edges: &mut HashMap<usize, Vec<usize>>,
-    edges_seen: &mut HashSet<usize>,
-    container_refs: &HashMap<usize, (usize, usize)>,
-    visited_containers: &mut HashSet<usize>,
-    da_bung_theo_goc: &mut HashSet<usize>,
-    may_subtract: bool,
-) {
-    match &st.src {
-        super::stream::StreamSrc::List { items, .. } => {
-            let ip = Rc::as_ptr(items) as usize;
-            if da_bung_theo_goc.insert(ip) {
-                let (seen_i, strong_i) = container_refs
-                    .get(&ip)
-                    .copied()
-                    .unwrap_or((0, Rc::strong_count(items)));
-                let items_internal = seen_i == strong_i;
-                let items_first = visited_containers.insert(ip);
-                let item_sub = may_subtract && items_internal && items_first;
-                for it in items.iter() {
-                    visit_edges(
-                        u,
-                        it,
-                        live,
-                        ext_rc,
-                        edges,
-                        edges_seen,
-                        container_refs,
-                        visited_containers,
-                        da_bung_theo_goc,
-                        item_sub,
-                    );
-                }
-            }
-        }
-        super::stream::StreamSrc::Set { items, .. } => {
-            let ip = Rc::as_ptr(items) as usize;
-            if da_bung_theo_goc.insert(ip) {
-                let (seen_i, strong_i) = container_refs
-                    .get(&ip)
-                    .copied()
-                    .unwrap_or((0, Rc::strong_count(items)));
-                let items_internal = seen_i == strong_i;
-                let items_first = visited_containers.insert(ip);
-                let item_sub = may_subtract && items_internal && items_first;
-                for it in items.iter() {
-                    visit_edges(
-                        u,
-                        it,
-                        live,
-                        ext_rc,
-                        edges,
-                        edges_seen,
-                        container_refs,
-                        visited_containers,
-                        da_bung_theo_goc,
-                        item_sub,
-                    );
-                }
-            }
-        }
-        super::stream::StreamSrc::Range { .. }
-        | super::stream::StreamSrc::Lines { .. }
-        | super::stream::StreamSrc::JsonLines { .. }
-        | super::stream::StreamSrc::CsvRows { .. } => {}
-    }
-    for op in &st.ops {
-        match op {
-            super::stream::StreamOp::Map(f)
-            | super::stream::StreamOp::FilterMap(f)
-            | super::stream::StreamOp::Filter(f)
-            | super::stream::StreamOp::TakeWhile { f, .. }
-            | super::stream::StreamOp::DropWhile { f, .. } => {
-                visit_edges(
-                    u,
-                    f,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    may_subtract,
-                );
-            }
-            super::stream::StreamOp::FlatMap { f, cur, inner, .. } => {
-                visit_edges(
-                    u,
-                    f,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    may_subtract,
-                );
-                if let Some(v) = inner {
-                    visit_edges(
-                        u,
-                        v,
-                        live,
-                        ext_rc,
-                        edges,
-                        edges_seen,
-                        container_refs,
-                        visited_containers,
-                        da_bung_theo_goc,
-                        may_subtract,
-                    );
-                }
-                let ip = Rc::as_ptr(cur) as usize;
-                if da_bung_theo_goc.insert(ip) {
-                    let (seen_i, strong_i) = container_refs
-                        .get(&ip)
-                        .copied()
-                        .unwrap_or((0, Rc::strong_count(cur)));
-                    let items_internal = seen_i == strong_i;
-                    let items_first = visited_containers.insert(ip);
-                    let item_sub = may_subtract && items_internal && items_first;
-                    for it in cur.iter() {
-                        visit_edges(
-                            u,
-                            it,
-                            live,
-                            ext_rc,
-                            edges,
-                            edges_seen,
-                            container_refs,
-                            visited_containers,
-                            da_bung_theo_goc,
-                            item_sub,
-                        );
-                    }
-                }
-            }
-            super::stream::StreamOp::Chain { other, .. }
-            | super::stream::StreamOp::Zip { other, .. } => {
-                visit_stream_no_node(
-                    u,
-                    other,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    may_subtract,
-                );
-            }
-            super::stream::StreamOp::Take { .. }
-            | super::stream::StreamOp::Skip { .. }
-            | super::stream::StreamOp::Enumerate { .. } => {}
-        }
-    }
-}
-
-/// Pha 1B: duyệt từ giá trị, phát hiện cạnh tới nút live.
-/// - Mọi cạnh tới dst trong live được ghi vào `edges[u]` (dedup cho BFS).
-/// - Trừ `ext_rc[dst]` cho MỌI cạnh trùng khi `may_subtract == true`.
-/// - `may_subtract` chỉ true khi toàn bộ đường đi từ nút live tới biên là nội bộ,
-///   và container trung gian nội bộ (nếu có) mới được "tiêu thụ" lần đầu toàn cục.
-#[allow(clippy::too_many_arguments)]
-fn visit_edges(
-    u: usize,
-    v: &Value,
-    live: &HashMap<usize, StrongNode>,
-    ext_rc: &mut HashMap<usize, usize>,
-    edges: &mut HashMap<usize, Vec<usize>>,
-    edges_seen: &mut HashSet<usize>,
-    container_refs: &HashMap<usize, (usize, usize)>,
-    visited_containers: &mut HashSet<usize>,
-    da_bung_theo_goc: &mut HashSet<usize>,
-    may_subtract: bool,
-) {
-    match v {
-        Value::Fn(c) => {
-            let cp = Rc::as_ptr(c) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(c)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            let dst = Rc::as_ptr(&c.env) as usize;
-            if live.contains_key(&dst) {
-                if edges_seen.insert(dst) {
-                    edges.entry(u).or_default().push(dst);
-                }
-                if child_sub {
-                    if let Some(x) = ext_rc.get_mut(&dst) {
-                        *x = x.saturating_sub(1);
-                    }
-                }
-            }
-        }
-        Value::Vm(c) => {
-            let cp = Rc::as_ptr(c) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(c)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for it in c.captured.iter() {
-                visit_edges(
-                    u,
-                    it,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Chan(c) => {
-            let dst = Rc::as_ptr(c) as usize;
-            if live.contains_key(&dst) {
-                if edges_seen.insert(dst) {
-                    edges.entry(u).or_default().push(dst);
-                }
-                if may_subtract {
-                    if let Some(x) = ext_rc.get_mut(&dst) {
-                        *x = x.saturating_sub(1);
-                    }
-                }
-            }
-        }
-        Value::List(xs) => {
-            let cp = Rc::as_ptr(xs) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(xs)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for it in xs.iter() {
-                visit_edges(
-                    u,
-                    it,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Set(xs) => {
-            let cp = Rc::as_ptr(xs) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(xs)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for it in xs.iter() {
-                visit_edges(
-                    u,
-                    it,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Map(m) => {
-            let cp = Rc::as_ptr(m) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(m)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for (k, vv) in m.iter() {
-                visit_edges(
-                    u,
-                    k,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-                visit_edges(
-                    u,
-                    vv,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Record(r) => {
-            let cp = Rc::as_ptr(r) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(r)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for (_, vv) in &r.fields {
-                visit_edges(
-                    u,
-                    vv,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Enum(e) => {
-            let cp = Rc::as_ptr(e) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(e)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            for vv in e.args.iter() {
-                visit_edges(
-                    u,
-                    vv,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        Value::Stream(s) => {
-            let cp = Rc::as_ptr(s) as usize;
-            if !da_bung_theo_goc.insert(cp) {
-                return;
-            }
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(s)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            if let Ok(st) = s.try_borrow() {
-                visit_stream_no_node(
-                    u,
-                    &st,
-                    live,
-                    ext_rc,
-                    edges,
-                    edges_seen,
-                    container_refs,
-                    visited_containers,
-                    da_bung_theo_goc,
-                    child_sub,
-                );
-            }
-        }
-        _ => {}
-    }
-}
-
 pub fn collect() -> GcStats {
     TRACKER.with(|t| {
         let mut tr = t.borrow_mut();
@@ -852,6 +452,7 @@ pub fn collect() -> GcStats {
             let sc = match n {
                 StrongNode::Env(rc) => Rc::strong_count(rc),
                 StrongNode::Chan(rc) => Rc::strong_count(rc),
+                StrongNode::Ref(rc) => Rc::strong_count(rc),
             };
             ext_rc.insert(*p, sc.saturating_sub(1));
         }
@@ -944,6 +545,11 @@ pub fn collect() -> GcStats {
                         c.recv_waiters.clear();
                         c.recv_values.clear();
                         c.shared = None;
+                    }
+                }
+                StrongNode::Ref(rc) => {
+                    if let Ok(mut cell) = rc.try_borrow_mut() {
+                        *cell = Value::Unit;
                     }
                 }
             }

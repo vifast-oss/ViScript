@@ -10,7 +10,7 @@
 //! `take_*`/`into_parts` rồi thả payload rỗng — không gọi đệ quy destructor của nó.
 //!
 //! `Rc` dùng chung (`strong_count > 1`) chỉ giảm refcount như cũ; chu trình `Rc` (ref tự trỏ/
-//! closure–env) vẫn không được thu (chính sách `CycleTracker` là hạng mục riêng).
+//! closure–env) không do `Drop` xử lý mà do `CycleTracker` thu (ST-1425 theo dõi cả `Ref`).
 
 use std::rc::Rc;
 
