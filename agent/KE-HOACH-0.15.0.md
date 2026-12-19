@@ -33,7 +33,7 @@ Nguyên tắc chống xung đột giữ như 0.13/0.14: các **file nóng** (`vi
 ### 0.15-0 — Kiểm kê & Freeze 1 (ADR-042+)
 | Việc | Nội dung | Tiêu chí xong |
 |---|---|---|
-| 0.15-0a | Kiểm kê đọc-only: mô hình `Error` hiện tại + 248 hàm `Result`; `cap[Net]` ở UDP/DNS/TLS/HTTP; plugin runtime/webassembly engine thực tế; chu kỳ `ref/weak`/`CycleTracker`; `stream` seam; phân bổ dung lượng `.wasm` theo crate/section | Báo cáo trong `JOURNAL` + bản thảo ADR; không sửa API |
+| 0.15-0a | Kiểm kê đọc-only: mô hình `Error` hiện tại + 248 hàm `Result`; `cap[Net]` ở UDP/DNS/TLS/HTTP; plugin runtime/webassembly engine thực tế; chu kỳ `ref/weak`/`CycleTracker`; `stream` seam; phân bổ dung lượng `.wasm` theo crate/section | **Đã có bản kiểm kê** [`JOURNAL/2026-12-19-kiem-ke-015.md`](JOURNAL/2026-12-19-kiem-ke-015.md) (0.15-0a); các đề xuất ADR ở §8 cùng journal chờ chốt |
 | 0.15-0b | Chốt ADR cho: `Error.kind/code/context`, `select`, `std/sync`, blocking pool/signal, plugin fuel/memory runtime, wasm catalog split, `defer` trap/pending + cycle `ref`; đặt cổng cảnh báo wasm 1,80 MiB/fail 1,90 MiB | `VD` + ADR `ACCEPTED`; `AGENTS`/sổ đồng bộ |
 | 0.15-0c | Hạ tầng chống flake: helper retry `ETXTBSY` dùng chung; test drop sâu trên thread `stack_size(1 MiB)` ngay Linux; helper cổng ephemeral; `cargo test --workspace` song song 10/10 vòng | 10/10 xanh, 0 flake; log ngoài repo |
 
