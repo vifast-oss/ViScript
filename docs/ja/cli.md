@@ -43,7 +43,9 @@ vis run --time app.vis                  # "# time: …" を stderr に追加出�
 - `--tap` は単一実行に対して TAP 13 を出力する。
 - `VIS_WORKERS`/`--workers` でワーカ数を選択する。`--max-budget` で実行ステップ予算を設定する（既定は **40,000,000**。超過時は `VS0510`、終了コード 101）。`--unlimited-budget` は意味論上の上限を解除する。
 - `--dump-bytecode` はバイトコードを出力する。`--dump-deps` は依存グラフを出力する。
-- `--sandbox` はサンドボックス内で実行する。`--audit-caps` は不足ケーパビリティへのアクセスを遮断せず記録する。`--grant <名前>=<path>` は `cap[Dir]`/`cap[Net]`/`cap[Proc]` を追加付与する。
+- `--sandbox` はサンドボックス内で実行する。`--audit-caps` は不足ケーパビリティへのアクセス（`cap[Env]`/`cap[Term]` を含む）を遮断せず記録する。
+- `--grant <名前>=<値>` は宣言済みケーパビリティ（`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`、例: `--grant e=HOME`）の root/許可リストを置き換える。新しい権限は追加せず、未宣言の名前は使用法エラー（終了コード 2）となる。
+- `main`（`0.13.0` 未リリース）では `cap[Env]`/`cap[Term]` が強制される（`ST-1387`）: `env.get/has/get_or/require` は一致する `cap[Env]` を必要とし（裸または `@ "*"` は全変数、複数の `@ "NAME"` は許可リスト）、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` を必要とする。不足時は `VS0604` でトラップし（変数名のみ表示）、`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` を必要としない。
 
 ## 2. 実行前の検査
 
@@ -289,9 +291,13 @@ vis plugin check plugin.wasm --cap-dir ./data=rw
 vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 ```
 
+- ABI **v1/v2/v3** をサポートする（`VIS_PLUGIN_ABI_V3 = 3`、V1/V2 と後方互換）: プラグインは `vis_plugin_abi_v1`/`v2`/`v3` のいずれか 1 つの marker を export し、`abi` モードで対応する handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3` を返し、manifest で `abi=1|2|3` を宣言する。3 層すべてが一致しなければならず、不一致・marker の欠落/重複・未知の ABI は `VS0501` となる。
+- `vis plugin check` は `plugin:`、`abi: <1|2|3>`、`runtime:`、関数一覧、`cap yêu cầu:` を出力し、v3 manifest では `timeout_ms:`、`memory_max:`、`fuel:` が宣言されていればそれらも出力する。
+- Manifest ABI v3 の追加キー（`abi=3` のみ有効。v1/v2 manifest で v3 キーを使うと `VS0501`）: `timeout_ms` は `1..=120000`（既定 20000、runner が各 `call` の期限を実際に強制し、期限超過で子プロセスを kill して `VS0501`）、`memory_max` は `1..=4294967296` バイト（wasm section 5 の memory 最小/最大ページを静的に検査するのみで、実行時の動的メモリ制限はなし）、`fuel` は `1..=1000000000000`（parse/validate のみで**実行時強制は未実装** — non-goal）。未知/重複/範囲外のキーや `ok`/`module=`/`abi=` の欠落は `VS0501`。
+- Manifest の `cap=<Kind>;ro|rw`（または `read`/`write`）は `Kind` ∈ `Dir|File|Net|Proc|Env|Term` のみ受け付け、未知/重複の種類や未知の権限は `VS0501`。**制限/非目標:** bytes streaming は未実装、WASI sandbox は引き続き `cap[Dir]` のみを付与し net/proc/env/term/sqlite は渡さない。
 - 値の表記: `int:5`、`str:abc`、`bool:true`、`float:1.5`、`bytes:<hex>`、`unit`。接頭辞がない場合は `str` とみなされる。
 - `--cap-dir` は `cap[Dir]` を `/cap0`、`/cap1`… に付与する。既定は `ro` である。
-- `--strict-caps`/`--sandbox` は動的プラグインを強制的に無効化する（`VS0604`）。
+- `--strict-caps`/`--sandbox` はファイルを読む前に動的プラグインを強制的に無効化する（`VS0604`）。
 - `--lang vi|en|ja|zh|ko`（または `VIS_LANG`/wasm 近傍の `[diagnostics] lang`）は、対応する `VSxxxx` コードの短文カタログを用いてプラグインのロード/呼び出しエラー文を翻訳する。
 
 ## 9. キャッシュ、診断、バージョン、雛形生成

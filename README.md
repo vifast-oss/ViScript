@@ -182,6 +182,7 @@ vis run doc.vis --grant du_lieu=.
 
 - Muốn kiểm tra chương trình đòi những quyền gì trước khi chạy: `vis run --dry doc.vis`.
 - Muốn tắt tạm cơ chế kiểm quyền khi viết script thử nghiệm nhanh: thêm `--no-strict-caps` (hoặc `--audit-caps` để chỉ in cảnh báo).
+- Trên `main` (`0.13.0` chưa phát hành), `cap[Env]`/`cap[Term]` cũng được cưỡng chế: `env.get/has/get_or/require` cần `cap[Env] @ "TÊN"` (hoặc trần/`@ "*"`), `env.vars` lọc theo allowlist, `std/term.*` + `io.is_tty`/`read_line`/`read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (chỉ nêu tên biến).
 - Trên Linux, thêm `--sandbox` để bật lớp cách ly hệ tệp bằng Landlock của nhân Linux.
 
 ### Hiểu và sửa lỗi tức thì
@@ -540,7 +541,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.12.0` (phát hành 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - hướng dẫn nâng cấp 0.12 → 0.13.0 (bản đang phát triển, chưa phát hành; bản tiếng Việt; đã hợp nhất `ref[T]`/`weak[T]` thật, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - hướng dẫn nâng cấp 0.12 → 0.13.0 (bản đang phát triển, chưa phát hành; bản tiếng Việt; đã hợp nhất `ref[T]`/`weak[T]` thật, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, cưỡng chế `cap[Env]`/`cap[Term]`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.
 

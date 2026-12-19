@@ -181,6 +181,7 @@ vis run read.vis --grant data=.
 
 - To check what permissions a program requires before running it: `vis run --dry read.vis`.
 - To temporarily disable the permission-checking mechanism when writing quick test scripts: add `--no-strict-caps` (or `--audit-caps` to only print warnings).
+- On `main` (`0.13.0` unreleased), `cap[Env]`/`cap[Term]` are enforced too: `env.get/has/get_or/require` require `cap[Env] @ "NAME"` (or bare/`@ "*"`), `env.vars` filters by allowlist, and `std/term.*` plus `io.is_tty`/`read_line`/`read_stdin` require `cap[Term]`; missing one traps `VS0604` (naming only the variable).
 - On Linux, add `--sandbox` to enable the filesystem isolation layer using the Linux kernel's Landlock.
 
 ### Understanding and fixing errors instantly
@@ -539,7 +540,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.12.0` (released 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - upgrade guide for 0.12 → 0.13.0 (in development, not yet released; Vietnamese only; covers real `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - upgrade guide for 0.12 → 0.13.0 (in development, not yet released; Vietnamese only; covers real `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, and `cap[Env]`/`cap[Term]` enforcement).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - full normative specification of the lexical rules, syntax, type system, permissions and CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - installation and configuration of the VS Code extension.
 

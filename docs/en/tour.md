@@ -138,6 +138,25 @@ fn main():
     print("body")
 ```
 
+## Capabilities for env and terminal (`main`, unreleased 0.13.0)
+
+On `main` (`0.13.0` not yet released), `cap[Env]` and `cap[Term]` are enforced under strict
+caps. Use `@ "NAME"` to allow one variable (multiple parameters form an allowlist) or leave
+`cap[Env]` bare/`@ "*"` for every variable; `cap[Term]` covers `std/term.*` and interactive
+`std/io` functions such as `io.read_line`:
+
+```vis
+use std/env
+use std/term
+
+fn main(e: cap[Env] @ "HOME", t: cap[Term]):
+    print(env.get_or("HOME", ""))
+    print(term.width("hi"))
+```
+
+Missing a required cap traps with `VS0604` (the message names the variable, never its value);
+`env.parse`, `print`, `io.eprint`, and `std/log` need no `cap[Term]`.
+
 ## Identifiers with diacritics
 
 ViScript identifiers may contain Vietnamese diacritics, so names read the way

@@ -133,6 +133,24 @@ fn main():
     print("body")
 ```
 
+## 環境変数と端末のケーパビリティ（`main`・未リリース 0.13.0）
+
+`main`（`0.13.0` は未リリース）では strict caps 下で `cap[Env]`/`cap[Term]` が強制されます。
+`@ "NAME"` で 1 変数だけ許可（複数指定で許可リスト）、裸または `@ "*"` で全変数を許可します。
+`cap[Term]` は `std/term.*` と `io.read_line` などの対話的 `std/io` 関数をカバーします:
+
+```vis
+use std/env
+use std/term
+
+fn main(e: cap[Env] @ "HOME", t: cap[Term]):
+    print(env.get_or("HOME", ""))
+    print(term.width("hi"))
+```
+
+必要な cap が欠けると `VS0604` で trap します（メッセージは変数名のみで値を出しません）。
+`env.parse`、`print`、`io.eprint`、`std/log` は `cap[Term]` 不要です。
+
 ## ダイアクリティカル付き識別子
 
 ViScriptの識別子にはベトナム語ダイアクリティクスを含められます。名前は考えた通りに読めます:

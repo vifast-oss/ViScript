@@ -180,6 +180,7 @@ vis run doc.vis --grant du_lieu=.
 
 - 実行前にプログラムが要求する権限を確認したい場合：`vis run --dry doc.vis`。
 - 試作用スクリプトで権限検査を一時的に無効化したい場合：`--no-strict-caps` を付与します（警告のみを出力する場合は `--audit-caps`）。
+- `main`（`0.13.0` 未リリース）では `cap[Env]`/`cap[Term]` も強制されます：`env.get/has/get_or/require` には `cap[Env] @ "NAME"`（または裸/`@ "*"`）が必要で、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`read_line`/`read_stdin` には `cap[Term]` が必要です。不足時は `VS0604` で trap します（変数名のみ表示）。
 - Linux では `--sandbox` を追加すると、Linux カーネルの Landlock によるファイルシステム隔離層を有効化できます。
 
 ### エラーを即時に理解し修正する
@@ -543,7 +544,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.12.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（開発中・未リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import を掲載）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（開発中・未リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制を掲載）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 拡張機能の導入と設定。
 

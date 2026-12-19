@@ -128,17 +128,17 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/crypto` | Băm/HMAC + CSPRNG + BLAKE3 | 14 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4`, `blake3`, `blake3_bytes` |
 | `std/hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
 | `std/base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |
-| `std/env` | Môi trường | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
-| `std/io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
+| `std/env` | Môi trường (cần `cap[Env]` dưới chế độ quyền trên `main`) | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
+| `std/io` | Vào/ra (`is_tty`/`read_line`/`read_stdin` cần `cap[Term]` trên `main`) | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std/args` | Tham số CLI | 2 | `parse`, `help` |
-| `std/log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
+| `std/log` | Log stderr (không cần `cap[Term]`) | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
 | `std/proc` | Tiến trình ngoài | 8 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `spawn_with`, `pid`, `exit` |
 | `std/net` | TCP + UDP + DNS | 16 | `listen`, `accept`, `accept_timeout`, `connect`, `connect_timeout`, `read`, `write`, `close`, `close_listen`, `local_addr`, `udp_bind`, `udp_local_addr`, `udp_send_to`, `udp_recv_from`, `udp_close`, `resolve` |
 | `std/http` | HTTP client + server | 20 | `get`, `get_json`, `get_json_timeout`, `get_resp`, `get_resp_timeout`, `get_timeout`, `head`, `head_timeout`, `post`, `post_json`, `request`, `request_timeout`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `resp_bytes`, `json` |
 | `std/sqlite` | SQLite | 35 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `transaction`, `as_int`, `as_str`, `as_float`, `as_bool`, `row_maps`, `row_map` |
 | `std/rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std/semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
-| `std/term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
+| `std/term` | Terminal/màu/bảng (cần `cap[Term]` dưới chế độ quyền trên `main`) | 4 | `supports_color`, `paint`, `table`, `width` |
 | `std/text` | Unicode thực dụng (NFC/NFD/NFKC/NFKD, casefold xấp xỉ, grapheme xấp xỉ, đếm từ) | 4 | `normalize`, `casefold`, `graphemes`, `word_count` |
 | `std/compress` | gzip/zlib trên `bytes` (trần giải nén 64 MiB chống zip-bomb) | 4 | `gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode` |
 | `std/coll` | Thuật toán bộ sưu tập thuần (sắp/trộn/xoay) | 5 | `sorted_insert`, `sorted_remove`, `merge_sorted`, `rotate_left`, `rotate_right` |
@@ -161,6 +161,13 @@ Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`V
 `p.is_relative()`, `p.join("b")`, `p.relative(p"a/b")`, `p.strip_prefix("a")`,
 `p.with_extension("md")`, `p.with_file_name("x")`, `p.with_stem("y")`, `p.ancestors()`,
 `p.components()` — cùng ngữ nghĩa `path.<tên>(p, ...)`, đối số phụ nhận `PathLike`.
+
+**Quyền `cap[Env]`/`cap[Term]` trên `main`** (`ST-1387`, `0.13.0` chưa phát hành, `ADR-039`): dưới chế độ
+quyền (`--strict-caps` mặc định hoặc chương trình khai ít nhất một cap), `std/env` cần `cap[Env]` theo tên
+biến (`cap[Env] @ "NAME"`, nhiều tham số hợp allowlist; `cap[Env]` trần/`@ "*"` cho mọi biến) và
+`std/term.*` + `io.is_tty`/`io.read_line`/`io.read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (exit 2).
+`env.parse`, `io.eprint`/`io.eprintln`, `print`/stdout, `std/log` không cần `cap[Term]`. Chi tiết đặc tả:
+[`../SPEC.md`](../SPEC.md) §6.2/§6.3, §4.12 bên dưới, [`nang-cap-0.12-len-0.13.md`](nang-cap-0.12-len-0.13.md) §1.10.
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng hàm `std/<module>` trong
@@ -822,10 +829,13 @@ fn main():
 Nhập bàn phím: không có `io.prompt`; ghép `io.eprint` (stderr) + `io.read_line`
 (EOF ⇒ `Ok("")`). Cả hai bị chặn trong frame async như `io.read_line` hiện hành.
 
+Trên `main` (`ST-1387`), `io.is_tty`/`io.read_line`/`io.read_stdin` cần `cap[Term]`; `io.eprint`/`io.eprintln`
+thì không, nên `main` có thể chỉ khai `cap[Term]` cho phần đọc nhập:
+
 ```python
 use std/io
 
-fn main():
+fn main(t: cap[Term]):
     match io.eprint("Tên: "):
         Ok(_): ()
         Err(e): print("lỗi nhắc: " + e.message)
@@ -839,7 +849,13 @@ fn main():
 UTF-8 ⇒ `None`), `env.temp_dir()` ⇒ `Result[str, Error]` (đường dẫn tạm có thể lỗi),
 `env.vars()` ⇒ **bản chụp** toàn bộ biến môi trường dạng `map[str, str]` sắp theo tên.
 `env.parse(chuỗi)` đọc nội dung `.env` ⇒ `Result[map[str, str], Error]`, **không** đọc môi
-trường tiến trình. `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và xả stderr.
+trường tiến trình. Trên `main` (`ST-1387`), dưới chế độ quyền: `env.get`/`has`/`get_or`/`require` kiểm đúng
+tên biến (`cap[Env]` trần/`@ "*"` cho mọi biến; `cap[Env] @ "NAME"` allowlist khớp chính xác), thiếu ⇒ trap
+`VS0604` chỉ nêu tên biến, không lộ giá trị; `env.vars` cần ít nhất một `cap[Env]` và chỉ trả biến được phép;
+`env.os`/`env.arch` cần một `cap[Env]` bất kỳ; `env.home_dir` cần toàn quyền hoặc allowlist khớp
+`HOME`/`USERPROFILE`; `env.temp_dir` cần toàn quyền hoặc allowlist khớp `TMPDIR`/`TMP`/`TEMP`; `env.parse`
+thuần nên không cần cap. `std/log` không cần `cap[Term]` và đọc `VIS_LOG_LEVEL`/`VIS_LOG_FORMAT` qua
+`EnvHost::get_cau_hinh` (không phá hành vi). `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và xả stderr.
 
 Cần `use std/json` cho `json.get_path`. Mẫu đầy đủ:
 [`../web/server/static/content/examples/args-log.vis`](../../web/server/static/content/examples/args-log.vis), [`../web/server/static/content/examples/cli-chao.vis`](../../web/server/static/content/examples/cli-chao.vis).
@@ -1136,6 +1152,44 @@ fn main():
         Ok(r): print(r["status"])     # 302: get_resp không tự theo redirect
         Err(e): print("lỗi: " + e.message)
 ```
+
+### 4.12. Terminal, nhập liệu và cưỡng chế `cap[Env]`/`cap[Term]`
+
+`std/term` gồm 4 hàm `supports_color`, `width`, `paint(text, spec)`, `table(headers, rows)`. Trên `main`
+(`0.13.0` chưa phát hành, `ST-1387`/`ADR-039`), dưới chế độ quyền (`--strict-caps` mặc định hoặc chương
+trình có khai cap), **toàn bộ** `std/term.*` và `io.is_tty`/`io.read_line`/`io.read_stdin` cần một tham số
+`cap[Term]` trên `main`; thiếu ⇒ trap `VS0604` (exit 2). `cap[Term]` không có root con và **không nhận**
+`@` (`cap[Term] @ "x"` ⇒ `VS0412`, mẫu `t0044`). Ngược lại, `io.eprint`/`io.eprintln`, `print`/stdout và
+`std/log` (ghi stderr) **không** cần `cap[Term]`.
+
+`std/term` và `std/log` đọc 6 biến cấu hình nội bộ cố định (`NO_COLOR`, `CLICOLOR`, `TERM`, `COLORTERM`
+cho `term`; `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT` cho `log`) qua `EnvHost::get_cau_hinh` để giữ hành vi cũ; gọi
+trực tiếp `env.get("TERM")` trong mã người dùng vẫn cần `cap[Env]` cho `TERM`. Với `cap[Env]`:
+`cap[Env]` trần hoặc `cap[Env] @ "*"` cho phép mọi biến; `cap[Env] @ "NAME"` (str literal; `@ p"…"` ⇒
+`VS0412`, mẫu `t0627`) cho phép đúng tên đó; nhiều tham số `cap[Env]` hợp thành allowlist; `env.vars` cần
+ít nhất một `cap[Env]` và chỉ trả các biến được phép; `env.os`/`env.arch` cần cap bất kỳ; `env.home_dir`/
+`env.temp_dir` cần toàn quyền hoặc allowlist khớp `HOME`/`USERPROFILE`/`TMPDIR`/`TMP`/`TEMP`; `env.parse`
+thuần không cần cap. Thông điệp thiếu quyền chỉ nêu tên biến, không in giá trị.
+
+```python
+use std/env
+use std/io
+use std/term
+
+fn main(t: cap[Term], e: cap[Env] @ "TERM"):
+    print(term.supports_color())
+    print(term.width("Việt"))
+    print(term.paint("xin chào", "bold"))
+    print(env.get("TERM"))
+    match io.eprintln("sẵn sàng"):
+        Ok(_): ()
+        Err(e): print(e.message)
+```
+
+Chương trình cũ chưa khai cap có thể chạy rà bằng `vis run --audit-caps <tệp>` (ghi
+`[audit-caps] thiếu cap[Env]`/`cap[Term]` ra stderr, không chặn); `--no-strict-caps` chỉ nới khi chương
+trình không khai cap nào khác, còn nếu đã khai cap (kể cả `Dir`) thì mọi truy cập thiếu cap chuyên biệt vẫn
+fail-closed `VS0604`. Xem thêm: [`xu-ly-bao-mat.md`](xu-ly-bao-mat.md) §6, [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §3–§4.
 
 ## 5. Mười hai công thức thường gặp
 

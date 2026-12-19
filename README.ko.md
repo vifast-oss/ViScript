@@ -174,6 +174,7 @@ vis run read.vis --grant data=.
 
 - 실행 전에 프로그램이 요구하는 권한을 확인하려면: `vis run --dry read.vis`.
 - 빠른 실험 스크립트에서 권한 검사를 일시적으로 비활성화하려면 `--no-strict-caps`를 추가하십시오(경고만 출력하려면 `--audit-caps`).
+- `main`(`0.13.0` 미출시)에서는 `cap[Env]`/`cap[Term]`도 강제됩니다: `env.get/has/get_or/require`는 `cap[Env] @ "NAME"`(또는 맨 이름/`@ "*"`)이 필요하고, `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`read_line`/`read_stdin`은 `cap[Term]`이 필요합니다. 누락 시 `VS0604`로 trap합니다(변수 이름만 표시).
 - Linux에서는 `--sandbox`를 추가하여 Linux 커널 Landlock 기반 파일 시스템 격리 계층을 활성화할 수 있습니다.
 
 ### 오류를 즉시 이해하고 수정하기
@@ -528,7 +529,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.12.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(개발 중, 미출시; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import 포함).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(개발 중, 미출시; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제 포함).
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양입니다.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치 및 설정 안내입니다.
 

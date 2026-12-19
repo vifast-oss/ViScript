@@ -16,9 +16,10 @@ Tài liệu áp dụng cho các chương trình ViScript sử dụng các miền
 - Tiến trình con (`std/proc`) với quyền `cap[Proc]`, kèm `std/shell` (quote/join/split argv thuần, không chạy shell).
 - Cơ sở dữ liệu SQLite (`std/sqlite`).
 - Mật mã học và sinh giá trị ngẫu nhiên (`std/crypto`), gồm SHA-256/512, HMAC, BLAKE3.
-- Biến môi trường và ghi nhật ký (`std/env`, `std/log`).
+- Biến môi trường và ghi nhật ký (`std/env`, `std/log`) với quyền `cap[Env]`.
+- Terminal, nhập liệu tương tác (`std/term`, `std/io`) với quyền `cap[Term]`.
 
-Các khuyến nghị dưới đây phản ánh hành vi hiện hành của ViScript 0.12.0. Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
+Các khuyến nghị dưới đây phản ánh hành vi của ViScript 0.12.0 (bản phát hành hiện hành) và các thay đổi đã hợp nhất trên `main` cho `0.13.0` **chưa phát hành** (đặc biệt cưỡng chế `cap[Env]`/`cap[Term]`, `ST-1387`/`ADR-039`). Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
 
 Tài liệu này không thay thế đánh giá bảo mật ở tầng hệ điều hành, hạ tầng mạng, hay chính sách triển khai. Cơ chế strict-caps của ViScript là lớp phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy, không phải sandbox của hệ điều hành.
 
@@ -28,10 +29,13 @@ Tài liệu này không thay thế đánh giá bảo mật ở tầng hệ đi�
 
 ViScript sử dụng mô hình quyền tường minh thông qua khai báo `cap[...]`. Theo mặc định, chương trình chạy ở chế độ strict-caps:
 
-- Việc sử dụng `fs`/`net`/`proc` mà không khai báo `cap[Dir]`/`cap[Net]`/`cap[Proc]` tương ứng sẽ gây ra trap `VS0604` (mã thoát 2). Đây là lỗi cưỡng chế quyền, không phải giá trị `Err` có thể bắt trong luồng xử lý thông thường.
-- Tùy chọn `--no-strict-caps` chỉ bỏ qua kiểm tra trong trường hợp chương trình **chưa khai báo cap**; tùy chọn này **không làm nới lỏng** các cap đã được khai báo.
-- Tùy chọn `--audit-caps` chỉ ghi nhận việc sử dụng quyền, không chặn thực thi.
-- Nên khai báo cap hẹp nhất có thể. Ví dụ, `cap[Dir] @ p"./data"` phù hợp hơn `p"."` khi chương trình chỉ cần truy cập một thư mục dữ liệu.
+- Việc sử dụng `fs`/`net`/`proc`/`sqlite`/`env`/`term` mà không khai báo `cap[Dir]`/`cap[Net]`/`cap[Proc]`/
+  `cap[Env]`/`cap[Term]` tương ứng sẽ gây ra trap `VS0604` (mã thoát 2). Đây là lỗi cưỡng chế quyền, không phải
+  giá trị `Err` có thể bắt trong luồng xử lý thông thường. Trên `main` (`0.13.0` chưa phát hành, `ST-1387`),
+  `cap[Env]` và `cap[Term]` đã được cưỡng chế thật dưới chế độ quyền.
+- Tùy chọn `--no-strict-caps` chỉ bỏ qua kiểm tra trong trường hợp chương trình **chưa khai báo cap**; tùy chọn này **không làm nới lỏng** các cap đã được khai báo. Trên `main`, nếu chương trình khai ít nhất một `cap` (kể cả loại khác) thì `--no-strict-caps`/`--audit-caps` vẫn fail-closed (`VS0604`) cho mọi truy cập thiếu cap chuyên biệt; chỉ khi **không** khai cap nào mới giữ hành vi cũ.
+- Tùy chọn `--audit-caps` chỉ ghi nhận việc sử dụng quyền (`[audit-caps] thiếu cap[...]`, gồm `cap[Env]`/`cap[Term]`), không chặn thực thi.
+- Nên khai báo cap hẹp nhất có thể. Ví dụ, `cap[Dir] @ p"./data"` phù hợp hơn `p"."` khi chương trình chỉ cần truy cập một thư mục dữ liệu; với biến môi trường dùng `cap[Env] @ "TÊN_BIẾN"` thay vì `cap[Env]` trần/`@ "*"` khi chỉ cần vài biến.
 
 Nguyên tắc tối thiểu đặc quyền giúp thu hẹp phạm vi thiệt hại khi có lỗi logic hoặc khi dữ liệu đầu vào bị lợi dụng.
 
@@ -116,6 +120,38 @@ Khuyến nghị:
 - Đối với webhook, cần xác thực bằng MAC trên dữ liệu thô phù hợp (ví dụ kết hợp timestamp và body thô) và so sánh bằng `ct_eq`.
 - Trên `main` (`0.13.0` chưa phát hành, `ST-1382`), `crypto.blake3(s)`/`crypto.blake3_bytes(list[int])` cung cấp BLAKE3 32 byte hex thuần Rust (chưa keyed/derive/XOF/SIMD). BLAKE3 vẫn là hàm băm nhanh, **không** phải KDF cho mật khẩu và không thay `ct_eq` khi so sánh MAC.
 
+### 6. Biến môi trường, terminal và quyền `cap[Env]`/`cap[Term]`
+
+Trên `main` (`0.13.0` chưa phát hành, `ST-1387`/`ADR-039`), dưới chế độ quyền (`--strict-caps` mặc định hoặc
+chương trình có khai cap):
+
+- `cap[Env]` trần hoặc `cap[Env] @ "*"` cho phép đọc **mọi** biến môi trường; `cap[Env] @ "TÊN"` chỉ cho
+  phép đúng tên đó (khớp chính xác); nhiều tham số `cap[Env] @ "A"`, `cap[Env] @ "B"` hợp thành allowlist.
+  `@` trên `cap[Env]` chỉ nhận str literal (`cap[Env] @ p"…"` ⇒ `VS0412`, mẫu `t0627`).
+- `env.get`/`env.has`/`env.get_or`/`env.require` kiểm theo đúng tên biến; biến ngoài allowlist hoặc thiếu
+  `cap[Env]` ⇒ trap `VS0604` (exit 2). Thông điệp lỗi chỉ nêu **tên biến**, không bao giờ in giá trị secret.
+  `env.vars` cần ít nhất một `cap[Env]` và chỉ trả các biến được phép (lọc trong `EnvGuard`).
+  `env.os`/`env.arch` cần một `cap[Env]` bất kỳ; `env.home_dir` cần `cap[Env]` toàn quyền hoặc allowlist khớp
+  `HOME`/`USERPROFILE`; `env.temp_dir` cần toàn quyền hoặc allowlist khớp `TMPDIR`/`TMP`/`TEMP`. `env.parse`
+  là hàm thuần phân tích chuỗi nên **không** cần cap.
+- `cap[Term]` cưỡng chế toàn bộ `std/term.*` (`supports_color`, `width`, `paint`, `table`) và
+  `io.is_tty`, `io.read_line`, `io.read_stdin`; thiếu ⇒ trap `VS0604` (exit 2). `cap[Term]` **không** nhận
+  `@` (`cap[Term] @ "x"` ⇒ `VS0412`, mẫu `t0044`). `io.eprint`/`io.eprintln`, `print`/stdout và `std/log`
+  (ghi stderr) **không** cần `cap[Term]`.
+- `std/log`/`std/term` đọc 6 biến cấu hình nội bộ cố định (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`, `NO_COLOR`,
+  `CLICOLOR`, `TERM`, `COLORTERM`) qua `EnvHost::get_cau_hinh` để không phá hành vi; gọi trực tiếp
+  `env.get("TERM")` trong mã người dùng vẫn cần `cap[Env]` cho `TERM`.
+- `--grant tên=giá-trị` thay allowlist/root của cap `Env` đã khai; tên không khai là lỗi dùng (exit 2).
+
+Khuyến nghị:
+
+- Chỉ khai `cap[Env] @ "TÊN"` cho từng biến thực sự cần; tránh `cap[Env]` trần/`@ "*"` nếu không cần toàn bộ
+  môi trường (môi trường tiến trình thường chứa token, khoá API, đường dẫn nội bộ).
+- Không đưa secret vào thông điệp lỗi/log/argv; khi bắt lỗi thiếu quyền chỉ ghi tên biến. Dùng `env.parse`
+  cho nội dung `.env` đã đọc sẵn thay vì đọc thêm biến môi trường ngoài phạm vi cần thiết.
+- Khai `cap[Term]` gọn cho chương trình CLI tương tác; không cần `cap[Term]` chỉ để ghi stderr bằng
+  `io.eprint`/`io.eprintln` hay `std/log`.
+
 ## Ví dụ thực hành
 
 ### Ví dụ 1: Từ chối truy cập ngoài gốc `cap[Dir]`
@@ -192,7 +228,7 @@ fn main():
 use std/env
 use std/log
 
-fn main():
+fn main(bi_mat: cap[Env] @ "MY_SECRET"):
     match env.get("MY_SECRET"):
         Some(s): log.info("token len={s.len()}")
         None: log.info("token len=0")
@@ -200,6 +236,9 @@ fn main():
 ```
 
 Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài và trạng thái tồn tại, không ghi giá trị bí mật.
+Trên `main` (`0.13.0` chưa phát hành), tham số `cap[Env] @ "MY_SECRET"` là bắt buộc dưới `--strict-caps`; thiếu
+cap hoặc đọc biến khác sẽ trap `VS0604` với thông điệp chỉ nêu tên biến. `log.info` ghi stderr nên **không**
+cần `cap[Term]`.
 
 ## Trường hợp biên và giới hạn
 
@@ -213,7 +252,7 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 | `crypto.sha256` (hoặc `crypto.blake3`) đủ để bảo vệ mật khẩu | Băm nhanh, không phải KDF cho mật khẩu (không có muối và không có độ chậm cần thiết). |
 | `std/shell.split_posix` diễn giải `$x`/`$(...)`/`;` | Không: hàm chỉ tokenize nhẹ, giữ nguyên ký tự như văn bản; không thay shell thật. |
 | `shell.quote_windows` an toàn cho `cmd.exe` | Không: theo `CommandLineToArgvW`/MSVCRT cho `CreateProcess`, không phải escaping của `cmd.exe`. |
-| `cap[Env]`/`cap[Term]` chưa được cưỡng chế | Đã cưỡng chế từ `0.13.0` (`ADR-039`): `env.get/has/get_or/require` kiểm theo tên (`cap[Env] @ "NAME"`), `env.vars` chỉ trả biến được phép; `cap[Term]` cưỡng chế `term.*`, `io.is_tty`, `io.read_line`, `io.read_stdin`; thiếu quyền ⇒ trap `VS0604` (exit 2). |
+| `cap[Env]`/`cap[Term]` chưa được cưỡng chế | Đã cưỡng chế trên `main` (`0.13.0` chưa phát hành; `ST-1387`/`ADR-039`): `env.get/has/get_or/require` kiểm theo đúng tên (`cap[Env] @ "NAME"` hoặc trần/`@ "*"`), `env.vars` chỉ trả biến được phép, `env.os/arch` cần cap bất kỳ, `env.home_dir/temp_dir` cần toàn quyền hoặc allowlist khớp biến nền tảng; `cap[Term]` cưỡng chế `term.*`, `io.is_tty`, `io.read_line`, `io.read_stdin`; thiếu quyền ⇒ trap `VS0604` (exit 2), thông điệp chỉ nêu tên biến. `env.parse`, `io.eprint/eprintln`, `print`/stdout, `std/log` không cần `cap[Term]`. |
 | Strict-caps tương đương sandbox OS | Chỉ là phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy; Landlock chỉ có khi dùng `--sandbox`. |
 
 ### Các trường hợp biên cần lưu ý
@@ -227,7 +266,8 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 - **Máy chủ HTTP**: `http.serve`/`serve_once` không có TLS, chạy tuần tự và chưa có cơ chế xác thực/giới hạn tốc độ tích hợp. Có thể bind `0.0.0.0`/LAN, nhưng triển khai sản phẩm nên đặt sau reverse proxy có TLS và kiểm soát truy cập.
 - **Giới hạn đầu vào mạng**: thời gian chạy áp dụng trần fail-closed (header/dòng yêu cầu 64 KiB, body 8 MiB, tối đa 100 header, 5 giây mỗi lần đọc). Ứng dụng vẫn phải tự kiểm tra tính hợp lệ ngữ nghĩa của dữ liệu.
 - **XSS**: `str.escape_html` chỉ phù hợp để thoát văn bản trước khi chèn vào HTML thông thường; không dùng cho ngữ cảnh JavaScript, CSS, URL hoặc JSON. Đây không phải bộ sanitizer HTML.
-- **Secret và quan sát hệ thống**: tránh đưa secret vào argv, biến môi trường kế thừa, log, hoặc thông điệp lỗi. Chỉ ghi độ dài hoặc trạng thái tồn tại khi cần chẩn đoán.
+- **Secret và quan sát hệ thống**: tránh đưa secret vào argv, biến môi trường kế thừa, log, hoặc thông điệp lỗi. Chỉ ghi độ dài hoặc trạng thái tồn tại khi cần chẩn đoán. Trên `main` (`0.13.0` chưa phát hành), lỗi thiếu `cap[Env]` cũng chỉ nêu tên biến, không in giá trị.
+- **Quyền `cap[Env]`/`cap[Term]`**: chương trình dùng `std/env`, `std/term.*` hoặc `io.is_tty`/`read_line`/`read_stdin` phải khai cap tương ứng trên `main` (xem mục 6); chạy `--audit-caps` để rà trước khi bật chặt, và nhớ `--no-strict-caps` không nới khi chương trình đã khai cap khác.
 - **Sinh giá trị ngẫu nhiên**: dùng `crypto.random_bytes`/`crypto.random_token`/`crypto.uuid_v4` cho mục đích bảo mật; không dùng `rand.*`.
 - **Regex**: `regex-lite` có đặc tính tuyến tính, nhưng ứng dụng vẫn nên giới hạn độ dài đầu vào để kiểm soát chi phí xử lý.
 
@@ -237,3 +277,5 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 - [Xử lý dự án](xu-ly-du-an.md) — quy ước dự án và mục §7 về quyền/cap.
 - [Xử lý HTTP](xu-ly-http.md) — mẫu HTTP, bao gồm lưu ý thoát HTML.
 - [Hướng dẫn webhook HMAC](huong-dan-webhook-hmac.md) — mẫu xác thực webhook bằng HMAC.
+- [Nâng cấp 0.12 → 0.13](nang-cap-0.12-len-0.13.md) — chi tiết cưỡng chế `cap[Env]`/`cap[Term]` và hướng dẫn nâng cấp.
+- [Thư viện chuẩn](thu-vien-chuan.md) — hợp đồng `std/env`, `std/io`, `std/term`, `std/log`.

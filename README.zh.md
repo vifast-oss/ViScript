@@ -174,6 +174,7 @@ vis run doc.vis --grant du_lieu=.
 
 - 运行前检查程序所需权限：`vis run --dry doc.vis`。
 - 编写快速试验脚本时，可临时使用 `--no-strict-caps` 关闭权限检查（或使用 `--audit-caps` 仅输出警告）。
+- 在 `main`（`0.13.0` 尚未发布）上，`cap[Env]`/`cap[Term]` 也会被强制实施：`env.get/has/get_or/require` 需要 `cap[Env] @ "NAME"`（或裸写/`@ "*"`），`env.vars` 按允许列表过滤，`std/term.*` 与 `io.is_tty`/`read_line`/`read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（仅列出变量名）。
 - 在 Linux 上，可附加 `--sandbox` 启用基于 Linux 内核 Landlock 的文件系统隔离层。
 
 ### 理解并即时修复错误
@@ -533,7 +534,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.12.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 0.12 → 0.13.0 升级指南（开发中、尚未发布；仅越南语版；覆盖真实 `ref[T]`/`weak[T]`、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 0.12 → 0.13.0 升级指南（开发中、尚未发布；仅越南语版；覆盖真实 `ref[T]`/`weak[T]`、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制）。
 - [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。
 - [`editors/vscode/README.md`](editors/vscode/README.md)——VS Code 扩展的安装与配置说明。
 

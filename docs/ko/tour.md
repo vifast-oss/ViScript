@@ -137,6 +137,24 @@ fn main():
     print("body")
 ```
 
+## 환경 변수와 터미널 capability(`main`, 미출시 0.13.0)
+
+`main`(`0.13.0`은 아직 미출시)에서는 엄격 capability 모드에서 `cap[Env]`와 `cap[Term]`이 강제됩니다.
+`@ "NAME"`으로 특정 변수 하나를 허용하고(여러 매개변수는 허용 목록), 맨 이름 또는 `@ "*"`로 모든
+변수를 허용합니다. `cap[Term]`은 `std/term.*`와 `io.read_line` 같은 대화형 `std/io` 함수를 포괄합니다:
+
+```vis
+use std/env
+use std/term
+
+fn main(e: cap[Env] @ "HOME", t: cap[Term]):
+    print(env.get_or("HOME", ""))
+    print(term.width("hi"))
+```
+
+필요한 cap이 없으면 `VS0604`로 trap합니다(메시지는 변수 이름만 표시하고 값을 출력하지 않음).
+`env.parse`, `print`, `io.eprint`, `std/log`는 `cap[Term]`이 필요하지 않습니다.
+
 ## 성조 부호가 있는 식별자
 
 ViScript 식별자는 베트남어 성조 부호를 포함할 수 있으므로, 이름을 생각하는 그대로

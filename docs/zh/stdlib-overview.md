@@ -14,6 +14,8 @@
 - **`std/shell`**（6 个纯函数，不执行 shell）：`shell.quote_posix`、`quote_windows`、`join_posix`、`join_windows`、`split_posix`、`split_windows` 均返回 `Result[..., Error]`，遇到 NUL ⇒ `Err`。POSIX 引用安全字符集为 `[A-Za-z0-9_@%+=:,./-]`；Windows 引用遵循 `CommandLineToArgvW`/MSVCRT（不是 `cmd.exe` 转义）；`split_posix` 不做展开/命令替换，也不处理续行/glob/`~`；`split_windows` 只按空格/制表符分割。
 - **现有模块在 `main` 的新增**：`std/time` 新增 `parse_rfc3339`、`format_rfc3339`、`format_rfc3339_offset`、`add_ms`、`start_of_day`、`now_rfc3339`（必须带 `Z`/`±HH:MM` 偏移，最大 ±23:59；小数秒截断到毫秒；年份 `0000..=9999`；**尚未支持 IANA 时区/DST**）；`std/net` 新增 `udp_bind`、`udp_local_addr`、`udp_send_to`、`udp_recv_from`、`udp_close`、`resolve`（UDP 句柄 `U<n>`，`max_bytes` 为 1..=65507，`timeout_ms = 0` 表示阻塞，非 UTF-8 ⇒ `Err`；`cap[Net]` 适用于 bind/send/resolve）；`std/crypto` 新增 `blake3(str) -> str` 与 `blake3_bytes(list[int]) -> Result[str, Error]`（32 字节 hex，纯 Rust；尚未提供 keyed/derive/XOF/SIMD）；`std/toml` 支持将 RFC 3339 offset date-time 解码/编码为规范化字符串（尚不支持 local date/time/local date-time）。
 
+- **`main` 上的能力强制与插件 ABI**：在严格能力模式（默认 `--strict-caps`，或程序声明了任意 cap）下强制实施 `cap[Env]`/`cap[Term]`：`env.get`/`has`/`get_or`/`require` 需要匹配的 `cap[Env]`（`@ "NAME"` 允许列表，或裸写/`@ "*"` 允许所有变量），`env.vars` 仅返回允许的变量，`std/term.*` 与 `io.is_tty`/`io.read_line`/`io.read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap，消息仅列出变量名。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` 不需要 `cap[Term]`。插件 ABI 现为 `VIS_PLUGIN_ABI_V3 = 3`（兼容 V1/V2；manifest v3 支持 `timeout_ms`/`memory_max`/`fuel`；`fuel` 已解析但尚未在运行时强制，`memory_max` 仅做静态检查，bytes streaming 尚未实现，WASI 仍只授予 `cap[Dir]`）。
+
 模块按 `std/...` 命名空间分组：参数、集合、字符串、
 数字、时间、IO、文件系统、网络、进程、SQLite、JSON/TOML、
 正则表达式、加密辅助函数等。可能失败的函数返回

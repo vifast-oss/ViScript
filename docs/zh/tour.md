@@ -138,6 +138,24 @@ fn main():
     print("body")
 ```
 
+## 环境变量与终端能力（`main`，未发布的 0.13.0）
+
+在 `main` 上（`0.13.0` 尚未发布），严格能力模式下会强制实施 `cap[Env]` 和 `cap[Term]`。
+用 `@ "NAME"` 仅允许某个变量（多个参数组成允许列表），裸写或 `@ "*"` 允许所有变量；
+`cap[Term]` 覆盖 `std/term.*` 以及 `io.read_line` 等交互式 `std/io` 函数：
+
+```vis
+use std/env
+use std/term
+
+fn main(e: cap[Env] @ "HOME", t: cap[Term]):
+    print(env.get_or("HOME", ""))
+    print(term.width("hi"))
+```
+
+缺少所需能力会以 `VS0604` trap（消息只列变量名，不输出其值）；
+`env.parse`、`print`、`io.eprint` 和 `std/log` 不需要 `cap[Term]`。
+
 ## 带声调符号的标识符
 
 ViScript 标识符可以包含越南语声调符号，因此名称的写法

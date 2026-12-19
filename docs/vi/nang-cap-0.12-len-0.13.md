@@ -4,7 +4,8 @@
 > **Trạng thái:** `0.13.0` **chưa phát hành**. Bản phát hành công khai hiện hành vẫn là `v0.12.0`
 > (2026-12-19, `VD-1000`); nhánh `main` đã hợp nhất một phần kế hoạch `0.13.0` (`VD-1006`/`VD-1007`;
 > `ADR-035`..`ADR-041` đã chốt `ACCEPTED`). Tài liệu này chỉ liệt kê những thay đổi **đã hợp nhất trên `main`**
-> tính tới commit `53e0b6997` (`ST-1369`..`ST-1383`); các phần còn lại của kế hoạch chưa hợp nhất không được
+> tính tới commit `f64935927` (`ST-1369`..`ST-1387`, gồm `ST-1384` plugin ABI v3 và `ST-1387` cưỡng chế
+> `cap[Env]`/`cap[Term]`); các phần còn lại của kế hoạch chưa hợp nhất không được
 > mô tả như tính năng đã có và sẽ được cập nhật khi `0.13.0` phát hành.
 >
 > Dòng `0.x` không có `vis migrate`; `0.13.0` dự kiến là bản **phá vỡ tương thích có kiểm soát** theo
@@ -12,7 +13,7 @@
 > nên hãy đọc lại tài liệu này khi bản phát hành chính thức được chốt.
 >
 > **Bất biến tại mốc `main` này:** `API-STD = 500` hàm / **34 module**, `API-CODES = 59`
-> (`VS0508` đã có sẵn trong sổ), `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4
+> (`VS0508` đã có sẵn trong sổ), `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4
 > (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, không thêm dependency Cargo ngoài workspace.
 > Chưa phát hành `0.13.0`, chưa tag `1.0.0`.
 
@@ -93,7 +94,7 @@
 ### 1.3 Bộ thư viện chuẩn mới — `API-STD = 500/34` (`ST-1373`, `ST-1375`, `ST-1376`, `ST-1379`, `ST-1380`, `ST-1382`)
 
 - `API-STD` tăng `461/29` (tại `v0.12.0`) lên **`500` hàm / `34` module** trên `main` (vẫn
-  `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B). Không thêm
+  `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4, `Value` 32B). Không thêm
   dependency Cargo ngoài workspace (`unicode-normalization`, `flate2` đã có; BLAKE3 và shell viết thuần Rust).
 - **Mô hình lỗi `API-STD`:** `500 = 214 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi`
   (tại `v0.12.0`: `461 = 181 + 64 + 216`).
@@ -221,6 +222,102 @@
 - `codeAction` quick-fix dùng chung helper, phủ HIR và chẩn đoán `VS0301`; `goi_y.rs` được tách thành
   module nhỏ hơn (hành vi/API cũ giữ nguyên, không cần cấu hình client mới).
 
+### 1.9 Plugin ABI v3 (`ST-1384`, `ADR-040`, `0.13-6`)
+
+- `VIS_PLUGIN_ABI_V3 = 3` trong `crates/vis-plugin-abi`; host vẫn nhận plugin khai báo v1/v2
+  (`abi_duoc_ho_tro(1|2|3)`), `VIS_PLUGIN_ABI_V1 = 1`/`VIS_PLUGIN_ABI_V2 = 2` giữ nguyên nghĩa cũ.
+- **ABI tĩnh**: `PluginValue`, `Error`, `FuncDef` và chữ ký macro `#[vis::module]`/`#[vis::func]`
+  **không đổi** so với v2 (plugin v2 tương thích nguồn); v3 bổ sung `CAP_KINDS` gồm
+  `Dir|File|Net|Proc|Env|Term` (hàm `cap_kind_hop_le`) và thương lượng ABI ba lớp cho plugin WASI.
+- **Thương lượng ABI ba lớp** (plugin động WASI): plugin phải export đúng **một** marker
+  `vis_plugin_abi_v1` / `vis_plugin_abi_v2` / `vis_plugin_abi_v3`; host kiểm magic/version wasm và marker
+  trước khi chạy, gọi chế độ `abi` để đọc đúng một dòng handshake `VIS_PLUGIN_ABI_V1=1` /
+  `VIS_PLUGIN_ABI_V2=2` / `VIS_PLUGIN_ABI_V3=3`, rồi chế độ `manifest` (`abi=1|2|3`). Export, handshake và
+  manifest phải khớp nhau và thuộc `{1,2,3}`; thiếu/đa marker, lệch nhau, phiên bản lạ ⇒ `VS0501` rõ ràng.
+- **Manifest ABI v3** thêm 3 khoá tuỳ chọn, **chỉ hợp lệ khi `abi=3`** (manifest v1/v2 dùng khoá v3 ⇒
+  `VS0501`):
+  - `timeout_ms=1..=120000` (ms): hạn thực thi **thật** cho mỗi lượt `call` trong runner (không khai ⇒
+    mặc định 20 000 ms; hết hạn ⇒ kill tiến trình con và báo `VS0501`).
+  - `memory_max=1..=4294967296` (byte, tối đa 4 GiB): **kiểm tĩnh** trên section 5 của wasm — memory
+    tối thiểu hoặc max khai báo (trang 64 KiB) vượt trần ⇒ `VS0501`; **không** giới hạn bộ nhớ động lúc
+    chạy (non-goal).
+  - `fuel=1..=1000000000000`: chỉ **parse/kiểm cấu trúc** và ghi nhận trong manifest; **chưa cưỡng chế
+    runtime** (non-goal ghi rõ).
+  Khoá lạ, khoá khai trùng, giá trị ngoài miền hoặc thiếu `ok`/`module=`/`abi=` ⇒ `VS0501`.
+- Manifest chỉ nhận `cap=<Kind>;ro|rw` (hoặc `read`/`write`) với `Kind` ∈
+  `Dir|File|Net|Proc|Env|Term`; kind lạ hoặc khai trùng ⇒ `VS0501`.
+- `vis plugin check` in `abi: <1|2|3>`, và in thêm `timeout_ms:`, `memory_max:`, `fuel:` khi manifest v3
+  khai các khoá tương ứng; `vis plugin run`/`check` vẫn tắt cứng khi `--strict-caps`/`--sandbox` (`VS0604`).
+- **Giới hạn/non-goal:** bytes vẫn truyền trọn giá trị qua codec văn bản — **bytes streaming chưa làm**;
+  sandbox WASI **vẫn chỉ trao `cap[Dir]`** tại `/cap0`, `/cap1`, … (không cấp net/proc/env/term/sqlite;
+  các kind khác chỉ được kiểm cấu trúc trong manifest); chưa có test 3-OS đầy đủ cho mọi host plugin; bản
+  `vis` phát hành vẫn không đăng ký sẵn plugin tĩnh.
+
+```text
+# Ví dụ manifest ABI v3 (stdout chế độ `manifest`)
+module=calculator
+abi=3
+func=add;i64,i64;i64
+cap=Dir;ro
+timeout_ms=5000
+memory_max=16777216
+fuel=1000000000
+ok
+```
+
+### 1.10 Cưỡng chế `cap[Env]` / `cap[Term]` (`ST-1387`, `ADR-039`, `0.13-5c`)
+
+- **Khai báo:** `cap[Env]` trần hoặc `cap[Env] @ "*"` cho phép **mọi** biến; `cap[Env] @ "NAME"` cho phép
+  **đúng tên** `NAME` (khớp chính xác); nhiều tham số `cap[Env]` hợp thành allowlist. `@` trên `cap[Env]`
+  chỉ nhận **str literal** (`cap[Env] @ p"…"` ⇒ `VS0412`, mẫu `t0627`). `cap[Term]` **không** nhận `@`
+  (`cap[Term] @ "x"` ⇒ `VS0412`, mẫu `t0044`); `(write)` chỉ dành cho `Dir`/`File`.
+- **`std/env`** dưới chế độ quyền:
+  - `env.get`/`env.has`/`env.get_or`/`env.require` kiểm theo **đúng tên biến**; thiếu quyền ⇒ trap
+    `VS0604` (exit 2), thông điệp chỉ nêu **tên biến**, không bao giờ in giá trị bí mật.
+  - `env.vars` cần ít nhất một `cap[Env]`; dưới allowlist chỉ trả các biến được phép (lọc trong `EnvGuard`,
+    không rò biến khác); `cap[Env]` trần/`"*"` trả toàn bộ.
+  - `env.os`/`env.arch` cần một `cap[Env]` bất kỳ (allowlist cũng đủ — không đọc giá trị biến nào).
+  - `env.home_dir` cần `cap[Env]` toàn quyền hoặc allowlist khớp `HOME`/`USERPROFILE`; `env.temp_dir` cần
+    toàn quyền hoặc allowlist khớp `TMPDIR`/`TMP`/`TEMP`.
+  - `env.parse` là hàm thuần (phân tích chuỗi `.env`) nên **không** cần cap.
+- **`cap[Term]`** cưỡng chế toàn bộ `std/term.*` (`supports_color`, `width`, `paint`, `table`) và
+  `io.is_tty`, `io.read_line`, `io.read_stdin`; thiếu ⇒ trap `VS0604` (exit 2). `io.eprint`/`io.eprintln`,
+  `print`/stdout và `std/log` (ghi stderr) **không** cần `cap[Term]`.
+- **Cấu hình nội bộ:** `std/log`/`std/term` đọc 6 biến cấu hình cố định (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`,
+  `NO_COLOR`, `CLICOLOR`, `TERM`, `COLORTERM`) qua `EnvHost::get_cau_hinh` để không phá hành vi cũ; chương
+  trình gọi trực tiếp `env.get("TERM")` (hoặc biến khác) **vẫn** cần `cap[Env]` cho tên đó.
+- **Chế độ kiểm quyền:** `bat=true` khi `--strict-caps` (mặc định) **hoặc** chương trình khai ít nhất một
+  `cap` — kể cả khi `--no-strict-caps`/`--audit-caps` đặt `siet=false` với cap loại khác thì mọi truy cập
+  thiếu cap chuyên biệt vẫn fail-closed (`VS0604`). `bat=false` chỉ khi `--no-strict-caps` (hoặc
+  `--audit-caps`) và chương trình **không khai cap nào** — khi đó giữ hành vi cũ (không chặn); `--audit-caps`
+  ghi `[audit-caps] thiếu cap[Env]`/`[audit-caps] thiếu cap[Term]` ra stderr mà không chặn.
+- **`--grant`:** `--grant tên=giá-trị` thay allowlist/root của cap `Env` đã khai (tên không khai ⇒ lỗi dùng,
+  exit 2). Không có cách thêm cap chưa khai trên `main`.
+
+**Trước** (`v0.12.0`, không cần khai cap cho env/terminal):
+
+```text
+fn main():
+    let ten = env.get("USER")
+    print(ten ?? "khong-co")
+```
+
+**Sau** (trên `main`, dưới `--strict-caps` mặc định — khai đúng biến cần dùng):
+
+```python
+use std/env
+use std/term
+
+fn main(e: cap[Env] @ "HOME", t: cap[Term]):
+    let nha = env.get_or("HOME", "")
+    print(nha)
+    print(term.width("Việt"))
+```
+
+> Chương trình cũ chưa khai cap có thể chạy tạm bằng `--no-strict-caps` (chỉ khi **không** khai cap nào
+> khác), hoặc rà bằng `--audit-caps` rồi thêm `cap[Env]`/`cap[Term]` đúng phạm vi. `cap[Term]` không
+> nhận `@ "…"`; `cap[Env]` không nhận path literal `p"…"`.
+
 ## 2. Bảng thay đổi API/hành vi
 
 | Hạng mục | Trước (`v0.12.0`) | Trên `main` (`0.13.0` chưa phát hành) |
@@ -236,6 +333,8 @@
 | `vis test` | TAP/JSON; fixture `.out`/`.err` | Thêm JUnit (`--reporter junit`/`--junit`/`--junit-out`), snapshot `.snap`, `--update-snapshots`/`--snapshot-update` |
 | REPL | Lỗi có thể làm mất trạng thái; `fn main` chạy? | Trạng thái qua lượt và `:load` nguyên tử; `fn main` không tự chạy; top-level `await` |
 | LSP | Gợi ý module/hàm nhưng không tự chèn `use` | Completion/quick-fix tự chèn `use std/<module>` bằng `additionalTextEdits` |
+| Plugin ABI | `VIS_PLUGIN_ABI_V2 = 2` (nhận V1) | **`VIS_PLUGIN_ABI_V3 = 3`** (nhận V1/V2); thương lượng export/handshake/manifest; manifest v3 `timeout_ms`/`memory_max`/`fuel`; `vis plugin check` in thêm các khoá |
+| `cap[Env]`/`cap[Term]` | Chưa cưỡng chế (env/terminal luôn đọc được) | Cưỡng chế thật dưới chế độ quyền: `cap[Env]` theo tên/allowlist (lọc `env.vars`), `cap[Term]` cho `term.*` + `io.is_tty`/`read_line`/`read_stdin`; thiếu ⇒ `VS0604` |
 
 ## 3. Trước/sau: ví dụ chuyển đổi
 
@@ -286,6 +385,58 @@ fn main():
 > Quy ước chuẩn luôn là `use std/<module>` rồi gọi `<module>.<fn>`; dạng dấu chấm cũ
 > (`use std.fs`) đã bị từ chối bằng `VS0201` từ `0.7.0`.
 
+### 3.4 Plugin ABI v3: manifest tương thích và trường hợp lỗi
+
+```text
+# Manifest v2 (v0.12.0) — vẫn chạy trên main
+module=calc
+abi=2
+func=add;i64,i64;i64
+cap=Dir;ro
+ok
+
+# Manifest v3 — hợp lệ vì abi=3; dùng timeout_ms/memory_max/fuel tuỳ chọn
+module=calc
+abi=3
+func=add;i64,i64;i64
+cap=Dir;ro
+timeout_ms=10000
+memory_max=33554432
+ok
+
+# LỖI VS0501: khoá timeout_ms trên manifest abi=2 (khoá v3 chỉ hợp lệ với abi=3)
+```
+
+- Nếu nâng plugin lên v3: export đúng một marker `vis_plugin_abi_v3`, handshake trả đúng một dòng
+  `VIS_PLUGIN_ABI_V3=3`, manifest khai `abi=3`; cập nhật `vis plugin check` để thấy `abi: 3` và các dòng
+  `timeout_ms:`/`memory_max:`/`fuel:` nếu khai.
+- Nhớ rằng `fuel` hiện chỉ được kiểm cú pháp/giá trị, chưa giới hạn thực thi; `memory_max` chỉ kiểm tĩnh
+  kích thước memory khai trong wasm; WASI sandbox vẫn chỉ cấp `cap[Dir]` qua `--cap-dir`.
+
+### 3.5 `cap[Env]`/`cap[Term]`: nâng cấp mã đọc env/terminal
+
+```text
+# Trước — chạy không cần cap ở 0.12.0
+use std/env
+fn main():
+    print(env.get("API_KEY") ?? "")
+```
+
+```python
+# Sau — khai đúng tên biến cần đọc (allowlist)
+use std/env
+
+fn main(api: cap[Env] @ "API_KEY"):
+    print(env.get_or("API_KEY", ""))
+```
+
+- Với `env.vars`, dùng `cap[Env] @ "A"`/`"B"` để chỉ nhận các biến cần thiết (hoặc `cap[Env]`/`@ "*"` khi
+  thực sự cần toàn bộ); `env.os`/`env.arch` chỉ cần một `cap[Env]` bất kỳ.
+- Với CLI tương tác (`io.read_line`/`io.read_stdin`/`io.is_tty`) và trang trí (`term.paint`,
+  `term.width`, `term.supports_color`, `term.table`), thêm tham số `cap[Term]` trên `main`.
+- Có thể chạy `vis run --audit-caps <tệp>` trước để liệt kê chỗ thiếu cap (không chặn), rồi bổ sung dần;
+  tránh để chế độ `--no-strict-caps` trong CI/sản phẩm.
+
 ## 4. Việc cần làm khi thử `main` / khi `0.13.0` phát hành
 
 1. **Không có `vis migrate`.** Kiểm lại mã dùng `ref(...)`: nếu trước đây dựa vào identity cũ (giá trị thô),
@@ -305,17 +456,29 @@ fn main():
    `std/testing` trả `Result[(), Error]` không panic; `std/coll` trả `Err` khi list không sắp/`NaN`;
    `std/shell` từ chối NUL và không thực hiện expansion; `net.udp_recv_from` yêu cầu UTF-8 hợp lệ.
 7. Với `defer`: tránh dựa vào `defer` để chạy khi trap/`panic`/task bị huỷ (chưa chạy trên các đường đó).
-8. **Phần chưa hợp nhất trên `main`** (không được xem là đã có): IANA timezone/DST (`datetime`/`instant`/
-   `timezone`), `Future[T]`/`Iterator[T]`/`.lazy()`/`for await`/`select {}`, `std/sync`, named args cho
-   std, derives `Default`/`Ord`/`Hash`, `cap[Env]`/`cap[Term]` cưỡng chế, plugin ABI v3, debug/profiler/
-   coverage, ViShell job control (`&`, `jobs`/`fg`/`bg`/`kill`) — đang làm hoặc non-goal theo kế hoạch
-   `0.13.0`; khi phát hành, bản nâng cấp đầy đủ (kể cả thay đổi phá vỡ tương thích có kiểm soát theo
-   `ADR-035`..`ADR-041`) sẽ được bổ sung vào tài liệu này và `docs/COMPATIBILITY.md`.
-9. **Giới hạn đã biết của tính năng mới:** `ref` chưa được `CycleTracker` thu hồi chu trình (dùng `weak`
-   để phá vòng); `defer` chưa chạy khi trap/`Pending`; `std/compress` trần 64 MiB; `std/shell.split_posix`
-   không expansion/line-continuation/glob, `quote_windows` không phải escaping `cmd.exe`; `crypto.blake3`
-   chưa keyed/derive/XOF/SIMD; `time` chỉ offset cố định ±23:59 (không IANA/DST); `toml` chưa hỗ trợ
-   local date/time; snapshot `.snap` đọc stdout UTF-8 lossy.
+8. Với cưỡng chế `cap[Env]`/`cap[Term]` (`ST-1387`): trên `main` mặc định bật `--strict-caps`, nên chương
+   trình gọi `std/env` (`get`/`has`/`get_or`/`require`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`),
+   `std/term.*` hoặc `io.is_tty`/`io.read_line`/`io.read_stdin` phải khai `cap[Env]`/`cap[Term]` trên `main`
+   (xem §1.10/§3.5); thiếu ⇒ trap `VS0604` (exit 2). `env.parse`, `io.eprint`/`io.eprintln`, `print`/stdout,
+   `std/log` không cần `cap[Term]`. Chạy thử bằng `--audit-caps` để rà trước; `--no-strict-caps` chỉ nới khi
+   chương trình không khai cap nào khác (có cap loại khác vẫn fail-closed).
+9. Với plugin ABI v3 (`ST-1384`): plugin v1/v2 vẫn chạy; muốn dùng manifest v3 (`timeout_ms`, `memory_max`,
+   `fuel`) phải khai `abi=3` và export/handshake/manifest đều v3 (xem §1.9/§3.4). `fuel` **chưa được cưỡng
+   chế runtime**, `memory_max` chỉ kiểm tĩnh trên wasm, bytes streaming chưa làm, WASI vẫn chỉ trao
+   `cap[Dir]`; bản `vis` phát hành chưa đăng ký sẵn plugin tĩnh.
+10. **Phần chưa hợp nhất trên `main`** (không được xem là đã có): IANA timezone/DST (`datetime`/`instant`/
+    `timezone`), `Future[T]`/`Iterator[T]`/`.lazy()`/`for await`/`select {}`, `std/sync`, named args cho
+    std, derives `Default`/`Ord`/`Hash`, debug/profiler/coverage, ViShell job control (`&`, `jobs`/`fg`/`bg`/
+    `kill`) — đang làm hoặc non-goal theo kế hoạch `0.13.0`; khi phát hành, bản nâng cấp đầy đủ (kể cả thay
+    đổi phá vỡ tương thích có kiểm soát theo `ADR-035`..`ADR-041`) sẽ được bổ sung vào tài liệu này và
+    `docs/COMPATIBILITY.md`.
+11. **Giới hạn đã biết của tính năng mới:** `ref` chưa được `CycleTracker` thu hồi chu trình (dùng `weak`
+    để phá vòng); `defer` chưa chạy khi trap/`Pending`; `std/compress` trần 64 MiB; `std/shell.split_posix`
+    không expansion/line-continuation/glob, `quote_windows` không phải escaping `cmd.exe`; `crypto.blake3`
+    chưa keyed/derive/XOF/SIMD; `time` chỉ offset cố định ±23:59 (không IANA/DST); `toml` chưa hỗ trợ
+    local date/time; snapshot `.snap` đọc stdout UTF-8 lossy; plugin ABI v3: `fuel` chưa cưỡng chế runtime,
+    `memory_max` chỉ kiểm tĩnh, bytes streaming chưa làm, WASI vẫn chỉ trao `cap[Dir]`; `cap[Term]` không
+    nhận `@` và `cap[Env] @` chỉ nhận str literal.
 
 ## 5. Tài liệu liên quan
 

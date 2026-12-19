@@ -14,6 +14,8 @@
 - **`std/shell`**（6 関数、シェルを実行しない純粋関数）：`shell.quote_posix`、`quote_windows`、`join_posix`、`join_windows`、`split_posix`、`split_windows` はすべて `Result[..., Error]` を返し、NUL は `Err`。POSIX quote は安全文字 `[A-Za-z0-9_@%+=:,./-]`、Windows quote は `CommandLineToArgvW`/MSVCRT 準拠（`cmd.exe` のエスケープではない）。`split_posix` は展開・コマンド置換・行継続・glob・`~` を扱わない。`split_windows` は空白/タブのみ分割。
 - **既存モジュールの `main` 追加**：`std/time` に `parse_rfc3339`、`format_rfc3339`、`format_rfc3339_offset`、`add_ms`、`start_of_day`、`now_rfc3339`（オフセット必須 `Z`/`±HH:MM` 最大 ±23:59、小数秒は ms に切り捨て、年 `0000..=9999`。**IANA タイムゾーン/DST は未対応**）。`std/net` に `udp_bind`、`udp_local_addr`、`udp_send_to`、`udp_recv_from`、`udp_close`、`resolve`（UDP ハンドル `U<n>`、`max_bytes` は 1..=65507、`timeout_ms = 0` はブロック、非 UTF-8 は `Err`。`cap[Net]` は bind/send/resolve に適用）。`std/crypto` に `blake3(str) -> str` と `blake3_bytes(list[int]) -> Result[str, Error]`（32 バイト hex、純粋 Rust。keyed/derive/XOF/SIMD は未対応）。`std/toml` は RFC 3339 の offset date-time を正規化文字列として decode/encode（local date/time/local date-time は未対応）。
 
+- **`main` のケーパビリティ強制とプラグイン ABI**：strict caps（`--strict-caps` 既定、またはプログラムが何らかの cap を宣言した場合）では `cap[Env]`/`cap[Term]` が強制される。`env.get`/`has`/`get_or`/`require` は一致する `cap[Env]`（`@ "NAME"` 許可リスト、または裸/`@ "*"` で全変数）が必要、`env.vars` は許可された変数のみ返し、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` が必要。不足時は変数名のみを表示して `VS0604` で trap する。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` 不要。プラグイン ABI は `VIS_PLUGIN_ABI_V3 = 3`（V1/V2 互換、manifest v3 の `timeout_ms`/`memory_max`/`fuel`。`fuel` は解析済みだが実行時未強制、`memory_max` は静的検査のみ、bytes streaming 未実装、WASI は引き続き `cap[Dir]` のみ付与）。
+
 モジュールは`std/...`名前空間にまとめられます：引数、コレクション、文字列、数値、時間、IO、ファイルシステム、
 ネットワーク、プロセス、SQLite、JSON/TOML、正規表現、暗号ヘルパーなど。失敗しうる関数は`Result[T, Error]`を返します。
 

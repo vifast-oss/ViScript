@@ -91,17 +91,27 @@ Các hàm cơ bản:
 - `env.os() -> str`, `env.arch() -> str`: trả thông tin nền tảng.
 - `env.home_dir() -> str?`, `env.temp_dir() -> Result[str, Error]`: trả thư mục nhà và thư mục tạm (phụ thuộc hệ thống).
 
+**Quyền `cap[Env]`** (trên `main`, `0.13.0` chưa phát hành, `ST-1387`/`ADR-039`): dưới chế độ quyền
+(`--strict-caps` mặc định hoặc chương trình có khai cap), `env.get`/`env.has`/`env.get_or`/`env.require`
+cần `cap[Env]` khớp **đúng tên biến** — `cap[Env]` trần hoặc `cap[Env] @ "*"` cho mọi biến, còn
+`cap[Env] @ "TÊN"` (str literal; `@ p"…"` báo `VS0412`) là allowlist, nhiều tham số `cap[Env] @ "A"`,
+`cap[Env] @ "B"` hợp lại. Thiếu quyền ⇒ trap `VS0604` (exit 2) và thông điệp chỉ nêu tên biến, **không in
+giá trị**. `env.vars` cần ít nhất một `cap[Env]` và chỉ trả các biến được phép (lọc trong `EnvGuard`);
+`env.os`/`env.arch` cần một `cap[Env]` bất kỳ; `env.home_dir` cần `cap[Env]` toàn quyền hoặc allowlist khớp
+`HOME`/`USERPROFILE`; `env.temp_dir` cần toàn quyền hoặc allowlist khớp `TMPDIR`/`TMP`/`TEMP`; `env.parse`
+thuần nên không cần cap. `--grant tên=giá-trị` thay allowlist/root của cap `Env` đã khai.
+
 ```python
 use std/env
 
-fn main():
+fn main(e: cap[Env] @ "VIS_DEMO"):
     print(env.get_or("VIS_DEMO", "mặc định"))
     match env.require("VIS_DEMO"):
         Ok(s): print("require={s}")
         Err(e): print("lỗi: " + e.message)
 ```
 
-Khi chưa đặt biến, chương trình in `mặc định` và một thông báo lỗi thiếu `VIS_DEMO`. Khi chạy với `VIS_DEMO=chào`, cả hai dòng đều cho giá trị `chào`.
+Khi chưa đặt biến, chương trình in `mặc định` và một thông báo lỗi thiếu `VIS_DEMO`. Khi chạy với `VIS_DEMO=chào`, cả hai dòng đều cho giá trị `chào`. Nếu gọi `env.vars()` hoặc đọc biến khác ngoài allowlist, cần khai thêm `cap[Env]` tương ứng.
 
 Ghi chú về `env.parse`: hỗ trợ dòng trống, chú thích `#`, tiền tố `export `, giá trị có hoặc không có dấu ngoặc; giá trị trong dấu nháy đơn được giữ nguyên văn, giá trị trong dấu nháy kép hỗ trợ escape `\\`, `\"`, `\n`, `\r`, `\t`. Khoá trùng nhau được xử lý theo quy tắc last-wins.
 
@@ -114,10 +124,15 @@ Các hàm chính:
 - `io.read_line() -> Result[str, Error]`: đọc một dòng từ stdin, bỏ ký tự xuống dòng `\n` và `\r` cuối dòng. Nếu dữ liệu không phải UTF-8 hợp lệ, hàm trả `Err`. Mỗi dòng bị giới hạn kích thước 8 MiB.
 - `io.read_stdin() -> Result[str, Error]`: đọc toàn bộ stdin đến EOF. EOF cho kết quả `Ok("")`. Dữ liệu không phải UTF-8 được chuyển đổi theo chế độ lossy. Tổng kích thước bị giới hạn 8 MiB.
 
+**Quyền `cap[Term]`** (trên `main`, `0.13.0` chưa phát hành, `ST-1387`): `io.is_tty`, `io.read_line` và
+`io.read_stdin` cần `cap[Term]` trên `main`; thiếu ⇒ trap `VS0604` (exit 2). `cap[Term]` là quyền terminal
+không có `@` (`cap[Term] @ "x"` ⇒ `VS0412`). `io.eprint`/`io.eprintln` ghi stderr nên **không** cần
+`cap[Term]`; `print`/stdout cũng vậy.
+
 ```python
 use std/io
 
-fn main():
+fn main(t: cap[Term]):
     io.eprint("Tên: ")
     match io.read_line():
         Ok(s): print("Chào " + s)
@@ -135,6 +150,11 @@ Hành vi được điều khiển bởi biến môi trường:
 
 - `VIS_LOG_LEVEL`: `debug`, `info`, `warn`, `error`, hoặc `off`. Mặc định là `info` (ẩn `debug`). Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
 - `VIS_LOG_FORMAT`: `text` (mặc định) hoặc `json`. Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
+
+`std/log` ghi stderr nên **không** cần `cap[Term]`. Trên `main` (`ST-1387`), `std/log` (và `std/term`) đọc 6
+biến cấu hình nội bộ cố định (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`, `NO_COLOR`, `CLICOLOR`, `TERM`,
+`COLORTERM`) qua `EnvHost::get_cau_hinh` để không phá hành vi; chương trình tự gọi `env.get("TERM")` trong
+mã người dùng vẫn cần `cap[Env]` cho `TERM`.
 
 Đặc điểm định dạng:
 
@@ -268,7 +288,7 @@ Mục đích: minh hoạ cách khai báo spec, phân tích đối số, đọc t
 ```python
 use std/io
 
-fn main():
+fn main(t: cap[Term]):
     io.eprint("Tên: ")
     match io.read_line():
         Ok(s): print("Chào " + s)
@@ -276,7 +296,8 @@ fn main():
     print("tty={io.is_tty()}")
 ```
 
-Mục đích: phân biệt rõ stdout và stderr, đồng thời quan sát hành vi khi stdin được chuyển hướng.
+Mục đích: phân biệt rõ stdout và stderr, đồng thời quan sát hành vi khi stdin được chuyển hướng; cần
+`cap[Term]` cho `io.read_line`/`io.is_tty` (còn `io.eprint` thì không).
 
 ### Ví dụ 3: Nhật ký theo mức và định dạng
 
@@ -317,7 +338,8 @@ Kho mã nguồn có ví dụ kết hợp `std/args`, `std/log`, `std/env` và `p
 - **Phân tách đối số của `vis` và của chương trình:** dấu `--` đầu tiên thuộc về bộ phân tích của `vis`. Mọi token sau `--` được chuyển nguyên vào `argv` của chương trình, kể cả các token dạng `-v`.
 - **Thứ tự tham số của `args.parse`:** hàm nhận `(argv, spec)`. Đảo thứ tự sẽ gây lỗi.
 - **Kiểu dữ liệu kết quả của `args.parse`:** kết quả thành công là `Json` (cấu trúc có `values`, `flags`, `positionals`), không phải `map` thông thường.
-- **Ngữ nghĩa lỗi của `env.require`:** thiếu biến môi trường cho kết quả `Err` dữ liệu; đây không phải trap.
+- **Ngữ nghĩa lỗi của `env.require`:** thiếu biến môi trường cho kết quả `Err` dữ liệu; đây không phải trap. Thiếu `cap[Env]` mới là trap `VS0604` (trên `main`, `0.13.0` chưa phát hành), và thông điệp lỗi chỉ nêu tên biến, không in giá trị.
+- **Quyền `cap[Env]`/`cap[Term]`:** dưới `--strict-caps` mặc định (hoặc khi chương trình khai ít nhất một cap), mọi truy cập `std/env`/`std/term`/`io.is_tty`/`io.read_line`/`io.read_stdin` thiếu cap tương ứng đều fail-closed `VS0604`. `env.parse`, `io.eprint`/`io.eprintln`, `print`/stdout, `std/log` không cần `cap[Env]`/`cap[Term]`. Chạy `vis run --audit-caps <tệp>` để rà trước; `--no-strict-caps` chỉ giữ hành vi cũ khi chương trình không khai cap nào.
 - **Khác biệt UTF-8 giữa các hàm đọc stdin:** `io.read_stdin` dùng chuyển đổi lossy và trả `Ok` với dữ liệu đã chuyển đổi; `io.read_line` trả `Err` nếu gặp byte không phải UTF-8 hợp lệ.
 - **Giới hạn kích thước đầu vào:** cả `io.read_stdin` và `io.read_line` áp dụng trần 8 MiB.
 - **Luồng đầu ra của nhật ký và lỗi:** `log.*`, `io.eprint` và `io.eprintln` ghi ra stderr; không nên kỳ vọng thấy chúng trên stdout.
@@ -331,4 +353,5 @@ Kho mã nguồn có ví dụ kết hợp `std/args`, `std/log`, `std/env` và `p
 - [Bài thực hành: CLI quản lý việc cần làm](huong-dan-cli-todo.md)
 - [Hướng dẫn log có cấu trúc](huong-dan-log-cau-truc.md)
 - [Ví dụ: `args-log.vis`](../../web/server/static/content/examples/args-log.vis)
-- Mô-đun chuẩn liên quan: `std/args`, `std/env`, `std/io`, `std/log`, `std/proc`
+- Mô-đun chuẩn liên quan: `std/args`, `std/env`, `std/io`, `std/log`, `std/proc`, `std/term`
+- Quyền `cap[Env]`/`cap[Term]`: [`xu-ly-bao-mat.md`](xu-ly-bao-mat.md) §6, [`nang-cap-0.12-len-0.13.md`](nang-cap-0.12-len-0.13.md) §1.10

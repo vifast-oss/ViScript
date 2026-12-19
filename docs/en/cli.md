@@ -53,7 +53,8 @@ vis run --time app.vis                     # append "# time: ..." to stderr
 - `VIS_WORKERS` or `--workers` selects the worker count. `--max-budget` sets the execution-step budget (default: **40,000,000**; exceeding it yields `VS0510`, exit code `101`). `--unlimited-budget` disables the semantic budget limit.
 - `--dump-bytecode` prints bytecode. `--dump-deps` prints the dependency graph.
 - `--sandbox` runs inside the sandbox. `--audit-caps` records missing-capability accesses without blocking them.
-- `--grant <name>=<path>` grants an additional `cap[Dir]`, `cap[Net]`, or `cap[Proc]` capability.
+- `--grant <name>=<value>` **replaces the root/allowlist** of a declared capability (including `cap[Dir]`, `cap[Net]`, `cap[Proc]`, and `cap[Env]`, e.g. `--grant e=HOME`) — it does not add new permissions, and an undeclared name is a usage error (exit 2).
+- On `main` (`0.13.0` unreleased), `cap[Env]`/`cap[Term]` are enforced (`ST-1387`): `env.get/has/get_or/require` require a matching `cap[Env]` (bare or `@ "*"` allows every variable; multiple `@ "NAME"` form an allowlist); `env.vars` filters by allowlist; `std/term.*` plus `io.is_tty`/`io.read_line`/`io.read_stdin` require `cap[Term]`; a missing capability traps with `VS0604` (naming only the variable). `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, and `std/log` do not require `cap[Term]`.
 
 ## 3. Static checking (`vis check`, `vis fix`)
 
@@ -319,9 +320,13 @@ vis plugin check plugin.wasm --cap-dir ./data=rw
 vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 ```
 
+- Supports ABI **v1/v2/v3** (`VIS_PLUGIN_ABI_V3 = 3`, backward-compatible with V1/V2): a plugin exports exactly one marker `vis_plugin_abi_v1`/`v2`/`v3`, returns the matching handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3` in `abi` mode, and declares `abi=1|2|3` in its manifest; all three layers must match. A mismatch, missing/duplicate marker, or unknown ABI yields `VS0501`.
+- `vis plugin check` prints `plugin:`, `abi: <1|2|3>`, `runtime:`, the function list, and `cap yêu cầu:`; for a v3 manifest it also prints `timeout_ms:`, `memory_max:`, and `fuel:` when those keys are present.
+- Manifest ABI v3 adds optional keys (valid only with `abi=3`; using v3 keys in a v1/v2 manifest yields `VS0501`): `timeout_ms` in `1..=120000` (default 20000; the runner enforces the deadline for each `call`, killing the child and reporting `VS0501` on timeout), `memory_max` in `1..=4294967296` bytes (static check of wasm section 5 memory min/max pages only; **no** dynamic runtime memory limit), and `fuel` in `1..=1000000000000` (parsed/validated only, **not enforced at runtime** — non-goal). Unknown/duplicate/out-of-range keys or a missing `ok`/`module=`/`abi=` yield `VS0501`.
+- Plugin manifest `cap=<Kind>;ro|rw` (or `read`/`write`) accepts only `Kind` in `Dir|File|Net|Proc|Env|Term`; unknown or duplicate kinds or unknown permissions yield `VS0501`. **Limits/non-goals:** bytes streaming is not implemented; the WASI sandbox still grants only `cap[Dir]` (no net/proc/env/term/sqlite).
 - Value encodings: `int:5`, `str:abc`, `bool:true`, `float:1.5`, `bytes:<hex>`, `unit`. An unprefixed value is interpreted as `str`.
 - `--cap-dir` grants `cap[Dir]` at `/cap0`, `/cap1`, etc.; the default mode is `ro`.
-- `--strict-caps` / `--sandbox` hard-disable dynamic plugins (`VS0604`).
+- `--strict-caps` / `--sandbox` hard-disable dynamic plugins (`VS0604`) before reading the file.
 - `--lang vi|en|ja|zh|ko` (or `VIS_LANG` / `[diagnostics] lang` near the `.wasm` file) localizes plugin load/call errors through the short catalog sentence of the corresponding `VSxxxx` code.
 
 ## 13. Cache, environment diagnostics, versioning, and scaffolding

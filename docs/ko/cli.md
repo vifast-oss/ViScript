@@ -43,7 +43,9 @@ vis run --time app.vis                  # stderr에 "# time: …" 추가 출력
 - `--tap`은 단일 실행에 대해 TAP 13 출력을 생성합니다.
 - `VIS_WORKERS`/`--workers`는 worker 수를 선택합니다. `--max-budget`은 실행 단계 예산을 설정합니다(기본값 **40,000,000**; 임계값 초과 시 `VS0510`, 종료 코드 101). `--unlimited-budget`은 의미론적 제한을 해제합니다.
 - `--dump-bytecode`는 바이트코드를 출력하고, `--dump-deps`는 의존성 그래프를 출력합니다.
-- `--sandbox`는 샌드박스 안에서 실행합니다. `--audit-caps`는 차단하지 않고 누락된 capability 접근을 기록합니다. `--grant <이름>=<path>`는 `cap[Dir]`/`cap[Net]`/`cap[Proc]`를 추가로 부여합니다.
+- `--sandbox`는 샌드박스 안에서 실행합니다. `--audit-caps`는 누락된 capability 접근(`cap[Env]`/`cap[Term]` 포함)을 차단하지 않고 기록합니다.
+- `--grant <이름>=<값>`은 선언된 capability(`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, 예: `--grant e=HOME`)의 root/허용 목록을 **교체**합니다. 새 권한을 추가하지 않으며, 선언되지 않은 이름은 사용법 오류(종료 코드 2)입니다.
+- `main`(`0.13.0` 미출시)에서는 `cap[Env]`/`cap[Term]`이 강제됩니다(`ST-1387`): `env.get/has/get_or/require`는 일치하는 `cap[Env]`가 필요하고(맨 이름 또는 `@ "*"`는 모든 변수 허용, 여러 `@ "NAME"`은 허용 목록), `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`io.read_line`/`io.read_stdin`은 `cap[Term]`을 요구합니다. 누락 시 `VS0604`로 trap되며(메시지에는 변수 이름만 표시), `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log`는 `cap[Term]`이 필요하지 않습니다.
 
 ## 2. 실행 전 검사
 
@@ -312,9 +314,13 @@ vis plugin check plugin.wasm --cap-dir ./data=rw
 vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 ```
 
+- ABI **v1/v2/v3** 지원(`VIS_PLUGIN_ABI_V3 = 3`, V1/V2 하위 호환): 플러그인은 `vis_plugin_abi_v1`/`v2`/`v3` 중 정확히 하나의 marker를 export하고, `abi` 모드에서 해당 handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3`을 반환하며, manifest에 `abi=1|2|3`을 선언해야 합니다. 세 계층이 모두 일치해야 하며 불일치, marker 누락/중복, 알 수 없는 ABI는 `VS0501`입니다.
+- `vis plugin check`는 `plugin:`, `abi: <1|2|3>`, `runtime:`, 함수 목록, `cap yêu cầu:`를 출력하며, v3 manifest에서는 `timeout_ms:`, `memory_max:`, `fuel:` 키가 선언된 경우 함께 출력합니다.
+- Manifest ABI v3 추가 키(`abi=3`일 때만 유효, v1/v2 manifest에 v3 키를 쓰면 `VS0501`): `timeout_ms`는 `1..=120000`(기본 20000; runner가 각 `call`의 실제 제한 시간을 강제하며 초과 시 자식 프로세스를 kill하고 `VS0501`), `memory_max`는 `1..=4294967296` 바이트(wasm section 5 memory 최소/최대 페이지를 정적으로만 검사하며 **런타임 동적 메모리 제한 없음**), `fuel`은 `1..=1000000000000`(파싱/검증만 하고 **런타임 강제는 아직 없음** — non-goal). 알 수 없거나 중복/범위를 벗어난 키, `ok`/`module=`/`abi=` 누락은 `VS0501`입니다.
+- Manifest `cap=<Kind>;ro|rw`(또는 `read`/`write`)는 `Kind` ∈ `Dir|File|Net|Proc|Env|Term`만 허용하며 알 수 없거나 중복된 종류, 알 수 없는 권한은 `VS0501`입니다. **한계/비목표:** bytes streaming은 아직 없고, WASI sandbox는 계속 `cap[Dir]`만 부여하며 net/proc/env/term/sqlite를 제공하지 않습니다.
 - 값 형식은 `int:5`, `str:abc`, `bool:true`, `float:1.5`, `bytes:<hex>`, `unit`입니다. 접두사가 없으면 `str`로 해석됩니다.
 - `--cap-dir`은 `/cap0`, `/cap1` … 위치에 `cap[Dir]`를 부여합니다. 기본 모드는 `ro`입니다.
-- `--strict-caps`/`--sandbox` 환경에서는 동적 플러그인이 강제로 비활성화됩니다(`VS0604`).
+- `--strict-caps`/`--sandbox` 환경에서는 파일을 읽기 전에 동적 플러그인이 강제로 비활성화됩니다(`VS0604`).
 - `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`/wasm 파일 근처의 `[diagnostics] lang`)는 플러그인 로드/호출 오류 문장을 해당 `VSxxxx` 코드의 코드북 짧은 문장으로 번역합니다.
 
 ## 9. 캐시, 진단, 버전, 프로젝트 생성, LSP, 셸 완성

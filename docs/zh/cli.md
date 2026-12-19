@@ -44,7 +44,9 @@ vis run --time app.vis                  # 向 stderr 附加 "# time: …"
 - `--tap` 为单次运行输出 TAP 13 格式结果。
 - `VIS_WORKERS`/`--workers` 选择 worker 数量；`--max-budget` 设置运行步数预算（默认 **40,000,000**；超出阈值将触发 `VS0510`，退出码 101）；`--unlimited-budget` 关闭语义层面的步数限制。
 - `--dump-bytecode` 输出字节码；`--dump-deps` 输出依赖图。
-- `--sandbox` 在沙箱中运行；`--audit-caps` 记录缺失能力的访问但不阻止；`--grant <名称>=<路径>` 额外授予 `cap[Dir]`/`cap[Net]`/`cap[Proc]`。
+- `--sandbox` 在沙箱中运行；`--audit-caps` 记录缺失能力的访问（包括 `cap[Env]`/`cap[Term]`）但不阻止。
+- `--grant <名称>=<值>` **替换**已声明能力的根/允许列表（包括 `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`，例如 `--grant e=HOME`），不会新增权限；未声明的名称属于用法错误（退出码 2）。
+- 在 `main`（`0.13.0` 未发布）上强制实施 `cap[Env]`/`cap[Term]`（`ST-1387`）：`env.get/has/get_or/require` 需要匹配的 `cap[Env]`（裸写或 `@ "*"` 允许所有变量，多个 `@ "NAME"` 组成允许列表）；`env.vars` 按允许列表过滤；`std/term.*` 以及 `io.is_tty`/`io.read_line`/`io.read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（消息只列出变量名）。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` 不需要 `cap[Term]`。
 
 ## 2. 运行前检查
 
@@ -290,9 +292,13 @@ vis plugin check plugin.wasm --cap-dir ./data=rw
 vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 ```
 
+- 支持 ABI **v1/v2/v3**（`VIS_PLUGIN_ABI_V3 = 3`，向后兼容 V1/V2）：插件必须导出且仅导出一个 marker `vis_plugin_abi_v1`/`v2`/`v3`，在 `abi` 模式下返回对应的 handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3`，并在 manifest 中声明 `abi=1|2|3`；三层必须一致，不一致、缺失/重复 marker 或未知 ABI 都会报 `VS0501`。
+- `vis plugin check` 输出 `plugin:`、`abi: <1|2|3>`、`runtime:`、函数列表、`cap yêu cầu:`；对于 v3 manifest，若声明了 `timeout_ms:`、`memory_max:`、`fuel:` 也会一并输出。
+- Manifest ABI v3 新增可选键（仅 `abi=3` 合法；在 v1/v2 manifest 中使用 v3 键会报 `VS0501`）：`timeout_ms` 取 `1..=120000`（默认 20000；runner 对每次 `call` 实际执行该期限，超时会杀掉子进程并报 `VS0501`）、`memory_max` 取 `1..=4294967296` 字节（仅静态检查 wasm 第 5 节 memory 的最小/最大页数，**不**限制运行时动态内存）、`fuel` 取 `1..=1000000000000`（仅解析/校验，**尚未在运行时强制执行** — non-goal）。未知/重复/越界键或缺少 `ok`/`module=`/`abi=` 均报 `VS0501`。
+- Manifest 的 `cap=<Kind>;ro|rw`（或 `read`/`write`）仅接受 `Kind` ∈ `Dir|File|Net|Proc|Env|Term`；未知或重复类型以及未知权限均报 `VS0501`。**限制/非目标：** bytes streaming 尚未实现；WASI 沙箱仍然只授予 `cap[Dir]`，不提供 net/proc/env/term/sqlite。
 - 参数值格式：`int:5`、`str:abc`、`bool:true`、`float:1.5`、`bytes:<hex>`、`unit`；无前缀时视为 `str`。
 - `--cap-dir` 将 `cap[Dir]` 授予 `/cap0`、`/cap1` 等挂载点；默认为 `ro`。
-- `--strict-caps`/`--sandbox` 会硬性禁止动态插件（`VS0604`）。
+- `--strict-caps`/`--sandbox` 会在读取文件前硬性禁止动态插件（`VS0604`）。
 - `--lang vi|en|ja|zh|ko`（或 `VIS_LANG`/wasm 文件附近的 `[diagnostics] lang`）可将插件加载/调用错误翻译为对应 `VSxxxx` 代码的短消息。
 
 ## 9. 缓存、环境诊断与版本信息

@@ -47,8 +47,9 @@ vis run --time app.vis                  # thêm "# time: …" ra stderr
 - `--tap` xuất TAP 13 cho một lần chạy.
 - `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy (mặc định **40.000.000**; vượt ngưỡng ⇒ `VS0510`, exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
 - `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc.
-- `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap mà không chặn;
-  `--grant <tên>=<path>` cấp thêm `cap[Dir]`/`cap[Net]`/`cap[Proc]`.
+- `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap (`[audit-caps] thiếu cap[...]`, gồm `cap[Env]`/`cap[Term]`) mà không chặn.
+- `--grant <tên>=<giá-trị>` **thay root/allowlist** của cap đã khai (gồm `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, vd `--grant e=HOME`) — không thêm quyền mới; tên không khai là lỗi dùng (exit 2).
+- Trên `main` (`0.13.0` chưa phát hành), cưỡng chế `cap[Env]`/`cap[Term]` (`ST-1387`): `env.get/has/get_or/require` cần `cap[Env]` đúng tên (trần/`@ "*"` cho mọi biến, nhiều `@ "NAME"` hợp allowlist); `env.vars` lọc theo allowlist; `std/term.*` + `io.is_tty`/`io.read_line`/`io.read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (chỉ nêu tên biến). `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log` không cần `cap[Term]`.
 
 ## 2. Kiểm tra trước khi chạy
 
@@ -420,10 +421,25 @@ vis plugin check plugin.wasm --cap-dir ./data=rw
 vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
 ```
 
+- Hỗ trợ ABI **v1/v2/v3** (`VIS_PLUGIN_ABI_V3 = 3`, tương thích V1/V2): plugin export đúng một
+  marker `vis_plugin_abi_v1`/`v2`/`v3`, trả handshake `VIS_PLUGIN_ABI_V1=1`/`V2=2`/`V3=3` ở chế độ
+  `abi` và khai `abi=1|2|3` trong manifest; cả ba lớp phải khớp. Lệch/thiếu/đa marker hoặc ABI lạ ⇒
+  `VS0501`.
+- `vis plugin check` in `plugin:`, `abi: <1|2|3>`, `runtime:`, danh sách hàm, `cap yêu cầu:`; với
+  manifest v3 có thêm `timeout_ms:`, `memory_max:`, `fuel:` khi các khoá này được khai.
+- Manifest ABI v3 thêm khoá tuỳ chọn (chỉ hợp lệ khi `abi=3`; manifest v1/v2 dùng khoá v3 ⇒
+  `VS0501`): `timeout_ms` trong `1..=120000` (mặc định 20000; runner thực thi hạn thật mỗi lượt
+  `call`, hết hạn ⇒ kill và `VS0501`), `memory_max` trong `1..=4294967296` byte (chỉ kiểm tĩnh
+  section 5 của wasm; **không** giới hạn bộ nhớ động runtime), `fuel` trong `1..=1000000000000`
+  (chỉ parse/validate, **chưa cưỡng chế runtime** — non-goal). Khoá lạ/trùng/ngoài miền hoặc thiếu
+  `ok`/`module=`/`abi=` ⇒ `VS0501`.
+- Manifest chỉ nhận `cap=<Kind>;ro|rw` (hoặc `read`/`write`) với `Kind` ∈
+  `Dir|File|Net|Proc|Env|Term`; kind lạ/trùng hoặc quyền lạ ⇒ `VS0501`. **Giới hạn/non-goal:** bytes streaming
+  chưa làm; sandbox WASI vẫn chỉ trao `cap[Dir]`, không cấp net/proc/env/term/sqlite.
 - Giá trị: `int:5`, `str:abc`, `bool:true`, `float:1.5`, `bytes:<hex>`, `unit`; không tiền
   tố ⇒ `str`.
 - `--cap-dir` trao `cap[Dir]` tại `/cap0`, `/cap1`…; mặc định `ro`.
-- `--strict-caps`/`--sandbox` tắt cứng plugin động (`VS0604`).
+- `--strict-caps`/`--sandbox` tắt cứng plugin động (`VS0604`) trước khi đọc tệp.
 - `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`/`[diagnostics] lang` gần tệp wasm) dịch câu lỗi
   nạp/gọi plugin qua câu ngắn sổ mã của mã `VSxxxx` tương ứng (ST-1245).
 
