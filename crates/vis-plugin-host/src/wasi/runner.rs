@@ -362,9 +362,27 @@ pub(crate) fn chay_mot_voi_han(
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let mut child = cmd
-        .spawn()
-        .map_err(|e| Error::io(format!("không chạy được runtime {}: {e}", runtime.ten())))?;
+    // **ST-1384/0.13.0**: nhiều ca test chạy song song vừa ghi script/runtime giả vừa exec;
+    // trên Linux/macOS có thể gặp ETXTBSY (Text file busy) trong cửa sổ rất ngắn khi tiến trình
+    // khác fork giữ fd ghi. Thử lại vài lần (tối đa ~0,5s) thay vì đỏ oan; lỗi khác vẫn trả ngay.
+    let mut child = {
+        let mut lan = 0u32;
+        loop {
+            match cmd.spawn() {
+                Ok(c) => break c,
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && lan < 50 => {
+                    lan += 1;
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(e) => {
+                    return Err(Error::io(format!(
+                        "không chạy được runtime {}: {e}",
+                        runtime.ten()
+                    )))
+                }
+            }
+        }
+    };
     let stdout_pipe = match child.stdout.take() {
         Some(p) => p,
         None => {
