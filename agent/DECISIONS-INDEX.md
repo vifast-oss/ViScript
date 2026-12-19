@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1012`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1013`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1001** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1002** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1015,3 +1015,4 @@
 | VD-1010 | Mục tiêu giai đoạn tiếp theo: triển khai đủ cả bộ kiểu thời gian + múi giờ/DST trong `v0.14.0`, phát hành, rồi lập kế hoạch các bản tiếp theo tới 10:00 JST thứ Hai 2026-12-21 — chủ dự án + Agent 2, 2026-12-19 | đã chốt | 13841 |
 | VD-1011 | Chốt phát hành `v0.14.0`: bản bổ sung bộ kiểu thời gian hạng nhất + múi giờ IANA/DST + TOML local date-time (chỉ tag `v0.14.0`) — chủ dự án + Agent 2, 2026-12-19 | đã chốt | 13850 |
 | VD-1012 | Hoàn tất phát hành `v0.14.0`: tag/push, GitHub Release `Latest` 14 asset ký Ed25519, E2E live, deploy web + live check — chủ dự án + Agent 2, 2026-12-19 | đã chốt | 13858 |
+| VD-1013 | Bản thảo kế hoạch `v0.15.0` (hardening & production readiness) và lộ trình `v0.16.0` → `1.0.0` sau phát hành `v0.14.0` — chủ dự án + Agent 2, 2026-12-19 | đã chốt | 13865 |
