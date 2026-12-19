@@ -266,7 +266,8 @@ fn chay() -> Result[(), Error]:
     let p: PlainDateTime = d.plain()?
     print(p.format())                        # 2026-12-19T14:54:00.123
     let pd: PlainDate = time.date(2024, 2, 29)?
-    print(pd.add_days(1)?.format())          # 2024-03-01
+    let pd_sau: PlainDate = pd.add_days(1)?
+    print(pd_sau.format())                   # 2024-03-01
     Ok(())
 
 fn main():
