@@ -80,12 +80,12 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
 
 ## 5. Bất biến & kỷ luật kỹ thuật
 
-- **Không** thêm/xoá/đổi chữ ký `std.*` nếu chưa có VD: `API-STD = 461/29`, `API-CODES = 59` (5 ngữ),
-  `VBC1 VERSION = 2` (55 thẻ), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `VIS_PLUGIN_ABI_V2 = 2`,
-  `size_of::<Value>() == 32`; **không `vis migrate`**.
+- **Không** thêm/xoá/đổi chữ ký `std/<module>` nếu chưa có VD: `API-STD = 502/34`, `API-CODES = 59` (5 ngữ),
+  catalog `MsgId::Catalog` 631 mẫu 5 ngữ, `VBC1 VERSION = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`),
+  `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `size_of::<Value>() == 32`; **không `vis migrate`**.
 - **0 `unsafe`**, **0 dependency Cargo ngoài mới** (ngoại lệ lịch sử duy nhất `regex-lite` — ADR).
-- **R1**: tệp nguồn viết tay ≤ 1500 dòng; hiện 0 tệp `src/` > 1.000 dòng. **R8**: `crates/vis-cli/tests` ≤ 15,
-  tổng tệp `.rs` cấp 1 trong `crates/*/tests/` ≤ 40; ca tích hợp mới đặt trong `tests/<domain>/` + `#[path]`
+- **R1**: tệp nguồn viết tay ≤ 1500 dòng; hiện 0 tệp `src/` > 1.000 dòng (max 971 dòng `time_json.rs`). **R8**: `crates/vis-cli/tests` ≤ 15,
+  tổng tệp `.rs` cấp 1 trong `crates/*/tests/` ≤ 40 (hiện 37/40); ca tích hợp mới đặt trong `tests/<domain>/` + `#[path]`
   ở aggregator sẵn có, không tạo tệp cấp 1 mới nếu chưa được duyệt.
 - **R7**: không commit log/txt > 50 KB trong `agent/JOURNAL/`; log nặng ghi ra ngoài repo (`/home/ps/vislogs/`).
 - Không sửa lịch sử/tag đã phát hành; không push khi chưa đủ điều kiện phát hành. Uỷ quyền push hiện hành

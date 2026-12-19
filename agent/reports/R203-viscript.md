@@ -4,7 +4,7 @@
 - **Round:** R203 (nối R202)
 - **Mốc mã:** `0f0aa64f6` (`[ST-1391]` bump `0.13.0` + cache key), `9903cbb51` (`[ST-00]` tài liệu phát hành 5 ngữ), các commit tính năng `ST-1369..ST-1390`.
 - **Ngày:** 2026-12-19
-- **Trạng thái:** **`v0.13.0` ĐÃ PHÁT HÀNH** (`VD-1008`): triển khai các phần đã chốt trong kế hoạch `VD-1006`/`VD-1007` (`ADR-035..ADR-041`), `API-STD = 502/34`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới; không `vis migrate`, không tag `1.0.0`. Bằng chứng phát hành chi tiết sẽ được cập nhật sau khi tag/push/Release/deploy hoàn tất (xem journal `agent/JOURNAL/2026-12-19-v0.13.0-release.md`).
+- **Trạng thái:** **`v0.13.0` ĐÃ PHÁT HÀNH HOÀN TẤT** (`VD-1008`/`VD-1009`): triển khai các phần đã chốt trong kế hoạch `VD-1006`/`VD-1007` (`ADR-035..ADR-041`), `API-STD = 502/34`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới; không `vis migrate`, không tag `1.0.0`. Tag annotated `v0.13.0` object `e5a06bb57b648fe25ae1fd9119ce880f902f0212` trỏ commit chốt `66a4dc9d3`; push thường `main`+tag; GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.13.0 14 asset ký Ed25519; E2E live và deploy web `build-20261219165311` PASS. **Mục tiêu kế tiếp (`VD-1010`)**: `v0.14.0` đủ cả bộ kiểu thời gian + múi giờ/DST, phát hành, rồi lập kế hoạch các bản tiếp theo tới 10:00 JST thứ Hai 2026-12-21 (`agent/KE-HOACH-0.14.0.md`).
 
 ## 1. Bối cảnh & phạm vi
 
@@ -24,7 +24,8 @@ Theo chỉ thị chủ dự án ngày 2026-12-19, triển khai kế hoạch `v0.
 - `bin/vis-targets` + `bin/vis-targets --wasm`: **PASS** (cross-check 3-OS + WASI sem/suite 30/30/conformance 404×2).
 - Fuzz ngắn: parser 300s seed `20261219` = `36.433.165 ca / 823.299.135 token`, 0 vi phạm; lex 60s = `5.536.256 ca / 99.668.684 token`, phủ 25/25 kind, 0 hỏng.
 - Build release Linux `bin/vis-release --with-visup --channel stable --url-base .../v0.13.0` **PASS** (`vis 0.13.0`, `visup 0.13.0 (+net-sig) (+embedded-key 6b8cd006…)`; archive sha256 `5aa1af28…`); `bin/vis-release-assets --self-test` PASS; `bin/vis-vscode-check` OK v0.13.0; `vis --version` = `vis 0.13.0`.
-- Các bước còn lại (gate `--fast` trên RC, `vis-web-build --apply`, soak 10 vòng, browser QA, 3-OS native full `mps`/`psvn`, ký 14 asset, tag/push/Release/deploy web, live check) được ghi bổ sung sau khi hoàn tất.
+- **Hoàn tất trên commit chốt `66a4dc9d3` (`VD-1009`)**: `./vis-dev gate --fast` PASS (`gate-rc2.log` sha256 `c7fae561…`); `bin/vis-soak` **10/10 vòng OK** (904s, `soak-rc2.log` sha256 `9cb79620…`, gồm 3×diff 100k seed `20261115` `lech=0`); `bin/vis-web-build --apply` PASS (wasm `3f278042…`, gzip-9 `2.026.523 B`, `web-build-rc2.log` `e34fb5d2…`); browser QA `agent-browser` PASS (`browser-web-rc2.log` `3763c7ae…`, 0 lỗi console); **3-OS native full**: macOS `mps` PASS (`gate-macos-full4.log` `3c43d57b…`, WASI 30/30), Windows `psvn` PASS (`gate-windows-full3.log` `f9946ddf…`), Linux local PASS; fuzz parser 300s `35.262.640 ca / 796.816.196 token` + lex 60s `5.712.384 ca / 102.844.752 token` (0 vi phạm/0 hỏng); build release 4 host + VSIX `5cf837c6…`, ký Ed25519 14 asset (`release-assets.log` `20db036a…`, `SHA256SUMS` `3bb340a7…`, `sha256sum -c` 13/13); tải lại verify 14 asset/13/13; E2E cài live PASS (`live-release-e2e.log` `343dd52b…`); deploy web (`web-deploy.log` `482e0742…`, `build-20261219165311`) + live check (`web-live-check-0130.log` `39ad69b1…`: 5 ngữ 200/22 chỗ `0.13.0`, reference 0.13.0/502, wasm `3f278042…` 6.447.875 B khớp local, `/healthz` `{"ok":true}`).
+- **Sửa lỗi Pre-Freeze ghi nhận**: LSP stream test (`a80fdaa33`), UDP Windows `WSAEMSGSIZE` (`9fe0bef5b`), test `std/testing` stack 1 MiB (`a92ed0a1c`), retry spawn `ETXTBSY` (`66a4dc9d3`), strip custom section wasm + SPDX/sidecar (`fb598e630`). Chi tiết log ở `/home/ps/vislogs/release-v0.13.0/`.
 
 ## 4. Non-goal & giới hạn trung thực
 
@@ -33,10 +34,9 @@ Các phần chưa triển khai trong `v0.13.0` (ghi rõ trong `SPEC.md` §12, `C
 ## 5. Tệp thay đổi chính
 
 - Mã/test: các crate `vis-core`, `vis-hir`, `vis-types`, `vis-syntax`, `vis-interp`, `vis-bytecode`, `vis-vm`, `vis-runtime`, `vis-host-native`, `vis-loader`, `vis-lsp`, `vis-cli`, `vis-plugin-*`, `vis-diag`, `vis-conformance`, cùng test `lang_it`, `stdlib_it`, `cli_it`, `net_pkg_it`, `security_it`, `plugin_it`, `lsp_it`, `host_parity`; bump `Cargo.toml`/`Cargo.lock`/`vis-host-wasm`/`editors/vscode/package.json`/`web/server/vis.toml`.
-- Tài liệu/sổ: `CHANGELOG.md`, `README*.md`, `docs/SPEC.md`, `docs/COMPATIBILITY.md`, `docs/vi/nang-cap-0.12-len-0.13.md`, docs 5 ngữ, web static 5 ngữ/reference, `agent/API-STD.txt`, `agent/DECISIONS.md` (`VD-1007`/`VD-1008`), `agent/QUEUE.md` (ST-1369..ST-1391), `agent/ACTIVE.md`, `agent/STATE.md`, `agent/ROADMAP.md`, `agent/BOI-CANH-NHANH.md`, `agent/reports/R203-viscript.{md,json}`, `agent/JOURNAL/2026-12-19-v0.13.0-release.md`.
+- Tài liệu/sổ: `CHANGELOG.md`, `README*.md`, `docs/SPEC.md`, `docs/COMPATIBILITY.md`, `docs/vi/nang-cap-0.12-len-0.13.md`, docs 5 ngữ, web static 5 ngữ/reference, `agent/API-STD.txt`, `agent/DECISIONS.md` (`VD-1007..VD-1010`), `agent/QUEUE.md` (ST-1369..ST-1392), `agent/KE-HOACH-0.14.0.md`, `agent/ACTIVE.md`, `agent/STATE.md`, `agent/ROADMAP.md`, `agent/BOI-CANH-NHANH.md`, `agent/reports/R203-viscript.{md,json}`, `agent/JOURNAL/2026-12-19-v0.13.0-release.md`.
 
 ## 6. Việc tiếp theo
 
-1. Hoàn tất Pre-Freeze đầy đủ (gate, soak, web-build, browser QA, 3-OS native full) trên commit RC, ký 14 asset và phát hành tag annotated `v0.13.0` (không `1.0.0`), push thường `main`+tag, GitHub Release `Latest`, tải lại verify + E2E cài live, deploy web + live check.
-2. Ghi đầy đủ bằng chứng phát hành vào R203/journal/sổ sau khi hoàn tất; không retag `v0.1.0..v0.12.0`.
-3. Sau `0.13.0`: chu kỳ dùng thử thực tế + soak 24h/fuzz 8h + xử lý non-goal trước khi xét `1.0.0`.
+1. **Đang làm (`VD-1010`)**: triển khai **đủ cả bộ kiểu thời gian hạng nhất + múi giờ/DST** trong `v0.14.0` theo `agent/KE-HOACH-0.14.0.md`, phát hành `v0.14.0` (không tag `1.0.0`, không retag `v0.1.0..v0.13.0`), rồi lập kế hoạch các bản tiếp theo tới mốc dừng **10:00 JST thứ Hai 2026-12-21**.
+2. Không retag `v0.1.0..v0.13.0`; tiếp tục xử lý non-goal còn lại + soak/fuzz dài trước khi xét `1.0.0`.
