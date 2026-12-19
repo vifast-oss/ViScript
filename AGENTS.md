@@ -27,7 +27,7 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
 - **Agent 1 (Gatekeeper) đã nghỉ.** Không còn bước duyệt tay Agent 1; cổng máy thay thế (mục 4).
 - **Agent 0 chỉ nhận chat-only handoff một tệp** (`agent/BOI-CANH-NHANH.md` cho bối cảnh hiện hành,
   `agent/MAU-BAN-GIAO-A0.md` cho một đợt việc). **`antigravity-planner`/`agy` không phải Agent 0**
-  (`VD-945`): chỉ gọi `agy` khi chủ dự án yêu cầu rõ, bắt buộc ghi model thực tế (`hydrogen-*`), kết quả
+  (`VD-945`): chỉ gọi `agy` khi chủ dự án yêu cầu rõ, mặc định `helium-xhigh`/`gemini-helium-xhigh`, bắt buộc ghi model thực tế, kết quả
   chỉ là ý kiến tham khảo không được ghi thành quyết định; không có mặc định/fallback ngầm cho vai Agent 0.
 - **Subagent**: fleet Beam/Iceman đã bỏ (model free không còn; cấm `opencode-go/iceman-contributor-free`).
   Task cơ học phiên chính tự làm; task kiến trúc nhạy cảm có thể nhờ 1–2 subagent đọc-only nếu có model

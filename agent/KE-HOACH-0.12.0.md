@@ -884,3 +884,32 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `02de770d5` (0.12-49), không chạy lại soak riêng cho
 `0.12-50` do sát mốc 10:00 JST. Chưa bump/tag/push/release `0.12.0`.
 
+---
+
+## 5aw. Sóng phát hành `0.12-4` (`VD-1000`, 2026-12-19)
+
+| Task | Nội dung | Trạng thái / bằng chứng |
+|---|---|---|
+| `ST-1361` | Bump `0.11.0 → 0.12.0` workspace/lock/wasm/VS Code/web + nhãn cache + ghim khoá cache `e0303eda…` | **DONE** `ef1696f30`; `0.12.0` đồng bộ 3 điểm, test version/cache PASS |
+| `ST-1362` | Tài liệu phát hành 5 ngữ: nâng cấp 0.11→0.12, CHANGELOG/COMPATIBILITY/SPEC/README/docs/web, VD-1000; README web | **DONE** `143b373b4` + `8809d049c`; docs-check/state-check/web-sync PASS |
+| `ST-1363` | Pre-Freeze local: gate --fast, vis-diff 100k, clippy, targets/WASI, web-build, soak 10 vòng, fuzz ngắn, browser QA, staging self-test | **DONE**: xem mục «Cổng Pre-Freeze local» bên dưới; log `/home/ps/vislogs/release-v0.12.0/` |
+| `ST-1367` | Sửa flake macOS `vd270_test_jobs::timeout_giet_cay_chau_giu_ong`: timeout fixture `300→1500ms`, bound `5s`, cập nhật TAP/JSON | **DONE** `54fad90ef` (`VD-1003`); test lẻ PASS, macOS full lần 2 trên `54fad90ef` PASS |
+| `ST-1368` | Sửa tương thích Windows: `path.join`/`join_all` kỳ vọng separator theo `cfg!(windows)`; `sua_lien` chuẩn hoá `\`→`/` trước `path.normalize` | **DONE** `e450062c9` (`VD-1004`); `vis test web/server/lib` 16/16 PASS, Windows targeted 3 test PASS |
+| `ST-1364` | Full gate cuối 3-OS trên commit chốt (Linux `ps`, macOS `mps`, Windows `psvn`) | **ĐANG CHẠY**: macOS `54fad90ef` PASS, Windows targeted `e450062c9` PASS; chờ full cuối |
+| `ST-1365` | Build `vis-release --with-visup --channel stable` 4 host + VSIX + `vis-release-assets --sign --require-sign` + `sha256sum -c` | **READY**: chờ commit/tag chốt |
+| `ST-1366` | Tag annotated `v0.12.0`, push thường `main`+tag, GitHub Release `Latest` 14 asset, tải lại verify + E2E cài live, deploy web + live check | **READY**: chờ asset ký |
+
+**Cổng Pre-Freeze local (log `/home/ps/vislogs/release-v0.12.0/`, chạy trên `8809d049c` trước khi sửa `ST-1367`/`ST-1368`; chạy lại trên commit chốt khi chốt RC)**:
+
+- `./vis-dev gate --fast` PASS (`gate.log` sha256 `2dc21853…`).
+- `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`vis-diff.log` `e475e96c…`, 85.3s, `tong=100000`, `chay=94611`, seed `3523158054`).
+- `cargo clippy --workspace --all-targets -- -D warnings` PASS (`clippy.log` `159e529c…`).
+- `bin/vis-targets` + `--wasm` PASS (`targets.log` `a78c20d5…`, `targets-wasm.log` `d9a13080…`; WASI sem `390/390`, suite `30/30`, conformance `404×2`).
+- `bin/vis-web-build --apply` PASS (`web-build.log` `e40f6fc6…`; wasm `ec953d0f…`, gzip-9 `2.018.200 B`, search-index 152 tài liệu/5 ngữ `2.283.368 B`).
+- `bin/vis-soak` 10/10 vòng OK (`soak.log` `e3710f47…`, 853s, `soak-stdout.log`).
+- Fuzz parser 300s seed `20261219`: 37.662.577 ca/851.086.393 token, 0 vi phạm (`fuzz-parse.log` `8957d117…`); lex 60s: 5.987.584 ca/107.801.679 token, 25/25 kind, 0 hỏng (`fuzz-lex.log` `42506547…`).
+- Browser QA `agent-browser` PASS (`browser-web.log` `cad2706e…`); `vis-vscode-check` OK v0.12.0 (`ae20581c…`); `vis-release-assets --self-test` PASS (`0631c547…`); `target/release/vis --version` = `vis 0.12.0` (`vis-release-build.log` `bbc4ce92…`).
+- **Chưa chạy soak 24h/fuzz 8h**; các cổng trên commit RC cuối được ghi bổ sung sau khi chạy xong.
+
+Nguyên tắc: giữ bất biến công khai; chỉ tag `v0.12.0` khi full gate cuối 3-OS + asset ký đủ; `v0.11.0` vẫn là bản công khai hiện hành cho tới khi phát hành xong.
+
