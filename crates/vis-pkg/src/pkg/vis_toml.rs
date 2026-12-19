@@ -2,8 +2,8 @@
 //! **ST-880 (ADR-026 §2.2)** — parser `vis.toml` v2 duy nhất (0 dep ngoài, dùng
 //! [`vis_loader::toml`]). Hỗ trợ `[package]` (+`include`/`exclude`/`license`/`description`),
 //! `[toolchain] vis`, `[dependencies]`/`[dev-dependencies]` với `version`/`path`/`url`/
-//! `registry`/`package`/`workspace`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ và
-//! `[workspace]` + `[workspace.dependencies]`.
+//! `registry`/`package`/`workspace`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ,
+//! `[lint]` allow/deny và `[workspace]` + `[workspace.dependencies]`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -71,6 +71,10 @@ pub struct VisToml {
     pub trust_keys: Vec<String>,
     /// `[diagnostics].lang` — `vi|en|ja|zh|ko`.
     pub diag_lang: Option<String>,
+    /// `[lint].allow` — danh sách rule bị tắt (mã `L00x` hoặc tên rule).
+    pub lint_allow: Vec<String>,
+    /// `[lint].deny` — danh sách rule nâng mức thành lỗi (mã `L00x` hoặc tên rule).
+    pub lint_deny: Vec<String>,
     /// `[workspace]` (monorepo).
     pub workspace: Option<WorkspaceToml>,
 }
@@ -227,10 +231,11 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
                 | "caps"
                 | "trust"
                 | "diagnostics"
+                | "lint"
                 | "workspace"
         ) {
             return Err(loi(format!(
-                "bảng `[{k}]` không được hỗ trợ (hợp lệ: package/toolchain/dependencies/dev-dependencies/caps/trust/diagnostics/workspace)"
+                "bảng `[{k}]` không được hỗ trợ (hợp lệ: package/toolchain/dependencies/dev-dependencies/caps/trust/diagnostics/lint/workspace)"
             )));
         }
     }
@@ -400,6 +405,23 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
             diag_lang = Some(s.clone());
         }
     }
+    // [lint]
+    let mut lint_allow = Vec::new();
+    let mut lint_deny = Vec::new();
+    if let Some(v) = root.get("lint") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[lint]` phải là bảng"));
+        };
+        for k in t.keys() {
+            if k != "allow" && k != "deny" {
+                return Err(loi(format!(
+                    "khoá `lint.{k}` không được hỗ trợ (chỉ allow/deny)"
+                )));
+            }
+        }
+        lint_allow = lay_mang_chuoi(t, "allow", "lint")?;
+        lint_deny = lay_mang_chuoi(t, "deny", "lint")?;
+    }
     // [workspace] + [workspace.dependencies]
     let mut workspace = None;
     if let Some(v) = root.get("workspace") {
@@ -468,6 +490,8 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         caps,
         trust_keys,
         diag_lang,
+        lint_allow,
+        lint_deny,
         workspace,
     })
 }

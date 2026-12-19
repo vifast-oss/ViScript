@@ -111,6 +111,37 @@ vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
   | "\(.suggestion.line):\(.suggestion.col) \(.suggestion.title) → \(.suggestion.replacement)"'
 ```
 
+## 2a. Lint tĩnh: `vis lint`
+
+```sh
+vis lint app.vis                     # text: tệp:dòng:cột, mức, mã rule + thông điệp
+vis lint --json src/                 # một object JSON nén (schema_version 1)
+vis lint --format sarif src/         # SARIF 2.1.0 cho CI
+vis lint --allow L004 app.vis        # tắt rule (mã L00x/tên rule, hoặc `all`)
+vis lint --deny unused-var app.vis   # nâng mức rule thành error
+vis lint --fix app.vis               # áp sửa an toàn (hiện L004 trailing-whitespace)
+vis lint --lang en app.vis           # thông điệp rule tiếng Anh
+```
+
+Rule ổn định: `L001 unused-var` (biến `let`/`var` không dùng), `L002 unreachable-code`
+(câu lệnh sau `return`/`break`/`continue`/`panic`), `L003 unused-import` (`use`/`from ... use`
+không dùng, bỏ qua `pub use`), `L004 trailing-whitespace` (khoảng trắng cuối dòng),
+`L005 must-use` (bỏ giá trị trả về của lời gọi thuần — lấy từ `VS0417` của bộ kiểm kiểu).
+Tệp có lỗi cú pháp/kiểu được báo mã `VSxxxx` (rule `compile`) và không chạy rule HIR.
+
+Thư mục được duyệt đệ quy các tệp `.vis`/`.vish` (bỏ thư mục ẩn, `vendor`, `target`,
+`node_modules`, không đi symlink). Cấu hình tối thiểu trong `vis.toml`:
+
+```toml
+[lint]
+allow = ["L004"]
+deny = ["unused-var"]
+```
+
+Thứ tự ưu tiên rule: cờ CLI thắng `[lint]`; `--allow`/`--deny` lặp lại thì cờ sau thắng.
+Mã thoát: `0` sạch, `1` có chẩn đoán (warning hoặc error, kể cả lỗi cú pháp/kiểu của tệp),
+`2` dùng sai CLI hoặc không đọc được tệp/`vis.toml`. `--fix` chỉ đi với định dạng text.
+
 ## 2b. Tự chạy lại khi sửa: `vis watch`
 
 ```sh

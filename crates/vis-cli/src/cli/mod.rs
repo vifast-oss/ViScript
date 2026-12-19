@@ -11,6 +11,7 @@ pub(crate) mod du_an;
 pub(crate) mod fix;
 pub(crate) mod fmt;
 pub(crate) mod init;
+pub(crate) mod lint;
 pub(crate) mod new;
 pub(crate) mod plugin;
 pub(crate) mod run;

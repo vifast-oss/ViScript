@@ -19,6 +19,7 @@ pub(crate) const LENH_CAP1: &[&str] = &[
     "fix",
     "fmt",
     "init",
+    "lint",
     "lsp",
     "new",
     "pkg",
@@ -173,6 +174,12 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
         ],
     ),
     ("init", &["--help", "--lib", "--bin"]),
+    (
+        "lint",
+        &[
+            "--help", "--json", "--format", "--allow", "--deny", "--fix", "--lang",
+        ],
+    ),
     ("lsp", &["--help", "--stdio"]),
     ("new", &["--help", "--template"]),
     (
