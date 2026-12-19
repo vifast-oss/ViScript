@@ -31,6 +31,7 @@
 ## 3.2. `v0.15.0` — ĐANG LẬP KẾ HOẠCH (`VD-1010`, 2026-12-19)
 
 - Bản thảo kế hoạch [`KE-HOACH-0.15.0.md`](KE-HOACH-0.15.0.md) (`VD-1013`, xong 2026-12-19; chờ chủ dự án/Agent 0 chốt trước khi triển khai API/breaking): hardening & production readiness hướng `1.0.0` — `Error.kind/code/context`, iterative `Drop`/`defer` trap-pending, stream seam/`try_*`, `select`/`std/sync`/blocking pool/signal, `cap[Net]` fail-closed/TLS-SSRF, HTTP server sản xuất + graceful/SSE, plugin runtime fuel/memory, wasm ≤1,90 MiB, REPL/LSP/tooling, tài liệu 5 ngữ; phát hành `v0.15.0` khi đạt cổng (không tag `1.0.0`).
+- **Chuẩn bị `0.15-0c` (`ST-1397`)**: dọn thư mục tạm `h2_async_spike` (`feec63d67`), baseline `cargo test --workspace` 10/10 vòng rc=0 (log `/home/ps/vislogs/prep-015-workspace-10x-lan2.log`, `TMPDIR` ngoài tmpfs sau khi `/tmp` đầy cache cũ); còn helper retry dùng chung/drop test stack 1 MiB trước khi chốt `0.15`.
 - **Lộ trình tiếp theo**: khung `v0.16.0` (API/Language Freeze + soak 24h/fuzz 8h) → `1.0.0` trong [`KE-HOACH-0.16.0-va-1.0.0.md`](KE-HOACH-0.16.0-va-1.0.0.md) (bản thảo đề xuất).
 - **Thời hạn phiên**: chạy tới **10:00 JST thứ Hai 2026-12-21** thì dừng, tổng kết trung thực phần làm được/chưa làm.
 

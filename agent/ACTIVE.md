@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1013` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1794` QUEUE (cuối `ST-1396`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1013` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1795` QUEUE (cuối `ST-1397`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -24,5 +24,6 @@
 | `ST-1288` tách sổ/tooling | BLOCKED (backlog nội bộ) | `QUEUE.md`/`VD-950` |
 | Soak 24h / fuzz 8h | CHƯA CHẠY — chỉ soak 10 vòng + fuzz ngắn mỗi bản | không tuyên bố hoàn tất đóng băng dài hạn; để dành mốc `1.0.0` |
 | Kế hoạch `0.15.0`+ | BẢN THẢO XONG (`VD-1013`) — chờ chủ dự án/Agent 0 chốt trước khi triển khai API/breaking; tiếp tục tới 10:00 JST 2026-12-21 | `KE-HOACH-0.15.0.md`, `KE-HOACH-0.16.0-va-1.0.0.md`; `KE-HOACH-0.14.0.md` (phần còn lại) |
+| `0.15-0c` prep | DONE `ST-1397` — dọn thư mục tạm test `h2_async_spike`, baseline 10/10 vòng `cargo test --workspace` rc=0 (TMPDIR ngoài tmpfs); còn helper dùng chung/drop test | `JOURNAL/2026-12-19-kiem-ke-015.md` §7; `/home/ps/vislogs/prep-015-workspace-10x-lan2.log` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
