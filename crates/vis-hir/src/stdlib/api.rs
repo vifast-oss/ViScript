@@ -116,7 +116,7 @@ const TIME_METHOD_ALIASES: &[(&str, &str, &str)] = &[
 ];
 
 /// Trả tên hàm `std/time.<tên>` (không kèm module) của bí danh method ngắn; typechecker,
-/// runtime và REPL dùng chung bảng [`TIME_METHOD_ALIASES`].
+/// runtime và REPL dùng chung bảng `TIME_METHOD_ALIASES`.
 pub fn time_method_alias(recv_kind: &str, ten: &str) -> Option<&'static str> {
     TIME_METHOD_ALIASES
         .iter()
