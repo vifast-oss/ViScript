@@ -69,7 +69,7 @@ Nguyên tắc chống xung đột giữ như 0.13/0.14: các **file nóng** (`vi
 | A. Benchmark & hotspot | Bộ benchmark mở rộng (startup, VM/interp, alloc/drop, async/select/sync, HTTP, JSON/TOML/compress, Unicode ASCII fast-path, stream, ref/weak, compile/cache, LSP/REPL, binary/wasm size); chỉ tối ưu theo số đo | Không benchmark lõi tụt >5% (fail >10%); log ngoài repo, báo cáo trung thực |
 | B. REPL/LSP | REPL sửa span `0:0`, history, multiline, `:type/:doc` kiểu thời gian mới; LSP inlay hints, rename xuyên file MVP, quickfix bổ sung, diagnostics 5 ngữ đầy đủ | Test PTY/LSP; `vis-vscode-check` + VSIX PASS; docs 5 ngữ |
 | C. Tooling | `vis bench --compare <baseline>` có exit ngưỡng; `vis fmt` wrap line-length idempotent; `vis test` fixture setup/teardown MVP; schema JSON/SARIF/JUnit/profile kiểm được | Test tooling; tài liệu CI mẫu 5 ngữ; gate xanh |
-| D. Tài liệu & web | Đồng bộ 5 ngữ toàn bộ tính năng/API mới, upgrade guide `0.14 → 0.15`, CHANGELOG/COMPATIBILITY/SPEC/README, reference/API-STD/web tĩnh, QA browser `agent-browser` | `vis-docs-check`/`state-check`/`report-check`/`web-sync-check`/browser QA PASS |
+| D. Tài liệu & web | Đồng bộ 5 ngữ toàn bộ tính năng/API mới, upgrade guide `0.14 → 0.15`, CHANGELOG/COMPATIBILITY/SPEC/README, reference/API-STD/web tĩnh, QA browser `agent-browser` | **Dự thảo `ST-1443`**: `docs/vi/nang-cap-0.14-len-0.15.md` + link `docs/README.md` (chưa tag v0.15.0); còn đồng bộ 5 ngữ/CHANGELOG/COMPATIBILITY/browser QA khi phát hành |
 
 ### 0.15-5 — Bằng chứng bền & đa nền tảng
 - `VIS_DIFF_N=100000` (tối thiểu) mỗi sóng chạm lõi (`lech=0`).
