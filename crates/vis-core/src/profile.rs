@@ -5,31 +5,36 @@
 //! `profile_on` của nó bật (lấy từ [`dang_thu_goi`] lúc dựng VM/Interp). Khi không bật, đường
 //! chạy không chạm tới bộ đếm này. Không đổi `Value`, VBC1, cache key hay ngữ nghĩa chương trình.
 
-use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
-thread_local! {
-    static DANG_THU: Cell<bool> = const { Cell::new(false) };
-    static BAN_GHI: RefCell<BTreeMap<String, u64>> = const { RefCell::new(BTreeMap::new()) };
+static DANG_THU: AtomicBool = AtomicBool::new(false);
+static BAN_GHI: Mutex<BTreeMap<String, u64>> = Mutex::new(BTreeMap::new());
+
+fn khoa_ban_ghi() -> std::sync::MutexGuard<'static, BTreeMap<String, u64>> {
+    BAN_GHI.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Có đang thu thập lời gọi trên luồng hiện tại không (dùng để chốt `profile_on` lúc dựng
-/// VM/Interp — không gọi trong đường nóng).
+/// Có đang thu thập lời gọi không (toàn cục, dùng để chốt `profile_on` lúc dựng
+/// VM/Interp kể cả worker thread — không gọi trong đường nóng).
 #[inline]
 pub fn dang_thu_goi() -> bool {
-    DANG_THU.with(|c| c.get())
+    DANG_THU.load(Ordering::Acquire)
 }
 
-/// Bắt đầu một lượt thu thập trên luồng hiện tại (xoá bộ đếm cũ).
+/// Bắt đầu một lượt thu thập (xoá bộ đếm cũ). Bộ đếm toàn cục để worker thread/spawn ghi
+/// chung thay vì mất theo thread-local; khi tắt, đường chạy chỉ kiểm cờ `profile_on` của
+/// engine như trước.
 pub fn bat_dau_thu_goi() {
-    BAN_GHI.with(|m| m.borrow_mut().clear());
-    DANG_THU.with(|c| c.set(true));
+    khoa_ban_ghi().clear();
+    DANG_THU.store(true, Ordering::Release);
 }
 
 /// Kết thúc lượt thu thập và trả danh sách `(tên, số lần gọi)` đã sắp theo byte của tên.
 pub fn ket_thuc_thu_goi() -> Vec<(String, u64)> {
-    DANG_THU.with(|c| c.set(false));
-    BAN_GHI.with(|m| std::mem::take(&mut *m.borrow_mut()).into_iter().collect())
+    DANG_THU.store(false, Ordering::Release);
+    std::mem::take(&mut *khoa_ban_ghi()).into_iter().collect()
 }
 
 /// Chuẩn hoá tên hàm cho tất định giữa hai engine: bỏ tiền tố module/kiểu (`A::f` → `f`),
@@ -44,7 +49,7 @@ pub fn chuan_hoa_ten_goi(ten: &str) -> &str {
     }
 }
 
-/// Ghi nhận một lời gọi hàm người dùng. Rẻ khi tắt (một kiểm `Cell<bool>`), chỉ cấp `String`
+/// Ghi nhận một lời gọi hàm người dùng. Rẻ khi tắt (một kiểm `AtomicBool`), chỉ cấp `String`
 /// và chạm `BTreeMap` khi đang thu thập.
 #[inline]
 pub fn ghi_nhan_goi(ten: &str) {
@@ -52,9 +57,7 @@ pub fn ghi_nhan_goi(ten: &str) {
         return;
     }
     let ten = chuan_hoa_ten_goi(ten);
-    BAN_GHI.with(|m| {
-        *m.borrow_mut().entry(ten.to_string()).or_insert(0) += 1;
-    });
+    *khoa_ban_ghi().entry(ten.to_string()).or_insert(0) += 1;
 }
 
 #[cfg(test)]
@@ -87,5 +90,18 @@ mod tests {
         // Tắt lại ⇒ lời gọi tiếp theo không được ghi.
         ghi_nhan_goi("khac");
         assert_eq!(ket_thuc_thu_goi(), Vec::<(String, u64)>::new());
+    }
+
+    #[test]
+    fn dem_duoc_loi_goi_tu_thread_khac() {
+        bat_dau_thu_goi();
+        std::thread::spawn(|| {
+            assert!(dang_thu_goi());
+            ghi_nhan_goi("worker_fn");
+        })
+        .join()
+        .expect("join");
+        let ds = ket_thuc_thu_goi();
+        assert_eq!(ds, vec![("worker_fn".to_string(), 1)]);
     }
 }

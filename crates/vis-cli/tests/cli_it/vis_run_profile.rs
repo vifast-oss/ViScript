@@ -190,6 +190,14 @@ fn danh_sach_goi(ds: &[(String, Value)]) -> Vec<(String, i64)> {
         .collect()
 }
 
+fn so_i64(ds: &[(String, Value)], ten: &str) -> i64 {
+    let goi = danh_sach_goi(ds);
+    goi.iter()
+        .find(|(n, _)| n == ten)
+        .map(|(_, c)| *c)
+        .unwrap_or_else(|| panic!("thiếu hàm `{ten}` trong {goi:?}"))
+}
+
 const SRC_HAI_HAM: &str = "fn tang(x: int) -> int:\n    x + 1\n\nfn nhan(x: int) -> int:\n    x * 2\n\nfn main():\n    var i = 0\n    var s = 1\n    while i < 4:\n        s = tang(s)\n        s = nhan(s)\n        i = i + 1\n    print(s)\n";
 
 /// (1) Mặc định VM: stdout/stderr/exit không đổi, JSON đúng schema, đếm đúng `tang`/`nhan` 4 lần
@@ -442,5 +450,40 @@ fn loi_ghi_ho_so_ra_stderr_va_exit_2() {
         err.contains("không ghi được hồ sơ"),
         "phải báo rõ lỗi ghi hồ sơ: {err:?}"
     );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// (9) `--profile` đếm đủ tác vụ async/`spawn`/`await` trên cả VM lẫn interp, kể cả
+/// `async fn main` và `--workers > 1` (bộ đếm toàn cục gom worker thread).
+#[test]
+fn profile_dem_async_task_va_async_main_hai_engine_workers() {
+    let d = tam("async-workers");
+    let src = "async fn viec(x: int) -> int:\n    x + 1\n\nasync fn main():\n    let a = spawn viec(1)\n    let b = spawn viec(2)\n    let c = spawn viec(3)\n    print((await a) + (await b) + (await c))\n";
+    let f = ghi(&d, "async.vis", src);
+    for (co, engine) in [(&[][..], "vm"), (&["--interp"][..], "interp")] {
+        for workers in ["1", "2"] {
+            let p = d.join(format!("{engine}-w{workers}.json"));
+            let args: Vec<&str> = [
+                co,
+                &["--workers", workers, "--profile", p.to_str().unwrap()][..],
+            ]
+            .concat();
+            let (ma, out, err) = chay_tep(&args, &f);
+            assert_eq!(ma, 0, "engine={engine} workers={workers}: {err}");
+            assert_eq!(out, "9\n", "engine={engine} workers={workers}");
+            assert_eq!(err, "", "engine={engine} workers={workers}");
+            let ds = doc_ho_so(&p);
+            assert_eq!(chuoi(&ds, "engine"), engine);
+            let goi = danh_sach_goi(&ds);
+            let ten: Vec<&str> = goi.iter().map(|(n, _)| n.as_str()).collect();
+            assert_eq!(
+                ten,
+                vec!["main", "viec"],
+                "engine={engine} workers={workers}: {goi:?}"
+            );
+            assert_eq!(so_i64(&ds, "main"), 1);
+            assert_eq!(so_i64(&ds, "viec"), 3);
+        }
+    }
     let _ = std::fs::remove_dir_all(&d);
 }

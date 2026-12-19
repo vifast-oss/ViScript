@@ -78,6 +78,11 @@ pub(crate) fn run_frame_driver<'a>(
             return frame_output_early(it, text, None, Some(t));
         }
     }
+    if let Some(f) = main_fn {
+        if it.profile_on {
+            vis_core::profile::ghi_nhan_goi(&f.name);
+        }
+    }
     let body: &'a [HStmt] = main_fn.map(|f| f.body.as_slice()).unwrap_or(&hir.stmts);
     let argv = Value::list(args.iter().map(|s| Value::Str(s.clone())).collect());
     // **VD-259**: `main` dùng **cùng** helper tham số/default với `dispatch`. Bản cũ chỉ đưa
@@ -547,6 +552,9 @@ fn build_task_frame<'a>(
             env.borrow_mut()
                 .insert(*p, crate::interp::goi::opt_lift_maybe(v, d));
         }
+        if it.profile_on {
+            vis_core::profile::ghi_nhan_goi(&c.name);
+        }
         let body = match c.frame_body_static() {
             HBody::Stmts(st) => ThanBody::Stmts(st),
             HBody::Expr(e) => ThanBody::Expr(e),
@@ -558,6 +566,9 @@ fn build_task_frame<'a>(
     let Some(f) = it.fns.get(&than).copied() else {
         return Ok(None);
     };
+    if it.profile_on {
+        vis_core::profile::ghi_nhan_goi(&f.name);
+    }
     // **VD-259**: cùng helper tham số/default với `dispatch` — task `async` có default không
     // còn nhận `Unit` khi gọi thiếu đối số.
     let env = env_for_params(it, &f.params, &args, &[], globals, mutable, &ten, span)?;

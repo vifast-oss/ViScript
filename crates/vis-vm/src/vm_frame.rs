@@ -735,6 +735,9 @@ pub fn task_requires_capture(m: &vis_bytecode::Module, fi: u32) -> bool {
 /// Từ chối rõ (Trap có span) nếu thân cần capture — không dựng rỗng rồi chạy sai.
 fn task_th<'m>(vm: &Vm<'m>, fi: u32, args: Vec<Value>) -> vis_core::R<Th<'m>> {
     let f = vm.func(fi)?;
+    if vm.profile_on {
+        vis_core::profile::ghi_nhan_goi(&f.name);
+    }
     if task_requires_capture(vm.m, fi) {
         return Err(Abort::Trap(Trap::mau(
             vis_runtime::codes::RT,
@@ -765,6 +768,11 @@ fn task_th_ham<'m>(
     for (i, a) in args.into_iter().enumerate() {
         if i < locals.len() {
             locals[i] = a;
+        }
+    }
+    if vm.profile_on {
+        if let Some(f) = vm.m.funcs.get(fi as usize) {
+            vis_core::profile::ghi_nhan_goi(&f.name);
         }
     }
     let (captured, _writeback) = vm.prepare_closure_env(vf);
