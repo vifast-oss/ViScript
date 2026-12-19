@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 500`, 34개 모듈, `main`; `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 502`, 34개 모듈, `main`; `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -490,7 +490,7 @@ ok 2 - add_negative
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines`(NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms`(sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; `main` 추가: RFC 3339(`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`; IANA/DST 미지원) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms`(sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; `main` 추가: RFC 3339(`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) 및 IANA/DST `zone_offset`/`format_rfc3339_zone`(TZif v1–v4, `VIS_TZDIR`/`TZDIR`; 아직 일등 시민 `datetime`/`instant`/`timezone` 타입 없음) |
 | `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`(CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI는 `VS0604` trap); `main` 추가: `blake3`/`blake3_bytes`(32바이트 hex, 순수 Rust; keyed/derive/XOF/SIMD 미지원) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write(cap 기반); `main` 추가: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close`와 DNS `resolve`(핸들 `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = 블록, 비UTF-8 ⇒ `Err`) |
@@ -529,7 +529,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.12.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(개발 중, 미출시; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제 포함).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 업그레이드 안내(개발 중, 미출시; 베트남어만 제공; 실제 `ref[T]`/`weak[T]`, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제, `std/time` IANA/DST, 지연 stream adapter, `Default`/`Ord`/`Hash` derives, `vis run --profile` 포함).
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양입니다.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치 및 설정 안내입니다.
 

@@ -239,3 +239,16 @@ You’ll see: `received 10`, `received 3 values, total = 60`.
 [Run this lesson in the playground](https://viscript.vifast.org/en/playground?lesson=kenh-chan)
 
 ---
+
+## Notes for `main` (`0.13.0` unreleased)
+
+Beyond the lessons above, `main` adds (see [`../../SPEC.md`](../../SPEC.md) and
+[`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md)):
+
+- `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` for IANA/DST via TZif
+  (missing tzdb/Windows/WASI ⇒ `Err`; no first-class `datetime`/`instant`/`timezone` types yet).
+- `stream[T]`: 20 core methods (adds `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`,
+  `fold`, `any`, `all`, `find`, `last`, `nth`).
+- `derives Default, Ord, Hash` on `type`/`enum`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
+  bounds `[T: Ord]`/`[T: Hash]`; no `#[default]` attribute; `float`/`fn` rejected for `Ord`/`Hash`.
+- `vis run --profile <file>` writes a one-line JSON profile after runtime (minimal subset; no DAP/coverage).

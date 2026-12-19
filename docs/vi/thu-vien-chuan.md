@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main` (`v0.12.0`; bản công khai hiện hành là `v0.12.0` với 461 hàm/29 module, còn `main` đã hợp nhất thêm thay đổi cho `0.13.0` chưa phát hành): **500 hàm / 34 module** (`API-STD = 500`, thêm `std/text` 4 hàm, `std/compress` 4 hàm, `std/coll` 5 hàm, `std/testing` 6 hàm, `std/shell` 6 hàm; `time` thêm 6 hàm RFC 3339, `net` thêm 6 hàm UDP/DNS, `crypto` thêm `blake3`/`blake3_bytes`, `toml` offset date-time; trước đó `ST-1373/VD-1007` thêm `std/text`/`std/compress`; `ST-950b` thêm `proc.spawn_with`; `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; `ST-878/VD-904` thêm `time.monotonic_ns`; `ST-877/VD-901` thêm `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; `ST-876/VD-900` thêm `sqlite.transaction`/`as_bool`/`row_map`; `ST-875/VD-899` thêm `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; `ST-842/VD-875` thêm `http.resp_bytes`; bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều có test trong `test/std`/`test/conformance` và case smoke ở `test/examples-smoke.sh`.
+Mốc hiện tại trên `main` (`v0.12.0`; bản công khai hiện hành là `v0.12.0` với 461 hàm/29 module, còn `main` đã hợp nhất thêm thay đổi cho `0.13.0` chưa phát hành): **502 hàm / 34 module** (`API-STD = 502`, thêm `std/text` 4 hàm, `std/compress` 4 hàm, `std/coll` 5 hàm, `std/testing` 6 hàm, `std/shell` 6 hàm; `time` thêm 6 hàm RFC 3339 + 2 hàm IANA/DST `zone_offset`/`format_rfc3339_zone`, `net` thêm 6 hàm UDP/DNS, `crypto` thêm `blake3`/`blake3_bytes`, `toml` offset date-time; trước đó `ST-1373/VD-1007` thêm `std/text`/`std/compress`; `ST-950b` thêm `proc.spawn_with`; `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; `ST-878/VD-904` thêm `time.monotonic_ns`; `ST-877/VD-901` thêm `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; `ST-876/VD-900` thêm `sqlite.transaction`/`as_bool`/`row_map`; `ST-875/VD-899` thêm `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; `ST-842/VD-875` thêm `http.resp_bytes`; bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều có test trong `test/std`/`test/conformance` và case smoke ở `test/examples-smoke.sh`.
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -92,7 +92,7 @@ Kiểm toán 0.9-B (`ST-1245`) trên 461 hàm `API-STD` của `v0.12.0`: **181**
 `text.graphemes`, `text.word_count`); tiếp đó `ST-1375` thêm 6 `Result` (`time.*`), `ST-1376` thêm 3 `Result`
 (`coll.sorted_*`/`merge_sorted`) + 6 `Result` (`testing.*`) + 2 không kênh (`coll.rotate_*`), `ST-1379` thêm
 6 `Result` (`net.*` UDP/DNS), `ST-1380` thêm 6 `Result` (`shell.*`), `ST-1382` thêm 1 `Result`
-(`crypto.blake3_bytes`) + 1 không kênh (`crypto.blake3`) ⇒ hiện hành **500** hàm = **214** `Result` + **64** `Option` + **222** không kênh. Mọi lỗi dữ liệu/parse/I-O
+(`crypto.blake3_bytes`) + 1 không kênh (`crypto.blake3`), `ST-1385` thêm 2 `Result` (`time.zone_offset`/`format_rfc3339_zone`) ⇒ hiện hành **502** hàm = **216** `Result` + **64** `Option` + **222** không kênh. Mọi lỗi dữ liệu/parse/I-O
 của hàm `Result` đều trả `Err(Error)`; 13 hàm đã siết lỗi kiểu phần tử/khoá/giá trị
 (`args.parse`, `csv.column`, `csv.encode_with`, `http.request`, `http.request_timeout`,
 `log.with_fields`, `proc.run`, `proc.run_out`, `proc.run_with`, `proc.run_with_out`, `proc.spawn`,
@@ -119,7 +119,7 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/csv` | CSV RFC 4180 | 9 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records`, `stream` |
 | `std/toml` | TOML subset + offset date-time RFC 3339 | 2 | `decode`, `encode` |
 | `std/ini` | INI phẳng | 2 | `parse`, `encode` |
-| `std/time` | Thời gian UTC + RFC 3339 | 20 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`, `add_ms`, `start_of_day`, `now_rfc3339`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
+| `std/time` | Thời gian UTC + RFC 3339 + IANA/DST | 22 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`, `zone_offset`, `format_rfc3339_zone`, `add_ms`, `start_of_day`, `now_rfc3339`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
 | `std/url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std/regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std/math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
@@ -144,7 +144,7 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/coll` | Thuật toán bộ sưu tập thuần (sắp/trộn/xoay) | 5 | `sorted_insert`, `sorted_remove`, `merge_sorted`, `rotate_left`, `rotate_right` |
 | `std/testing` | Assertion trả `Result`, không panic | 6 | `assert_eq`, `assert_ne`, `assert_true`, `assert_false`, `assert_ok`, `assert_err` |
 | `std/shell` | Quote/join/split argv POSIX & Windows (thuần) | 6 | `quote_posix`, `quote_windows`, `join_posix`, `join_windows`, `split_posix`, `split_windows` |
-| **Tổng** | **34 module** | **500** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **34 module** | **502** | `vis doc --std` in toàn bộ chữ ký |
 
 Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của `std/fs` và `std/path` nhận
 `PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu
@@ -154,7 +154,7 @@ Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của 
 `cwd` của `proc.run_with`/`run_with_out` nhận `PathLike` (`ST-1309`/`VD-954`); `cmd` của mọi hàm
 `proc.run*`/`proc.spawn*` cũng nhận `PathLike` (`ST-1319`/`VD-960`).
 Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
-tại `v0.12.0` số hàm giữ nguyên 461, còn `main` hiện hành là **500 hàm/34 module** (`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `time` RFC 3339; `net` UDP/DNS; `crypto.blake3*`; `toml` offset date-time).
+tại `v0.12.0` số hàm giữ nguyên 461, còn `main` hiện hành là **502 hàm/34 module** (`std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`; `time` RFC 3339 + IANA/DST; `net` UDP/DNS; `crypto.blake3*`; `toml` offset date-time).
 
 Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`VD-952`):
 `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`,
@@ -244,7 +244,7 @@ Mẫu đầy đủ: [`../web/server/static/content/examples/chuoi-bao-cao.vis`](
 | `compress.zlib_encode` | `(bytes) -> Result[bytes, Error]` | Nén zlib (RFC 1950) trên `bytes`. |
 | `compress.zlib_decode` | `(bytes) -> Result[bytes, Error]` | Giải nén zlib. |
 
-Cả 4 hàm `std/compress` giới hạn đầu ra giải nén ở **64 MiB** (`COMPRESS_MAX_OUTPUT_BYTES`) để chống zip-bomb; dữ liệu hỏng hoặc vượt trần trả `Err(Error)` dữ liệu (không panic/trap), đọc từng khối 8 KiB nên RAM tạm không phụ thuộc kích thước khai báo trong luồng nén. Hai module thêm 8 hàm: 5 hàm `Result[_, Error]` (`text.normalize` + 4 hàm `compress`) và 3 hàm không kênh lỗi (`text.casefold`, `text.graphemes`, `text.word_count`), góp phần đưa `API-STD` lên **500 hàm / 34 module** trên `main` (cùng `std/coll`, `std/testing`, `std/shell`, `time` RFC 3339, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time).
+Cả 4 hàm `std/compress` giới hạn đầu ra giải nén ở **64 MiB** (`COMPRESS_MAX_OUTPUT_BYTES`) để chống zip-bomb; dữ liệu hỏng hoặc vượt trần trả `Err(Error)` dữ liệu (không panic/trap), đọc từng khối 8 KiB nên RAM tạm không phụ thuộc kích thước khai báo trong luồng nén. Hai module thêm 8 hàm: 5 hàm `Result[_, Error]` (`text.normalize` + 4 hàm `compress`) và 3 hàm không kênh lỗi (`text.casefold`, `text.graphemes`, `text.word_count`), góp phần đưa `API-STD` trên `main` lên **502 hàm / 34 module** (cùng `std/coll`, `std/testing`, `std/shell`, `time` RFC 3339 + IANA/DST, `net` UDP/DNS, `crypto.blake3*`, `toml` offset date-time).
 
 #### `std/coll`, `std/testing`, `std/shell` trên `main` (`0.13.0` đang phát triển, chưa phát hành)
 
@@ -300,6 +300,17 @@ group_by, binary_search, thống kê): [`xu-ly-bien-doi-day.md`](xu-ly-bien-doi-
 `map`/`filter`/`each` là **method** trả list ngay (eager). `list.*` là hàm thư viện cho
 sort/chunk/analytics. `slice` cắt theo phần tử, âm tính từ cuối, **không trap**; `take`/
 `drop` vẫn trap khi `n < 0` (quy ước cũ).
+
+**`stream[T]` adapter lười** (`ST-1386` trên `main`, `0.13.0` chưa phát hành): `stream[T]` có **20**
+phương thức lõi — 8 gốc (`map`, `filter_map`, `filter`, `take`, `skip`, `collect`, `count`, `first`) + 12
+adapter/tiêu thụ: lười `flat_map(fn(T) -> list[U])`, `take_while(fn(T) -> bool)`,
+`drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int, T]` như `list.enumerate`), `chain(stream[T] |
+list[T])`, `zip(stream[T] | list[T])`; tiêu thụ `fold(init, fn(acc, x) -> U)`, `any(fn(T) -> bool)`,
+`all(fn(T) -> bool)`, `find(fn(T) -> bool) -> T?`, `last() -> T?`, `nth(int) -> T?` (âm/ngoài biên ⇒
+`None`). Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`); parity interp≡VM; `Value` vẫn 32B.
+**Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]`, chưa có `Iterator[T]`/`.lazy()`/`for await`/
+`stream[Result]`/`try_*`; `zip` có thể kéo thừa một phần tử phía dài khi bên ngắn cạn; `vis doc --std
+--methods` hiện xuất **97** phương thức lõi (96 hàng `METHODS` + `SHOW_UNIVERSAL`).
 
 ```python
 use std/list
@@ -655,8 +666,8 @@ chữ số đầu, cắt ms không làm tròn; năm `0000..=9999`), `time.format
 `time.format_rfc3339_offset(ms, offset_minutes)` (`±HH:MM`, offset `0` in `+00:00`, biên `±23:59`, giờ
 địa phương phải còn trong dải năm), `time.add_ms(ms, delta_ms)` (kiểm tràn `i64`/dải năm),
 `time.start_of_day(ms)` (00:00 UTC của ngày chứa `ms`, chia Euclid cho mốc âm), `time.now_rfc3339()`
-(`format_rfc3339(now_ms())`). **Chưa có** kiểu `datetime`/`instant`, IANA timezone hay DST (offset cố định
-±23:59 là giới hạn hiện hành). Ví dụ:
+(`format_rfc3339(now_ms())`). **Chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/
+`ZonedDateTime`; IANA/DST có 2 hàm ở đoạn dưới, `std/toml` local date/time vẫn chưa hỗ trợ. Ví dụ:
 
 ```python
 use std/time
@@ -670,6 +681,29 @@ fn main():
         Err(e): print(e.message)
     print(time.add_ms(0, 1500))        # Ok(1500)
     print(time.start_of_day(-1))       # Ok(-86400000)
+```
+
+Từ `ST-1385` trên `main` (`0.13.0` chưa phát hành), `std/time` thêm **IANA timezone/DST** (2 hàm):
+`time.zone_offset(ms, tz) -> Result[int, Error]` trả offset **phút** (dương = đông UTC: `Asia/Tokyo` =
+540, `America/New_York` = -300 mùa đông / -240 mùa hè, `"UTC"`/`"utc"` = 0) và
+`time.format_rfc3339_zone(ms, tz) -> Result[str, Error]` in `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` (`UTC` in
+`+00:00`, không in `Z`; đổi ngày/nhuận đúng, vượt dải năm `0000..=9999` ⇒ `Err`). Provider đọc TZif v1–v4
+trong `/usr/share/zoneinfo`, override `VIS_TZDIR` rồi `TZDIR` (bắt buộc đường dẫn tuyệt đối); ưu tiên
+khối 64-bit, footer POSIX TZ cơ bản; chặn traversal/symlink/>1 MiB, cache 32 mục theo luồng; thiếu
+tzdb/Windows/WASI ⇒ `Err` dữ liệu, `UTC`/`utc` luôn chạy; `--interp`≡VM. **Chưa có** kiểu hạng nhất
+`datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime`; `std/toml` vẫn chưa hỗ trợ local
+date/time/local date-time.
+
+```python
+use std/time
+
+fn main():
+    match time.zone_offset(0, "Asia/Tokyo"):
+        Ok(v): print(v)                         # 540
+        Err(e): print(e.message)
+    match time.format_rfc3339_zone(0, "UTC"):
+        Ok(s): print(s)                         # 1970-01-01T00:00:00.000+00:00
+        Err(e): print(e.message)
 ```
 
 Mẫu: [`../web/server/static/content/examples/thoi-gian.vis`](../../web/server/static/content/examples/thoi-gian.vis). Hướng dẫn thực hành: [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
@@ -1191,6 +1225,44 @@ Chương trình cũ chưa khai cap có thể chạy rà bằng `vis run --audit-
 trình không khai cap nào khác, còn nếu đã khai cap (kể cả `Dir`) thì mọi truy cập thiếu cap chuyên biệt vẫn
 fail-closed `VS0604`. Xem thêm: [`xu-ly-bao-mat.md`](xu-ly-bao-mat.md) §6, [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §3–§4.
 
+### 4.13. Derives `Default` / `Ord` / `Hash` trên `main` (`0.13.0` chưa phát hành, `ST-1388`)
+
+`type`/`enum` cụ thể và generic nhận thêm `derives Default, Ord, Hash` (cùng `Eq`, `Show`, `Json`; derive
+lạ vẫn bị từ chối `VS0403`). Trait chuẩn `Default`/`Ord`/`Hash` cũng `impl` tay được và dùng làm ràng buộc
+generic `[T: Default]`/`[T: Ord]`/`[T: Hash]`; `impl` người dùng ưu tiên hơn derives.
+
+- **`Default`**: `T.default()` hoặc `T.default[int]()` (generic theo instantiation concrete) dựng giá trị
+  mặc định: `int` 0, `float` 0.0, `bool` false, `str` `""`, `bytes` `b""`, `path` `p""`, `char` `'\0'`,
+  `size` 0b, `duration` 0ms, `percent` 0pct, `()`; `list`/`set`/`map` rỗng; `Option` `None`; `Result` ưu
+  tiên `Ok(default T)` nếu không thì `Err(default E)`; record dựng đủ trường; enum chọn **biến thể đầu
+  tiên** khai báo dựng được; hỗ trợ record/enum/container lồng nhau. Chối trường/biến thể kiểu hàm,
+  `cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait`, đệ quy vô hạn hoặc enum không dựng được ⇒
+  `VS0403` (`t0630` trường, `t0631` enum). **Chưa có** `#[default]`; trường là instantiation generic lồng
+  chưa dò sâu.
+- **`Ord`**: sinh `cmp(self, other) -> int` trả `-1/0/1`; lexicographic theo thứ tự trường/variant khai báo;
+  hỗ trợ lồng `list`/`set`/`map`/`Option`/`Result`/record/enum (set/map không phụ thuộc thứ tự chèn). Chối
+  `float`/hàm/`cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait` ở mọi độ sâu ⇒ `VS0403` (`t0628`).
+- **`Hash`**: sinh `hash(self) -> int` FNV-1a 64-bit, trả `int` 63-bit không âm, ổn định; set/map băm không
+  phụ thuộc thứ tự chèn; hỗ trợ lồng như `Ord`; chối `float`/hàm/kiểu không băm ổn định ⇒ `VS0403`
+  (`t0629`).
+- Phương thức phổ quát `x.cmp(y)` / `x.hash()` và bound `[T: Ord]`/`[T: Hash]` dùng cùng ngữ nghĩa; gọi
+  `cmp`/`hash` trên kiểu không phù hợp ⇒ `VS0412`. `t0627` là thông điệp `cap[Env] @` của `ST-1387`,
+  không dùng cho derive.
+
+```python
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()
+    print(d)                         # Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                  # -1
+    print(a.hash() == a.hash())      # true
+```
+
 ## 5. Mười hai công thức thường gặp
 
 | Việc | Công thức | Ví dụ |
@@ -1283,7 +1355,7 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 - 59 mã `VSxxxx` trong `vis-diag` đã có **năm ngôn ngữ** vi/en/ja/zh/ko cho câu mô tả ngắn.
   `vis explain VS0412 --lang en` in `error: type mismatch`; `--list` in cả sổ.
 - Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu** cấu trúc); `ST-1242` thêm
-  `MsgId::Catalog(u16)` + **625 mẫu** chi tiết Tier-1 (syntax/types/loader → trap runtime →
+  `MsgId::Catalog(u16)` + **631 mẫu** chi tiết Tier-1 (syntax/types/loader → trap runtime →
   stdlib; renderer CLI/LSP dùng chung qua `msg_id`) đủ 5 ngữ; audit raw-string Tier-1 = 0.
 - Renderer phủ `check`/`run`/`repl`/`bundle`/`doc`/`fmt` và LSP; `vis fmt` (ST-1294) mang
   `msg_id`/`args` qua `FmtError` nên dịch chi tiết parser theo catalog 5 ngữ, còn chẩn đoán từ vựng
@@ -1300,7 +1372,7 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    pháp) sang mẫu có tham số; mỗi nhóm có test năm ngôn ngữ.
 3. **Pha 3** — cấu hình `VIS_LANG`/`vis.toml [diagnostics]` đã phủ `vis explain`,
    `cause`/`fix` của `vis check --with-help` và `message` của 45 mẫu `MsgId` cấu trúc +
-   catalog 625 mẫu Tier-1 (ST-825/ST-1242) ở `check`/`run`/`repl`/`bundle`/`doc`/`fmt`;
+   catalog 631 mẫu Tier-1 (ST-825/ST-1242) ở `check`/`run`/`repl`/`bundle`/`doc`/`fmt`;
    chẩn đoán từ vựng của `fmt` (chưa có mẫu catalog) dùng câu ngắn sổ mã; phần emitter còn lại ngoài Tier-1
    dùng câu ngắn sổ mã (non-Vi) / câu gốc (`vi`) theo `VD-858`.
 

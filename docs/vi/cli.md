@@ -38,6 +38,7 @@ vis run --no-cache app.vis              # VM (mặc định), không đọc/ghi 
 vis run -e 'print("hi")'                # mã inline, không cache
 vis run --stdin < app.vis               # đọc chương trình từ stdin
 vis run --time app.vis                  # thêm "# time: …" ra stderr
+vis run --profile ho-so.json app.vis    # ghi hồ sơ JSON một dòng sau runtime
 ```
 
 - `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg/...`).
@@ -49,6 +50,7 @@ vis run --time app.vis                  # thêm "# time: …" ra stderr
 - `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc.
 - `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap (`[audit-caps] thiếu cap[...]`, gồm `cap[Env]`/`cap[Term]`) mà không chặn.
 - `--grant <tên>=<giá-trị>` **thay root/allowlist** của cap đã khai (gồm `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, vd `--grant e=HOME`) — không thêm quyền mới; tên không khai là lỗi dùng (exit 2).
+- `--profile <tệp>` / `--profile=<tệp>` (trên `main`, `ST-1390`): ghi báo cáo hồ sơ JSON **một dòng** sau khi runtime chạy, khoá cố định đúng thứ tự `schema_version` (= 1), `engine` (`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions` (mảng `{name, calls}` đếm lời gọi hàm người dùng, sắp theo byte tên; bỏ tiền tố module/kiểu và hậu tố `$async`, closure/lambda ghi `<lambda>`). Dùng được với `--interp`, `--stdin`, `-e`, `--tap`, `--time`, `--sandbox`; **không** đi với `--dry`/`--dump-bytecode`/`--dump-deps` (exit 2); lặp cờ, đường rỗng hoặc thiếu giá trị ⇒ exit 2; lỗi nạp/parse/tyck/codegen trước runtime không ghi tệp; lỗi ghi tệp ⇒ stderr + exit 2; khi thành công không đổi stdout/stderr/exit chương trình. **Giới hạn:** `--workers > 1` có thể không cộng lời gọi worker vào `functions`, entry async đặc biệt có thể thiếu `main`; debugger DAP/coverage lcov chưa có.
 - Trên `main` (`0.13.0` chưa phát hành), cưỡng chế `cap[Env]`/`cap[Term]` (`ST-1387`): `env.get/has/get_or/require` cần `cap[Env]` đúng tên (trần/`@ "*"` cho mọi biến, nhiều `@ "NAME"` hợp allowlist); `env.vars` lọc theo allowlist; `std/term.*` + `io.is_tty`/`io.read_line`/`io.read_stdin` cần `cap[Term]`; thiếu ⇒ trap `VS0604` (chỉ nêu tên biến). `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log` không cần `cap[Term]`.
 
 ## 2. Kiểm tra trước khi chạy
@@ -88,7 +90,7 @@ Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra c�
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
 cho **cả 59 mã** (cùng nội dung `vis explain --long`).
-`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` 45 mẫu cấu trúc + catalog 625 mẫu
+`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` 45 mẫu cấu trúc + catalog 631 mẫu
 chi tiết Tier-1; biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã bản địa — mất chi tiết, còn `vi` giữ nguyên câu gốc) và `cause`/`fix` (phủ đủ 59 mã, cả 5 ngôn ngữ); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
 `[diagnostics] lang` trong `vis.toml` > `vi`**. Mặc định `vi` giữ **nguyên văn byte-identical**;
 mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần tệp script. Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
@@ -294,9 +296,9 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std                   # tra cứu 500 hàm std/<module> (nhóm theo module)
+vis doc --std                   # tra cứu 502 hàm std/<module> (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
-vis doc --std --methods         # liệt kê 85 phương thức lõi (nhóm theo receiver)
+vis doc --std --methods         # liệt kê 97 phương thức lõi (nhóm theo receiver)
 vis doc --std --methods --module list   # chỉ một nhóm receiver (list, map, str, Error, *…)
 vis doc --std --search path.join  # lọc theo tên hoặc chữ ký (không phân biệt hoa/thường)
 vis doc --std --lang en         # tiêu đề md/html 5 ngữ (vi|en|ja|zh|ko)
@@ -317,7 +319,7 @@ trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mụ
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
 `0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu cả `--std` lẫn `<path>` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
-`--out` ghi `index.html`. `--methods` (chỉ với `--std`) xuất 85 phương thức lõi
+`--out` ghi `index.html`. `--methods` (chỉ với `--std`) xuất 97 phương thức lõi
 từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html; JSON dùng `groups`/`group_count`; lọc
 `--search` AND như trên); `--module <receiver>` lọc đúng một nhóm receiver (không phân biệt hoa/thường,
 `*` là nhóm `show` phổ quát; receiver lạ ⇒ exit 2). Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >
@@ -486,7 +488,7 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **625 mẫu catalog Tier-1**
+  (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **631 mẫu catalog Tier-1**
   (`MsgId::Catalog`, ST-1242), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
   `vis fmt` (ST-1294) cũng mang `msg_id`/`args` từ `FmtError` nên dịch chi tiết theo catalog 5 ngữ
   (chẩn đoán từ vựng chưa có mẫu dùng câu ngắn sổ mã bản địa); tiêu đề `suggestion.title`/`--fix --dry-run` cũng theo `--lang` (`ST-1254`).

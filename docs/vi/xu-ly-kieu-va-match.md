@@ -192,13 +192,16 @@ fn main():
     print(xs[1]? ?? 0)
 ```
 
-### Dẫn xuất `Json`, `Eq`, `Show`
+### Dẫn xuất `Eq`, `Show`, `Json`, `Default`, `Ord`, `Hash`
 
-ViScript hỗ trợ ba thuộc tính dẫn xuất: `Eq`, `Show` và `Json`.
+ViScript hỗ trợ sáu thuộc tính dẫn xuất: `Eq`, `Show`, `Json` và (trên `main`, `0.13.0` chưa phát hành, `ST-1388`) `Default`, `Ord`, `Hash`. Trait chuẩn `Default`/`Ord`/`Hash` cũng `impl` tay được và `impl` người dùng ưu tiên hơn derives.
 
 - `Eq`: cho phép so sánh bằng phương thức `.eq()`. Kiểu có chứa `float` (kể cả lồng bên trong) không được dẫn xuất `Eq`. Toán tử `==` hoạt động sẵn mà không yêu cầu khai báo `Eq`.
 - `Show`: cung cấp phương thức `.show()` để biểu diễn chuỗi.
 - `Json`: cung cấp `.to_json()` và `Ten.from_json(j)`. Với enum, biến thể rỗng được mã hoá thành chuỗi (ví dụ `"Dung"`), còn biến thể có payload được mã hoá thành đối tượng dạng `{"Di":3}`.
+- `Default`: `T.default()`/`T.default[int]()` dựng giá trị mặc định (số 0, `false`, chuỗi rỗng, container rỗng, `None`, record đủ trường; enum chọn biến thể đầu tiên dựng được). **Chưa có** `#[default]`; trường là instantiation generic lồng chưa dò sâu; trường/biến thể kiểu hàm, `cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait`, đệ quy vô hạn hoặc enum không dựng được ⇒ `VS0403` (`t0630`/`t0631`).
+- `Ord`: sinh `cmp(self, other) -> int` trả `-1/0/1` theo thứ tự trường/variant khai báo; hỗ trợ lồng `list`/`set`/`map`/`Option`/`Result`/record/enum; từ chối `float`/hàm/`cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait` ⇒ `VS0403` (`t0628`). Cũng dùng được qua phương thức phổ quát `x.cmp(y)` và ràng buộc `[T: Ord]`.
+- `Hash`: sinh `hash(self) -> int` FNV-1a 64-bit (63-bit không âm), set/map băm không phụ thuộc thứ tự chèn; từ chối `float`/hàm/kiểu không băm ổn định ⇒ `VS0403` (`t0629`); dùng qua `x.hash()` và ràng buộc `[T: Hash]`.
 
 Các ràng buộc của `Json` cần được tuân thủ: không áp dụng cho trường có kiểu hàm hoặc `cap`; `derives Json` trên kiểu generic được hỗ trợ theo từng thể hiện hóa (ST-871), nhưng thể hiện hóa đệ quy hoặc chứa `cap`/`Task` bị từ chối. Ngoài ra, việc mã hoá `map[int, …]` bằng JSON là một trường hợp gây dừng chương trình (trap).
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **85 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **97 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Option`, `Result`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std/<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
@@ -10,7 +10,7 @@ ViScript có **85 phương thức lõi** gắn với kiểu của giá trị nh�
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
 
 > Máy đọc: `vis doc --std --methods [--module <receiver>] [--format md|json|html] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]`
-> sinh từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (85 phương thức). `--module <receiver>` lọc một
+> sinh từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (97 phương thức: 96 hàng `METHODS` + `show` phổ quát). `--module <receiver>` lọc một
 > nhóm receiver (không phân biệt hoa/thường; `*` là nhóm `show` phổ quát; receiver lạ ⇒ exit 2).
 >
 > **Cách đọc bảng:** cột **Chữ ký** ghi dạng chuẩn hoá (như `builtin_method` cho LSP), **không**
@@ -31,13 +31,17 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `str` | 7 | `len` `upper` `lower` `is_empty` `chars` `contains` `split` |
 | `map[K, V]` | 7 | `len` `get` `has` `is_empty` `keys` `values` `entries` |
 | `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
-| `stream[T]` | 8 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` |
+| `stream[T]` | 20 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` `flat_map` `take_while` `drop_while` `enumerate` `chain` `zip` `fold` `any` `all` `find` `last` `nth` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
 | `Option[T]` | 10 | `is_some` `is_none` `unwrap_or` `unwrap_or_else` `map` `and_then` `filter` `ok_or` `expect` `unwrap` |
 | `Result[T, E]` | 13 | `is_ok` `is_err` `ok` `err` `unwrap_or` `unwrap_or_else` `map` `map_err` `and_then` `context` `expect` `unwrap` `unwrap_err` |
 | `Span` | 1 | `to_str` |
 | `Error` | 1 | `show` |
 | mọi giá trị | 1 | `show` |
+
+> Ngoài bảng 97 phương thức trên, `x.cmp(y)` và `x.hash()` là phương thức phổ quát theo trait
+> `Ord`/`Hash` (từ `derives` hoặc `impl` tay, hoặc ràng buộc generic `[T: Ord]`/`[T: Hash]`), không
+> nằm trong `METHODS`. Xem mục 8b.
 
 ## 1. `list[T]`
 
@@ -186,10 +190,11 @@ fn main():
 ## 5. `stream[T]`
 
 > **Mọi tên chỉ-method**; `stream.map(st, f)` lọt `check` nhưng chạy `VS0501` — không phải hàm.
-> Luồng dựng bằng builtin `stream(xs)`.
+> Luồng dựng bằng builtin `stream(xs)` (hoặc `list.stream()`/`set.stream()`).
 
-Luồng **kéo lười**; `collect`/`count`/`first` sẽ **tiêu thụ** luồng. `take(n)` lấy tối đa `n`
-phần tử đầu; `skip(n)` bỏ `n` phần tử đầu.
+Luồng **kéo lười** gồm **20 phương thức lõi**: 8 gốc + 12 adapter/tiêu thụ (`ST-1386` trên `main`,
+`0.13.0` chưa phát hành). `collect`/`count`/`first`/`fold`/`any`/`all`/`find`/`last`/`nth` sẽ
+**tiêu thụ** luồng; `take`/`skip`/`take_while`/`drop_while`/`flat_map`/`chain`/`zip` giữ tính lười.
 
 | Phương thức | Chữ ký |
 |---|---|
@@ -200,6 +205,17 @@ phần tử đầu; `skip(n)` bỏ `n` phần tử đầu.
 | `collect` | `stream.collect(stream[T]) -> list[T]` |
 | `count` | `stream.count(stream[T]) -> int` |
 | `first` | `stream.first(stream[T]) -> T?` (kéo **một** phần tử) |
+| `flat_map` | `stream.flat_map(stream[T], fn(T) -> list[U]) -> stream[U]` (callback chỉ trả `list[U]`; chưa trả stream) |
+| `take_while` | `stream.take_while(stream[T], fn(T) -> bool) -> stream[T]` (dừng ở phần tử đầu tiên predicate sai) |
+| `drop_while` | `stream.drop_while(stream[T], fn(T) -> bool) -> stream[T]` (bỏ tiền tố predicate đúng) |
+| `enumerate` | `stream.enumerate(stream[T]) -> stream[tuple[int, T]]` (cặp như `list.enumerate`, in `[[0, x], …]`) |
+| `chain` | `stream.chain(stream[T], stream[T] \| list[T]) -> stream[T]` |
+| `zip` | `stream.zip(stream[T], stream[T] \| list[T]) -> stream[tuple[T, T]]` |
+| `fold` | `stream.fold(stream[T], U, fn(U, T) -> U) -> U` (fold trái rồi trả `U`) |
+| `any` / `all` | `stream.any(stream[T], fn(T) -> bool) -> bool` / `stream.all(stream[T], fn(T) -> bool) -> bool` (dừng sớm) |
+| `find` | `stream.find(stream[T], fn(T) -> bool) -> T?` (phần tử đầu tiên thoả, không có ⇒ `None`) |
+| `last` | `stream.last(stream[T]) -> T?` (rỗng ⇒ `None`) |
+| `nth` | `stream.nth(stream[T], int) -> T?` (0-based; âm/ngoài biên ⇒ `None`) |
 
 ```python
 fn main():
@@ -208,7 +224,24 @@ fn main():
     print(xs.stream().skip(2).collect())                                    # [3, 4]
     print(xs.stream().take(2).count())                                      # 2
     print(xs.stream().first())                                              # Some(1)
+    print(xs.stream().flat_map(n => [n, n * 10]).collect())                 # [1, 10, 2, 20, 3, 30, 4, 40]
+    print(xs.stream().take_while(n => n < 3).collect())                     # [1, 2]
+    print(xs.stream().drop_while(n => n < 3).collect())                     # [3, 4]
+    print(["a", "b"].stream().enumerate().collect())                        # [[0, a], [1, b]]
+    print([1, 2].stream().chain([3, 4]).collect())                          # [1, 2, 3, 4]
+    print([1, 2].stream().zip([10, 20]).collect())                          # [[1, 10], [2, 20]]
+    print(xs.stream().fold(0, (acc, x) => acc + x))                         # 10
+    print(xs.stream().any(x => x == 2))                                     # true
+    print(xs.stream().all(x => x > 0))                                      # true
+    print(xs.stream().find(x => x > 2))                                     # Some(3)
+    print(xs.stream().last())                                               # Some(4)
+    print(xs.stream().nth(1))                                               # Some(2)
 ```
+
+**Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]` (chưa trả stream); chưa có trait
+`Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T, E]]`/`try_*`; `zip` có thể kéo
+thừa một phần tử phía dài hơn khi bên ngắn cạn. Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`);
+parity interp ≡ VM.
 
 ## 6. `Chan[T]`
 
@@ -271,6 +304,42 @@ fn main():
 | `unwrap_or`, `unwrap_or_else` | `Result[T, E]` | giá trị mặc định / hàm sinh mặc định |
 | `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
 | `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
+
+## 8b. `derives Default` / `Ord` / `Hash` (`main`, `ST-1388`, `0.13.0` chưa phát hành)
+
+Ngoài `Eq`/`Show`/`Json`, `type`/`enum` cụ thể hoặc generic trên `main` nhận thêm `derives Default, Ord, Hash`
+(derive lạ vẫn bị từ chối). Đây là các **trait dựng sẵn** có thể `impl` tay; `impl` người dùng thắng derives.
+
+- `Default`: gọi tĩnh `T.default()` hoặc `T.default[int]()` (generic theo instantiation concrete) dựng giá
+  trị mặc định: `int` 0, `float` 0.0, `bool` false, `str` `""`, `bytes` `b""`, `path` `p""`, `char` `'\0'`,
+  `size` 0b, `duration` 0ms, `percent` 0pct, `()`; `list`/`set`/`map` rỗng; `Option` `None`; `Result` ưu
+  tiên `Ok(default T)` nếu không `Err(default E)`; record đủ trường; enum chọn **biến thể đầu tiên** khai
+  báo dựng được; hỗ trợ lồng record/enum/container. Chối trường/biến thể fn/`cap`/`Chan`/`Task`/`ref`/
+  `weak`/`stream`/`dyn Trait`, đệ quy vô hạn hoặc enum không dựng được ⇒ `VS0403` (`t0630` trường,
+  `t0631` enum). **Chưa có** `#[default]`; trường là instantiation generic lồng chưa dò sâu.
+- `Ord`: sinh `cmp(self, other) -> int` trả `-1/0/1` lexicographic theo thứ tự trường/variant khai báo;
+  hỗ trợ lồng `list`/`set`/`map`/`Option`/`Result`/record/enum; `x.cmp(y)` gọi được phổ quát; ràng buộc
+  generic `[T: Ord]`. Chối `float`/hàm/`cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait` ở mọi độ sâu
+  ⇒ `VS0403` (`t0628`).
+- `Hash`: sinh `hash(self) -> int` FNV-1a 64-bit, trả `int` 63-bit không âm, ổn định và `a == b ⇒ cùng
+  hash`; set/map băm không phụ thuộc thứ tự chèn; `x.hash()` gọi được phổ quát; ràng buộc `[T: Hash]`.
+  Chối `float`/hàm/kiểu không băm ổn định ⇒ `VS0403` (`t0629`).
+- Gọi `cmp`/`hash` trên kiểu không `Ord`/`Hash` ⇒ `VS0412`. `t0627` là thông điệp `cap[Env] @` của
+  `ST-1387`, không dùng cho derive.
+
+```python
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()
+    print(d)                         # Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                  # -1
+    print(a.hash() == a.hash())      # true
+```
 
 ## 9. Nhắc nhanh **ngoài lõi**: `?.`, `??`, `?`
 

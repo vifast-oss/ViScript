@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.12.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
+Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.12.0 và bổ sung hồ sơ tối thiểu `vis run --profile <tệp>` trên `main` (`0.13.0` chưa phát hành). Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
 
 Các số liệu trong tài liệu mang tính định tính theo thứ tự độ lớn, dùng để minh hoạ xu hướng; chúng không phải chuẩn tuyệt đối cho mọi môi trường.
 
@@ -28,6 +28,28 @@ VM là động cơ mặc định (tuỳ chọn `--vm` đã được loại bỏ 
 ### 3. Điều kiện báo cáo số liệu tham chiếu
 
 Các số liệu tham chiếu ở phần sau được ghi nhận trên một máy cấu hình i5-1235U, bản dựng release, VM mặc định với `--no-cache`. Chúng chỉ dùng để so sánh thứ tự độ lớn giữa các mẫu trong cùng điều kiện.
+
+### 4. Hồ sơ hiệu năng tối thiểu: `vis run --profile <tệp>` (`ST-1390`, trên `main`)
+
+`0.13.0` chưa phát hành thêm cờ `--profile <tệp>` (hoặc `--profile=<tệp>`) ghi **một dòng JSON +
+newline** sau khi runtime chạy:
+
+```json
+{"schema_version":1,"engine":"vm","steps":12345,"elapsed_us":840,"exit_code":0,"stdout_bytes":3,"stderr_bytes":0,"functions":[{"name":"main","calls":1},{"name":"tang","calls":4}]}
+```
+
+- Khoá cố định đúng thứ tự: `schema_version` (= 1), `engine` (`vm`/`interp`), `steps` (bước thật của
+  engine), `elapsed_us` (micro-giây đồng hồ tường quanh đúng lời gọi runtime), `exit_code`, `stdout_bytes`,
+  `stderr_bytes` (chỉ dòng chẩn đoán/trap của engine — không đếm TAP, `--time`, cảnh báo quyền),
+  `functions` (mảng `{name, calls}` đếm lời gọi hàm người dùng thật, sắp theo **byte tên**; bỏ tiền tố
+  module/kiểu và hậu tố `$async`; closure/lambda ẩn danh ghi `<lambda>`). Không timestamp.
+- Cờ lặp, đường dẫn rỗng/thiếu giá trị ⇒ exit 2; không đi với `--dry`/`--dump-bytecode`/`--dump-deps`
+  (exit 2); dùng được với `--interp`, `--stdin`, `-e`, `--tap`, `--time`, `--sandbox`. Lỗi nạp/parse/
+  tyck/codegen trước runtime **không ghi** tệp; lỗi ghi tệp ⇒ stderr + exit 2; khi thành công không đổi
+  stdout/stderr/mã thoát chương trình. Bộ đếm tắt mặc định theo luồng (thread-local), không đổi `VBC1`
+  hay cache key.
+- **Giới hạn:** `--workers > 1` có thể không cộng lời gọi worker vào `functions`; entry async đặc biệt
+  có thể thiếu `main`; đây là subset tối thiểu (chưa có debugger DAP hay coverage lcov).
 
 ## Kỹ thuật tối ưu hoá thực dụng
 
@@ -179,6 +201,7 @@ Mức cải thiện dưới ngưỡng 5% nên không được chấp nhận là 
 ## Tham chiếu
 
 - [Bắt đầu nhanh](guide/getting-started.md) — cách chạy chương trình và làm quen môi trường.
-- [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--no-cache`, `--interp`.
+- [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--profile`, `--no-cache`, `--interp`.
+- [Nâng cấp 0.12 → 0.13](nang-cap-0.12-len-0.13.md) — chi tiết `vis run --profile`, stream adapter, derives và IANA/DST trên `main`.
 - [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md) — các giới hạn ngữ nghĩa và hành vi cần lưu ý khi thiết kế chương trình.
 - [FAQ](faq.md) — các câu hỏi thường gặp khi sử dụng ViScript.

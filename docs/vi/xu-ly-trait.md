@@ -199,11 +199,16 @@ fn main():
 
 ## Derives và tương tác với hệ kiểu
 
-ViScript hỗ trợ ba thuộc tính dẫn xuất: `Show`, `Eq` và `Json`.
+ViScript hỗ trợ sáu thuộc tính dẫn xuất: `Show`, `Eq`, `Json` và (trên `main`, `0.13.0` chưa phát hành, `ST-1388`) `Default`, `Ord`, `Hash`.
 
 - `Show` sinh phương thức `.show()` và cho phép giá trị được in bằng `print`.
 - `Eq` sinh phương thức `.eq()`; thuộc tính này cấm trường kiểu `float`.
 - `Json` sinh `.to_json()` và `.from_json()`.
+- `Default` sinh `T.default()`/`T.default[int]()` dựng giá trị mặc định; chưa có `#[default]`, trường là instantiation generic lồng chưa dò sâu; trường/biến thể không dựng được ⇒ `VS0403` (`t0630`/`t0631`).
+- `Ord` sinh `cmp(self, other) -> int` (`-1/0/1`); cấm `float`/hàm/`cap`/`Chan`/`Task`/`ref`/`weak`/`stream`/`dyn Trait`; gọi được phổ quát `x.cmp(y)` và ràng buộc `[T: Ord]`.
+- `Hash` sinh `hash(self) -> int` FNV-1a 64-bit (63-bit không âm, ổn định); set/map băm không phụ thuộc thứ tự chèn; cấm `float`/hàm; gọi được `x.hash()` và ràng buộc `[T: Hash]`.
+
+`Default`/`Ord`/`Hash` là các trait chuẩn có thể `impl` tay; `impl` người dùng ưu tiên hơn derives. Gọi `cmp`/`hash` trên kiểu không phù hợp ⇒ `VS0412`. Lỗi derive tương ứng `VS0403` với `t0628` (`Ord`), `t0629` (`Hash`), `t0630` (`Default` record), `t0631` (`Default` enum).
 
 Toán tử `==` hoạt động sẵn và không yêu cầu khai báo `Eq`. Do đó, `Eq` nên được hiểu là cơ chế cung cấp phương thức so sánh tường minh `.eq()` theo giá trị.
 

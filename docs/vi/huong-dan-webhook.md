@@ -134,7 +134,7 @@ curl -i -X POST --data 'khong phai json' http://127.0.0.1:8080/hook
 ```bash
 vis doc .                                  # Markdown từ chú thích ##
 vis doc . --format html --out site/        # bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std --format html --out api/     # tra cứu 500 hàm std/<module>
+vis doc --std --format html --out api/     # tra cứu 502 hàm std/<module>
 ```
 
 Có thể mở `site/index.html` hoặc `api/index.html` bằng trình duyệt; các trang được sinh tự chứa CSS, không cần kết nối mạng.

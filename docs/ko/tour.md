@@ -155,6 +155,61 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 필요한 cap이 없으면 `VS0604`로 trap합니다(메시지는 변수 이름만 표시하고 값을 출력하지 않음).
 `env.parse`, `print`, `io.eprint`, `std/log`는 `cap[Term]`이 필요하지 않습니다.
 
+## IANA 시간대와 DST(`main`, 미출시 0.13.0)
+
+`main`(`0.13.0`은 아직 미출시)의 `std/time`은 TZif 데이터를 읽어 `time.zone_offset(ms, tz)`로
+분 단위 오프셋을 반환하고 `time.format_rfc3339_zone(ms, tz)`로 `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM`을
+출력합니다(UTC는 `+00:00`). `"UTC"`/`"utc"`는 항상 동작하고, tzdb가 없는 Windows/WASI에서는 `Err`를
+반환합니다. 아직 일등 시민 `datetime`/`instant`/`timezone` 타입은 없습니다:
+
+```vis
+use std/time
+
+fn main():
+    print(time.zone_offset(0, "UTC"))            // Ok(0)
+    print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
+```
+
+## 지연 stream adapter(`main`, 미출시 0.13.0)
+
+`stream[T]`은 8개에서 **20**개 핵심 메서드로 늘어납니다. 지연 `flat_map`, `take_while`,
+`drop_while`, `enumerate`, `chain`, `zip`과 소비용 `fold`, `any`, `all`, `find`, `last`, `nth`가
+추가됩니다:
+
+```vis
+fn main():
+    print([1, 2, 3].stream().flat_map(x => [x, x * 10]).collect())  // [1, 10, 2, 20, 3, 30]
+    print([1, 2, 3, 4].stream().take_while(x => x < 3).collect())   // [1, 2]
+    print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
+```
+
+`flat_map` 콜백은 `list[U]`만 반환할 수 있습니다(stream 불가). `Iterator[T]` trait, `.lazy()`,
+`for await`, `try_*`는 아직 없으며, 짧은 쪽이 끝날 때 `zip`이 긴 쪽에서 요소를 하나 더 끌 수 있습니다.
+
+## `Default`·`Ord`·`Hash` derives(`main`, 미출시 0.13.0)
+
+`main`(`0.13.0`은 아직 미출시)에서 구체 및 generic `type`/`enum`은 `Eq`, `Show`, `Json`에 더해
+`derives Default, Ord, Hash`를 지원합니다:
+
+```vis
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()       // Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                    // -1
+    print(a.hash() == a.hash())        // true
+```
+
+`T.default()`/`T.default[int]()`는 기본값을 만듭니다(enum은 생성 가능한 첫 variant 선택;
+`#[default]` 없음). `Ord`는 `cmp(self, other) -> int`(-1/0/1, 선언 순서 사전순), `Hash`는
+`hash(self) -> int`(FNV-1a 64-bit, 비음수 63-bit, set/map은 삽입 순서 무관)를 생성합니다. 범용
+`x.cmp(y)`/`x.hash()`와 bound `[T: Ord]`/`[T: Hash]`도 쓸 수 있으며 사용자 `impl`이 우선합니다.
+`float`/`fn`은 `Ord`/`Hash`에서 `VS0403`(`t0628`/`t0629`), `Default`는 `t0630`/`t0631`입니다.
+
 ## 성조 부호가 있는 식별자
 
 ViScript 식별자는 베트남어 성조 부호를 포함할 수 있으므로, 이름을 생각하는 그대로

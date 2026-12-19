@@ -34,6 +34,7 @@ vis run --no-cache app.vis              # VM(기본값), 캐시 읽기/쓰기 �
 vis run -e 'print("hi")'                # 인라인 코드, 캐시 사용 안 함
 vis run --stdin < app.vis               # stdin에서 프로그램을 읽음
 vis run --time app.vis                  # stderr에 "# time: …" 추가 출력
+vis run --profile ho-so.json app.vis    # 런타임 후 한 줄 JSON 프로파일 기록
 ```
 
 - `--strict-caps`는 기본적으로 활성화되어 있습니다. `--no-strict-caps`는 이를 명시적으로 끕니다(프로그램이 `use pkg/...`를 사용할 때에만 경고가 표시됩니다).
@@ -46,6 +47,7 @@ vis run --time app.vis                  # stderr에 "# time: …" 추가 출력
 - `--sandbox`는 샌드박스 안에서 실행합니다. `--audit-caps`는 누락된 capability 접근(`cap[Env]`/`cap[Term]` 포함)을 차단하지 않고 기록합니다.
 - `--grant <이름>=<값>`은 선언된 capability(`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, 예: `--grant e=HOME`)의 root/허용 목록을 **교체**합니다. 새 권한을 추가하지 않으며, 선언되지 않은 이름은 사용법 오류(종료 코드 2)입니다.
 - `main`(`0.13.0` 미출시)에서는 `cap[Env]`/`cap[Term]`이 강제됩니다(`ST-1387`): `env.get/has/get_or/require`는 일치하는 `cap[Env]`가 필요하고(맨 이름 또는 `@ "*"`는 모든 변수 허용, 여러 `@ "NAME"`은 허용 목록), `env.vars`는 허용 목록으로 필터링되며, `std/term.*`와 `io.is_tty`/`io.read_line`/`io.read_stdin`은 `cap[Term]`을 요구합니다. 누락 시 `VS0604`로 trap되며(메시지에는 변수 이름만 표시), `env.parse`, `io.eprint`/`eprintln`, `print`/stdout, `std/log`는 `cap[Term]`이 필요하지 않습니다.
+- `--profile <파일>` / `--profile=<파일>`(`main`, `ST-1390`): 런타임 후 **한 줄** JSON 프로파일을 기록합니다. 키 순서는 고정: `schema_version`(= 1), `engine`(`vm`/`interp`), `steps`, `elapsed_us`, `exit_code`, `stdout_bytes`, `stderr_bytes`, `functions`(`{name, calls}` 배열; 실제 사용자 함수 호출 수를 세고 이름 바이트순으로 정렬, 모듈/타입 접두사와 `$async` 접미사 제거, 클로저/람다는 `<lambda>`). `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox`와 함께 쓸 수 있습니다. `--dry`/`--dump-bytecode`/`--dump-deps`와는 함께 쓸 수 없습니다(종료 코드 2). 플래그 중복·빈 경로·값 누락 ⇒ 종료 코드 2; 런타임 전 오류(로드/파싱/타입 검사/codegen)는 파일을 쓰지 않음; 파일 쓰기 실패 ⇒ stderr + 종료 코드 2; 성공 시 프로그램 stdout/stderr/종료 코드를 바꾸지 않음. **한계:** `--workers > 1`에서는 worker 호출이 `functions`에 합산되지 않을 수 있음; 특수 async 진입점에서는 `main`이 빠질 수 있음; 디버거 DAP/커버리지 lcov 미포함.
 
 ## 2. 실행 전 검사
 
@@ -80,7 +82,7 @@ vis check --format json app.vis            # --json과 동일 (스키마 v2)
 
 `diagnostics[]` 항목에는 선택적으로 `suggestion`이 포함될 수 있습니다. 이는 **기계 판독 가능한** 수정 제안으로, `title`은 표시용 문구이고 `replacement`는 `[line:col, end_line:end_col)` 범위(1-based, 끝은 LSP와 같이 배타적)를 대체합니다. 제안이 없는 진단에는 이 키가 **존재하지 않으며**, 기존 출력의 바이트 동일성은 유지됩니다.
 
-`--json --with-help`는 **59개 코드 전체**에 대해 `cause`/`fix`(원인/해결 방법, `vis explain --long`과 동일한 내용)를 추가합니다. `--lang vi|en|ja|zh|ko`는 **진단 문장**(구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종)과 `cause`/`fix`의 언어를 선택합니다(59개 코드 전체, 5개 언어 지원). 우선순위는 **`--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi`**입니다. 기본값 `vi`는 기존 출력과 **바이트 동일성**을 유지하며, `VSxxxx` 코드는 변경되지 않습니다. `vis run` 역시 스크립트 파일 근처의 `[diagnostics] lang`을 읽습니다. 해당 코드에 장문 설명이 없으면 키는 생략되며, 해당 옵션을 사용하지 않으면 출력은 바이트 동일하게 유지됩니다.
+`--json --with-help`는 **59개 코드 전체**에 대해 `cause`/`fix`(원인/해결 방법, `vis explain --long`과 동일한 내용)를 추가합니다. `--lang vi|en|ja|zh|ko`는 **진단 문장**(구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 631종)과 `cause`/`fix`의 언어를 선택합니다(59개 코드 전체, 5개 언어 지원). 우선순위는 **`--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi`**입니다. 기본값 `vi`는 기존 출력과 **바이트 동일성**을 유지하며, `VSxxxx` 코드는 변경되지 않습니다. `vis run` 역시 스크립트 파일 근처의 `[diagnostics] lang`을 읽습니다. 해당 코드에 장문 설명이 없으면 키는 생략되며, 해당 옵션을 사용하지 않으면 출력은 바이트 동일하게 유지됩니다.
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -231,9 +233,9 @@ vis doc src/                    # 디렉터리 전체에 대한 Markdown 생성
 vis doc src/ --format json      # 기계 판독 형식
 vis doc src/ --format html      # 자체 포함 HTML 페이지 생성 (브라우저로 열람)
 vis doc src/ --format html --out site/   # 정적 페이지 묶음 생성: index.html + 파일별 페이지
-vis doc --std                   # 500개 std/<module> 함수 참조 (모듈별 분류)
+vis doc --std                   # 502개 std/<module> 함수 참조 (모듈별 분류)
 vis doc --std --module http     # 단일 모듈만 출력 (http, str, time 등)
-vis doc --std --methods         # 85개 핵심 메서드 목록 (리시버별 분류)
+vis doc --std --methods         # 97개 핵심 메서드 목록 (리시버별 분류)
 vis doc --std --methods --module list # 하나의 리시버 그룹만 (list, map, str, Error, *…)
 vis doc --std --search path.join  # 이름 또는 시그니처로 필터링 (대소문자 무시)
 vis doc --std --lang en         # 5개 언어 md/html 제목 출력 (vi|en|ja|zh|ko)
@@ -246,7 +248,7 @@ vis doc src/ --lang en          # 파싱 진단 언어 지정
 
 `--out <디렉터리>`(HTML 전용)는 `index.html`과 파일별 페이지(`<slug>.html`)를 기록하며, 상대 링크를 사용하고 재실행 시 덮어씁니다. 단일 파일 입력의 경우 `index.html`을 기록합니다. `<path>`와 함께 `--search <키워드>`를 쓰면 소스 문서 항목을 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 경로·시그니처·`##` 주석에 대해 AND). 디렉터리에서는 일치 항목이 없는 파일을 제외합니다.
 
-`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 85개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 34개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
+`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 97개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 34개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
 
 `vis doc`의 파싱 진단은 `--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi` 순서로 번역됩니다. 소스 문서 골격 및 HTML UI 문구(예: `Mục lục`)는 베트남어로 유지됩니다.
 
@@ -366,11 +368,11 @@ vis explain --list --json
 
 - 59개 코드에 대해 vi/en/ja/zh/ko 문장이 제공됩니다. `--lang vi|en|ja|zh|ko`는 `explain`뿐 아니라 `check`/`run` 진단에도 적용됩니다. 단, `--lang all`은 `vis explain`에서만 사용할 수 있습니다.
 - `VIS_LANG=vi|en|ja|zh|ko`는 `vis explain`, `check`/`run`의 진단 문장, `vis check --json --with-help`의 `cause`/`fix`에 대한 **기본 언어**를 설정합니다. `--lang`이 환경 변수보다 우선하며, 잘못된 값은 무시됩니다. 환경 변수/플래그가 없으면 현재 디렉터리 또는 첫 번째 대상 파일 근처의 `vis.toml`에 있는 `[diagnostics] lang`이 사용됩니다.
-- `check`/`run`/`repl`/`bundle`/`doc`의 `message`는 구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종에 대해 선택된 언어로 출력됩니다. `vis fmt`도 ST-1294부터 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용하며(카탈로그 템플릿이 없는 렉서 진단은 코드북 짧은 문장), 제안 제목(`suggestion.title`/`--fix --dry-run`)도 `--lang`을 따릅니다(ST-1254). 식별자나 인수가 없는 변형은 비베트남어에서 코드북의 짧은 문장으로 폴백하며, `vi`는 원문을 유지합니다.
+- `check`/`run`/`repl`/`bundle`/`doc`의 `message`는 구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 631종에 대해 선택된 언어로 출력됩니다. `vis fmt`도 ST-1294부터 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용하며(카탈로그 템플릿이 없는 렉서 진단은 코드북 짧은 문장), 제안 제목(`suggestion.title`/`--fix --dry-run`)도 `--lang`을 따릅니다(ST-1254). 식별자나 인수가 없는 변형은 비베트남어에서 코드북의 짧은 문장으로 폴백하며, `vi`는 원문을 유지합니다.
 - `--lang all`을 단일 코드에 적용하면 5줄을 출력하고, `--list`와 함께 사용하면 `# vi`/`# en`/`# ja`/`# zh`/`# ko` 다섯 블록으로 나눕니다. `--json`은 `all`을 지원하지 않습니다(단일 행 기계 판독 계약 유지).
 - `--long`(단일 코드 대상, `--list`와 병용 불가)은 선택된 언어로 **원인**/**해결 방법**을 추가 출력합니다. `--json`에서는 `cause`/`fix` 필드가 추가됩니다. 현재 코드북의 59개 코드 전체에 장문 설명이 제공됩니다(`vis explain --list` 기준의 동적 개수). 코드북에 없는 코드는 사용 오류이며 종료 코드 2를 반환합니다.
 - `--search <키워드>`는 59개 코드를 **코드, 짧은 설명 또는 `--long`의 원인/수정 문장** 기준으로 5개 언어 전체에서 대소문자 구분 없이 검색합니다(공백으로 구분된 여러 단어는 AND). 일치 항목이 없으면 아무것도 출력하지 않고 종료 코드 **0**을 반환합니다(`--json`의 경우 `{"codes":[]}`). `--lang all`과 함께 사용하면 다섯 블록으로 나뉩니다. 코드/`--list`/`--long`과는 함께 사용할 수 없습니다(종료 코드 2).
-- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`도 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용합니다(ST-1294; 카탈로그 템플릿이 없는 렉서 진단은 짧은 문장). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md)를 참조하십시오.
+- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 631종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`도 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용합니다(ST-1294; 카탈로그 템플릿이 없는 렉서 진단은 짧은 문장). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md)를 참조하십시오.
 
 ## 11. 종료 코드
 

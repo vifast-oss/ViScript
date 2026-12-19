@@ -151,6 +151,61 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 必要な cap が欠けると `VS0604` で trap します（メッセージは変数名のみで値を出しません）。
 `env.parse`、`print`、`io.eprint`、`std/log` は `cap[Term]` 不要です。
 
+## IANA タイムゾーンと DST（`main`・未リリース 0.13.0）
+
+`main`（`0.13.0` は未リリース）の `std/time` は TZif データを読み、`time.zone_offset(ms, tz)` で
+分単位のオフセットを返し、`time.format_rfc3339_zone(ms, tz)` で
+`YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` を出力します（UTC は `+00:00`）。`"UTC"`/`"utc"` は常に成功し、
+tzdb がない Windows/WASI では `Err` になります。`datetime`/`instant`/`timezone` の一級型はまだありません:
+
+```vis
+use std/time
+
+fn main():
+    print(time.zone_offset(0, "UTC"))            // Ok(0)
+    print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
+```
+
+## 遅延 stream adapter（`main`・未リリース 0.13.0）
+
+`stream[T]` は 8 から **20** のコアメソッドに増えます。遅延 `flat_map`、`take_while`、
+`drop_while`、`enumerate`、`chain`、`zip` と、消費用の `fold`、`any`、`all`、`find`、`last`、`nth`
+が加わります:
+
+```vis
+fn main():
+    print([1, 2, 3].stream().flat_map(x => [x, x * 10]).collect())  // [1, 10, 2, 20, 3, 30]
+    print([1, 2, 3, 4].stream().take_while(x => x < 3).collect())   // [1, 2]
+    print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
+```
+
+`flat_map` のコールバックは `list[U]` のみ返せます（stream 不可）。`Iterator[T]` trait、`.lazy()`、
+`for await`、`try_*` はまだなく、`zip` は短い側が尽きたときに長い側から 1 要素余分に引く場合があります。
+
+## `Default`・`Ord`・`Hash` の derives（`main`・未リリース 0.13.0）
+
+`main`（`0.13.0` は未リリース）では、具象および generic の `type`/`enum` が `Eq`・`Show`・`Json` に加えて
+`derives Default, Ord, Hash` を受け付けます:
+
+```vis
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()       // Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                    // -1
+    print(a.hash() == a.hash())        // true
+```
+
+`T.default()`/`T.default[int]()` は既定値を生成します（enum は構築可能な最初の variant、`#[default]` は未対応）。
+`Ord` は `cmp(self, other) -> int`（-1/0/1、宣言順の辞書式）、`Hash` は `hash(self) -> int`
+（FNV-1a 64-bit、非負 63-bit、set/map は順序非依存）を生成します。`x.cmp(y)`/`x.hash()` と
+bound `[T: Ord]`/`[T: Hash]` も利用でき、ユーザー `impl` が優先されます。`float`/`fn` は `Ord`/`Hash` で
+`VS0403`（`t0628`/`t0629`）、`Default` は `t0630`/`t0631` です。
+
 ## ダイアクリティカル付き識別子
 
 ViScriptの識別子にはベトナム語ダイアクリティクスを含められます。名前は考えた通りに読めます:

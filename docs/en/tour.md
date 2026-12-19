@@ -157,6 +157,63 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 Missing a required cap traps with `VS0604` (the message names the variable, never its value);
 `env.parse`, `print`, `io.eprint`, and `std/log` need no `cap[Term]`.
 
+## IANA timezones and DST (`main`, unreleased 0.13.0)
+
+On `main` (`0.13.0` not yet released), `std/time` reads TZif data for two functions:
+`time.zone_offset(ms, tz)` returns the offset in minutes and `time.format_rfc3339_zone(ms, tz)`
+formats `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` (UTC prints `+00:00`). `"UTC"`/`"utc"` always works;
+missing tzdb (Windows/WASI) returns an `Err`; there are no first-class `datetime`/`instant`/`timezone` types yet:
+
+```vis
+use std/time
+
+fn main():
+    print(time.zone_offset(0, "UTC"))            // Ok(0)
+    print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
+```
+
+## Lazy stream adapters (`main`, unreleased 0.13.0)
+
+`stream[T]` grows from 8 to **20** core methods: besides the original ones it adds lazy
+`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip` and consumers `fold`,
+`any`, `all`, `find`, `last`, `nth`:
+
+```vis
+fn main():
+    print([1, 2, 3].stream().flat_map(x => [x, x * 10]).collect())  // [1, 10, 2, 20, 3, 30]
+    print([1, 2, 3, 4].stream().take_while(x => x < 3).collect())   // [1, 2]
+    print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
+```
+
+`flat_map` only accepts a callback returning `list[U]` (not a stream); there is no `Iterator[T]`
+trait, `.lazy()`, `for await`, or `try_*` stream API yet, and `zip` may pull one extra element
+from the longer side when the shorter side ends.
+
+## Derives `Default`, `Ord`, `Hash` (`main`, unreleased 0.13.0)
+
+On `main` (`0.13.0` not yet released), concrete and generic `type`/`enum` declarations accept
+`derives Default, Ord, Hash` in addition to `Eq`, `Show`, `Json`:
+
+```vis
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()       // Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                    // -1
+    print(a.hash() == a.hash())        // true
+```
+
+`T.default()`/`T.default[int]()` builds default values (enums pick the first constructible
+variant; no `#[default]` attribute yet). `Ord` generates `cmp(self, other) -> int` (-1/0/1,
+lexicographic by declaration order); `Hash` generates `hash(self) -> int` (FNV-1a 64-bit,
+non-negative 63-bit result; sets/maps order-independent). `x.cmp(y)`/`x.hash()` and bounds
+`[T: Ord]`/`[T: Hash]` work too, and user `impl` wins over derives. `float`/`fn` are rejected
+for `Ord`/`Hash` with `VS0403` (`t0628`/`t0629`); `Default` errors use `t0630`/`t0631`.
+
 ## Identifiers with diacritics
 
 ViScript identifiers may contain Vietnamese diacritics, so names read the way

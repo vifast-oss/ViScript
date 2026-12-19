@@ -34,6 +34,7 @@ vis run --no-cache app.vis              # VM（既定）でキャッシュを読
 vis run -e 'print("hi")'                # インラインコード（キャッシュしない）
 vis run --stdin < app.vis               # 標準入力からプログラムを読む
 vis run --time app.vis                  # "# time: …" を stderr に追加出力
+vis run --profile ho-so.json app.vis    # 実行後に 1 行の JSON プロファイルを書き出す
 ```
 
 - `--strict-caps` は既定で有効である。`--no-strict-caps` は明示的に無効化する（プログラムが `use pkg/...` を用いる場合にのみ警告）。
@@ -46,6 +47,7 @@ vis run --time app.vis                  # "# time: …" を stderr に追加出�
 - `--sandbox` はサンドボックス内で実行する。`--audit-caps` は不足ケーパビリティへのアクセス（`cap[Env]`/`cap[Term]` を含む）を遮断せず記録する。
 - `--grant <名前>=<値>` は宣言済みケーパビリティ（`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`、例: `--grant e=HOME`）の root/許可リストを置き換える。新しい権限は追加せず、未宣言の名前は使用法エラー（終了コード 2）となる。
 - `main`（`0.13.0` 未リリース）では `cap[Env]`/`cap[Term]` が強制される（`ST-1387`）: `env.get/has/get_or/require` は一致する `cap[Env]` を必要とし（裸または `@ "*"` は全変数、複数の `@ "NAME"` は許可リスト）、`env.vars` は許可リストで絞り込まれ、`std/term.*` と `io.is_tty`/`io.read_line`/`io.read_stdin` は `cap[Term]` を必要とする。不足時は `VS0604` でトラップし（変数名のみ表示）、`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` は `cap[Term]` を必要としない。
+- `--profile <ファイル>` / `--profile=<ファイル>`（`main`、`ST-1390`）: 実行後に**1 行**の JSON プロファイルを書き出す。キー順は固定で `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` の配列。実際のユーザー関数呼び出しを数え、名前のバイト順に整列。モジュール/型の接頭辞と `$async` 接尾辞を除去し、closure/lambda は `<lambda>`）。`--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` と併用可能。`--dry`/`--dump-bytecode`/`--dump-deps` とは併用不可（終了コード 2）。フラグ重複・パス空・値欠落 ⇒ 終了コード 2。実行前のエラー（ロード/解析/型検査/codegen）ではファイルを書かない。書き込み失敗 ⇒ stderr + 終了コード 2。成功時はプログラムの stdout/stderr/終了コードを変えない。**制限:** `--workers > 1` では worker の呼び出しが `functions` に加算されない場合がある。特殊な async エントリでは `main` が欠ける場合がある。デバッガ DAP/カバレッジ lcov は未対応。
 
 ## 2. 実行前の検査
 
@@ -80,7 +82,7 @@ vis check --format json app.vis            # --json と同等（スキーマ v2�
 
 `diagnostics[]` には任意で `suggestion`（機械可読な修正提案）が付与される。`title` は表示用、`replacement` は `[line:col, end_line:end_col)`（1-based、終端は LSP と同様に **exclusive**）の範囲へ置換する内容である。提案のない診断ではこのキーは**存在しない**（既存出力のバイト列は保持される）。
 
-`--json --with-help` は `cause`/`fix`（原因/対処）を**全59コード**に対して付加する（`vis explain --long` と同一内容）。`--lang vi|en|ja|zh|ko` は、**診断文**（`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種。テンプレート未対応の非ベトナム語変種は当該コードの短文にフォールバックし詳細は失われるが、`vi` は元の文を保持する）および `cause`/`fix`（5言語すべてで59コードを網羅）の言語を選択する。優先順位は **`--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi`** である。既定の `vi` は**バイト列同一**を保持し、`VSxxxx` コードは変化しない。`vis run` もスクリプト近傍の `[diagnostics] lang` を参照する。該当コードに長文説明がない場合、このキーは存在しない。フラグを指定しない場合、出力は従来どおりバイト列同一である。
+`--json --with-help` は `cause`/`fix`（原因/対処）を**全59コード**に対して付加する（`vis explain --long` と同一内容）。`--lang vi|en|ja|zh|ko` は、**診断文**（`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ631種。テンプレート未対応の非ベトナム語変種は当該コードの短文にフォールバックし詳細は失われるが、`vi` は元の文を保持する）および `cause`/`fix`（5言語すべてで59コードを網羅）の言語を選択する。優先順位は **`--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi`** である。既定の `vi` は**バイト列同一**を保持し、`VSxxxx` コードは変化しない。`vis run` もスクリプト近傍の `[diagnostics] lang` を参照する。該当コードに長文説明がない場合、このキーは存在しない。フラグを指定しない場合、出力は従来どおりバイト列同一である。
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -221,9 +223,9 @@ vis doc src/                    # ディレクトリ全体の Markdown
 vis doc src/ --format json      # 機械可読
 vis doc src/ --format html      # 自己完結 HTML ページ（ブラウザで閲覧）
 vis doc src/ --format html --out site/   # 静的ページ一式を書き出し: index.html + 各ファイル
-vis doc --std                   # 500 個の std/<module> 関数を参照（モジュール別）
+vis doc --std                   # 502 個の std/<module> 関数を参照（モジュール別）
 vis doc --std --module http     # 単一モジュール（http, str, time, …）
-vis doc --std --methods         # 85 個の組み込みメソッドを一覧（レシーバー別）
+vis doc --std --methods         # 97 個の組み込みメソッドを一覧（レシーバー別）
 vis doc --std --methods --module list # 単一レシーバーグループのみ（list, map, str, Error, *…）
 vis doc --std --search path.join  # 名前またはシグネチャで絞り込み（大文字小文字不問）
 vis doc --std --lang en         # md/html の見出しを5言語で出力（vi|en|ja|zh|ko）
@@ -232,7 +234,7 @@ vis doc src/ --public-only      # 公開項目のみ
 vis doc src/ --lang en          # 構文解析診断の言語を指定
 ```
 
-`##` 注釈はファイルレベル項目に付随する。`vis doc` は単一ファイルおよびディレクトリの再帰走査をサポートする。`--format html` は HTML をエスケープし（`&lt;`、`&amp;` など）、目次アンカーと内部 `use ./` リンクを備え、CSS はインラインで自己完結する（**JS/外部アセットなし**）。`--public-only` は3形式すべてに適用される。`md`/`json` 出力は従来どおりバイト列同一である。`--out <ディレクトリ>`（`html` のみ）は `index.html` と各ファイルごとのページ（`<slug>.html`）を書き出し、相対リンクを用い、再実行時に上書きする。単一ファイルの場合は `index.html` を書き出す。`<path>` 付きの `--search <キーワード>` はソース項目を絞り込み（大文字小文字不問、空白区切りの複数語はパス・シグネチャ・`##` 注釈に対して AND）、ディレクトリでは一致項目のないファイルを除く。`--std --methods`（`--std` とのみ使用可）は `builtin_method::METHODS` + `SHOW_UNIVERSAL` から 85 個の組み込みメソッドを出力する（md/json/html、JSON は `groups`/`group_count`、`--search` の AND も有効）。`--module <receiver>` は単一レシーバーグループに絞り込む（大文字小文字不問、`*` は汎用 `show` グループ、未知のレシーバーは終了コード 2）。`--std` は **単一の `FUNCS` テーブル**から参照ページを生成し（名前 + シグネチャ、34モジュールに分類。呼び出しは `use std/<module>` + `<module>.<fn>`）、`<path>` を必要としない。`--module <名前>` は単一モジュールに絞り込む（未知の名前は終了コード 2）。`--search <キーワード>` は完全名またはシグネチャでさらに絞り込み（大文字小文字不問、空白区切りの複数語は AND）、`--module` と併用可能。一致なしは `0` 関数 / `0` モジュール（md/json/html として有効）、`--std` も `<path>` もない場合、または空キーワードは終了コード 2。`md`/`json`/`html` および `--out` の挙動は同様であり、`--out` は `index.html` を書き出す。`--std` の `md`/`html` 見出し・ラベルは `--lang` > `VIS_LANG` > `vi` に従う（5言語対応）。JSON は言語中立で5言語とも同一である。`vis doc` の構文解析診断は `--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi` に従って翻訳される。ソース文書の枠組みおよび HTML UI 文言（例: `Mục lục`）はベトナム語のまま維持される。
+`##` 注釈はファイルレベル項目に付随する。`vis doc` は単一ファイルおよびディレクトリの再帰走査をサポートする。`--format html` は HTML をエスケープし（`&lt;`、`&amp;` など）、目次アンカーと内部 `use ./` リンクを備え、CSS はインラインで自己完結する（**JS/外部アセットなし**）。`--public-only` は3形式すべてに適用される。`md`/`json` 出力は従来どおりバイト列同一である。`--out <ディレクトリ>`（`html` のみ）は `index.html` と各ファイルごとのページ（`<slug>.html`）を書き出し、相対リンクを用い、再実行時に上書きする。単一ファイルの場合は `index.html` を書き出す。`<path>` 付きの `--search <キーワード>` はソース項目を絞り込み（大文字小文字不問、空白区切りの複数語はパス・シグネチャ・`##` 注釈に対して AND）、ディレクトリでは一致項目のないファイルを除く。`--std --methods`（`--std` とのみ使用可）は `builtin_method::METHODS` + `SHOW_UNIVERSAL` から 97 個の組み込みメソッドを出力する（md/json/html、JSON は `groups`/`group_count`、`--search` の AND も有効）。`--module <receiver>` は単一レシーバーグループに絞り込む（大文字小文字不問、`*` は汎用 `show` グループ、未知のレシーバーは終了コード 2）。`--std` は **単一の `FUNCS` テーブル**から参照ページを生成し（名前 + シグネチャ、34モジュールに分類。呼び出しは `use std/<module>` + `<module>.<fn>`）、`<path>` を必要としない。`--module <名前>` は単一モジュールに絞り込む（未知の名前は終了コード 2）。`--search <キーワード>` は完全名またはシグネチャでさらに絞り込み（大文字小文字不問、空白区切りの複数語は AND）、`--module` と併用可能。一致なしは `0` 関数 / `0` モジュール（md/json/html として有効）、`--std` も `<path>` もない場合、または空キーワードは終了コード 2。`md`/`json`/`html` および `--out` の挙動は同様であり、`--out` は `index.html` を書き出す。`--std` の `md`/`html` 見出し・ラベルは `--lang` > `VIS_LANG` > `vi` に従う（5言語対応）。JSON は言語中立で5言語とも同一である。`vis doc` の構文解析診断は `--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi` に従って翻訳される。ソース文書の枠組みおよび HTML UI 文言（例: `Mục lục`）はベトナム語のまま維持される。
 
 ## 6. REPL
 
@@ -332,11 +334,11 @@ vis explain --list --json
 ```
 
 - 59コードは vi/en/ja/zh/ko の文を持つ。`--lang vi|en|ja|zh|ko` は `explain` **および** `check`/`run` の診断に適用される。`--lang all` は `vis explain` 専用である。
-- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc` の `message` が翻訳される（`vis fmt` は ST-1294 で `FmtError` に `msg_id`/`args` を引き継ぎ、カタログ5言語で詳細文を翻訳する。カタログテンプレートがない字句解析の診断は選択言語のコード短文を使う；提案タイトル `suggestion.title`/`--fix --dry-run` も `--lang` に従う (ST-1254)）。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
+- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ631種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc` の `message` が翻訳される（`vis fmt` は ST-1294 で `FmtError` に `msg_id`/`args` を引き継ぎ、カタログ5言語で詳細文を翻訳する。カタログテンプレートがない字句解析の診断は選択言語のコード短文を使う；提案タイトル `suggestion.title`/`--fix --dry-run` も `--lang` に従う (ST-1254)）。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
 - 単一コードに対する `--lang all` は5行を出力する。`--list` と併用すると `# vi`/`# en`/`# ja`/`# zh`/`# ko` の5ブロックに分割される。`--json` は `all` をサポートしない（1行の機械可読契約を維持するため）。
 - `--long`（単一コード、`--list` と併用不可）は `--lang` に従って**原因**/**対処**を追記する。`--json` では `cause`/`fix` が追加される。現時点でカタログ内の**全59コード**が長文説明を持つ（件数は `vis explain --list` で動的に確認できる）。カタログ外のコードは使用法エラー（終了コード 2）である。これは**コードカタログ**であり、プログラム本体の診断を置き換えるものではない。
 - `--search <キーワード>` は、コード、短い説明、または `--long` の原因/修正文に対して5言語で59コードを（大文字小文字を区別せず、空白区切りの複数語は AND で）絞り込む。一致がない場合は何も出力せず終了コード **0**（`--json` の場合は `{"codes":[]}` を返す）。`--lang all` と併用すると5ブロックに分割される。コード/`--list`/`--long` との併用は不可（終了コード 2）。
-- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` も `FmtError` の `msg_id`/`args` 経由でカタログ5言語の詳細文を使う（ST-1294；字句解析の診断はカタログテンプレートがないためコード短文）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md) を参照されたい。
+- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ631種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` も `FmtError` の `msg_id`/`args` 経由でカタログ5言語の詳細文を使う（ST-1294；字句解析の診断はカタログテンプレートがないためコード短文）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md) を参照されたい。
 
 ## 11. 最小 CI 例
 

@@ -156,6 +156,60 @@ fn main(e: cap[Env] @ "HOME", t: cap[Term]):
 缺少所需能力会以 `VS0604` trap（消息只列变量名，不输出其值）；
 `env.parse`、`print`、`io.eprint` 和 `std/log` 不需要 `cap[Term]`。
 
+## IANA 时区与 DST（`main`，未发布的 0.13.0）
+
+在 `main` 上（`0.13.0` 尚未发布），`std/time` 读取 TZif 数据：`time.zone_offset(ms, tz)` 返回
+分钟偏移，`time.format_rfc3339_zone(ms, tz)` 输出 `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM`（UTC 输出
+`+00:00`）。`"UTC"`/`"utc"` 始终可用；缺少 tzdb 的 Windows/WASI 返回 `Err`；尚无一等
+`datetime`/`instant`/`timezone` 类型：
+
+```vis
+use std/time
+
+fn main():
+    print(time.zone_offset(0, "UTC"))            // Ok(0)
+    print(time.format_rfc3339_zone(0, "UTC"))    // Ok(1970-01-01T00:00:00.000+00:00)
+```
+
+## 惰性 stream adapter（`main`，未发布的 0.13.0）
+
+`stream[T]` 从 8 个核心方法扩展到 **20** 个：新增惰性 `flat_map`、`take_while`、`drop_while`、
+`enumerate`、`chain`、`zip`，以及消费方法 `fold`、`any`、`all`、`find`、`last`、`nth`：
+
+```vis
+fn main():
+    print([1, 2, 3].stream().flat_map(x => [x, x * 10]).collect())  // [1, 10, 2, 20, 3, 30]
+    print([1, 2, 3, 4].stream().take_while(x => x < 3).collect())   // [1, 2]
+    print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
+```
+
+`flat_map` 回调只能返回 `list[U]`（不能返回 stream）；尚无 `Iterator[T]` trait、`.lazy()`、
+`for await`、`try_*`；较短一侧耗尽时 `zip` 可能从较长一侧多拉一个元素。
+
+## `Default`/`Ord`/`Hash` derives（`main`，未发布的 0.13.0）
+
+在 `main` 上（`0.13.0` 尚未发布），具体与泛型 `type`/`enum` 除 `Eq`、`Show`、`Json` 外还支持
+`derives Default, Ord, Hash`：
+
+```vis
+type Diem derives Default, Ord, Hash:
+    x: int
+    y: str
+
+fn main():
+    let d: Diem = Diem.default()       // Diem(x: 0, y: )
+    let a: Diem = {x: 1, y: "a"}
+    let b: Diem = {x: 2, y: "a"}
+    print(a.cmp(b))                    // -1
+    print(a.hash() == a.hash())        // true
+```
+
+`T.default()`/`T.default[int]()` 构造默认值（enum 选择首个可构造 variant；尚无 `#[default]`）。
+`Ord` 生成 `cmp(self, other) -> int`（-1/0/1，按声明顺序字典序）；`Hash` 生成
+`hash(self) -> int`（FNV-1a 64-bit，非负 63 位，set/map 与插入顺序无关）。还提供通用
+`x.cmp(y)`/`x.hash()` 与约束 `[T: Ord]`/`[T: Hash]`，用户 `impl` 优先。`float`/`fn` 在
+`Ord`/`Hash` 报 `VS0403`（`t0628`/`t0629`），`Default` 使用 `t0630`/`t0631`。
+
 ## 带声调符号的标识符
 
 ViScript 标识符可以包含越南语声调符号，因此名称的写法

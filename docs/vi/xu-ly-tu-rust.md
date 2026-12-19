@@ -35,7 +35,7 @@ Bảng dưới đây tóm lược các tương ứng thường gặp. Cột "ViS
 | `.iter().map(...).collect()` | `.map(...)` / `.filter(...)` trực tiếp trên list; chuỗi qua `.stream()` rồi `.collect()` | `collect` chỉ có trên đối tượng stream. |
 | `println!` / macro | `print(...)` | Không có macro; chuỗi nội suy dùng `"{x}"`. |
 | `trait` / `dyn Trait` | `trait` / `dyn Trait` | Ràng buộc trait được kiểm tra tại điểm gọi; có thể nâng kiểu (upcast) từ kiểu cụ thể hoặc tham số có ràng buộc lên `dyn Trait`. |
-| `#[derive(...)]` | `derives Show/Eq/Json` | Chỉ hỗ trợ `Show`, `Eq`, `Json`. |
+| `#[derive(...)]` | `derives Show/Eq/Json/Default/Ord/Hash` | `Default`/`Ord`/`Hash` có trên `main` (`0.13.0` chưa phát hành, `ST-1388`); chưa có `#[default]`. |
 | `async fn` / `.await` | `async fn` trả `Task[T]` / `await` | Không có `async fn` trong trait. |
 | `use std::...` | `use std/<module>` hoặc `from std/<module> use ...` | Phân tách mô-đun bằng `/`. |
 | `mod` / `pub` | Tệp riêng + `use ./lib` hoặc `from ./lib use ten` + `pub fn` | Không có `mod` nội tuyến; có thể dùng `as` để đặt bí danh. |
@@ -171,7 +171,7 @@ Phần này nhấn mạnh những điểm mà người dùng Rust dễ suy luậ
 4. **Kiểu chuỗi và collection được đơn giản hoá.** `String`/`&str` được gộp thành `str`; `Vec<T>` trở thành `list[T]`. Tên kiểu theo phong cách Rust như `String`, `Vec[int]` không phải là kiểu ViScript hợp lệ.
 5. **`map` giữ thứ tự chèn; `set` là literal.** `map` bảo toàn thứ tự chèn. Tập hợp được viết bằng `set{...}` và không có mô-đun `std/set` riêng.
 6. **Iterator/list pipeline có ranh giới rõ.** `.map`, `.filter`, `.flat_map`, `.filter_map` có thể gọi trực tiếp trên list. Tuy nhiên, `.collect()` chỉ tồn tại trên stream; để thu kết quả từ pipeline dạng stream cần dùng `.stream().collect()`. `filter_map` nhận hàm trả về `Option`.
-7. **`derives` chỉ hỗ trợ ba khả năng.** Chỉ `Show`, `Eq`, `Json` được hỗ trợ. Thuộc tính kiểu `#[derive(...)]` của Rust không phải cú pháp ViScript tương đương.
+7. **`derives` có sáu khả năng.** `Show`, `Eq`, `Json`, và trên `main` (`0.13.0` chưa phát hành, `ST-1388`) `Default`, `Ord`, `Hash` (`Ord`/`Hash` từ chối `float`/hàm; chưa có `#[default]` cho enum). Thuộc tính kiểu `#[derive(...)]` của Rust không phải cú pháp ViScript tương đương.
 8. **`match` phải vét cạn.** Khi thiếu nhánh, trình biên dịch báo lỗi. Cần bổ sung nhánh cụ thể còn thiếu hoặc nhánh `_`.
 9. **`async fn` trả về `Task[T]`.** Kết quả của lời gọi bất đồng bộ là một tác vụ; quên `await` sẽ không tự động thực thi/nhận giá trị theo ý định. Không có `async fn` trong trait.
 10. **Mô-đun là tệp riêng.** ViScript không có `mod` nội tuyến. Mã được tổ chức theo tệp và nạp bằng `use ./ten` hoặc `from ./ten use ...`; ký hiệu công khai cần `pub`.

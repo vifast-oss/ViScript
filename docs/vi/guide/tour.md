@@ -239,3 +239,16 @@ Bạn sẽ thấy: `nhận 10`, `đã nhận 3 giá trị, tổng = 60`.
 [Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=kenh-chan)
 
 ---
+
+## Ghi chú cho `main` (`0.13.0` chưa phát hành)
+
+Ngoài các bài học trên, `main` bổ sung (xem [`../../SPEC.md`](../../SPEC.md) và
+[`../nang-cap-0.12-len-0.13.md`](../nang-cap-0.12-len-0.13.md)):
+
+- `std/time` có `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)` cho IANA/DST (đọc TZif;
+  thiếu tzdb/Windows/WASI ⇒ `Err`; chưa có kiểu `datetime`/`instant`/`timezone`).
+- `stream[T]` có 20 phương thức lõi (thêm `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`,
+  `zip`, `fold`, `any`, `all`, `find`, `last`, `nth`).
+- `derives Default, Ord, Hash` cho `type`/`enum`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
+  bound `[T: Ord]`/`[T: Hash]`; chưa có `#[default]`, `float`/`fn` bị chối cho `Ord`/`Hash`.
+- `vis run --profile <tệp>` ghi hồ sơ JSON một dòng sau runtime (subset tối thiểu; chưa có DAP/coverage).

@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 500`、34 モジュール、`main`。`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 502`、34 モジュール、`main`。`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -504,7 +504,7 @@ ok 2 - cong_so_am
 | `std/list` | `map/filter/reduce/sort/group_by/partition`、`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`、`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`、`invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`、`get_path`/`set_path`/`remove_path`/pointer、`merge_patch`、`decode_lines`/`encode_lines`（NDJSON） |
-| `std/time` | UTC ISO-8601、`format`/`parse_with`、`sleep_ms`（sync）、`parse_duration`/`format_duration`、`weekday`/`add_days`/`parts`、`monotonic_ns`。`main` 追加：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`。IANA/DST は未対応） |
+| `std/time` | UTC ISO-8601、`format`/`parse_with`、`sleep_ms`（sync）、`parse_duration`/`format_duration`、`weekday`/`add_days`/`parts`、`monotonic_ns`。`main` 追加：RFC 3339（`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`）と IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`。`datetime`/`instant`/`timezone` の型は未対応） |
 | `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`main` 追加：`blake3`/`blake3_bytes`（32 バイト hex、純粋 Rust。keyed/derive/XOF/SIMD は未対応） |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write（cap に従う）。`main` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
@@ -544,7 +544,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.12.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（開発中・未リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 500/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制を掲載）。
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 0.12 → 0.13.0 アップグレードガイド（開発中・未リリース、ベトナム語のみ。`ref[T]`/`weak[T]` 実装、`defer`、`API-STD = 502/34`、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`std/time` IANA/DST、遅延 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile` を掲載）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 拡張機能の導入と設定。
 

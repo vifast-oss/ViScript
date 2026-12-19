@@ -3,7 +3,7 @@
 
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
 > Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **45 mẫu**
-> cấu trúc + **catalog 625 mẫu chi tiết** (`MsgId::Catalog(u16)`) cho các chặng Tier-1
+> cấu trúc + **catalog 631 mẫu chi tiết** (`MsgId::Catalog(u16)`) cho các chặng Tier-1
 > (syntax/types/loader → trap runtime → stdlib; renderer CLI/LSP/`vis fmt` dùng chung qua `msg_id`);
 > phần chưa có mẫu catalog (hiện là chẩn đoán từ vựng `VS01xx`) ở ngôn ngữ khác `vi` dùng câu ngắn
 > sổ mã bản địa, còn ở `vi` giữ nguyên câu tiếng Việt gốc; không trộn hai ngôn ngữ trong cùng một câu.
@@ -25,12 +25,14 @@
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
 - Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu**); `ST-1242` thêm `MsgId::Catalog(u16)`
-  + bảng **625 mẫu** chi tiết đủ 5 ngữ cho các chặng Tier-1: chẩn đoán biên dịch
+  + bảng **631 mẫu** chi tiết đủ 5 ngữ cho các chặng Tier-1: chẩn đoán biên dịch
   `vis-types`/`vis-syntax`/`vis-loader` (di trú `.diag`/`.err_code`/`.err_here`/`bao` sang
   `diag_mau`/`err_code_mau`/`bao_mau`), trap runtime `vis-core`/`vis-runtime`/`vis-interp`/`vis-vm`
   (`Trap::mau`/`trap_mau`), stdlib; audit raw-string Tier-1 = 0 trên các crate này. Renderer phủ
   `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218),
-  `vis fmt` (ST-1294: `FmtError` mang `msg_id`/`args` từ chẩn đoán parser) và LSP; chẩn đoán từ vựng
+  `vis fmt` (ST-1294: `FmtError` mang `msg_id`/`args` từ chẩn đoán parser) và LSP; các lỗi derive dùng mẫu
+  `t0628` (`Ord`), `t0629` (`Hash`), `t0630` (`Default` trường), `t0631` (`Default` enum) trên `main`
+  (`ST-1388`; `t0627` là thông điệp `cap[Env] @` của `ST-1387`, không dùng cho derive); chẩn đoán từ vựng
   (`VS01xx`, chưa có mẫu catalog) dùng câu ngắn sổ mã bản địa. Emitter raw-string CLI/LSP chưa nằm
   trong audit test. Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã theo ngôn ngữ,
   khi `vi` giữ nguyên câu tiếng Việt gốc.
@@ -120,7 +122,7 @@ không marker `[chưa dịch: vi]`).
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja|zh|ko`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
-  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 45 mẫu cấu trúc + 625 mẫu catalog) được dịch; `vis run` đọc cả `[diagnostics] lang`;
+  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 45 mẫu cấu trúc + 631 mẫu catalog) được dịch; `vis run` đọc cả `[diagnostics] lang`;
   `vis fmt` dùng cùng đường qua `FmtError` mang `msg_id`/`args` (ST-1294); biến thể chưa có mẫu
   (ngoài Tier-1) ở non-Vi dùng câu ngắn sổ mã theo ngôn ngữ; trap runtime Tier-1 đã có catalog 5 ngữ (ST-1242).
 
@@ -141,7 +143,7 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 - **Có nên làm ngay bằng cách thêm biến môi trường?** Trước `ST-825` thì không — cần
   Pha 1 trước, nếu không sẽ tạo “bản dịch giả” chỉ ở nhãn mức. Từ `ST-825` đã mở một
   phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run`/`repl`/`bundle`/`doc`/`fmt` (và LSP theo locale)
-  ở 45 mẫu `MsgId` cấu trúc + 625 mẫu catalog Tier-1 (ST-1242); `vis fmt` mang `msg_id`/`args` qua `FmtError` (ST-1294), chẩn đoán từ vựng dùng câu ngắn sổ mã.
+  ở 45 mẫu `MsgId` cấu trúc + 631 mẫu catalog Tier-1 (ST-1242); `vis fmt` mang `msg_id`/`args` qua `FmtError` (ST-1294), chẩn đoán từ vựng dùng câu ngắn sổ mã.
 - **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja|zh|ko`, hoặc đặt một lần
   `VIS_LANG=en` cho cả phiên; `--json` cho công cụ. Câu chẩn đoán của chương trình ở các
   mẫu có `MsgId`/catalog dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu/thiếu args: ở non-Vi

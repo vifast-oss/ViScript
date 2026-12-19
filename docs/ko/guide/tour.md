@@ -239,3 +239,16 @@ spawn으로 작업을 만들고 await로 기다려 값이 작업을 통해 흐�
 [플레이그라운드에서 이 레슨 실행](https://viscript.vifast.org/ko/playground?lesson=kenh-chan)
 
 ---
+
+## `main` 참고 사항(`0.13.0` 미출시)
+
+위 레슨 외에 `main`에는 다음이 추가되었습니다([`../../SPEC.md`](../../SPEC.md),
+[`../../vi/nang-cap-0.12-len-0.13.md`](../../vi/nang-cap-0.12-len-0.13.md) 참조):
+
+- `std/time`: `time.zone_offset(ms, tz)` / `time.format_rfc3339_zone(ms, tz)`로 IANA/DST 지원(TZif 읽기;
+  tzdb 없음/Windows/WASI ⇒ `Err`; 일등 시민 `datetime`/`instant`/`timezone` 타입은 아직 없음).
+- `stream[T]`: 핵심 메서드 20개(`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`,
+  `fold`, `any`, `all`, `find`, `last`, `nth` 추가).
+- `type`/`enum`의 `derives Default, Ord, Hash`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
+  bound `[T: Ord]`/`[T: Hash]`; `#[default]` 없음; `float`/`fn`은 `Ord`/`Hash`에서 거부.
+- `vis run --profile <파일>`은 런타임 후 한 줄 JSON 프로파일 기록(최소 subset, DAP/coverage 없음).

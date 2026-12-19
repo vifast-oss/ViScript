@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 500`, 34 modules on `main`; `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 502`, 34 modules on `main`; `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -500,7 +500,7 @@ ok 2 - add_negative
 | `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
-| `std/time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; on `main`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`; no IANA/DST yet) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; on `main`: RFC 3339 (`parse_rfc3339`/`format_rfc3339`/`format_rfc3339_offset`/`add_ms`/`start_of_day`/`now_rfc3339`) and IANA/DST `zone_offset`/`format_rfc3339_zone` (TZif v1–v4, `VIS_TZDIR`/`TZDIR`; no first-class `datetime`/`instant`/`timezone` types yet) |
 | `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); on `main`: `blake3`/`blake3_bytes` (32-byte hex, pure Rust; no keyed/derive/XOF/SIMD yet) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write (cap-gated); on `main`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` and DNS `resolve` (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = block, non-UTF-8 ⇒ `Err`) |
@@ -540,7 +540,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.12.0` (released 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - upgrade guide for 0.12 → 0.13.0 (in development, not yet released; Vietnamese only; covers real `ref[T]`/`weak[T]`, `defer`, `API-STD = 500/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, and `cap[Env]`/`cap[Term]` enforcement).
+- [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - upgrade guide for 0.12 → 0.13.0 (in development, not yet released; Vietnamese only; covers real `ref[T]`/`weak[T]`, `defer`, `API-STD = 502/34`, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, `cap[Env]`/`cap[Term]` enforcement, IANA/DST `std/time`, lazy stream adapters, `Default`/`Ord`/`Hash` derives, and `vis run --profile`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - full normative specification of the lexical rules, syntax, type system, permissions and CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - installation and configuration of the VS Code extension.
 

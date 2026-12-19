@@ -35,6 +35,7 @@ vis run --no-cache app.vis              # 使用 VM（默认），不读写缓�
 vis run -e 'print("hi")'                # 内联代码，不使用缓存
 vis run --stdin < app.vis               # 从 stdin 读取程序
 vis run --time app.vis                  # 向 stderr 附加 "# time: …"
+vis run --profile ho-so.json app.vis    # 运行时结束后写入单行 JSON 性能概要
 ```
 
 - `--strict-caps` 默认启用；`--no-strict-caps` 可显式关闭（仅当程序使用 `use pkg/...` 时才会给出警告）。
@@ -47,6 +48,7 @@ vis run --time app.vis                  # 向 stderr 附加 "# time: …"
 - `--sandbox` 在沙箱中运行；`--audit-caps` 记录缺失能力的访问（包括 `cap[Env]`/`cap[Term]`）但不阻止。
 - `--grant <名称>=<值>` **替换**已声明能力的根/允许列表（包括 `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`，例如 `--grant e=HOME`），不会新增权限；未声明的名称属于用法错误（退出码 2）。
 - 在 `main`（`0.13.0` 未发布）上强制实施 `cap[Env]`/`cap[Term]`（`ST-1387`）：`env.get/has/get_or/require` 需要匹配的 `cap[Env]`（裸写或 `@ "*"` 允许所有变量，多个 `@ "NAME"` 组成允许列表）；`env.vars` 按允许列表过滤；`std/term.*` 以及 `io.is_tty`/`io.read_line`/`io.read_stdin` 需要 `cap[Term]`；缺失时以 `VS0604` trap（消息只列出变量名）。`env.parse`、`io.eprint`/`eprintln`、`print`/stdout、`std/log` 不需要 `cap[Term]`。
+- `--profile <文件>` / `--profile=<文件>`（`main`，`ST-1390`）：运行时结束后写入**单行** JSON 概要，键序固定为 `schema_version`（= 1）、`engine`（`vm`/`interp`）、`steps`、`elapsed_us`、`exit_code`、`stdout_bytes`、`stderr_bytes`、`functions`（`{name, calls}` 数组，统计真实用户函数调用，按名称字节排序；去掉模块/类型前缀与 `$async` 后缀，闭包/lambda 记为 `<lambda>`）。可与 `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox` 同用；**不可**与 `--dry`/`--dump-bytecode`/`--dump-deps` 同用（退出码 2）。重复标志、空路径或缺值 ⇒ 退出码 2；运行时之前的错误（加载/解析/类型检查/codegen）不写文件；写文件失败 ⇒ stderr + 退出码 2；成功时不改变程序 stdout/stderr/退出码。**限制：** `--workers > 1` 时可能不会把 worker 调用计入 `functions`；特殊 async 入口可能缺少 `main`；不含调试器 DAP/覆盖率 lcov。
 
 ## 2. 运行前检查
 
@@ -81,7 +83,7 @@ vis check --format json app.vis            # 等价于 --json（schema v2）
 
 `diagnostics[]` 可选包含 `suggestion` 字段——即**机器可读**的修复建议：`title` 用于展示，`replacement` 用于替换区间 `[line:col, end_line:end_col)`（1-based，结束位置为**排他性**边界，与 LSP 一致）。不含建议的诊断**不出现**该字段（从而保持旧输出的字节级兼容）。
 
-`--json --with-help` 会附加 `cause`/`fix` 字段——即“原因”与“修复方式”，覆盖**全部 59 个代码**（内容与 `vis explain --long` 一致）。`--lang vi|en|ja|zh|ko` 用于选择**诊断消息**（45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板；在非越南语下尚无对应模板的变体将回退为该代码的短消息——细节有所损失，但 `vi` 保留原始消息）以及 `cause`/`fix`（覆盖全部 59 个代码、全部 5 种语言）的语言。优先级顺序为 **`--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`**。默认 `vi` 保持**字节级不变**的原始输出；`VSxxxx` 代码本身不变。`vis run` 亦会读取脚本附近的 `[diagnostics] lang` 配置。未指定 `--with-help` 时，相关字段不出现，输出保持字节级不变：
+`--json --with-help` 会附加 `cause`/`fix` 字段——即“原因”与“修复方式”，覆盖**全部 59 个代码**（内容与 `vis explain --long` 一致）。`--lang vi|en|ja|zh|ko` 用于选择**诊断消息**（45 个结构化 `MsgId` 模板 + ST-1242 的 631 条 Tier-1 目录模板；在非越南语下尚无对应模板的变体将回退为该代码的短消息——细节有所损失，但 `vi` 保留原始消息）以及 `cause`/`fix`（覆盖全部 59 个代码、全部 5 种语言）的语言。优先级顺序为 **`--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`**。默认 `vi` 保持**字节级不变**的原始输出；`VSxxxx` 代码本身不变。`vis run` 亦会读取脚本附近的 `[diagnostics] lang` 配置。未指定 `--with-help` 时，相关字段不出现，输出保持字节级不变：
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -222,9 +224,9 @@ vis doc src/                    # 为整个目录生成 Markdown
 vis doc src/ --format json      # 机器可读格式
 vis doc src/ --format html      # 自包含 HTML 页面（可用浏览器打开）
 vis doc src/ --format html --out site/   # 生成静态页面集：index.html + 各文件页面
-vis doc --std                   # 查阅 500 个 std/<module> 函数（按模块分组）
+vis doc --std                   # 查阅 502 个 std/<module> 函数（按模块分组）
 vis doc --std --module http     # 仅查看单个模块（http、str、time 等）
-vis doc --std --methods         # 列出 85 个核心方法（按接收者分组）
+vis doc --std --methods         # 列出 97 个核心方法（按接收者分组）
 vis doc --std --methods --module list # 仅列出一个接收者分组（list、map、str、Error、* 等）
 vis doc --std --search path.join  # 按名称或签名筛选（不区分大小写）
 vis doc --std --lang en         # 输出 5 种语言的 md/html 标题（vi|en|ja|zh|ko）
@@ -233,7 +235,7 @@ vis doc src/ --public-only      # 仅输出公开条目
 vis doc src/ --lang en          # 按指定语言输出解析诊断
 ```
 
-`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 34 个模块分组；调用方式为 `use std/<module>` + `<module>.<fn>`），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
+`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 97 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 34 个模块分组；调用方式为 `use std/<module>` + `<module>.<fn>`），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
 
 ## 6. REPL
 
@@ -363,11 +365,11 @@ vis explain --list --json
 ```
 
 - 59 个代码均提供 vi/en/ja/zh/ko 描述；`--lang vi|en|ja|zh|ko` 适用于 `explain` **以及** `check`/`run` 的诊断输出；`--lang all` 仅适用于 `vis explain`。
-- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 自 ST-1294 起通过 `FmtError` 携带 `msg_id`/`args`，按 5 语言目录翻译详细信息（无目录模板的词法诊断使用该代码的短消息）；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
+- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 631 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 自 ST-1294 起通过 `FmtError` 携带 `msg_id`/`args`，按 5 语言目录翻译详细信息（无目录模板的词法诊断使用该代码的短消息）；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
 - `--search <关键词>` 按**代码、简短描述或 `--long` 的原因/修复文本**在全部五种语言中筛选 59 个代码（不区分大小写；以空格分隔的多个词为 AND）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
-- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 也通过 `FmtError` 的 `msg_id`/`args` 使用 5 语言目录的详细信息（ST-1294；无目录模板的词法诊断使用短消息）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
+- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 631 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 也通过 `FmtError` 的 `msg_id`/`args` 使用 5 语言目录的详细信息（ST-1294；无目录模板的词法诊断使用短消息）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
 
 ## 13. 退出码
 

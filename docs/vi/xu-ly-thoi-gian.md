@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.12.0, cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.12.0 và các bổ sung đã hợp nhất trên `main` cho `0.13.0` chưa phát hành (RFC 3339 và IANA timezone/DST), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
@@ -13,16 +13,21 @@ Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScri
 - dựng mốc từ thành phần lịch (`from_utc`) và trích xuất thành phần (`parts`, `weekday`, `add_days`);
 - định dạng và phân tích chuỗi thời gian (`format_utc`, `format`, `parse_with`, `parse_utc`);
 - biểu diễn và chuyển đổi khoảng thời gian (`parse_duration`, `format_duration`) cùng literal `Duration`;
-- đo thời gian và tạm dừng (`now_ms`, `monotonic_ms`, `sleep_ms`).
+- đo thời gian và tạm dừng (`now_ms`, `monotonic_ms`, `sleep_ms`);
+- trên `main` (`0.13.0` chưa phát hành): RFC 3339 (`parse_rfc3339`, `format_rfc3339`, `format_rfc3339_offset`,
+  `add_ms`, `start_of_day`, `now_rfc3339`) và IANA timezone/DST qua `time.zone_offset(ms, tz)` /
+  `time.format_rfc3339_zone(ms, tz)`.
 
-Tài liệu không bao gồm kiểu ngày-giờ có múi giờ cục bộ, chuyển đổi DST hay cơ sở dữ liệu múi giờ (IANA
-timezone/DST chưa được hợp nhất trên `main`; offset cố định ±23:59 ở `format_rfc3339_offset`/`parse_rfc3339`
-chỉ là offset RFC 3339, không phải múi giờ có DST). Các tác vụ lập lịch định kỳ (fixed-rate, khoá chống chồng,
-timer/cron) được trình bày riêng tại [huong-dan-chay-dinh-ky.md](huong-dan-chay-dinh-ky.md).
+Tài liệu **không** bao gồm kiểu hạng nhất cho ngày-giờ có múi giờ (`instant`/`datetime`/`timezone`/
+`PlainDate`/`ZonedDateTime` vẫn chưa hợp nhất) hay TOML local date/time/local date-time. Các hàm IANA/DST
+đọc tzdb TZif (subset) và trả `Err` khi thiếu tzdb/Windows/WASI; offset cố định ±23:59 ở
+`format_rfc3339_offset`/`parse_rfc3339` vẫn là offset RFC 3339 thuần. Các tác vụ lập lịch định kỳ
+(fixed-rate, khoá chống chồng, timer/cron) được trình bày riêng tại
+[huong-dan-chay-dinh-ky.md](huong-dan-chay-dinh-ky.md).
 
 ## Mô hình thời gian UTC và epoch
 
-`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình này chỉ sử dụng UTC; ngôn ngữ không cung cấp kiểu `datetime`, không gắn múi giờ địa phương và không xử lý DST.
+`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình lõi vẫn dùng UTC; ngôn ngữ **chưa có** kiểu hạng nhất `datetime`/`instant`/`timezone`/`PlainDate`/`ZonedDateTime` và không gắn múi giờ vào giá trị epoch. Trên `main` (`0.13.0` chưa phát hành), hai hàm `time.zone_offset`/`time.format_rfc3339_zone` đọc tzdb IANA để diễn giải múi giờ/DST tại một mốc UTC (xem mục riêng dưới).
 
 ### Dựng mốc từ thành phần lịch
 
@@ -76,7 +81,10 @@ fn main():
         Err(e): print(e.message)
 ```
 
-Do không có múi giờ/DST, `parts` luôn diễn giải theo UTC. Khi cần biểu diễn theo giờ Việt Nam (UTC+7), có thể cộng `7 * 3_600_000` mili-giây trước khi gọi (và trừ lại khi ghép mốc). Các hàm chuẩn đã xử lý năm nhuận và mốc âm, vì vậy không nên tự sao chép công thức lịch vào từng dự án.
+`parts` và các hàm `format_utc`/`parse_utc` luôn diễn giải theo UTC; với mốc có múi giờ IANA, dùng
+`time.zone_offset`/`time.format_rfc3339_zone` (mục dưới) thay vì tự cộng trừ mili-giây. Khi chỉ cần giờ
+Việt Nam cố định (UTC+7), vẫn có thể dùng `format_rfc3339_offset(ms, 420)`; các hàm chuẩn đã xử lý năm
+nhuận và mốc âm, vì vậy không nên tự sao chép công thức lịch vào từng dự án.
 
 ## Định dạng/parse/biến đổi
 
@@ -153,6 +161,49 @@ Từ `0.13-4` (`ST-1375`), `std/time` bổ sung:
 - `time.start_of_day(ms)` trả mốc `00:00:00.000` UTC của ngày chứa `ms` (dùng chia Euclid cho mốc âm).
 - `time.now_rfc3339()` trả thời điểm hiện tại dạng `format_rfc3339(time.now_ms())`.
 
+### Múi giờ IANA và DST trên `main` (`ST-1385`, `0.13.0` chưa phát hành)
+
+`std/time` bổ sung 2 hàm đọc tzdb TZif (RFC 8536) thuần Rust:
+
+- `time.zone_offset(ms: int, tz: str) -> Result[int, Error]`: trả offset tại mốc UTC `ms` theo múi giờ IANA
+  `tz`, đơn vị **phút**, dương = đông UTC. Ví dụ `Asia/Tokyo` = `540`; `America/New_York` = `-300` vào
+  mùa đông (EST) và `-240` vào mùa hè (EDT/DST); `"UTC"`/`"utc"` luôn trả `0` trên mọi nền.
+- `time.format_rfc3339_zone(ms: int, tz: str) -> Result[str, Error]`: in
+  `YYYY-MM-DDTHH:MM:SS.mmm±HH:MM` theo múi giờ `tz`. `UTC`/`utc` in hậu tố `+00:00` (**không** in `Z`);
+  đổi ngày/năm nhuận đúng; nếu giờ địa phương vượt dải năm `0000..=9999` ⇒ `Err`.
+
+**Provider TZif:**
+
+- Đọc `/usr/share/zoneinfo` (Unix); có thể override bằng `VIS_TZDIR` rồi `TZDIR` — biến phải là **đường dẫn
+  tuyệt đối**, nếu không ⇒ `Err`. Hỗ trợ TZif v1/v2/v3/v4, ưu tiên khối 64-bit, `ttinfo`
+  (`utoff`/`isdst`/`abbrind`) và footer POSIX TZ cơ bản.
+- Tên múi giờ tương đối gồm các thành phần `[A-Za-z0-9_+-]` ngăn bởi `/` (tối đa 255 byte/16 thành phần);
+  canonicalize và từ chối `..`, đường dẫn tuyệt đối, `\`, symlink hoặc đường dẫn thoát khỏi gốc tzdb; chỉ
+  đọc tệp thường ≤ **1 MiB**; cache theo luồng tối đa 32 mục.
+- **Giới hạn parser (không phải tzcode đầy đủ):** trước transition đầu dùng `type 0`; sau transition cuối
+  (hoặc tệp không có transition) dùng footer POSIX TZ nếu parse được, footer lạ/không hỗ trợ fallback
+  offset transition cuối (hoặc `type 0`); giây lẻ (chủ yếu LMT trước thế kỷ 20) bị cắt về phút.
+- Không có tzdb (WASI/Windows/thiếu thư mục) ⇒ `Err` dữ liệu; `UTC`/`utc` luôn chạy. `--interp` ≡ VM.
+
+```python
+use std/time
+
+fn main():
+    match time.zone_offset(0, "UTC"):
+        Ok(v): print(v)                         # 0
+        Err(e): print(e.message)
+    match time.format_rfc3339_zone(0, "UTC"):
+        Ok(s): print(s)                         # 1970-01-01T00:00:00.000+00:00
+        Err(e): print(e.message)
+    match time.zone_offset(0, "../etc/passwd"):
+        Ok(_): print("không được")
+        Err(_): print("từ chối hợp lệ")
+```
+
+Với máy có tzdb, `time.format_rfc3339_zone(0, "Asia/Tokyo")` cho `1970-01-01T09:00:00.000+09:00`; mốc
+trước/sau chuyển DST của `America/New_York` cho offset `-300`/`-240`. **Chưa có** kiểu hạng nhất
+`instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime` và TOML local date/time/local date-time.
+
 ### Khoảng thời gian và literal `Duration`
 
 `time.parse_duration` và `time.format_duration` xử lý khoảng thời gian biểu diễn bằng mili-giây (`int`):
@@ -222,9 +273,17 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Các điểm cần lưu ý khi sử dụng `std/time` trong v0.12.0:
+Các điểm cần lưu ý khi sử dụng `std/time` trong v0.12.0 và các bổ sung trên `main` (`0.13.0` chưa phát hành):
 
-- **Chỉ UTC + offset cố định**: mô-đun không hỗ trợ múi giờ IANA hay DST (chưa hợp nhất trên `main`). `parse_rfc3339`/`format_rfc3339_offset` nhận offset cố định ±23:59; khi cần quy đổi sang giờ địa phương (ví dụ UTC+7), dùng `format_rfc3339_offset(ms, 420)` hoặc cộng/trừ offset mili-giây tường minh.
+- **UTC + offset cố định + IANA/DST qua hàm (chưa có kiểu hạng nhất)**: `std/time` vẫn lấy mốc epoch
+  `int` ms UTC; `parse_rfc3339`/`format_rfc3339_offset` nhận offset cố định ±23:59, còn
+  `zone_offset`/`format_rfc3339_zone` đọc tzdb IANA (TZif subset). Không có kiểu `datetime`/`instant`/
+  `timezone`/`PlainDate`/`ZonedDateTime`, không có TOML local date/time. Trên Windows/WASI hoặc thiếu
+  tzdb, hàm IANA/DST trả `Err`; `UTC`/`utc` luôn `Ok` (0 / `+00:00`). Khi chỉ cần UTC+7 cố định (không
+  DST), `format_rfc3339_offset(ms, 420)` vẫn đủ và không phụ thuộc tzdb.
+- **Giới hạn parser TZif**: footer POSIX TZ chỉ cơ bản; trước transition đầu dùng `type 0`; footer lạ
+  fallback offset transition cuối/type 0; giây lẻ LMT cắt về phút; `VIS_TZDIR`/`TZDIR` phải tuyệt đối;
+  tên múi giờ chỉ gồm `[A-Za-z0-9_+-]` ngăn bởi `/`, chặn traversal/symlink/>1 MiB.
 - **Phép chia `/` trả `float`**: các phép chia ngày/tháng theo số mili-giây phải dùng `//`. Nếu dùng `/`, kết quả là `float` và có thể gây lỗi kiểu khi truyền vào hàm nhận `int`.
 - **Dải năm `0000..=9999`**: mốc nằm ngoài dải này bị từ chối bởi `from_utc`, các hàm định dạng/phân tích tương ứng và `add_days` (khi kết quả vượt dải).
 - **Yêu cầu của `parse_utc`/`parse_rfc3339`**: chuỗi phải có ký tự `T`/`t` ngăn cách ngày-giờ và phải có múi giờ/offset (`Z`/`z` hoặc `±HH:MM`; `parse_rfc3339` giới hạn offset ±23:59). Chuỗi thiếu các thành phần này bị từ chối; `format_rfc3339_offset` in `+00:00` khi offset 0 (khác `format_rfc3339` in `Z`).
@@ -245,6 +304,8 @@ Bảng tra nhanh lựa chọn API:
 | Phân tích chuỗi theo định dạng (nghịch đảo `format`) | `time.parse_with(s, fmt)` |
 | Đọc chuỗi ISO-8601 có offset | `time.parse_utc(s)` hoặc `time.parse_rfc3339(s)` |
 | In RFC 3339 UTC / theo offset cố định | `time.format_rfc3339(ms)` / `time.format_rfc3339_offset(ms, phút)` |
+| Offset IANA tại mốc UTC (phút) | `time.zone_offset(ms, tz)` |
+| In RFC 3339 theo múi giờ IANA (có DST) | `time.format_rfc3339_zone(ms, tz)` |
 | Đầu ngày UTC | `time.start_of_day(ms)` |
 | Cộng/trừ mili-giây an toàn | `time.add_ms(ms, delta)` |
 | Khoảng thời gian dạng người đọc | `time.parse_duration` / `time.format_duration` |
