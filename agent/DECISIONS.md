@@ -13876,3 +13876,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   2. Agent 0/Agent 2 được tự chốt `VD` + ADR cho các quyết định thiết kế trong phạm vi này (kể cả thay đổi `API-STD`/`API-CODES`/`VBC1`/plugin ABI/`Value` nếu cần), vẫn giữ bất biến an toàn: 0 `unsafe` trong sản phẩm, 0 dependency Cargo ngoài mới chưa ADR, parity interp↔VM↔WASI, tài liệu 5 ngữ, log ngoài repo, không tuyên bố khống; không tag `1.0.0` nếu chưa đủ cổng; không retag tag đã phát hành `v0.1.0..v0.14.0`.
   3. Tiếp tục công việc tới mốc dừng **10:00 JST thứ Hai 2026-12-21**; các phát hành trung gian (nếu có) theo quy trình hiện hành, không retag.
 - **Kiểm chứng**: các lát được ghi `ST-####` trong `QUEUE.md`, `JOURNAL`/báo cáo và chạy `gate --fast`/`vis-diff`/clippy theo phạm vi chạm lõi.
+
+### VD-1015 — `defer` chạy LIFO khi trap/`panic` (giữ trap gốc); `Pending` chỉ treo; đồng nhất interp/frame/VM — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014` giao Agent 0/2 tự chốt thiết kế trong kế hoạch `0.15.0`; `KE-HOACH-0.15.0.md` mục `0.15-1A`; `ADR-035` (bổ sung phần `ST-1416`).
+- **Quyết định**:
+  1. Trap/`panic` chạy toàn bộ `defer` còn treo LIFO xuyên khối/hàm (khung trong → ngoài) ở interp non-frame, frame evaluator và VM; trap gốc thắng, defer lỗi không che trap gốc và không chặn defer còn lại.
+  2. Thoát thường gặp defer lỗi: tiếp tục chạy hết defer còn lại, trap đầu tiên theo LIFO thắng kết quả.
+  3. `Abort::Pending` là treo/resume, không chạy defer; trạng thái gỡ trap giữ qua suspend.
+  4. VM giữ `VBC1 VERSION = 2`, thêm builtin nội bộ `$defer_push`/`$defer_pop` + stack trong `FrameExtras.defer`; bump nhãn cache `-st1416defertrap` (khoá mới `d12895f9…`). Huỷ tác vụ ở frame purge sâu chưa gỡ defer (ghi non-goal).
+- **Kiểm chứng**: `defer_it` 9/9 PASS (gồm trap LIFO/top-level/map/loop/scope/defer kép/frame `chan(0)` parity interp≡VM); `vis-loader khoa_cache_ghim`, `vis-bytecode` 4/4, `vis-vm` 49/49, `vis-interp` defer PASS; gate/vis-diff ghi trong journal.
