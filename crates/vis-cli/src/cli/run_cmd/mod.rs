@@ -372,8 +372,17 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     quyen: &quyen,
                 };
                 // **Sóng 118 (VD-515)**: host môi trường + stderr/tty native.
+                // **ST-1387 (ADR-039 / 0.13-5c)**: bọc `cap[Env]`/`cap[Term]` như `FsGuard`/`NetGuard`.
                 let mut env_tho = EnvHostNative;
                 let mut io_tho = IoHostNative;
+                let mut env_guard = quyen::EnvGuard {
+                    trong: &mut env_tho,
+                    quyen: &quyen,
+                };
+                let mut io_guard = quyen::IoGuard {
+                    trong: &mut io_tho,
+                    quyen: &quyen,
+                };
                 let mut rand_tho = RandHostNative::new();
                 #[cfg(any(unix, windows))]
                 let async_rc = match vis_cli::async_net::AsyncNet::try_new(explain_perms) {
@@ -471,8 +480,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                     )
@@ -504,8 +513,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                     )
                                 }
@@ -533,8 +542,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
-                                    Some(&mut env_tho),
-                                    Some(&mut io_tho),
+                                    Some(&mut env_guard),
+                                    Some(&mut io_guard),
                                     Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                 )
@@ -575,8 +584,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                         &rec_ghi,
@@ -613,8 +622,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                         &rec_ghi,
                                     )
@@ -648,8 +657,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
-                                    Some(&mut env_tho),
-                                    Some(&mut io_tho),
+                                    Some(&mut env_guard),
+                                    Some(&mut io_guard),
                                     Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                     &rec_ghi,
@@ -691,8 +700,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                         &rec_ghi,
@@ -729,8 +738,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
-                                        Some(&mut env_tho),
-                                        Some(&mut io_tho),
+                                        Some(&mut env_guard),
+                                        Some(&mut io_guard),
                                         &quyen.gia_tri(),
                                         &rec_ghi,
                                     )
@@ -764,8 +773,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
-                                    Some(&mut env_tho),
-                                    Some(&mut io_tho),
+                                    Some(&mut env_guard),
+                                    Some(&mut io_guard),
                                     Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                     &rec_ghi,

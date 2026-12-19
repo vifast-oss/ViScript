@@ -16,6 +16,8 @@ use vis_syntax::{Kind, Mode, NodeKind};
 
 use crate::quyen_chuan::{chuan, chuan_de_quy};
 
+#[path = "env_term.rs"]
+mod env_term_impl;
 /// **ST-286 (R0c)** — guard `FsHost` + helper đường dẫn `--grant` tách khỏi tệp này để giữ R1
 /// (≤ 1500 dòng/tệp); tái xuất giữ nguyên mọi đường dùng cũ (`quyen::FsGuard`,
 /// `quyen::chuan_lenh`, …). **0 đổi hành vi**.
@@ -24,6 +26,7 @@ mod guard_impl;
 #[path = "path.rs"]
 mod path_impl;
 
+pub use env_term_impl::{EnvGuard, IoGuard};
 pub use guard_impl::FsGuard;
 use path_impl::la_tep_thuc_thi;
 pub use path_impl::{chuan_lenh, phan_giai_lenh};
@@ -569,6 +572,154 @@ impl Quyen {
         } else {
             Err(format!(
                 "{DAU_QUYEN}[quyền] thiếu `cap[Net]` cho `{dia_chi}` (không khai host này)"
+            ))
+        }
+    }
+
+    /// **ST-1387 (ADR-039 / 0.13-5c)** — `true` nếu đã khai ít nhất một `cap[Env]`.
+    fn co_env(&self) -> bool {
+        self.moc.iter().any(|q| q.kind == "Env")
+    }
+
+    /// `cap[Env]` trần (root rỗng) hoặc `cap[Env] @ "*"` ⇒ cho phép mọi biến.
+    fn env_toan_quyen(&self) -> bool {
+        self.moc
+            .iter()
+            .any(|q| q.kind == "Env" && (q.root.is_empty() || q.root == "*"))
+    }
+
+    /// **ST-1387** — `true` nếu được đọc biến `ten` theo `cap[Env]` đã khai.
+    ///
+    /// Quy ước: `cap[Env]` trần hoặc `cap[Env] @ "*"` cho phép mọi biến; `cap[Env] @ "NAME"`
+    /// cho phép **đúng** tên `NAME` (khớp chính xác, không phân biệt kiểu hoa/thường của hệ
+    /// điều hành — fail-closed nếu tên lệch); nhiều tham số `cap[Env]` hợp lại thành allowlist.
+    pub fn env_cho_phep(&self, ten: &str) -> bool {
+        if !self.bat {
+            return true;
+        }
+        self.moc
+            .iter()
+            .any(|q| q.kind == "Env" && (q.root.is_empty() || q.root == "*" || q.root == ten))
+    }
+
+    /// **ST-1387** — kiểm truy cập biến môi trường `ten` (dùng chung cho `get`/`has`/
+    /// `get_or`/`require`):
+    ///
+    /// - `bat=false` (không `--strict-caps`, không khai `cap` nào) ⇒ tương thích cũ, cho phép;
+    ///   nếu `--audit-caps` thì ghi `[audit-caps]` (không in giá trị, chỉ tên biến).
+    /// - `bat=true` mà không `cap[Env]` nào khớp ⇒ `Err` mang [`DAU_QUYEN`] ⇒ trap `VS0604`.
+    /// - Thông điệp chỉ nêu **tên biến**, không bao giờ nêu giá trị.
+    pub fn kiem_env(&self, ten: &str) -> Result<(), String> {
+        if !self.bat {
+            if self.audit {
+                eprintln!("[audit-caps] thiếu cap[Env] cho `{ten}`");
+            }
+            return Ok(());
+        }
+        if self.env_cho_phep(ten) {
+            return Ok(());
+        }
+        if self.siet && !self.co_env() {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] cần khai `cap[Env]` cho `{ten}`"
+            ))
+        } else {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] thiếu `cap[Env]` cho `{ten}` (không khai biến này)"
+            ))
+        }
+    }
+
+    /// **ST-1387** — kiểm `env.vars`: cần ít nhất một `cap[Env]` (trần, `"*"` hoặc allowlist).
+    /// Guard ([`EnvGuard`]) lọc kết quả theo [`Self::env_cho_phep`] nên
+    /// biến ngoài allowlist **không** bị trả ra.
+    pub fn kiem_env_vars(&self) -> Result<(), String> {
+        if !self.bat {
+            if self.audit {
+                eprintln!("[audit-caps] thiếu cap[Env] cho `env.vars`");
+            }
+            return Ok(());
+        }
+        if self.co_env() {
+            return Ok(());
+        }
+        if self.siet {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] cần khai `cap[Env]` cho `env.vars`"
+            ))
+        } else {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] thiếu `cap[Env]` cho `env.vars`"
+            ))
+        }
+    }
+
+    /// **ST-1387** — kiểm metadata môi trường đi qua `EnvHost`:
+    ///
+    /// - `os`/`arch`: cần một `cap[Env]` bất kỳ (allowlist `@ "NAME"` cũng đủ — không đọc giá
+    ///   trị biến nào).
+    /// - `home_dir`: cần `cap[Env]` toàn quyền hoặc allowlist khớp `HOME`/`USERPROFILE`.
+    /// - `temp_dir`: cần `cap[Env]` toàn quyền hoặc allowlist khớp `TMPDIR`/`TMP`/`TEMP`
+    ///   (trên Unix/Windows `std::env::temp_dir` có đọc các biến này).
+    pub fn kiem_env_meta(&self, loai: &str) -> Result<(), String> {
+        if !self.bat {
+            if self.audit {
+                eprintln!("[audit-caps] thiếu cap[Env] cho `env.{loai}`");
+            }
+            return Ok(());
+        }
+        let duoc = match loai {
+            "os" | "arch" => self.co_env(),
+            "home_dir" => {
+                self.env_toan_quyen()
+                    || self.env_cho_phep("HOME")
+                    || self.env_cho_phep("USERPROFILE")
+            }
+            "temp_dir" => {
+                self.env_toan_quyen()
+                    || self.env_cho_phep("TMPDIR")
+                    || self.env_cho_phep("TMP")
+                    || self.env_cho_phep("TEMP")
+            }
+            _ => self.co_env(),
+        };
+        if duoc {
+            return Ok(());
+        }
+        if self.siet && !self.co_env() {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] cần khai `cap[Env]` cho `env.{loai}`"
+            ))
+        } else if matches!(loai, "home_dir" | "temp_dir") {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] thiếu `cap[Env]` cho `env.{loai}` (cần `@ \"*\"` hoặc biến nền tảng tương ứng)"
+            ))
+        } else {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] thiếu `cap[Env]` cho `env.{loai}`"
+            ))
+        }
+    }
+
+    /// **ST-1387** — cưỡng chế `cap[Term]` cho `std/term.*` và thao tác terminal của `std/io`
+    /// (`io.is_tty`, `io.read_line`, `io.read_stdin`). `cap[Term]` không có root con.
+    pub fn kiem_term(&self) -> Result<(), String> {
+        if !self.bat {
+            if self.audit {
+                eprintln!("[audit-caps] thiếu cap[Term]");
+            }
+            return Ok(());
+        }
+        if self.moc.iter().any(|q| q.kind == "Term") {
+            return Ok(());
+        }
+        if self.siet {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] cần khai `cap[Term]` cho thao tác terminal"
+            ))
+        } else {
+            Err(format!(
+                "{DAU_QUYEN}[quyền] thiếu `cap[Term]` cho thao tác terminal"
             ))
         }
     }

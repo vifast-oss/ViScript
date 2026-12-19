@@ -43,11 +43,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     let env_level = host
         .env()
         .ok_or_else(|| khong_host(name, span))?
-        .get("VIS_LOG_LEVEL");
+        .get_cau_hinh("VIS_LOG_LEVEL");
     let env_fmt = host
         .env()
         .ok_or_else(|| khong_host(name, span))?
-        .get("VIS_LOG_FORMAT");
+        .get_cau_hinh("VIS_LOG_FORMAT");
 
     match enabled(env_level.as_deref(), level) {
         Ok(true) => {}

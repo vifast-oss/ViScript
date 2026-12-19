@@ -64,7 +64,7 @@
     "topic": "in",
     "level": 2,
     "source": "web/server/static/content/examples/nhap-ban-phim.vis",
-    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Nhập từ bàn phím: io.eprint in câu hỏi không xuống dòng, io.read_line đọc một dòng.\n# Trên sân chơi web, gõ dữ liệu vào ô \"Dữ liệu đầu vào\" rồi bấm Chạy.\n\nuse std/io\n\nfn main():\n    io.eprint(\"Tên bạn là gì? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"bạn\" else: raw_name\n    print(\"Xin chào, {name}!\")\n\n    io.eprint(\"Bạn bao nhiêu tuổi? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Tuổi: {age}\")\n",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Nhập từ bàn phím: io.eprint in câu hỏi không xuống dòng, io.read_line đọc một dòng.\n# Trên sân chơi web, gõ dữ liệu vào ô \"Dữ liệu đầu vào\" rồi bấm Chạy.\n\nuse std/io\n\nfn main(t: cap[Term]):\n    io.eprint(\"Tên bạn là gì? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"bạn\" else: raw_name\n    print(\"Xin chào, {name}!\")\n\n    io.eprint(\"Bạn bao nhiêu tuổi? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Tuổi: {age}\")\n",
     "expected_stdout": "Xin chào, bạn!\nTuổi: \n",
     "smoke_patterns": [
       "Xin chào, bạn!"

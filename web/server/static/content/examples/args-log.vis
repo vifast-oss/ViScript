@@ -28,7 +28,7 @@ fn so(j: Json, p: str, mac_dinh: int) -> int:
         Some(n): return n
         None: return mac_dinh
 
-fn main(argv: list[str]) -> int:
+fn main(argv: list[str], env_cap: cap[Env] @ "VIS_LOG_LEVEL") -> int:
     let spec = ["verbose|v:flag", "port|p:int=8080", "mode:str=dev", "help|h:flag"]
     let r = match args.parse(argv, spec):
         Ok(v): v

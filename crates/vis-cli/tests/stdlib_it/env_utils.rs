@@ -13,7 +13,7 @@ fn chay(engine: &str) -> (i32, String, String) {
 use std/env
 use std/map
 
-fn main():
+fn main(e: cap[Env] @ "*"):
     print(env.get_or("VIS_KHONG_TON_TAI_XYZ", "mặc định"))
     let src = "A=1\nexport B='x y'\nA=2\n#c\nC=\"a\\nb\"\n"
     match env.parse(src):

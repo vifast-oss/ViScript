@@ -213,7 +213,7 @@ Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài 
 | `crypto.sha256` (hoặc `crypto.blake3`) đủ để bảo vệ mật khẩu | Băm nhanh, không phải KDF cho mật khẩu (không có muối và không có độ chậm cần thiết). |
 | `std/shell.split_posix` diễn giải `$x`/`$(...)`/`;` | Không: hàm chỉ tokenize nhẹ, giữ nguyên ký tự như văn bản; không thay shell thật. |
 | `shell.quote_windows` an toàn cho `cmd.exe` | Không: theo `CommandLineToArgvW`/MSVCRT cho `CreateProcess`, không phải escaping của `cmd.exe`. |
-| `cap[Env]` đã cưỡng chế đầy đủ | Hiện chưa được cưỡng chế; không nên dựa vào đó để che giấu secret. |
+| `cap[Env]`/`cap[Term]` chưa được cưỡng chế | Đã cưỡng chế từ `0.13.0` (`ADR-039`): `env.get/has/get_or/require` kiểm theo tên (`cap[Env] @ "NAME"`), `env.vars` chỉ trả biến được phép; `cap[Term]` cưỡng chế `term.*`, `io.is_tty`, `io.read_line`, `io.read_stdin`; thiếu quyền ⇒ trap `VS0604` (exit 2). |
 | Strict-caps tương đương sandbox OS | Chỉ là phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy; Landlock chỉ có khi dùng `--sandbox`. |
 
 ### Các trường hợp biên cần lưu ý

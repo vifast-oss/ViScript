@@ -2,6 +2,11 @@
 //! **ST-877 (VD-901)** — `std/term`: màu/bảng/độ rộng hiển thị, tái dùng `vish-term` và tôn
 //! trọng `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb` đọc qua `Host::env` (không đọc `std::env` trực tiếp
 //! để mock/host thay được).
+//!
+//! **ST-1387 (ADR-039 / 0.13-5c)**: toàn bộ `std/term.*` cần `cap[Term]` dưới chế độ quyền;
+//! thiếu ⇒ trap `VS0604` (exit 2). Bốn biến màu cấu hình cố định
+//! (`NO_COLOR`/`CLICOLOR`/`TERM`/`COLORTERM`) được đọc qua `EnvHost::get_cau_hinh` (nội bộ
+//! `std/term`), không mở quyền đọc biến môi trường bất kỳ cho chương trình.
 
 use vish_term::{AnsiPosix, Color, ColorMode, Column, Style, Table, Terminal};
 
@@ -10,10 +15,10 @@ use super::super::*;
 fn color_mode(host: &mut dyn Host) -> ColorMode {
     match host.env() {
         Some(env) => {
-            let no_color = env.has("NO_COLOR");
-            let clicolor = env.get("CLICOLOR");
-            let term = env.get("TERM").unwrap_or_default();
-            let colorterm = env.get("COLORTERM");
+            let no_color = env.get_cau_hinh("NO_COLOR").is_some();
+            let clicolor = env.get_cau_hinh("CLICOLOR");
+            let term = env.get_cau_hinh("TERM").unwrap_or_default();
+            let colorterm = env.get_cau_hinh("COLORTERM");
             vish_term::caps::color_mode_from(
                 no_color,
                 clicolor.as_deref(),
@@ -79,6 +84,7 @@ fn style_tu_spec(spec: &str) -> Result<Style, String> {
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
+    kiem_quyen(host.kiem_cap_term(), span)?;
     match id {
         StdId::TermSupportsColor => Ok(Value::Bool(color_mode(host).supports_color())),
         StdId::TermWidth => {

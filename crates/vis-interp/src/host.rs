@@ -176,6 +176,41 @@ impl crate::builtin::Host for Interp<'_> {
             .map(|io| &mut **io as &mut dyn vis_core::host::IoHost)
     }
 
+    /// **ST-1387 (ADR-039 / 0.13-5c)**: chuyển kiểm `cap[Env]` xuống host môi trường đã bọc
+    /// `EnvGuard`; host môi trường mất/không có quyền ⇒ tầng dispatch báo `VS0604` như cũ.
+    fn kiem_cap_env(&mut self, ten: &str) -> Result<(), String> {
+        match self.env_host.as_mut() {
+            Some(e) => e.kiem_quyen_env(ten),
+            None => Ok(()),
+        }
+    }
+
+    fn kiem_cap_env_vars(&mut self) -> Result<(), String> {
+        match self.env_host.as_mut() {
+            Some(e) => e.kiem_quyen_env_vars(),
+            None => Ok(()),
+        }
+    }
+
+    fn kiem_cap_env_meta(&mut self, loai: &str) -> Result<(), String> {
+        match self.env_host.as_mut() {
+            Some(e) => e.kiem_quyen_env_meta(loai),
+            None => Ok(()),
+        }
+    }
+
+    /// **ST-1387**: `cap[Term]` kiểm qua host I/O và host môi trường (nếu có) — cả hai đều được
+    /// CLI bọc guard cùng `Quyen`.
+    fn kiem_cap_term(&mut self) -> Result<(), String> {
+        if let Some(io) = self.io_host.as_mut() {
+            io.kiem_quyen_term()?;
+        }
+        if let Some(e) = self.env_host.as_mut() {
+            e.kiem_quyen_term()?;
+        }
+        Ok(())
+    }
+
     /// **Sóng 120 (VD-517)**: host ngẫu nhiên; `None` ⇒ `std.rand.*` ⇒ `VS0604`.
     fn rand(&mut self) -> Option<&mut dyn vis_core::host::RandHost> {
         self.rand_host

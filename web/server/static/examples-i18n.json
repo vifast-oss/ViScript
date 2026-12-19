@@ -81,25 +81,25 @@
     "en": {
       "title": "Reading keyboard input",
       "description": "Read user input with io.eprint for prompts and io.read_line for one line of input.",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Keyboard input: io.eprint prints a prompt without a newline, io.read_line reads one line.\n# On the web playground, type data into the \"Input\" box and click Run.\n\nuse std/io\n\nfn main():\n    io.eprint(\"What is your name? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"there\" else: raw_name\n    print(\"Hello, {name}!\")\n\n    io.eprint(\"How old are you? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Age: {age}\")\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Keyboard input: io.eprint prints a prompt without a newline, io.read_line reads one line.\n# On the web playground, type data into the \"Input\" box and click Run.\n\nuse std/io\n\nfn main(t: cap[Term]):\n    io.eprint(\"What is your name? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"there\" else: raw_name\n    print(\"Hello, {name}!\")\n\n    io.eprint(\"How old are you? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Age: {age}\")\n",
       "expected_stdout": "Hello, there!\nAge: \n"
     },
     "ja": {
       "title": "キーボード入力を読む",
       "description": "io.eprintでプロンプトを出し、io.read_lineで1行を読みます。",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# キーボード入力：io.eprint は改行せずに質問を表示し、io.read_line は1行を読みます。\n# Webプレイグラウンドでは「入力データ」欄にデータを入力して実行ボタンを押してください。\n\nuse std/io\n\nfn main():\n    io.eprint(\"お名前は？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"あなた\" else: raw_name\n    print(\"こんにちは、{name}！\")\n\n    io.eprint(\"年齢は？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年齢: {age}\")\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# キーボード入力：io.eprint は改行せずに質問を表示し、io.read_line は1行を読みます。\n# Webプレイグラウンドでは「入力データ」欄にデータを入力して実行ボタンを押してください。\n\nuse std/io\n\nfn main(t: cap[Term]):\n    io.eprint(\"お名前は？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"あなた\" else: raw_name\n    print(\"こんにちは、{name}！\")\n\n    io.eprint(\"年齢は？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年齢: {age}\")\n",
       "expected_stdout": "こんにちは、あなた！\n年齢: \n"
     },
     "zh": {
       "title": "读取键盘输入",
       "description": "用 io.eprint 提示、用 io.read_line 读取一行输入。",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 从键盘输入：io.eprint 不换行地打印提示语，io.read_line 读取一行。\n# 在网页练习场中，在“输入数据”框里输入内容，然后点击运行。\n# 运行：./vis run web/server/static/content/examples/nhap-ban-phim.vis\n\nuse std/io\n\nfn main():\n    io.eprint(\"你的名字是什么？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"朋友\" else: raw_name\n    print(\"你好，{name}！\")\n\n    io.eprint(\"你多大了？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年龄：{age}\")\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 从键盘输入：io.eprint 不换行地打印提示语，io.read_line 读取一行。\n# 在网页练习场中，在“输入数据”框里输入内容，然后点击运行。\n# 运行：./vis run web/server/static/content/examples/nhap-ban-phim.vis\n\nuse std/io\n\nfn main(t: cap[Term]):\n    io.eprint(\"你的名字是什么？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"朋友\" else: raw_name\n    print(\"你好，{name}！\")\n\n    io.eprint(\"你多大了？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年龄：{age}\")\n",
       "expected_stdout": "你好，朋友！\n年龄：\n"
     },
     "ko": {
       "title": "키보드 입력 읽기",
       "description": "io.eprint로 프롬프트를 내고 io.read_line으로 한 줄을 읽습니다.",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 키보드 입력: io.eprint는 줄바꿈 없이 질문을 출력하고, io.read_line은 한 줄을 읽습니다.\n# 웹 플레이그라운드에서는 \"입력 데이터\" 칸에 데이터를 입력한 뒤 실행을 누르세요.\n\nuse std/io\n\nfn main():\n    io.eprint(\"이름이 무엇인가요? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"친구\" else: raw_name\n    print(\"안녕하세요, {name}!\")\n\n    io.eprint(\"나이가 몇 살인가요? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"나이: {age}\")\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 키보드 입력: io.eprint는 줄바꿈 없이 질문을 출력하고, io.read_line은 한 줄을 읽습니다.\n# 웹 플레이그라운드에서는 \"입력 데이터\" 칸에 데이터를 입력한 뒤 실행을 누르세요.\n\nuse std/io\n\nfn main(t: cap[Term]):\n    io.eprint(\"이름이 무엇인가요? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"친구\" else: raw_name\n    print(\"안녕하세요, {name}!\")\n\n    io.eprint(\"나이가 몇 살인가요? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"나이: {age}\")\n",
       "expected_stdout": "안녕하세요, 친구!\n나이: \n"
     }
   },

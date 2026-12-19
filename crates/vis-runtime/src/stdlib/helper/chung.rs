@@ -44,6 +44,22 @@ pub(crate) fn rowset_record(columns: Vec<String>, rows: Vec<Vec<Value>>) -> Valu
     )
 }
 
+/// **ST-1387 (ADR-039 / 0.13-5c)** — `Err` kiểm quyền từ host (mang [`DAU_QUYEN`]) ⇒ trap
+/// `VS0604` (không bắt được), đúng biên quyền như `hop_nhat_fs` cho `Result` của host.
+pub(crate) fn kiem_quyen(r: Result<(), String>, span: Span) -> Result<(), Abort> {
+    match r {
+        Ok(()) => Ok(()),
+        Err(e) => match e.strip_prefix(DAU_QUYEN) {
+            Some(msg) => Err(Abort::Trap(Trap::new(
+                &COMMAND_CODES[3],
+                msg.to_string(),
+                span,
+            ))),
+            None => Err(Abort::Trap(Trap::new(&COMMAND_CODES[3], e, span))),
+        },
+    }
+}
+
 /// Không có host ⇒ `VS0604` (cùng câu với chương trình ngoài, VD-60 (2)).
 pub(crate) fn khong_host(name: &str, span: Span) -> Abort {
     Abort::Trap(

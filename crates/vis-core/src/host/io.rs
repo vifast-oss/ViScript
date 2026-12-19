@@ -31,4 +31,10 @@ pub trait IoHost {
     fn read_line(&mut self) -> Result<String, String> {
         Err("read_line chưa hỗ trợ".to_string())
     }
+
+    /// **ST-1387 (ADR-039 / 0.13-5c)** — kiểm `cap[Term]` cho `io.is_tty`/`io.read_line`/
+    /// `io.read_stdin`; host native bọc guard quyền của CLI, mock/host cũ mặc định cho qua.
+    fn kiem_quyen_term(&mut self) -> Result<(), String> {
+        Ok(())
+    }
 }

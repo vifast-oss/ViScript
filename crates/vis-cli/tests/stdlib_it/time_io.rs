@@ -16,7 +16,7 @@ fn chay(engine: &str) -> (i32, String, String) {
 use std/time
 use std/io
 
-fn main():
+fn main(t: cap[Term]):
     match time.sleep_ms(0):
         Ok(_): print("sleep0 ok")
         Err(e): print("sleep0 err")

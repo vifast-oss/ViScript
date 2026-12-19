@@ -4,6 +4,10 @@
 //! `eprint`/`eprintln` ghi **stderr thật** của tiến trình (không đụng buffer `stdout` của
 //! engine, nên không phá tính tất định của `print`); lỗi ghi ⇒ `Err(Error)`, không trap.
 //! `is_tty` chỉ xét **stdout**: bị chuyển vào pipe/tệp ⇒ `false`.
+//!
+//! **ST-1387 (ADR-039 / 0.13-5c)**: thao tác terminal (`is_tty`, `read_line`, `read_stdin`)
+//! cần `cap[Term]` dưới chế độ quyền ⇒ thiếu trap `VS0604`; `eprint`/`eprintln` (stderr chẩn
+//! đoán/log) không phải quyền terminal nên không đòi `cap[Term]`.
 
 use super::super::*;
 
@@ -23,10 +27,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             hop_nhat_fs(r.map(|()| Value::Unit), span)
         }
         StdId::IoIsTty => {
+            kiem_quyen(host.kiem_cap_term(), span)?;
             let h = host.io().ok_or_else(|| khong_host(name, span))?;
             Ok(Value::Bool(h.is_tty()))
         }
         StdId::IoReadStdin => {
+            kiem_quyen(host.kiem_cap_term(), span)?;
             if host.sched().borrow().frame.enabled {
                 return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
@@ -43,6 +49,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
         }
         StdId::IoReadLine => {
+            kiem_quyen(host.kiem_cap_term(), span)?;
             if host.sched().borrow().frame.enabled {
                 return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),

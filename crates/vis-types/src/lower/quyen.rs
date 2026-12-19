@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-72 (VD-106 (2))** — kiểm `@ p"…"`/`@ "host"` + `(write)` trên tham số `cap[...]`.
 //!
-//! `@` chỉ hợp lệ: `cap[Dir]`/`cap[File]` + **path literal**, `cap[Net]` + **str literal**.
+//! `@` chỉ hợp lệ: `cap[Dir]`/`cap[File]` + **path literal**, `cap[Net]` + **str literal**,
+//! `cap[Env]` + **str literal** (tên biến hoặc `"*"`; **ST-1387**).
 //! `(write)` chỉ hợp lệ với `cap[Dir]`/`cap[File]` và chỉ quyền `write`.
 
 use vis_diag::TYPE_CODES;
@@ -41,9 +42,11 @@ impl<'a> super::Lowerer<'a> {
         };
         if let Some(lit) = at_lit {
             match (cap_kind.as_deref(), lit) {
-                (Some("Dir") | Some("File"), Kind::Path) | (Some("Net"), Kind::Str) => {}
+                (Some("Dir") | Some("File"), Kind::Path)
+                | (Some("Net") | Some("Env"), Kind::Str) => {}
                 (Some("Dir") | Some("File"), _) => self.diag_mau(LOAI, "t0042", p.span, &[]),
                 (Some("Net"), _) => self.diag_mau(LOAI, "t0043", p.span, &[]),
+                (Some("Env"), _) => self.diag_mau(LOAI, "t0627", p.span, &[]),
                 _ => self.diag_mau(LOAI, "t0044", p.span, &[]),
             }
         }

@@ -33,3 +33,6 @@ mod strict_caps;
 
 #[path = "security_it/audit_caps.rs"]
 mod audit_caps;
+
+#[path = "security_it/env_term_caps.rs"]
+mod env_term_caps;

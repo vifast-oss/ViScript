@@ -22,7 +22,7 @@ fn chay(engine: &str) -> (i32, String, String) {
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 use std/env
 use std/io
-fn main():
+fn main(e: cap[Env] @ "*", t: cap[Term]):
     print(env.get("VIS_S118_X"))
     print(env.has("VIS_S118_X"))
     print(env.has("VIS_S118_EMPTY"))

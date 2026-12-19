@@ -3,7 +3,7 @@
 use std/env
 use std/map
 
-fn main():
+fn main(env_cap: cap[Env] @ "*"):
     print("os: " + env.os())
     print("arch: " + env.arch())
     match env.home_dir():

@@ -61,6 +61,32 @@ pub trait Host {
         None
     }
 
+    /// **ST-1387 (ADR-039 / 0.13-5c)** — kiểm `cap[Env]` trước khi đọc biến môi trường `ten`.
+    /// Mặc định cho qua (host test/mock); `EnvGuard` của CLI trả `Err` mang `DAU_QUYEN` ⇒ tầng
+    /// dispatch đổi thành trap `VS0604`.
+    fn kiem_cap_env(&mut self, ten: &str) -> Result<(), String> {
+        let _ = ten;
+        Ok(())
+    }
+
+    /// **ST-1387** — kiểm `cap[Env]` cho `env.vars`; guard lọc danh sách theo allowlist.
+    fn kiem_cap_env_vars(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// **ST-1387** — kiểm `cap[Env]` cho metadata môi trường (`os`/`arch`/`home_dir`/
+    /// `temp_dir`); `loai` là tên hàm không tiền tố.
+    fn kiem_cap_env_meta(&mut self, loai: &str) -> Result<(), String> {
+        let _ = loai;
+        Ok(())
+    }
+
+    /// **ST-1387** — kiểm `cap[Term]` cho `std/term.*` và `io.is_tty`/`io.read_line`/
+    /// `io.read_stdin`. Mặc định cho qua; `EnvGuard`/`IoGuard` của CLI cưỡng chế.
+    fn kiem_cap_term(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+
     /// **Sóng 120 (VD-517)**: host ngẫu nhiên (`std.rand.*`). Mặc định `None` ⇒ `VS0604`.
     fn rand(&mut self) -> Option<&mut dyn RandHost> {
         None
