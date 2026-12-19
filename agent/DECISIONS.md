@@ -13914,3 +13914,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042 (cập nhật `ST-1421`).
 - **Quyết định**: thêm `waitgroup_new/add/done/wait` (`add`/`done` trả `Result[int, Error]` bộ đếm mới, `n<0`/underflow/tràn ⇒ `Err`; `wait(timeout_ms)` trả `Result[bool, Error]`, `true` khi 0, `false` hết hạn, `ms<0` ⇒ `Err`, không treo vô hạn); `API-STD` 588/35 (`255 Result + 64 Option + 269 không kênh`), giữ `API-CODES=59`, `VBC1=2`, `Value` 32B, 0 `unsafe`. Non-goal: `Semaphore`/`Mutex[T]`/`try_with`.
 - **Kiểm chứng**: `vis-core sync::` 7/7; `stdlib_it/sync.rs` 5/5 (`sync_waitgroup_dem_va_timeout_parity` interp≡VM); `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ + state check; gate/vis-diff ghi journal.
+
+### VD-1020 — `stream.flat_map` nhận callback trả `stream[U]` (bung lười từng phần tử) — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1B` (`flat_map` linh hoạt hơn / còn `flat_map` stream); `ADR-036` cập nhật `ST-1423`.
+- **Quyết định**: `stream.flat_map` nhận callback trả `list[U]` hoặc `stream[U]`; khi trả `stream[U]`, bung lười đúng từng phần tử bằng `StreamOp::FlatMap.inner: Option<Value>` (giữ Rc stream con, stream con dùng chung tiêu thụ một lần), hết inner mới kéo phần tử ngoài kế tiếp; tyck `StreamFlatMap` nhận cả `Type::List(inner)` và `Type::Stream(inner)`; `list.flat_map` giữ nguyên; thông điệp runtime/tĩnh cập nhật rõ `list` hoặc `stream`; giữ `Value` 32B, `API-STD = 588/35`, 0 `unsafe`.
+- **Kiểm chứng**: `vis-diag --lib` 24/24; `stdlib_it/stream_adapters.rs` 6/6 (`stream_flat_map_tra_stream_luoi_va_parity`); `list_flat_map` 2/2; `vis-runtime --lib stream` 6/6; gate/vis-diff/workspace ghi journal.
