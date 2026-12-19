@@ -761,3 +761,84 @@ fn plugin_v3_fuel_fail_closed_khi_runtime_khong_cuong_che() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1439 (0.15-1E/VD-1035)** — stress 100 plugin ác ý (80 vòng lặp vô hạn bị kill theo
+/// `timeout_ms=25`, 20 xin 128 MiB vượt `memory_max=32 MiB`): mọi lượt phải trả `VS0501` gọn,
+/// không treo, không rò fd (Linux: `/proc/self/fd`), driver tạm tự dọn; plugin lành vẫn chạy.
+#[cfg(target_os = "linux")]
+fn dem_fd() -> usize {
+    std::fs::read_dir("/proc/self/fd")
+        .map(|d| d.filter_map(|e| e.ok()).count())
+        .unwrap_or(0)
+}
+
+#[test]
+fn st1439_stress_100_plugin_ac_y() {
+    if !co_runtime() || plugin_mau_v3_cham().is_none() || plugin_mau_v3().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let d = thu_muc_tam("stress100");
+    let goc_loop = std::fs::read(plugin_mau_v3_cham().expect("plugin loop")).expect("đọc wasm");
+    let loop_wasm = thay_cung_do_dai(&goc_loop, b"timeout_ms=150", b"timeout_ms=025");
+    let goc_mem = std::fs::read(plugin_mau_v3().expect("plugin mem")).expect("đọc wasm");
+    let mem_wasm = thay_cung_do_dai(&goc_mem, b"timeout_ms=5000", b"timeout_ms=0500");
+    let p_loop = d.join("quay.wasm");
+    let p_mem = d.join("phinh.wasm");
+    std::fs::write(&p_loop, loop_wasm).expect("ghi wasm loop");
+    std::fs::write(&p_mem, mem_wasm).expect("ghi wasm mem");
+    let loop_plugin =
+        PluginWasi::nap(&p_loop, Vec::new(), ChinhSach::moi()).expect("nạp plugin loop");
+    let mem_plugin = PluginWasi::nap(&p_mem, Vec::new(), ChinhSach::moi()).expect("nạp plugin mem");
+    assert_eq!(loop_plugin.manifest().timeout_ms, Some(25));
+    assert_eq!(mem_plugin.manifest().timeout_ms, Some(500));
+
+    #[cfg(target_os = "linux")]
+    let fd_truoc = dem_fd();
+    let bat_dau = std::time::Instant::now();
+    for i in 0..80 {
+        let e = loop_plugin
+            .goi("quay", &[])
+            .expect_err(&format!("lượt loop {i}: phải bị kill quá hạn"));
+        assert_eq!(e.code, "VS0501", "lượt loop {i}: {e}");
+        assert!(
+            e.message.contains("quá hạn 25 ms") || e.message.contains("quá hạn"),
+            "lượt loop {i}: {e}"
+        );
+    }
+    for i in 0..20 {
+        let e = mem_plugin
+            .goi("phinh", &[])
+            .expect_err(&format!("lượt mem {i}: phải bị chặn bộ nhớ"));
+        assert_eq!(e.code, "VS0501", "lượt mem {i}: {e}");
+        assert!(
+            e.message.contains("plugin thoát") || e.message.contains("memory"),
+            "lượt mem {i}: {e}"
+        );
+    }
+    // Plugin lành vẫn chạy bình thường sau 100 lượt ác ý (host chưa bị hỏng trạng thái).
+    let kq = mem_plugin
+        .goi("cong", &[PluginValue::Int(7), PluginValue::Int(8)])
+        .expect("gọi cong sau stress");
+    assert_eq!(kq, PluginValue::Int(15));
+    let giay = bat_dau.elapsed();
+    assert!(
+        giay < std::time::Duration::from_secs(30),
+        "100 plugin ác ý mất quá lâu: {giay:?}"
+    );
+    #[cfg(target_os = "linux")]
+    {
+        let fd_sau = dem_fd();
+        eprintln!(
+            "ST-1439 stress 100 plugin OK trong {:.2}s, fd {} -> {}",
+            giay.as_secs_f64(),
+            fd_truoc,
+            fd_sau
+        );
+        assert!(
+            fd_sau <= fd_truoc + 8,
+            "rò fd sau 100 plugin ác ý: {fd_truoc} -> {fd_sau}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

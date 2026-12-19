@@ -271,6 +271,7 @@ cần `cap[Term]`.
 - **Quyền `cap[Env]`/`cap[Term]`**: chương trình dùng `std/env`, `std/term.*` hoặc `io.is_tty`/`read_line`/`read_stdin` phải khai cap tương ứng từ `v0.13.0` (xem mục 6); chạy `--audit-caps` để rà trước khi bật chặt, và nhớ `--no-strict-caps` không nới khi chương trình đã khai cap khác.
 - **Sinh giá trị ngẫu nhiên**: dùng `crypto.random_bytes`/`crypto.random_token`/`crypto.uuid_v4` cho mục đích bảo mật; không dùng `rand.*`.
 - **Regex**: `regex-lite` có đặc tính tuyến tính, nhưng ứng dụng vẫn nên giới hạn độ dài đầu vào để kiểm soát chi phí xử lý.
+- **Plugin WASI**: audit `ST-1439` (`vis-plugin-host/tests/plugin_it/vs3_plugin.rs::st1439_stress_100_plugin_ac_y`) chạy 100 plugin ác ý (80 vòng lặp vô hạn bị kill theo `timeout_ms=25`, 20 phình bộ nhớ 128 MiB vượt `memory_max=32 MiB`): mọi lượt trả `VS0501` gọn, plugin lành sau đó vẫn chạy, fd không rò (Linux `4 → 4`), driver tạm tự dọn.
 
 ## Tham chiếu
 

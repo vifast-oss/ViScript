@@ -36,7 +36,7 @@ fn cong_tu_do() -> (GiuCong, u16) {
     );
     for off in 0..128usize {
         let cand = (12000 + ((seed.wrapping_add(off * 59) ^ (seed >> 7)) % 16000)) as u16;
-        let path = std::env::temp_dir().join(format!("vis-http-shut-{cand}.lock"));
+        let path = std::env::temp_dir().join(format!("vis-http-srv-{cand}.lock"));
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
