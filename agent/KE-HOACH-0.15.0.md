@@ -112,6 +112,8 @@ Chỉ xét `1.0.0` sau: `v0.15.0` (và tối thiểu một chu kỳ dùng thử 
 
 ## 5. Lộ trình tiếp theo `v0.16.0` → `1.0.0` (khung đề xuất)
 
+> Chi tiết ở [`KE-HOACH-0.16.0-va-1.0.0.md`](KE-HOACH-0.16.0-va-1.0.0.md) (bản thảo đề xuất, chưa chốt).
+
 - **`v0.16.0` — API/Language Freeze chuẩn bị `1.0.0`**: hoàn tất các mục P2 cần cho bề mặt ổn định (`Future[T]` lười/`Task[T]` redesign nếu chốt, trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, named/default args cho std theo ADR, coherence/orphan/object-safety, `never`/checked-wrapping-saturating/`Decimal` theo phạm vi chốt, POSIX TZ footer đầy đủ, BLAKE3 SIMD/XOF, ViShell job control); đóng băng `API-STD`/`API-CODES`/`VBC1`/plugin ABI/lock; upgrade guide 5 ngữ; chưa tag `1.0.0` cho tới khi đủ bằng chứng dài.
 - **Bằng chứng dài trước `1.0.0`**: soak 24h tuần tự (0 crash/hang, RSS/fd/task ổn định), fuzz dài (parser 8h, lex 2h, VBC1 loader/verifier 2h, decoder JSON/TOML/TZif/compress/HTTP/quote-split theo rủi ro), 3-OS native full + WASI trên đúng commit phát hành, dogfood 4 app (SSR web, REST/JSON+SQLite+graceful, CLI gzip/TOML/JSON + lint/test, plugin WASI bị cưỡng chế fuel/memory/timeout).
 - **`1.0.0`**: chỉ khi chủ dự án/Agent 0 chốt bằng `VD` sau chu kỳ dùng thử `0.14.0`/`0.15.0`/`0.16.0`; giữ SemVer `1.0.0` tương thích ngược với đường ổn định, không `vis migrate`; tag annotated `v1.0.0`, Release `Latest` 14 asset ký Ed25519, E2E live, deploy web + live check; các mục còn lại ghi non-goal rõ, không tuyên bố khống.

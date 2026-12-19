@@ -23,6 +23,6 @@
 | `0.14.0` tính năng | DONE — 7 kiểu thời gian hạng nhất, 63 hàm `std/time`, DST gap/fold, tzdb fallback 33 native, method sugar, TOML local date-time; `API-STD = 565/34` | `crates/vis-core/src/timeval.rs`, `tzdata_nhung.rs`, `crates/vis-runtime/src/stdlib/dispatch/time_types.rs`, `crates/vis-cli/tests/stdlib_it/st1393_time_types.rs` |
 | `ST-1288` tách sổ/tooling | BLOCKED (backlog nội bộ) | `QUEUE.md`/`VD-950` |
 | Soak 24h / fuzz 8h | CHƯA CHẠY — chỉ soak 10 vòng + fuzz ngắn mỗi bản | không tuyên bố hoàn tất đóng băng dài hạn; để dành mốc `1.0.0` |
-| Kế hoạch `0.15.0`+ | BẢN THẢO XONG (`VD-1013`) — chờ chủ dự án/Agent 0 chốt trước khi triển khai API/breaking; tiếp tục tới 10:00 JST 2026-12-21 | `KE-HOACH-0.15.0.md`; `KE-HOACH-0.14.0.md` (phần còn lại) |
+| Kế hoạch `0.15.0`+ | BẢN THẢO XONG (`VD-1013`) — chờ chủ dự án/Agent 0 chốt trước khi triển khai API/breaking; tiếp tục tới 10:00 JST 2026-12-21 | `KE-HOACH-0.15.0.md`, `KE-HOACH-0.16.0-va-1.0.0.md`; `KE-HOACH-0.14.0.md` (phần còn lại) |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
