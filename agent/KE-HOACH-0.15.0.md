@@ -49,7 +49,7 @@ Nguyên tắc chống xung đột giữ như 0.13/0.14: các **file nóng** (`vi
 ### 0.15-2 — Đồng thời & mạng an toàn
 | Việc | Nội dung | Tiêu chí xong |
 |---|---|---|
-| A. `select` | Cú pháp `select { ... }` nhiều kênh khác kiểu + timer/timeout + `else`/guard theo ADR; fairness, kênh đóng, arm thua không mất message, WASI đơn luồng | Test tất định nhiều kịch bản (W=1/4, đóng kênh, timeout 0/âm, deadlock `VS0505`); fmt/LSP/docs 5 ngữ |
+| A. `select` | Cú pháp `select { ... }` nhiều kênh khác kiểu + timer/timeout + `else`/guard theo ADR; fairness, kênh đóng, arm thua không mất message, WASI đơn luồng | **Đã làm một phần `ST-1441`** (`ADR-045`): `select:` kênh `recv`/`send` khác kiểu, `timeout`, `else`, guard, fairness, kênh đóng, deadlock `VS0505`, huỷ dọn sạch; test tất định 13 ca interp≡VM, CLI frame routing, fmt; **còn non-goal:** nhánh `Future`/`Task`, `select` làm biểu thức; WASI đơn luồng tất định |
 | B. `std/sync` MVP | `Mutex`/`RwLock`/`Once`/`WaitGroup`/`Semaphore`/`AtomicInt`/`AtomicBool` theo ADR (closure-scoped lock + non-poisoning), tương tác `Send`/worker/WASI | Stress test đa worker, unlock khi closure trap, backpressure; 0 deadlock/race; docs 5 ngữ |
 | C. Blocking pool & signal | Bounded blocking pool cho `fs`/DNS/`sqlite`/`proc`; signal hook `SIGINT`/`SIGTERM` cấp cancellation; `scope:` huỷ sạch | Test tràn hàng đợi/backpressure/timeout/cancel; `SIGTERM` dừng sạch; không block scheduler |
 | D. Profile | `vis run --profile` đếm đủ worker + entry async `main` | Test `--workers >1` + async main; schema giữ ổn định |
