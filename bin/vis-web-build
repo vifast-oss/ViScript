@@ -32,7 +32,8 @@
 #      (manifest ngôn ngữ từ web/server/i18n/languages.json).
 #   8. node --check mọi JS trong dist (app.js, worker.js, search.js, vendor/wasi-shim/*.js)
 #      qua bản chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
-#   9. Cổng ngân sách: gzip -9 của wasm đích vượt 2 MiB thì dừng khác 0.
+#   9. Cổng ngân sách: gzip -9 của wasm đích > 1,80 MiB (1887436 B) cảnh báo; > 1,90 MiB
+#      (1992294 B) dừng khác 0 (`ST-1403`; profile release opt-level=z+LTO của vis-host-wasm).
 #  10. Sinh SHA256SUMS phủ mọi tệp trong dist (đường dẫn tương đối, đã sắp xếp) — cuối cùng.
 set -euo pipefail
 
@@ -65,7 +66,7 @@ if [ "$MODE" = dry-run ]; then
   plan "python3: sinh web/dist/search-index.json từ toàn bộ docs/**/*.md (route web, 5 ngữ, fallback vi, đánh dấu archive)"
   plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl) + languages.json"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/search.js dist/vendor/wasi-shim/*.js"
-  plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
+  plan "cổng ngân sách: gzip -9 của wasm đích <= 1992294 B (1,90 MiB; cảnh báo > 1887436 B = 1,80 MiB)"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
   plan "(cd web/dist && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS.tmp.\$\$ && mv SHA256SUMS.tmp.\$\$ SHA256SUMS && sha256sum -c SHA256SUMS)  # nguyên tử + tự verify"
   echo "# dry-run: chưa build, chưa ghi gì. Thêm --apply để đóng gói thật."
@@ -808,10 +809,15 @@ print(f"# kiểm đa ngôn ngữ: {len(tables)} ngôn ngữ × {len(tables.get(d
 PY
 
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"
-echo "# wasm gzip-9 đóng gói: $GZ B (ngân sách cổng: 2097152 B)"
-if [ "$GZ" -gt 2097152 ]; then
-  echo "vượt ngân sách gzip 2 MiB — dừng đóng gói trước khi niêm phong SHA256SUMS" >&2
+GZ_WARN=1887436
+GZ_FAIL=1992294
+echo "# wasm gzip-9 đóng gói: $GZ B (ngân sách: cảnh báo > $GZ_WARN B = 1,80 MiB; lỗi > $GZ_FAIL B = 1,90 MiB)"
+if [ "$GZ" -gt "$GZ_FAIL" ]; then
+  echo "vượt ngân sách gzip 1,90 MiB — dừng đóng gói trước khi niêm phong SHA256SUMS" >&2
   exit 6
+fi
+if [ "$GZ" -gt "$GZ_WARN" ]; then
+  echo "# cảnh báo: wasm gzip-9 vượt 1,80 MiB ($GZ > $GZ_WARN B) — còn headroom tới 1,90 MiB" >&2
 fi
 
 # **VD-588**: sinh nguyên tử (tmp + mv) rồi tự verify — sums nửa vời không bao giờ

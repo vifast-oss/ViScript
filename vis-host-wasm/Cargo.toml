@@ -25,3 +25,13 @@ vis-loader = { path = "../crates/vis-loader" }
 [[bin]]
 name = "vis-wasm-run"
 path = "src/bin/vis-wasm-run.rs"
+
+# **ST-1403 (wasm size)**: artifact web là release của workspace tách biệt này; mặc định
+# `opt-level=3` + 16 CGU + không LTO cho code rất lớn (gzip > 2 MiB). Tối ưu kích thước bằng
+# `opt-level="z"` + LTO fat + 1 CGU (không đổi API/ngữ nghĩa); `panic="abort"` đã là mặc định
+# của wasm32-wasip1, ghi rõ để ổn định giữa toolchain.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
