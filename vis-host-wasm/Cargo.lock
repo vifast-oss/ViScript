@@ -364,8 +364,10 @@ dependencies = [
 name = "vis-runtime"
 version = "0.13.0"
 dependencies = [
+ "flate2",
  "regex-lite",
  "sha2",
+ "unicode-normalization",
  "vis-core",
  "vis-diag",
  "vis-hir",
