@@ -99,7 +99,7 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
 /// việc xoá nhánh dispatch của một id.
 #[test]
 fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
-    // Số thật: **480** (ST-1373 thêm `std/text` 4 hàm + `std/compress` 4 hàm; ST-1376 thêm `std/coll` 5 hàm + `std/testing` 6 hàm, module 33; ST-1214 xoá `path.is_abs`; trước đó 462 tại ST-950b thêm `proc.spawn_with`; trước đó 461 từ ST-975 thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó 457 (ST-878/VD-904 thêm `time.monotonic_ns`; ST-877/VD-901 thêm `fs.temp_dir`/`temp_file`, `proc.spawn`, 4 `term.*`, module 29; ST-876/VD-900 thêm `sqlite.transaction`/`as_bool`/`row_map`; ST-875/VD-899 thêm 7 phép `std/bit` + 12 `bytes.*_u16/32/64_le/be`, module 28; ST-874/VD-898 thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; ST-873/VD-896 thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`,
+    // Số thật: **486** (ST-1373 + ST-1376 + ST-1375: thêm text 4, compress 4, coll 5, testing 6, time 6; module 33; trước đó 461 sau ST-1214 xoá `path.is_abs`; trước đó 462 tại ST-950b thêm `proc.spawn_with`; trước đó 461 từ ST-975 thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó 457 (ST-878/VD-904 thêm `time.monotonic_ns`; ST-877/VD-901 thêm `fs.temp_dir`/`temp_file`, `proc.spawn`, 4 `term.*`, module 29; ST-876/VD-900 thêm `sqlite.transaction`/`as_bool`/`row_map`; ST-875/VD-899 thêm 7 phép `std/bit` + 12 `bytes.*_u16/32/64_le/be`, module 28; ST-874/VD-898 thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; ST-873/VD-896 thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`,
     // `proc.run_with_out`; ST-842/VD-875 thêm `http.resp_bytes`; ST-793/VD-827 thêm `list.min_max` + `map.values_sorted`;
     // ST-774a/VD-808 thêm `list.dedup` lên 417; ST-762a/VD-796 lên 416 với
     // `fs.replace`; trước đó ST-759a/VD-793 lên 415 với
@@ -107,14 +107,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // `time.parse_with`, ST-732a/VD-766 lên 412 với `http.serve/serve_once/resp`). Đổi số này là
     // **đổi API std** (`VD-129`) — phải có VD nêu đích danh tên thêm/xoá và regen
     // `agent/API-STD.txt`; không sửa lặng lẽ.
-    // ST-1373/ST-1376 (VD-1007/ADR-039): 461→480 (+text 4, +compress 4, +coll 5, +testing 6; module 29→33).
+    // ST-1373/ST-1375/ST-1376 (VD-1007/ADR-039): 461→486 (+text 4, +compress 4, +coll 5, +testing 6, +time 6; module 29→33).
     assert_eq!(
         StdId::COUNT,
-        480,
-        "StdId::COUNT (số hàm std.*: 480 sau ST-1373+ST-1376; mốc ST-1214: 461)"
+        486,
+        "StdId::COUNT (số hàm std.*: 486 sau ST-1373/ST-1375/ST-1376; mốc ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 480, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 480, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 486, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 486, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -137,7 +137,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 480 = 195 Result[_, Error] + 64 Option/T? + 221 không kênh lỗi` sau ST-1373/ST-1376).
+/// (`API-STD = 486 = 201 Result[_, Error] + 64 Option/T? + 221 không kênh lỗi` sau ST-1373/ST-1375/ST-1376).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -160,8 +160,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (480, 195, 64, 221),
-        "mô hình lỗi stdlib sau ST-1373/ST-1376 (v0.9.0: 461/181/64/216): Result/Option/không kênh"
+        (486, 201, 64, 221),
+        "mô hình lỗi stdlib sau ST-1373/ST-1375/ST-1376 (v0.9.0: 461/181/64/216): Result/Option/không kênh"
     );
 }
 

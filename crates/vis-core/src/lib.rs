@@ -26,6 +26,7 @@ pub mod log;
 pub mod mathint;
 pub mod parse;
 pub mod reactor;
+pub mod rfc3339;
 pub mod run;
 pub mod semver;
 pub mod toml;

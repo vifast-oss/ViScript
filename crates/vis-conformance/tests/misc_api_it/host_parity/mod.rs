@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 113 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 114] = [
+/// 120 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 120] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -131,7 +131,7 @@ pub const HOST_69: [&str; 114] = [
     "http.get_timeout",
     "http.head",
     "http.head_timeout",
-    // time (8 — VD-765 weekday/add_days/parts)
+    // time (20 — VD-765 weekday/add_days/parts; ST-1375 thêm 6 hàm RFC 3339/số học ms)
     "time.format",
     "time.format_utc",
     "time.format_duration",
@@ -139,13 +139,19 @@ pub const HOST_69: [&str; 114] = [
     "time.monotonic_ms",
     "time.monotonic_ns",
     "time.now_ms",
+    "time.now_rfc3339",
     "time.parse_duration",
     "time.parse_utc",
+    "time.parse_rfc3339",
     "time.sleep_ms",
     "time.weekday",
     "time.add_days",
+    "time.add_ms",
     "time.parts",
     "time.parse_with",
+    "time.format_rfc3339",
+    "time.format_rfc3339_offset",
+    "time.start_of_day",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -373,7 +379,11 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 114, "StdId host phải đúng 114: {tu_all:?}");
+    assert_eq!(
+        tu_all.len(),
+        120,
+        "StdId host phải đúng 120 (ST-1375 thêm 6 time.*): {tu_all:?}"
+    );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -470,6 +480,25 @@ fn main():
         Ok(v): v
         Err(_): -1
     print(ms3 == ms)
+    let rfc = match time.parse_rfc3339("2026-12-01T07:00:00+07:00"):
+        Ok(v): v
+        Err(_): -1
+    print(rfc == ms)
+    match time.format_rfc3339(rfc):
+        Ok(v): print(v == "2026-12-01T00:00:00.000Z")
+        Err(_): print("err")
+    match time.format_rfc3339_offset(rfc, -330):
+        Ok(v): print(v == "2026-11-30T18:30:00.000-05:30")
+        Err(_): print("err")
+    match time.add_ms(rfc, 86400000):
+        Ok(v): print(v == ms + 86400000)
+        Err(_): print("err")
+    match time.start_of_day(rfc + 3600000):
+        Ok(v): print(v == rfc)
+        Err(_): print("err")
+    match time.now_rfc3339():
+        Ok(_): print("now ok")
+        Err(_): print("now err")
 "#;
 
 /// **ST-732a (VD-766)** — chỉ để **quét tên** trong test phủ host (không chạy: server cần client).
@@ -494,7 +523,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\n",
+        out, "true\ntrue\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nnow ok\n",
         "time: {err}"
     );
 }

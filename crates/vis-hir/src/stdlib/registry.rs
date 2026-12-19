@@ -644,6 +644,13 @@ std_registry! {
     TestingAssertFalse => "testing.assert_false": [Ty::Bool] -> Ty::ResultUnitStr,
     TestingAssertOk => "testing.assert_ok": [Ty::ResultVarErr] -> Ty::ResultUnitStr,
     TestingAssertErr => "testing.assert_err": [Ty::ResultVarErr] -> Ty::ResultUnitStr,
+    // ----- ST-1375 (0.13-4): thời gian RFC 3339 + số học ms (append cuối bảng, index cũ giữ nguyên) -----
+    TimeParseRfc3339 => "time.parse_rfc3339": [Ty::Str] -> Ty::ResultIntErr,
+    TimeFormatRfc3339 => "time.format_rfc3339": [Ty::Int] -> Ty::ResultStrErr,
+    TimeFormatRfc3339Offset => "time.format_rfc3339_offset": [Ty::Int, Ty::Int] -> Ty::ResultStrErr,
+    TimeAddMs => "time.add_ms": [Ty::Int, Ty::Int] -> Ty::ResultIntErr,
+    TimeStartOfDay => "time.start_of_day": [Ty::Int] -> Ty::ResultIntErr,
+    TimeNowRfc3339 => "time.now_rfc3339": [] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -180,7 +180,7 @@ Quy ước khuyến nghị là giữ mã lỗi ổn định (ví dụ `E_PORT`) 
 
 ## Trường hợp biên/giới hạn
 
-- **Giới hạn của TOML**: `toml.decode` không hỗ trợ giá trị ngày/giờ; `toml.encode` không mã hóa được `Null` và yêu cầu giá trị gốc là đối tượng.
+- **Giới hạn của TOML**: `toml.decode` hỗ trợ offset date-time RFC 3339 dưới dạng chuỗi chuẩn hoá (`YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)`), còn local date/time chưa hỗ trợ; `toml.encode` mã hoá chuỗi RFC 3339 thành phần date-time không quote, không mã hóa được `Null` và yêu cầu giá trị gốc là đối tượng.
 - **Quy tắc khóa trùng khác nhau**: TOML coi khóa trùng là lỗi cú pháp; ngược lại, INI và `env.parse` áp dụng quy tắc last-wins. Cần chọn định dạng phù hợp với kỳ vọng về tính nghiêm ngặt.
 - **Khác biệt về kiểu**: TOML bảo toàn kiểu dữ liệu, trong khi INI và `.env` chỉ cho kết quả chuỗi. Ví dụ, `"8080"` và `8080` là hai giá trị khác kiểu; cần kiểm tra bằng các hàm truy xuất có kiểu.
 - **Giá trị số đặc biệt**: `nan` và `inf` có thể xuất hiện trong TOML hợp lệ, nhưng không nên dùng cho các miền dữ liệu nhạy cảm như tiền tệ; cần có bước kiểm tra riêng.

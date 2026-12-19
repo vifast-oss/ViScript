@@ -59,6 +59,30 @@ name = "banana"
     match toml.decode("x = 1979-05-27"):
         Ok(v): print("bad date")
         Err(e): print("date err")
+    let d1 = match toml.decode("when = 1979-05-27T07:32:00Z"):
+        Ok(v): v
+        Err(e): panic("decode date-time")
+    match json.as_str(lay(d1, "when")):
+        Some(s): print(s)
+        None: print("no when")
+    let d2 = match toml.decode("when = 1979-05-27t00:32:00.123-07:00"):
+        Ok(v): v
+        Err(e): panic("decode date-time offset")
+    match json.as_str(lay(d2, "when")):
+        Some(s): print(s)
+        None: print("no when")
+    match toml.decode("when = 1979-05-27T07:32:00"):
+        Ok(_): print("bad missing offset")
+        Err(e): print("missing offset err")
+    let obj = match json.encode({when: "1979-05-27T07:32:00Z"}):
+        Ok(s):
+            match json.decode(s):
+                Ok(v): v
+                Err(e): panic("json decode")
+        Err(e): panic("json encode")
+    match toml.encode(obj):
+        Ok(s): print(s.contains("when = 1979-05-27T07:32:00Z"))
+        Err(e): print("encode date-time err")
     let nul = match json.decode("null"):
         Ok(v): v
         Err(e): panic("json null")
@@ -90,7 +114,8 @@ fn toml_decode_encode_parity() {
     assert_eq!(v.0, 0, "vm exit; stderr={}", v.2);
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(
-        i.1, "ViScript\n8080\nfalse\nbanana\n2\ntrue\ntrue\ntrue\ntrue\ndate err\nnull err\n",
+        i.1,
+        "ViScript\n8080\nfalse\nbanana\n2\ntrue\ntrue\ntrue\ntrue\ndate err\n1979-05-27T07:32:00Z\n1979-05-27T00:32:00.123-07:00\nmissing offset err\ntrue\nnull err\n",
         "stdout không khớp"
     );
 }

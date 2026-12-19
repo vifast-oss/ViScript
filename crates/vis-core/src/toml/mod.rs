@@ -4,7 +4,9 @@
 //! Hỗ trợ: bảng `[a.b]`, mảng bảng `[[a]]`, dotted key, key trần/chuỗi, string
 //! basic/literal + multiline cơ bản, integer thập phân/hex/oct/bin có `_`, float
 //! (kể cả `inf`/`nan`), bool, array (trailing comma), inline table, comment.
-//! **Không** hỗ trợ date/time (báo lỗi rõ — `Json` không có kiểu thời gian).
+//! **ST-1375**: hỗ trợ offset date-time RFC 3339 dưới dạng chuỗi chuẩn hoá
+//! `YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)` (decode thành `Json.Str`; encode chuỗi
+//! RFC 3339 thành phần date-time không quote). Local date/time chưa hỗ trợ (báo lỗi).
 //! Decode trả enum dựng sẵn `Json`; encode chỉ nhận root `Obj`, `Null` ⇒ lỗi.
 
 mod encode;
@@ -298,6 +300,44 @@ world"""
             assert!(decode(bad).is_err(), "TOML phải từ chối {bad:?}");
         }
         assert!(decode("x = \"\\u0041\"\n").is_ok());
+    }
+
+    #[test]
+    fn st1375_offset_datetime_rfc3339_decode_encode() {
+        let v = dec("when = 2026-12-01T07:00:00+07:00\nend = 1979-05-27t00:32:00.123z\n");
+        let s = show(&v);
+        assert!(
+            s.contains("\"when\": Str(2026-12-01T07:00:00+07:00)"),
+            "{s}"
+        );
+        assert!(s.contains("\"end\": Str(1979-05-27T00:32:00.123Z)"), "{s}");
+        for bad in [
+            "when = 1979-05-27T07:32:00\n",
+            "when = 2023-02-29T00:00:00Z\n",
+            "when = 1979-05-27T07:32:00+0700\n",
+            "when = 1979-05-27\n",
+            "when = 07:32:00\n",
+        ] {
+            assert!(decode(bad).is_err(), "phải từ chối {bad:?}");
+        }
+
+        let o = |k: &str, s: &str| {
+            Value::enum_val(
+                "Json",
+                "Obj",
+                vec![Value::map(vec![(
+                    Value::Str(k.into()),
+                    Value::enum_val("Json", "Str", vec![Value::Str(s.into())]),
+                )])],
+            )
+        };
+        let dt = o("when", "1979-05-27T07:32:00Z");
+        let out = encode(&dt).expect("encode date-time");
+        assert_eq!(out, "when = 1979-05-27T07:32:00Z\n");
+        assert!(dt.eq_value(&decode(&out).expect("decode lại")));
+        let thuong = o("when", "hello");
+        let out2 = encode(&thuong).expect("encode chuỗi thường");
+        assert_eq!(out2, "when = \"hello\"\n");
     }
 
     #[test]

@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main` (`v0.12.0`; bản công khai hiện hành là `v0.12.0` với 461 hàm/29 module, còn `main` đã hợp nhất thêm thay đổi cho `0.13.0` chưa phát hành): **469 hàm / 31 module** (`API-STD = 469`, sau `ST-1373/VD-1007` thêm module `std/text` 4 hàm (`normalize`, `casefold`, `graphemes`, `word_count`) và `std/compress` 4 hàm (`gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode`); trước đó `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main` (`v0.12.0`; bản công khai hiện hành là `v0.12.0` với 461 hàm/29 module, còn `main` đã hợp nhất thêm thay đổi cho `0.13.0` chưa phát hành): **486 hàm / 33 module** (`API-STD = 486`, sau `ST-1373/VD-1007` thêm module `std/text` 4 hàm (`normalize`, `casefold`, `graphemes`, `word_count`) và `std/compress` 4 hàm (`gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode`); trước đó `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -89,7 +89,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 Kiểm toán 0.9-B (`ST-1245`) trên 461 hàm `API-STD` của `v0.12.0`: **181** hàm trả `Result[_, Error]`,
 **64** hàm trả `Option`/`T?`, **216** hàm còn lại không có kênh lỗi; `ST-1373/VD-1007` thêm 5 hàm
 `Result[_, Error]` (`text.normalize`, 4 hàm `compress`) và 3 hàm không kênh lỗi (`text.casefold`,
-`text.graphemes`, `text.word_count`) ⇒ hiện hành **469** hàm = **186** `Result` + **64** `Option` + **219** không kênh. Mọi lỗi dữ liệu/parse/I-O
+`text.graphemes`, `text.word_count`) ⇒ hiện hành **486** hàm = **201** `Result` + **64** `Option` + **221** không kênh. Mọi lỗi dữ liệu/parse/I-O
 của hàm `Result` đều trả `Err(Error)`; 13 hàm đã siết lỗi kiểu phần tử/khoá/giá trị
 (`args.parse`, `csv.column`, `csv.encode_with`, `http.request`, `http.request_timeout`,
 `log.with_fields`, `proc.run`, `proc.run_out`, `proc.run_with`, `proc.run_with_out`, `proc.spawn`,
@@ -138,7 +138,7 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
 | `std/text` | Unicode thực dụng (NFC/NFD/NFKC/NFKD, casefold xấp xỉ, grapheme xấp xỉ, đếm từ) | 4 | `normalize`, `casefold`, `graphemes`, `word_count` |
 | `std/compress` | gzip/zlib trên `bytes` (trần giải nén 64 MiB chống zip-bomb) | 4 | `gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode` |
-| **Tổng** | **31 module** | **469** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **33 module** | **486** | `vis doc --std` in toàn bộ chữ ký |
 
 Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của `std/fs` và `std/path` nhận
 `PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu

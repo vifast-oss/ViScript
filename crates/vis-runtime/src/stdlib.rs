@@ -218,7 +218,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeMonotonicNs | StdId::TimeFormatUtc | StdId::TimeFormat
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseWith | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::TimeWeekday | StdId::TimeAddDays
-        | StdId::TimeParts | StdId::JsonEncode | StdId::JsonEncodePretty
+        | StdId::TimeParts | StdId::TimeParseRfc3339 | StdId::TimeFormatRfc3339
+        | StdId::TimeFormatRfc3339Offset | StdId::TimeAddMs | StdId::TimeStartOfDay
+        | StdId::TimeNowRfc3339 | StdId::JsonEncode | StdId::JsonEncodePretty
         | StdId::JsonDecode | StdId::JsonDecodeLines | StdId::JsonEncodeLines => {
             dispatch::time_json::goi(id, args, span)
         }

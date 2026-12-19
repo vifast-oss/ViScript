@@ -215,6 +215,85 @@ fn main():
 }
 
 #[test]
+fn st1375_time_rfc3339_va_so_hoc_parity() {
+    let src = r#"use std/time
+
+fn main():
+    let goc = match time.parse_rfc3339("2026-12-01T00:00:00.000Z"):
+        Ok(v): v
+        Err(_): -1
+    match time.format_rfc3339(goc):
+        Ok(s): print(s)
+        Err(_): print("err")
+    match time.parse_rfc3339("2026-12-01T07:00:00+07:00"):
+        Ok(v): print(v == goc)
+        Err(_): print(false)
+    match time.parse_rfc3339("2026-11-30T18:30:00-05:30"):
+        Ok(v): print(v == goc)
+        Err(_): print(false)
+    match time.parse_rfc3339("2024-02-29T00:00:00.12Z"):
+        Ok(v):
+            match time.format_rfc3339(v):
+                Ok(s): print(s)
+                Err(_): print("err")
+        Err(_): print("err")
+    match time.parse_rfc3339("2023-02-29T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_rfc3339("2026-12-01T00:00:00"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_rfc3339("0000-01-01T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_rfc3339("9999-12-31T23:59:59.999Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.format_rfc3339_offset(goc, 420):
+        Ok(s): print(s)
+        Err(_): print("err")
+    match time.format_rfc3339_offset(goc, -330):
+        Ok(s): print(s)
+        Err(_): print("err")
+    match time.format_rfc3339_offset(goc, 1440):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.add_ms(goc, 86_400_000):
+        Ok(v):
+            match time.format_rfc3339(v):
+                Ok(s): print(s)
+                Err(_): print("err")
+        Err(_): print("err")
+    match time.add_ms(253402300799999, 1):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.start_of_day(goc + 3_600_000):
+        Ok(v):
+            match time.format_rfc3339(v):
+                Ok(s): print(s)
+                Err(_): print("err")
+        Err(_): print("err")
+    match time.start_of_day(-1):
+        Ok(v):
+            match time.format_rfc3339(v):
+                Ok(s): print(s)
+                Err(_): print("err")
+        Err(_): print("err")
+    match time.now_rfc3339():
+        Ok(s):
+            match time.parse_rfc3339(s):
+                Ok(_): print("now ok")
+                Err(_): print("now err")
+        Err(_): print("now err")
+"#;
+    let out = chay_hai_duong("time-rfc3339", src);
+    assert_eq!(
+        out,
+        "2026-12-01T00:00:00.000Z\ntrue\ntrue\n2024-02-29T00:00:00.120Z\nerr\nerr\nok\nok\n2026-12-01T07:00:00.000+07:00\n2026-11-30T18:30:00.000-05:30\nerr\n2026-12-02T00:00:00.000Z\nerr\n2026-12-01T00:00:00.000Z\n1969-12-31T00:00:00.000Z\nnow ok\n"
+    );
+}
+
+#[test]
 fn crypto_sha256_rong_va_byte_sai() {
     let src = r#"use std/crypto
 

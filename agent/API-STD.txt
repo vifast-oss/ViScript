@@ -469,18 +469,24 @@ text.graphemes	(str) -> list[str]
 text.normalize	(str, str) -> Result[str, Error]
 text.word_count	(str) -> int
 time.add_days	(int, int) -> Result[int, Error]
+time.add_ms	(int, int) -> Result[int, Error]
 time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]
+time.format_rfc3339	(int) -> Result[str, Error]
+time.format_rfc3339_offset	(int, int) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
 time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
 time.monotonic_ns	() -> int
 time.now_ms	() -> int
+time.now_rfc3339	() -> Result[str, Error]
 time.parse_duration	(str) -> Result[int, Error]
+time.parse_rfc3339	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
 time.parse_with	(str, str) -> Result[int, Error]
 time.parts	(int) -> Result[map[str, int], Error]
 time.sleep_ms	(int) -> Result[(), Error]
+time.start_of_day	(int) -> Result[int, Error]
 time.weekday	(int) -> int
 toml.decode	(str) -> Result[Json, Error]
 toml.encode	(Json) -> Result[str, Error]

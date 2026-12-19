@@ -524,8 +524,16 @@ impl<'a> Parser<'a> {
             };
             return Ok(Node::Float(if neg { -f } else { f }));
         }
-        if body.contains(':') || (body.contains('-') && !body.contains(['e', 'E'])) {
-            return Err(self.err("date/time chưa hỗ trợ"));
+        // **ST-1375**: offset date-time RFC 3339 ⇒ chuỗi chuẩn hoá; local date/time vẫn từ chối.
+        if raw.contains(':') {
+            return crate::rfc3339::normalize_offset_datetime(raw)
+                .map(Node::Str)
+                .map_err(|e| self.err(&format!("date/time không hợp lệ ({e})")));
+        }
+        if body.contains('-') && !body.contains(['e', 'E']) {
+            return Err(
+                self.err("date/time cục bộ chưa hỗ trợ (chỉ nhận offset date-time RFC 3339)")
+            );
         }
         // **ST-1157**: from_str_radix nhận dấu `+`; kiểm đúng tập chữ số của cơ số.
         if let Some(rest) = body.strip_prefix("0x") {

@@ -140,6 +140,16 @@ fn main():
         Err(e): print("thiếu múi giờ: " + e.message)
 ```
 
+### RFC 3339, cộng mili-giây và đầu ngày
+
+Từ `0.13-4` (`ST-1375`), `std/time` bổ sung:
+
+- `time.parse_rfc3339(s)`: đọc RFC 3339/ISO-8601 có offset bắt buộc (`Z`/`z` hoặc `±HH:MM` tới `±23:59`), phân số giây 1–9 chữ số (lấy 3 chữ số đầu làm mili-giây, cắt không làm tròn), kiểm năm nhuận và dải năm `0000..=9999`; thiếu múi giờ/ngày giờ sai ⇒ `Err`.
+- `time.format_rfc3339(ms)` in `YYYY-MM-DDTHH:MM:SS.mmmZ`; `time.format_rfc3339_offset(ms, offset_minutes)` in cùng dạng với hậu tố `+HH:MM`/`-HH:MM` (offset `0` in `+00:00`, biên hợp lệ `±23:59`; ngày/giờ địa phương phải còn trong dải `0000..=9999`).
+- `time.add_ms(ms, delta_ms)` cộng/trừ mili-giây có kiểm tràn `i64` và dải `0000..=9999`.
+- `time.start_of_day(ms)` trả mốc `00:00:00.000` UTC của ngày chứa `ms` (dùng chia Euclid cho mốc âm).
+- `time.now_rfc3339()` trả thời điểm hiện tại dạng `format_rfc3339(time.now_ms())`.
+
 ### Khoảng thời gian và literal `Duration`
 
 `time.parse_duration` và `time.format_duration` xử lý khoảng thời gian biểu diễn bằng mili-giây (`int`):
@@ -230,7 +240,10 @@ Bảng tra nhanh lựa chọn API:
 | In ISO-8601 | `time.format_utc(ms)` |
 | Định dạng tuỳ biến | `time.format(ms, "%d/%m/%Y %H:%M")` |
 | Phân tích chuỗi theo định dạng (nghịch đảo `format`) | `time.parse_with(s, fmt)` |
-| Đọc chuỗi ISO-8601 có offset | `time.parse_utc(s)` |
+| Đọc chuỗi ISO-8601 có offset | `time.parse_utc(s)` hoặc `time.parse_rfc3339(s)` |
+| In RFC 3339 UTC / theo offset cố định | `time.format_rfc3339(ms)` / `time.format_rfc3339_offset(ms, phút)` |
+| Đầu ngày UTC | `time.start_of_day(ms)` |
+| Cộng/trừ mili-giây an toàn | `time.add_ms(ms, delta)` |
 | Khoảng thời gian dạng người đọc | `time.parse_duration` / `time.format_duration` |
 | Đo thời gian chạy | `time.monotonic_ms()` |
 | Lấy thời điểm hiện tại | `time.now_ms()` |

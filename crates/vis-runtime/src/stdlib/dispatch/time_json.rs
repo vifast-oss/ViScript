@@ -643,6 +643,57 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 (Value::Str("weekday".into()), Value::Int(thu)),
             ])))
         }
+        // ----- ST-1375 (0.13-4): RFC 3339 + số học mili-giây -----
+        StdId::TimeParseRfc3339 => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            match vis_core::rfc3339::parse_rfc3339_ms(s) {
+                Ok(ms) => Ok(Value::ok(Value::Int(ms))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeFormatRfc3339 => {
+            let ms = so(name, &args[0], 0, span)?;
+            match vis_core::rfc3339::format_rfc3339_ms(ms) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeFormatRfc3339Offset => {
+            let ms = so(name, &args[0], 0, span)?;
+            let offset = so(name, &args[1], 1, span)?;
+            match vis_core::rfc3339::format_rfc3339_offset_ms(ms, offset) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeAddMs => {
+            let ms = so(name, &args[0], 0, span)?;
+            let delta = so(name, &args[1], 1, span)?;
+            match vis_core::rfc3339::add_ms(ms, delta) {
+                Ok(v) => Ok(Value::ok(Value::Int(v))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeStartOfDay => {
+            let ms = so(name, &args[0], 0, span)?;
+            match vis_core::rfc3339::start_of_day_ms(ms) {
+                Ok(v) => Ok(Value::ok(Value::Int(v))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
+        StdId::TimeNowRfc3339 => {
+            let ms = match SystemTime::now().duration_since(UNIX_EPOCH) {
+                Ok(d) => match i64::try_from(d.as_millis()) {
+                    Ok(v) => v,
+                    Err(_) => return err_res(format!("`{name}`: đồng hồ vượt i64 ms")),
+                },
+                Err(_) => return err_res(format!("`{name}`: đồng hồ hệ thống trước epoch")),
+            };
+            match vis_core::rfc3339::format_rfc3339_ms(ms) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(e) => err_res(format!("`{name}`: {e}")),
+            }
+        }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),
     }
 }
@@ -681,6 +732,107 @@ mod tests_duration {
         assert_eq!(format_duration(90_000).unwrap(), "1m30s");
         assert_eq!(format_duration(3_661_001).unwrap(), "1h1m1s1ms");
         assert!(format_duration(-1).is_err());
+    }
+
+    fn lay_ok(v: Value) -> Value {
+        match v {
+            Value::Enum(e) if e.variant == "Ok" => {
+                e.args.as_slice().first().expect("Ok có giá trị").clone()
+            }
+            other => panic!("phải trả Ok: {}", other.show()),
+        }
+    }
+
+    fn lay_err(v: Value) -> String {
+        match v {
+            Value::Enum(e) if e.variant == "Err" => e.args[0].show(),
+            other => panic!("phải trả Err: {}", other.show()),
+        }
+    }
+
+    #[test]
+    fn st1375_dispatch_rfc3339_va_so_hoc() {
+        let sp = Span::new(0, 0);
+        let ms = lay_ok(
+            goi(
+                StdId::TimeParseRfc3339,
+                &[Value::Str("2026-12-01T07:00:00+07:00".into())],
+                sp,
+            )
+            .unwrap(),
+        );
+        let Value::Int(ms_i) = ms else {
+            panic!("parse_rfc3339 phải trả int");
+        };
+        assert_eq!(ms_i, 1_796_083_200_000);
+        let s = lay_ok(goi(StdId::TimeFormatRfc3339, &[Value::Int(ms_i)], sp).unwrap());
+        assert!(
+            matches!(s, Value::Str(ref x) if x == "2026-12-01T00:00:00.000Z"),
+            "{}",
+            s.show()
+        );
+        let off = lay_ok(
+            goi(
+                StdId::TimeFormatRfc3339Offset,
+                &[Value::Int(ms_i), Value::Int(-330)],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(
+            matches!(off, Value::Str(ref x) if x == "2026-11-30T18:30:00.000-05:30"),
+            "{}",
+            off.show()
+        );
+        assert!(lay_err(
+            goi(
+                StdId::TimeParseRfc3339,
+                &[Value::Str("2026-12-01T00:00:00".into())],
+                sp,
+            )
+            .unwrap()
+        )
+        .contains("time.parse_rfc3339"));
+        assert!(lay_err(
+            goi(
+                StdId::TimeFormatRfc3339Offset,
+                &[Value::Int(ms_i), Value::Int(1440)],
+                sp,
+            )
+            .unwrap()
+        )
+        .contains("offset"));
+        let cong = lay_ok(
+            goi(
+                StdId::TimeAddMs,
+                &[Value::Int(ms_i), Value::Int(3_600_000)],
+                sp,
+            )
+            .unwrap(),
+        );
+        assert!(
+            matches!(cong, Value::Int(1_796_086_800_000)),
+            "{}",
+            cong.show()
+        );
+        assert!(lay_err(
+            goi(
+                StdId::TimeAddMs,
+                &[Value::Int(253_402_300_799_999), Value::Int(1)],
+                sp,
+            )
+            .unwrap()
+        )
+        .contains("time.add_ms"));
+        let dau = lay_ok(goi(StdId::TimeStartOfDay, &[Value::Int(3_600_000)], sp).unwrap());
+        assert!(matches!(dau, Value::Int(0)), "{}", dau.show());
+        let now = lay_ok(goi(StdId::TimeNowRfc3339, &[], sp).unwrap());
+        let Value::Str(now_s) = now else {
+            panic!("now_rfc3339 phải trả str");
+        };
+        assert!(now_s.ends_with('Z'), "{now_s}");
+        let parsed = lay_ok(goi(StdId::TimeParseRfc3339, &[Value::Str(now_s)], sp).unwrap());
+        assert!(matches!(parsed, Value::Int(_)));
     }
 
     #[test]
