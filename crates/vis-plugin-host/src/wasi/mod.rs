@@ -10,8 +10,11 @@
 //!   bản plugin khai báo (v1/v2/v3) khi cả ba lớp khớp nhau; lệch/không hỗ trợ ⇒ `VS0501`.
 //! - **Manifest ABI v3**: thêm giới hạn tài nguyên tuỳ chọn `timeout_ms`/`memory_max`/`fuel`
 //!   (xem [`manifest`]) và kiểm cấu trúc capability (`Dir|File|Net|Proc|Env|Term`, cấm lạ/trùng).
-//!   Có hiệu lực thật: `timeout_ms` (hạn mỗi lượt `call`), kiểm tĩnh `memory_max` trên wasm.
-//!   Chưa cưỡng chế động: `fuel`, trần bộ nhớ runtime ngoài (ghi rõ là non-goal).
+//!   Có hiệu lực thật: `timeout_ms` (hạn mỗi lượt `call`), `memory_max` (kiểm tĩnh trên wasm +
+//!   cưỡng chế động theo runtime: wasmtime `-W max-memory-size`, Python `Store.set_limits`,
+//!   Node `--wasm-max-mem-pages`), `fuel` (wasmtime `-W fuel`, Python `Config.consume_fuel` +
+//!   `Store.set_fuel`). **Fail-closed** (`ST-1401`): runtime không cưỡng chế được `fuel`
+//!   (Node) ⇒ `PluginWasi::nap` / runner trả `VS0501` thay vì bỏ qua giới hạn.
 //! - **Sandbox tự nhiên**: host chỉ preopen đúng các `cap[Dir]` được trao, tại guest `/cap0`,
 //!   `/cap1`… Plugin không có quyền ngầm; đường ngoài preopen bị WASI từ chối (`VS0604`).
 //! - **Tắt cứng** khi [`ChinhSach::strict_caps`] hoặc [`ChinhSach::sandbox`] bật ⇒ `VS0604`
@@ -50,7 +53,7 @@ pub use protocol::{giai_ma, ma_hoa};
 pub use protocol::{
     ABI_EXPORT_PREFIX, ABI_HANDSHAKE, ABI_HANDSHAKE_V2, ABI_HANDSHAKE_V3, MAX_WASM_BYTES,
 };
-pub use runner::{han_cho_manifest, tim_runtime, Runtime, HAN_MAC_DINH_MS, HAN_TOI_DA_MS};
+pub use runner::{han_cho_manifest, tim_runtime, GioiHan, Runtime, HAN_MAC_DINH_MS, HAN_TOI_DA_MS};
 pub use sandbox::ChinhSach;
 
 pub use vis_core::host::temp::tao_thu_muc_tam_rieng;
@@ -128,6 +131,30 @@ impl PluginWasi {
         let manifest = protocol::doc_manifest(&ra)?;
         protocol::chon_abi(abi_export, abi_handshake, manifest.abi)?;
         wasm::kiem_bo_nho_wasm(&bytes, manifest.memory_max)?;
+        // **ST-1401 (ABI v3 fail-closed)**: manifest yêu cầu giới hạn mà runtime không cưỡng
+        // chế được ⇒ từ chối nạp thay vì âm thầm bỏ qua.
+        if let Some(fuel) = manifest.fuel {
+            if !runtime.ho_tro_fuel() {
+                return Err(Error::new(
+                    "VS0501",
+                    format!(
+                        "manifest plugin: `fuel={fuel}` nhưng runtime `{}` không cưỡng chế được fuel (fail-closed; dùng wasmtime CLI/Python wasmtime hoặc bỏ `fuel`)",
+                        runtime.ten()
+                    ),
+                ));
+            }
+        }
+        if let Some(bytes_max) = manifest.memory_max {
+            if !runtime.ho_tro_memory_max() {
+                return Err(Error::new(
+                    "VS0501",
+                    format!(
+                        "manifest plugin: `memory_max={bytes_max}` nhưng runtime `{}` không cưỡng chế được bộ nhớ (fail-closed)",
+                        runtime.ten()
+                    ),
+                ));
+            }
+        }
 
         Ok(Self {
             path,
@@ -199,13 +226,17 @@ impl PluginWasi {
     }
 
     fn chay(&self, mode: &str, args: &[String]) -> Result<String> {
-        runner::chay_mot_voi_han(
+        runner::chay_mot_voi_gioi_han(
             &self.runtime,
             &self.path,
             &self.preopens,
             mode,
             args,
-            self.manifest.timeout_ms,
+            runner::GioiHan {
+                timeout_ms: self.manifest.timeout_ms,
+                fuel: self.manifest.fuel,
+                memory_max: self.manifest.memory_max,
+            },
         )
     }
 }

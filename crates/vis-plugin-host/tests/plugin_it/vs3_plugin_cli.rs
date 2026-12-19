@@ -90,7 +90,7 @@ fn check_va_run_plugin_v3() {
     assert!(s.contains("abi: 3"), "{s}");
     assert!(s.contains("timeout_ms: 5000"), "{s}");
     assert!(s.contains("memory_max: 33554432"), "{s}");
-    assert!(s.contains("fuel: 1000000"), "{s}");
+    assert!(!s.contains("fuel:"), "mẫu v3 không khai fuel: {s}");
     assert!(s.contains("cap yêu cầu: File"), "{s}");
 
     let o = chay(&["plugin", "run", &w, "cong", "int:2", "int:3"]);

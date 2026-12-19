@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Plugin WASI mẫu ABI v3 (`ST-1384`, ADR-040) — WASI command `wasm32-wasip1`, export marker
 //! `vis_plugin_abi_v3`, handshake `VIS_PLUGIN_ABI_V3=3`, manifest có giới hạn tài nguyên
-//! (`timeout_ms`/`memory_max`/`fuel`) và nhiều kind cap hợp lệ.
+//! (`timeout_ms`/`memory_max`) và nhiều kind cap hợp lệ; có hàm `phinh` xin bộ nhớ vượt trần
+//! để kiểm cưỡng chế động `memory_max` (ST-1401). `fuel` kiểm riêng bằng biến thể patched.
 //!
 //! Không phụ thuộc crate nào (chỉ `std`), để `rustc --target wasm32-wasip1` dựng trực tiếp.
 //! Giữ tương thích giao thức codec với `mau.rs` (v1) để kiểm hồi quy v1/v2/v3.
@@ -79,11 +80,11 @@ fn main() {
             println!("func=cong;int,int;int");
             println!("func=doc;str;str");
             println!("func=ghi;str,str;unit");
+            println!("func=phinh;;unit");
             println!("cap=Dir;ro");
             println!("cap=File;ro");
             println!("timeout_ms=5000");
             println!("memory_max=33554432");
-            println!("fuel=1000000");
             println!("ok");
         }
         "call" => {
@@ -120,6 +121,18 @@ fn main() {
                         },
                         _ => err("VS0501", "ghi cần str, str"),
                     }
+                }
+                "phinh" => {
+                    // Cố ý xin 128 MiB và chạm từng trang: dưới `memory_max=32 MiB` phải bị
+                    // runtime chặn (trap/abort) ⇒ host trả VS0501 thay vì cấp phát thật.
+                    let mut v = vec![0u8; 128 * 1024 * 1024];
+                    let mut i = 0usize;
+                    while i < v.len() {
+                        v[i] = (i & 0xff) as u8;
+                        i += 4096;
+                    }
+                    std::hint::black_box(&v);
+                    ok("u:")
                 }
                 _ => err("VS0501", &format!("hàm lạ `{ten}`")),
             }

@@ -507,8 +507,9 @@ fn tu_choi_abi_lech_va_plugin_la() {
 }
 
 /// **ST-1384 (ADR-040)** — plugin ABI v3 thật: export `vis_plugin_abi_v3`, handshake
-/// `VIS_PLUGIN_ABI_V3=3`, manifest `abi=3` kèm giới hạn `timeout_ms`/`memory_max`/`fuel` và
-/// capability manifest nhiều kind hợp lệ; gọi hàm qua codec v2/v3 vẫn hoạt động.
+/// `VIS_PLUGIN_ABI_V3=3`, manifest `abi=3` kèm giới hạn `timeout_ms`/`memory_max` (và `fuel`
+/// trong biến thể patched) cùng capability manifest nhiều kind hợp lệ; gọi hàm qua codec v2/v3
+/// vẫn hoạt động. Từ ST-1401 `fuel` bị fail-closed khi runtime không cưỡng chế được (Node).
 #[test]
 fn nap_plugin_v3_handshake_manifest_va_gioi_han() {
     if !co_runtime() || plugin_mau_v3().is_none() {
@@ -521,7 +522,7 @@ fn nap_plugin_v3_handshake_manifest_va_gioi_han() {
     assert_eq!(p.manifest().abi, 3);
     assert_eq!(p.manifest().timeout_ms, Some(5000));
     assert_eq!(p.manifest().memory_max, Some(33_554_432));
-    assert_eq!(p.manifest().fuel, Some(1_000_000));
+    assert_eq!(p.manifest().fuel, None);
     assert_eq!(
         p.manifest().caps,
         vec![("Dir".to_string(), false), ("File".to_string(), false)]
@@ -692,5 +693,71 @@ fn st1075_nap_tu_choi_fifo_va_tep_qua_tran() {
     let e2 = PluginWasi::nap(&lon, Vec::new(), ChinhSach::moi())
         .expect_err("tệp quá trần phải bị từ chối");
     assert!(e2.message.contains("quá lớn"), "{e2}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1401** — `memory_max` trong manifest có hiệu lực **động** theo runtime: hàm `phinh`
+/// xin 128 MiB vượt trần 32 MiB bị chặn (Node `--wasm-max-mem-pages`, wasmtime
+/// `-W max-memory-size`, Python `Store.set_limits`), host trả `VS0501`; hàm bình thường vẫn chạy.
+#[test]
+fn plugin_v3_memory_max_cuong_che_dong() {
+    if !co_runtime() || plugin_mau_v3().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let wasm = plugin_mau_v3().expect("plugin v3");
+    let p = PluginWasi::nap(wasm, Vec::new(), ChinhSach::moi()).expect("nạp plugin v3");
+    let kq = p
+        .goi("cong", &[PluginValue::Int(4), PluginValue::Int(6)])
+        .expect("gọi cong trong trần bộ nhớ");
+    assert_eq!(kq, PluginValue::Int(10));
+    let e = p
+        .goi("phinh", &[])
+        .expect_err("xin 128 MiB vượt memory_max=32 MiB phải bị chặn");
+    assert_eq!(e.code, "VS0501", "{e}");
+    assert!(
+        e.message.contains("plugin thoát") || e.message.contains("memory"),
+        "phải do runtime chặn bộ nhớ: {}",
+        e.message
+    );
+}
+
+/// **ST-1401** — `fuel` fail-closed: với runtime không cưỡng chế được fuel (Node), plugin khai
+/// `fuel=1000000` bị `PluginWasi::nap` từ chối `VS0501` nêu rõ fail-closed; runtime hỗ trợ
+/// (wasmtime CLI/Python) nạp được và vẫn gọi hàm bình thường.
+#[test]
+fn plugin_v3_fuel_fail_closed_khi_runtime_khong_cuong_che() {
+    if !co_runtime() || plugin_mau_v3().is_none() {
+        thieu_moi_truong("thiếu runtime WASI hoặc toolchain wasm32-wasip1");
+        return;
+    }
+    let goc = std::fs::read(plugin_mau_v3().expect("plugin v3")).expect("đọc wasm v3");
+    // `timeout_ms=5000` (15 byte) → `fuel=1000000   ` (15 byte): manifest vẫn hợp lệ.
+    let patched = thay_cung_do_dai(&goc, b"timeout_ms=5000", b"fuel=1000000   ");
+    let d = thu_muc_tam("v3-fuel");
+    let wasm = d.join("fuel.wasm");
+    std::fs::write(&wasm, patched).expect("ghi wasm fuel");
+    match PluginWasi::nap(&wasm, Vec::new(), ChinhSach::moi()) {
+        Err(e) => {
+            assert_eq!(e.code, "VS0501", "{e}");
+            assert!(e.message.contains("fuel"), "{e}");
+            assert!(e.message.contains("fail-closed"), "{e}");
+            assert!(
+                e.message.contains("node"),
+                "chỉ Node không cưỡng chế được fuel: {e}"
+            );
+        }
+        Ok(p) => {
+            assert!(
+                !matches!(p.runtime(), vis_plugin_host::Runtime::Node(_)),
+                "Node phải fail-closed"
+            );
+            assert_eq!(p.manifest().fuel, Some(1_000_000));
+            let kq = p
+                .goi("cong", &[PluginValue::Int(2), PluginValue::Int(3)])
+                .expect("gọi cong khi runtime hỗ trợ fuel");
+            assert_eq!(kq, PluginValue::Int(5));
+        }
+    }
     let _ = std::fs::remove_dir_all(&d);
 }

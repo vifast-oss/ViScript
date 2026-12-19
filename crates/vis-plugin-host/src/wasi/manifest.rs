@@ -5,11 +5,11 @@
 //! `module=`, `abi=`, `func=`, `cap=`, cùng các khoá v3 tuỳ chọn `fuel=`, `memory_max=`,
 //! `timeout_ms=`, kết thúc bằng `ok`. Mọi lỗi cấu trúc là `VS0501`, không panic.
 //!
-//! - `fuel`: `1..=MAX_FUEL` (đơn vị fuel runtime). Hiện được parse/kiểm cấu trúc và ghi trong
-//!   manifest; runtime WASI ngoài chưa nhận tham số fuel nên **chưa cưỡng chế động**.
+//! - `fuel`: `1..=MAX_FUEL` (đơn vị fuel runtime). Được cưỡng chế động ở wasmtime CLI/Python
+//!   wasmtime; runtime không hỗ trợ (Node) bị **fail-closed** `VS0501` khi nạp plugin (`ST-1401`).
 //! - `memory_max`: `1..=MAX_MEMORY_MAX_BYTES` (byte). Được kiểm **tĩnh** với `memory_min`/max
-//!   khai trong section 5 của wasm (`wasm::kiem_bo_nho_wasm`); không cưỡng chế bộ nhớ runtime
-//!   ngoài.
+//!   khai trong section 5 của wasm (`wasm::kiem_bo_nho_wasm`) và cưỡng chế động theo runtime
+//!   (wasmtime `-W max-memory-size`, Python `Store.set_limits`, Node `--wasm-max-mem-pages`).
 //! - `timeout_ms`: `1..=MAX_TIMEOUT_MS` (ms). **Có hiệu lực thật** ở `runner` cho mỗi lượt
 //!   `call` (thay mặc định `HAN_MAC_DINH_MS`).
 //!
@@ -42,9 +42,9 @@ pub struct Manifest {
     pub abi: u32,
     pub funcs: Vec<HamPlugin>,
     pub caps: Vec<(String, bool)>,
-    /// **ABI v3**: trần fuel tuỳ chọn (kiểm cấu trúc; runtime ngoài chưa cưỡng chế).
+    /// **ABI v3**: trần fuel tuỳ chọn (cưỡng chế động ở wasmtime/Python; Node fail-closed).
     pub fuel: Option<u64>,
-    /// **ABI v3**: trần bộ nhớ tuyến tính (byte); kiểm tĩnh với wasm (không cưỡng chế runtime ngoài).
+    /// **ABI v3**: trần bộ nhớ tuyến tính (byte); kiểm tĩnh với wasm + cưỡng chế động theo runtime.
     pub memory_max: Option<u64>,
     /// **ABI v3**: hạn chờ mỗi lượt `call` (ms); có hiệu lực thật trong `runner`.
     pub timeout_ms: Option<u64>,

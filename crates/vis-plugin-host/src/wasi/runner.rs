@@ -61,12 +61,14 @@ process.exit(wasi.start(instance));
 "#;
 
 const DRIVER_PY: &str = r#"import sys
-from wasmtime import Engine, Store, Module, Linker, WasiConfig
+from wasmtime import Config, Engine, Store, Module, Linker, WasiConfig
 
 av = sys.argv[1:]
 pre = []
 args = []
 wasm = ''
+fuel = None
+mem_max = None
 i = 0
 while i < len(av):
     if av[i] == '--':
@@ -78,14 +80,27 @@ while i < len(av):
         k = spec.find('::')
         if k > 0:
             pre.append((spec[:k], spec[k + 2:]))
+    elif av[i] == '--fuel':
+        i += 1
+        fuel = int(av[i]) if i < len(av) else 0
+    elif av[i] == '--memory-max':
+        i += 1
+        mem_max = int(av[i]) if i < len(av) else 0
     elif not wasm:
         wasm = av[i]
     else:
         args.append(av[i])
     i += 1
 
-engine = Engine()
+cfg = Config()
+if fuel is not None:
+    cfg.consume_fuel = True
+engine = Engine(cfg)
 store = Store(engine)
+if fuel is not None:
+    store.set_fuel(fuel)
+if mem_max is not None:
+    store.set_limits(memory_size=mem_max)
 wasi = WasiConfig()
 wasi.argv = ['vis-plugin'] + args
 wasi.env = []
@@ -124,6 +139,29 @@ impl Runtime {
             Self::Node(_) => "node",
         }
     }
+
+    /// **ST-1401 (ABI v3 fail-closed)**: runtime có cưỡng chế `fuel` thật không.
+    /// Wasmtime CLI dùng `-W fuel=N`; Python `wasmtime` dùng `Config.consume_fuel` +
+    /// `Store.set_fuel`; Node `node:wasi` không có API fuel ⇒ trả `false` để `PluginWasi::nap`
+    /// từ chối thay vì âm thầm bỏ qua giới hạn.
+    pub fn ho_tro_fuel(&self) -> bool {
+        !matches!(self, Self::Node(_))
+    }
+
+    /// **ST-1401**: runtime có cưỡng chế trần bộ nhớ tuyến tính `memory_max` thật không.
+    /// Wasmtime CLI `-W max-memory-size=N`, Python `Store.set_limits(memory_size=N)`,
+    /// Node V8 `--wasm-max-mem-pages=<trang>`; cả ba đều cưỡng chế động.
+    pub fn ho_tro_memory_max(&self) -> bool {
+        true
+    }
+}
+
+/// **ST-1401** — giới hạn tài nguyên ABI v3 truyền vào một lượt chạy WASI.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct GioiHan {
+    pub timeout_ms: Option<u64>,
+    pub fuel: Option<u64>,
+    pub memory_max: Option<u64>,
 }
 
 /// Dò runtime theo thứ tự `wasmtime` → Python `wasmtime` → Node.
@@ -302,6 +340,7 @@ pub(crate) fn chay_mot(
 
 /// Chạy một lượt `abi`/`manifest`/`call` với hạn chờ tuỳ chọn từ manifest ABI v3 (`timeout_ms`).
 /// Có `timeout_ms` ⇒ thay mặc định (kẹp an toàn `1..=HAN_TOI_DA_MS`); không có ⇒ env/mặc định.
+/// Giữ API nội bộ cho test cũ; `PluginWasi` dùng [`chay_mot_voi_gioi_han`] để truyền đủ fuel/memory.
 pub(crate) fn chay_mot_voi_han(
     runtime: &Runtime,
     wasm: &Path,
@@ -310,6 +349,48 @@ pub(crate) fn chay_mot_voi_han(
     args: &[String],
     timeout_ms: Option<u64>,
 ) -> Result<String> {
+    chay_mot_voi_gioi_han(
+        runtime,
+        wasm,
+        preopens,
+        mode,
+        args,
+        GioiHan {
+            timeout_ms,
+            ..GioiHan::default()
+        },
+    )
+}
+
+/// **ST-1401** — chạy một lượt với đủ giới hạn manifest ABI v3 và fail-closed nếu runtime không
+/// cưỡng chế được `fuel`.
+pub(crate) fn chay_mot_voi_gioi_han(
+    runtime: &Runtime,
+    wasm: &Path,
+    preopens: &[PathBuf],
+    mode: &str,
+    args: &[String],
+    gioi_han: GioiHan,
+) -> Result<String> {
+    if gioi_han.fuel.is_some() && !runtime.ho_tro_fuel() {
+        return Err(Error::new(
+            "VS0501",
+            format!(
+                "manifest plugin: runtime `{}` không cưỡng chế được `fuel` (fail-closed)",
+                runtime.ten()
+            ),
+        ));
+    }
+    if gioi_han.memory_max.is_some() && !runtime.ho_tro_memory_max() {
+        return Err(Error::new(
+            "VS0501",
+            format!(
+                "manifest plugin: runtime `{}` không cưỡng chế được `memory_max` (fail-closed)",
+                runtime.ten()
+            ),
+        ));
+    }
+    let timeout_ms = gioi_han.timeout_ms;
     let preopens: Vec<(String, String)> = preopens
         .iter()
         .enumerate()
@@ -326,6 +407,16 @@ pub(crate) fn chay_mot_voi_han(
         Runtime::Wasmtime(p) => {
             let mut c = Command::new(p);
             c.arg("run");
+            let mut opts: Vec<String> = Vec::new();
+            if let Some(f) = gioi_han.fuel {
+                opts.push(format!("fuel={f}"));
+            }
+            if let Some(m) = gioi_han.memory_max {
+                opts.push(format!("max-memory-size={m}"));
+            }
+            if !opts.is_empty() {
+                c.arg("-W").arg(opts.join(","));
+            }
             for (guest, host) in &preopens {
                 c.arg("--dir").arg(format!("{guest}::{host}"));
             }
@@ -335,6 +426,11 @@ pub(crate) fn chay_mot_voi_han(
         Runtime::Node(p) => {
             let d = thu_muc_driver()?;
             let mut c = Command::new(p);
+            // V8: giới hạn số trang 64 KiB của mỗi bộ nhớ wasm (cưỡng chế memory_max động).
+            if let Some(m) = gioi_han.memory_max {
+                let pages = m.div_ceil(65_536).clamp(1, 65_536);
+                c.arg(format!("--wasm-max-mem-pages={pages}"));
+            }
             c.arg(d.duong().join("driver.mjs")).arg(wasm);
             for (guest, host) in &preopens {
                 c.arg("--preopen").arg(format!("{guest}::{host}"));
@@ -347,6 +443,12 @@ pub(crate) fn chay_mot_voi_han(
             let d = thu_muc_driver()?;
             let mut c = Command::new(p);
             c.arg(d.duong().join("driver.py")).arg(wasm);
+            if let Some(f) = gioi_han.fuel {
+                c.arg("--fuel").arg(f.to_string());
+            }
+            if let Some(m) = gioi_han.memory_max {
+                c.arg("--memory-max").arg(m.to_string());
+            }
             for (guest, host) in &preopens {
                 c.arg("--preopen").arg(format!("{guest}::{host}"));
             }
@@ -704,6 +806,81 @@ mod tests {
             bat_dau.elapsed() < Duration::from_secs(3),
             "phải kill nhanh theo hạn manifest"
         );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// **ST-1401** — giới hạn manifest được truyền đúng cờ cho runtime: wasmtime CLI nhận
+    /// `-W fuel=…,max-memory-size=…`; Python nhận `--fuel`/`--memory-max`; Node + `fuel` bị
+    /// fail-closed `VS0501` trước khi spawn.
+    #[cfg(unix)]
+    #[test]
+    fn chay_mot_truyen_gioi_han_va_node_fuel_fail_closed() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let d = crate::wasi::tao_thu_muc_tam_rieng("vis-plugin-gioihan").expect("tạm");
+        let stub = d.join("runtime-in.sh");
+        std::fs::write(&stub, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n").expect("ghi stub");
+        let mut quyen = std::fs::metadata(&stub).expect("metadata").permissions();
+        quyen.set_mode(0o700);
+        std::fs::set_permissions(&stub, quyen).expect("chmod stub");
+        let wasm = d.join("gia.wasm");
+        std::fs::write(&wasm, b"\0asm").expect("wasm giả");
+
+        let gh = super::GioiHan {
+            timeout_ms: None,
+            fuel: Some(123_456),
+            memory_max: Some(1_048_576),
+        };
+        let out = super::chay_mot_voi_gioi_han(
+            &super::Runtime::Wasmtime(stub.clone()),
+            &wasm,
+            &[],
+            "call",
+            &[],
+            gh,
+        )
+        .expect("stub wasmtime");
+        assert!(
+            out.lines()
+                .any(|l| l == "fuel=123456,max-memory-size=1048576"),
+            "wasmtime thiếu -W fuel/max-memory-size: {out:?}"
+        );
+
+        let out = super::chay_mot_voi_gioi_han(
+            &super::Runtime::Python(stub),
+            &wasm,
+            &[],
+            "call",
+            &[],
+            gh,
+        )
+        .expect("stub python");
+        let ds: Vec<&str> = out.lines().collect();
+        let vi_tri = |khoa: &str| ds.iter().position(|x| *x == khoa);
+        let i_fuel = vi_tri("--fuel").expect("thiếu --fuel");
+        assert_eq!(ds.get(i_fuel + 1).copied(), Some("123456"), "{ds:?}");
+        let i_mem = vi_tri("--memory-max").expect("thiếu --memory-max");
+        assert_eq!(ds.get(i_mem + 1).copied(), Some("1048576"), "{ds:?}");
+
+        let e = super::chay_mot_voi_gioi_han(
+            &super::Runtime::Node(std::path::PathBuf::from("node")),
+            &wasm,
+            &[],
+            "call",
+            &[],
+            super::GioiHan {
+                timeout_ms: None,
+                fuel: Some(10),
+                memory_max: None,
+            },
+        )
+        .expect_err("Node + fuel phải fail-closed");
+        assert_eq!(e.code, "VS0501", "{e}");
+        assert!(
+            e.message.contains("fuel") && e.message.contains("fail-closed"),
+            "{e}"
+        );
+
         let _ = std::fs::remove_dir_all(&d);
     }
 
