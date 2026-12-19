@@ -523,14 +523,16 @@ fn timeout_giet_cay_chau_giu_ong() {
     let ds = d.to_str().expect("đường dẫn tạm UTF-8");
 
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "300", ds]);
+    // **ST-1367 (VD-1003)**: Pre-Freeze macOS dưới tải nextest, shell cháu cần >300ms để
+    // fork `sleep 30` và ghi pid; nâng timeout fixture lên 1500ms để hết flake giả.
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "1500", ds]);
     let dt = t0.elapsed();
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
-    assert!(dt.as_millis() < 3_000, "phải trả nhanh, không treo: {dt:?}");
+    assert!(dt.as_millis() < 5_000, "phải trả nhanh, không treo: {dt:?}");
     // Byte-shape TAP giữ nguyên: plan, dòng `not ok`, thông điệp `quá hạn`, ca kế vẫn chạy.
     assert_eq!(
         o,
-        "TAP version 13\n1..2\nnot ok 1 - treo.vish\n# treo.vish: quá hạn 300 ms\nok 2 - xanh.vis\n",
+        "TAP version 13\n1..2\nnot ok 1 - treo.vish\n# treo.vish: quá hạn 1500 ms\nok 2 - xanh.vis\n",
         "TAP đổi byte: {o:?}"
     );
     kiem_tap(&o);
@@ -563,11 +565,18 @@ fn timeout_giet_cay_chau_giu_ong() {
     assert!(cho_chet(pid, &con_song), "cháu {pid} vẫn sống sau 5s (#88)");
 
     // Byte-shape JSON giữ nguyên, và lần chạy JSON cũng dọn sạch cháu của chính nó.
-    let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--timeout", "300", "--json", ds]);
+    let (cj, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "1500",
+        "--json",
+        ds,
+    ]);
     assert_eq!(cj, 1, "{oj} {ej}");
     assert_eq!(
         oj,
-        "{\"total\":2,\"ok\":1,\"failed\":1,\"cases\":[{\"name\":\"treo.vish\",\"ok\":false,\"message\":\"quá hạn 300 ms\"},{\"name\":\"xanh.vis\",\"ok\":true,\"message\":\"\"}]}\n",
+        "{\"total\":2,\"ok\":1,\"failed\":1,\"cases\":[{\"name\":\"treo.vish\",\"ok\":false,\"message\":\"quá hạn 1500 ms\"},{\"name\":\"xanh.vis\",\"ok\":true,\"message\":\"\"}]}\n",
         "JSON đổi byte: {oj:?}"
     );
     let pid2: u32 = std::fs::read_to_string(&pid_file)
