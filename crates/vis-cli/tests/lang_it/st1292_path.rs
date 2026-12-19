@@ -105,6 +105,8 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 
 #[test]
 fn path_tu_chuoi_va_p_literal_hai_engine() {
+    let sep = if cfg!(windows) { "\\" } else { "/" };
+    let muon = format!("a/b\ntrue\ntrue\na/b\na/b\na{sep}b\n");
     chay_duoc(
         "path-co-ban",
         r#"use std/path
@@ -119,7 +121,7 @@ fn main():
     print(p.show())
     print(path.join("a", "b"))
 "#,
-        "a/b\ntrue\ntrue\na/b\na/b\na/b\n",
+        &muon,
     );
 }
 

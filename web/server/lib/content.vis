@@ -254,8 +254,12 @@ pub fn sua_lien(goc: str, docs_dir: str, source_rel: str, langs: list[str], mac_
     let (raw, duoi) = tach_duoi(goc)
     if raw == "":
         return goc
-    let thu_muc = path.dirname(source_rel)
-    let dich = path.normalize(path.join(thu_muc, raw))
+    # **ST-1368 (VD-1000 Pre-Freeze Windows)**: đường dẫn tương đối của tài liệu luôn dùng `/`
+    # (URL/GitHub); Windows `path.join` sinh `\` nên đổi trước `path.normalize` (POSIX).
+    let thu_muc = str.replace(path.dirname(source_rel), "\\", "/")
+    let raw_slash = str.replace(raw, "\\", "/")
+    let noi = str.replace(path.join(thu_muc, raw_slash), "\\", "/")
+    let dich = path.normalize(noi)
     var github_path = ""
     if dich.starts_with("../"):
         github_path = path.normalize(str.slice(dich, 3, dich.len()))
@@ -264,8 +268,8 @@ pub fn sua_lien(goc: str, docs_dir: str, source_rel: str, langs: list[str], mac_
         if route != "":
             return route + duoi
         github_path = "docs/" + dich
-    let la_thu_muc = raw.ends_with("/") or path.ext(github_path) == ""
-    if raw.ends_with("/") and not github_path.ends_with("/"):
+    let la_thu_muc = raw_slash.ends_with("/") or path.ext(github_path) == ""
+    if raw_slash.ends_with("/") and not github_path.ends_with("/"):
         github_path = github_path + "/"
     let loai = if la_thu_muc:
         "tree"

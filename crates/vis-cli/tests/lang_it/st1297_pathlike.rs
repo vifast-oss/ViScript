@@ -372,6 +372,8 @@ fn main():
 
 #[test]
 fn pathlike_join_all_nhan_list_str_va_list_path_hai_engine() {
+    let sep = if cfg!(windows) { "\\" } else { "/" };
+    let muon = format!("a{sep}b{sep}c\na{sep}b{sep}c\ntrue\n");
     chay_duoc(
         "join-all-pathlike",
         r#"use std/path
@@ -383,7 +385,7 @@ fn main():
     print(path.join_all(ss))
     print(path.join_all([]) == "")
 "#,
-        "a/b/c\na/b/c\ntrue\n",
+        &muon,
     );
     let _ = ();
     let (d, p) = ghi_tep(
