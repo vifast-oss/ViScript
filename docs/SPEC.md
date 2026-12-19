@@ -493,7 +493,9 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   `map_err`, `and_then`, `context`, `expect`, `unwrap`, `unwrap_err`); `Span` là bản ghi dựng sẵn
   (`{file: str, line: int, col: int, end_line: int, end_col: int}`, có `.to_str() -> str`);
   `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}`; `AnyError` là **alias**
-  của `Error`. `ProcOut` là bản ghi dựng sẵn `{code: int, stdout: str, stderr: str}` (`RecId(3)`,
+  của `Error`. Từ `ST-1411`, `Result.context(msg)` khi lỗi là bản ghi `Error` giữ nguyên bản gốc trong
+  `.source` (chuỗi lồng truy được `source.source.message`) trong khi `.message` vẫn gộp `msg: gốc`;
+  lỗi `str` giữ `source: None` như cũ. `ProcOut` là bản ghi dựng sẵn `{code: int, stdout: str, stderr: str}` (`RecId(3)`,
   trả bởi `proc.run_out`/`proc.run_with_out`, chỉ hiện qua kết quả/chú thích kiểu, không phải prelude).
 - `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 13 phương thức nội tại: `len`, `is_empty`,
   `has`, `add`, `remove`, `union`, `intersect`, `diff`, `symmetric_diff`, `is_subset`,

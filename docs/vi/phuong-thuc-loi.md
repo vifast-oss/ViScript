@@ -303,7 +303,7 @@ fn main():
 | `ok`, `err` | `Result[T, E]` | `Option[T]` / `Option[E]` |
 | `unwrap_or`, `unwrap_or_else` | `Result[T, E]` | giá trị mặc định / hàm sinh mặc định |
 | `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
-| `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
+| `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; nếu `Err` là bản ghi `Error` thì bản gốc được giữ trong `.source` (chuỗi lồng truy được, `ST-1411`), `.message` gộp `msg: gốc`; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
 
 ## 8b. `derives Default` / `Ord` / `Hash` (từ `v0.13.0`, `ST-1388`)
 

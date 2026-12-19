@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1807` QUEUE (cuối `ST-1409`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1809` QUEUE (cuối `ST-1411`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -37,5 +37,7 @@
 | `0.15-1A` Drop lặp | DONE `ST-1407` — payload `VisList/VisMap/VisSet/VisRecord/VisEnum/VisRef` Drop worklist lặp; 50k lồng stack 1 MiB | `crates/vis-core/src/value/drop_iter.rs`; `Value` vẫn 32B; `drop_iter::tests` 7/7 |
 | `0.15-0c` stability | DONE `ST-1408` — retry test `net_loopback_parity` khi cổng ephemeral bị chiếm | `65a7ad98f`; `net_http.rs` |
 | `0.15-1B` stream zip | DONE `ST-1409` — `zip` kéo phía ngắn trước/không kéo thừa phía dài khi ước lượng được | `ccd2daf5c`; `stream_pull.rs`; `stream_zip_khong_keo_thua_phia_dai` |
+| `0.15-0c` cache | DONE `ST-1410` — dọn cache test `vs3-w2-bin-cache-*` > 1 giờ | `84d661835`; `h2_async_spike.rs` |
+| `0.15-1C` error ctx | DONE `ST-1411` — `Result.context` giữ chuỗi `Error.source` | `b1c748bb8`; `opt.rs`; `st1411_context_giu_chuoi_source_error` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
