@@ -316,6 +316,8 @@ impl<'a> Checker<'a> {
                 | "flat_map"
                 | "filter_map"
                 | "filter"
+                | "take_while"
+                | "drop_while"
                 | "any"
                 | "all"
                 | "find"

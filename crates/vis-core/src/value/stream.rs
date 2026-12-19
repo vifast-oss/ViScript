@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-412b (ADR-014 Pha 3A)** — `stream[T]` lười (lazy), 0 unsafe.
+//!
+//! **ST-1386 (0.13-3b/ADR-036)** — mở rộng bộ adapter lười: `flat_map`, `take_while`,
+//! `drop_while`, `enumerate`, `chain`, `zip` (cùng các bộ tiêu thụ `fold`/`any`/`all`/`find`/
+//! `last`/`nth`). Trạng thái từng op nằm trong `StreamOp`; `chain`/`zip` giữ bản sao riêng
+//! (`Box<VisStream>`) để không chia sẻ/không tạo chu trình `Rc` và vẫn kéo lười từng bước.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -72,8 +77,42 @@ pub enum StreamOp {
     Map(Value),
     FilterMap(Value),
     Filter(Value),
-    Take { left: usize },
-    Skip { left: usize },
+    Take {
+        left: usize,
+    },
+    Skip {
+        left: usize,
+    },
+    /// **ST-1386** — bung mỗi phần tử thành `list[U]` rồi phát lần lượt; giữ `cur`/`idx` để kéo lười.
+    FlatMap {
+        f: Value,
+        cur: Rc<Vec<Value>>,
+        idx: usize,
+    },
+    /// **ST-1386** — phát tới phần tử đầu tiên predicate sai (gồm cả phần tử đó không phát).
+    TakeWhile {
+        f: Value,
+        stopped: bool,
+    },
+    /// **ST-1386** — bỏ phần đầu còn đúng predicate; phần tử đầu sai được phát nguyên và tắt cờ.
+    DropWhile {
+        f: Value,
+        dropping: bool,
+    },
+    /// **ST-1386** — bọc `(chỉ số, phần tử)` dạng `list` 2 phần tử (cùng mã hoá `list.enumerate`).
+    Enumerate {
+        next: i64,
+    },
+    /// **ST-1386** — nối nguồn khác sau khi nguồn hiện tại cạn; `other` là bản sao độc lập.
+    Chain {
+        other: Box<VisStream>,
+        upstream_done: bool,
+    },
+    /// **ST-1386** — ghép cặp theo vị trí, dừng ở bên ngắn hơn; cặp là `list` 2 phần tử.
+    Zip {
+        other: Box<VisStream>,
+        done: bool,
+    },
 }
 
 #[derive(Debug, Clone)]

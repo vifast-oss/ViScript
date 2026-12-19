@@ -66,16 +66,39 @@ impl<'a> Checker<'a> {
             }
         }
         let ky_vong = self.hof_elem_ky_vong(recv, name);
+        // **ST-1386**: `stream.fold(init, f)` — lambda 2 tham số nhận `(U, T)` theo ngữ cảnh:
+        // `muc_tieu_lambda` là ngăn xếp `.pop()` nên đẩy `T` trước rồi `U` để `p0 = U`, `p1 = T`.
+        let fold_elem = match (name, recv) {
+            ("fold", Type::Stream(inner)) => Some((**inner).clone()),
+            _ => None,
+        };
         let saved_muc_tieu = self.muc_tieu_lambda.len();
         let mut arg_tys: Vec<Type> = Vec::with_capacity(args.len());
         for (i, a) in args.iter().enumerate() {
+            let mut ctx_fold = false;
             if i == 0 {
                 if let Some(t) = &ky_vong {
                     self.muc_tieu_lambda.push(t.clone());
                 }
+            } else if i == 1 {
+                if let Some(elem) = &fold_elem {
+                    if let Some(u) = arg_tys.first() {
+                        let elem_ok = !elem.is_error_or_unknown()
+                            && !self.la_than(elem)
+                            && !super::super::ty_chua_gen(elem, &self.generic_scope);
+                        let u_ok = !u.is_error_or_unknown()
+                            && !self.la_than(u)
+                            && !super::super::ty_chua_gen(u, &self.generic_scope);
+                        if elem_ok && u_ok {
+                            self.muc_tieu_lambda.push(elem.clone());
+                            self.muc_tieu_lambda.push(u.clone());
+                            ctx_fold = true;
+                        }
+                    }
+                }
             }
             arg_tys.push(self.kiem_expr(a));
-            if i == 0 {
+            if i == 0 || ctx_fold {
                 self.muc_tieu_lambda.truncate(saved_muc_tieu);
             }
         }
@@ -403,102 +426,7 @@ impl<'a> Checker<'a> {
                 }
             }
             Type::Stream(inner) => {
-                let e = (**inner).clone();
-                let row = vis_hir::builtin_method::tra_id(RecvKind::Stream, name)?;
-                self.arity(args, row.arity as usize, name, span);
-                match row.dac_thu {
-                    DacThu::Thuong => {
-                        let bang: Vec<(String, Type)> = vec![("T".to_string(), e.clone())];
-                        for (i, prm) in row.params.iter().enumerate() {
-                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
-                            self.arg_ty(&arg_tys, i, &want, name, args, span);
-                        }
-                        super::super::thay_gen(&row.ret.sang_type(), &bang)
-                    }
-                    _ => match row.id {
-                        BuiltinMethodId::StreamMap => {
-                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
-                            if let Type::Fn(params, _) = &f {
-                                if params.len() != 1 {
-                                    self.diag_mau(MISMATCH, "t0152", span, &[]);
-                                }
-                            }
-                            match f {
-                                Type::Fn(_, ret) => Type::Stream(ret),
-                                Type::Error => Type::Stream(Box::new(Type::Error)),
-                                other => {
-                                    self.diag_mau(
-                                        MISMATCH,
-                                        "t0153",
-                                        span,
-                                        std::slice::from_ref(&(self.show(&other)).to_string()),
-                                    );
-                                    Type::Stream(Box::new(Type::Error))
-                                }
-                            }
-                        }
-                        BuiltinMethodId::StreamFilterMap => {
-                            // **ST-701 (VD-753)**: lười như `map`, nhưng hàm trả `Option`;
-                            // bỏ `None`, giữ payload `Some` ⇒ `stream[U]`.
-                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
-                            if let Type::Fn(params, _) = &f {
-                                if params.len() != 1 {
-                                    self.diag_mau(MISMATCH, "t0157", span, &[]);
-                                }
-                            }
-                            match f {
-                                Type::Fn(_, ret) => match *ret {
-                                    Type::Opt(inner) => Type::Stream(inner),
-                                    Type::Error => Type::Stream(Box::new(Type::Error)),
-                                    other => {
-                                        self.diag_mau(
-                                            MISMATCH,
-                                            "t0158",
-                                            span,
-                                            std::slice::from_ref(&(self.show(&other)).to_string()),
-                                        );
-                                        Type::Stream(Box::new(Type::Error))
-                                    }
-                                },
-                                Type::Error => Type::Stream(Box::new(Type::Error)),
-                                other => {
-                                    self.diag_mau(
-                                        MISMATCH,
-                                        "t0159",
-                                        span,
-                                        std::slice::from_ref(&(self.show(&other)).to_string()),
-                                    );
-                                    Type::Stream(Box::new(Type::Error))
-                                }
-                            }
-                        }
-                        BuiltinMethodId::StreamFilter => {
-                            // ST-412e: `filter` phải nhận hàm 1 tham số trả `bool` (giống list.filter).
-                            match arg_tys.first() {
-                                Some(Type::Fn(params, ret)) => {
-                                    if params.len() != 1 {
-                                        self.diag_mau(MISMATCH, "t0160", span, &[]);
-                                    }
-                                    if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
-                                        self.diag_mau(MISMATCH, "t0161", span, &[]);
-                                    }
-                                }
-                                Some(Type::Error) | None => {}
-                                Some(other) => {
-                                    let o = other.clone();
-                                    self.diag_mau(
-                                        MISMATCH,
-                                        "t0162",
-                                        span,
-                                        std::slice::from_ref(&(self.show(&o)).to_string()),
-                                    );
-                                }
-                            }
-                            Type::Stream(Box::new(e))
-                        }
-                        _ => Type::Error,
-                    },
-                }
+                return self.kiem_stream_method((**inner).clone(), name, &arg_tys, args, span);
             }
             Type::DynTrait(trait_name) => {
                 // ST-412c (ADR-014 Pha 3B): gọi method qua TraitSig.

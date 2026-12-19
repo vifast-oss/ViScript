@@ -892,7 +892,7 @@ fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// **ST-1321 (VD-961)** — `vis doc --std --methods`: xuất 85 phương thức lõi từ
+/// **ST-1321 (VD-961)** — `vis doc --std --methods`: xuất 97 phương thức lõi từ
 /// `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html), lọc `--search` (AND), 5 ngữ tiêu đề,
 /// từ chối thiếu `--std`.
 #[test]
@@ -902,7 +902,7 @@ fn st1321_doc_std_methods_md_json_html_search() {
     assert_eq!(c, 0, "stderr: {e}");
     assert!(o.contains("# Phương thức lõi ViScript"), "{o}");
     assert!(
-        o.contains("Tổng: 85 phương thức / 11 nhóm receiver"),
+        o.contains("Tổng: 97 phương thức / 11 nhóm receiver"),
         "đếm động: {o}"
     );
     assert!(o.contains("### list.len(list[T]) -> int"), "{o}");
@@ -916,7 +916,7 @@ fn st1321_doc_std_methods_md_json_html_search() {
     let (cj, oj, ej) = vis(&d, &["doc", "--std", "--methods", "--format", "json"]);
     assert_eq!(cj, 0, "stderr: {ej}");
     assert!(
-        oj.starts_with("{\"total\":85,\"group_count\":11,\"groups\":["),
+        oj.starts_with("{\"total\":97,\"group_count\":11,\"groups\":["),
         "{oj}"
     );
     assert!(oj.contains(r#""group":"list""#), "{oj}");
@@ -939,7 +939,7 @@ fn st1321_doc_std_methods_md_json_html_search() {
     assert_eq!(cen, 0, "stderr: {een}");
     assert!(oen.contains("# ViScript core methods"), "{oen}");
     assert!(
-        oen.contains("Total: 85 methods / 11 receiver groups"),
+        oen.contains("Total: 97 methods / 11 receiver groups"),
         "{oen}"
     );
 

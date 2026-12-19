@@ -9,12 +9,12 @@
 mod tra;
 pub use tra::*;
 
-/// Bảng builtin (57 hàng: 2 hàng S1 + 55 method lõi).
+/// Bảng builtin — 2 hàng S1 + method lõi (list/str/map/set/stream/chan) + Option/Result.
 mod nhom1;
 mod nhom2;
 mod nhom3;
 pub static METHODS: std::sync::LazyLock<Vec<BuiltinMethod>> = std::sync::LazyLock::new(|| {
-    let mut all = Vec::with_capacity(84);
+    let mut all = Vec::with_capacity(96);
     all.extend_from_slice(nhom1::NHOM);
     all.extend_from_slice(nhom2::NHOM);
     all.extend_from_slice(nhom3::NHOM);

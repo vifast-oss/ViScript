@@ -52,32 +52,56 @@ pub(super) fn dem_khong_cache(v: &Value, seen: &mut HashMap<usize, (usize, usize
         Value::Stream(s) => {
             dem_them(seen, Rc::as_ptr(s) as usize, Rc::strong_count(s));
             if let Ok(st) = s.try_borrow() {
-                match &st.src {
-                    super::super::stream::StreamSrc::List { items, .. } => {
-                        dem_them(seen, Rc::as_ptr(items) as usize, Rc::strong_count(items));
-                        for it in items.iter() {
-                            dem_khong_cache(it, seen);
-                        }
-                    }
-                    super::super::stream::StreamSrc::Set { items, .. } => {
-                        dem_them(seen, Rc::as_ptr(items) as usize, Rc::strong_count(items));
-                        for it in items.iter() {
-                            dem_khong_cache(it, seen);
-                        }
-                    }
-                    _ => {}
-                }
-                for op in &st.ops {
-                    match op {
-                        super::super::stream::StreamOp::Map(f)
-                        | super::super::stream::StreamOp::FilterMap(f)
-                        | super::super::stream::StreamOp::Filter(f) => dem_khong_cache(f, seen),
-                        _ => {}
-                    }
-                }
+                dem_khong_cache_stream(&st, seen);
             }
         }
         _ => {}
+    }
+}
+
+/// **ST-1386** — đếm `StreamSrc` + `ops` (kể cả `flat_map.cur`, `chain/zip.other` lồng);
+/// không tính node Rc của chính `VisStream` (caller `Value::Stream` đã tính).
+pub(super) fn dem_khong_cache_stream(
+    st: &super::super::stream::VisStream,
+    seen: &mut HashMap<usize, (usize, usize)>,
+) {
+    match &st.src {
+        super::super::stream::StreamSrc::List { items, .. } => {
+            dem_them(seen, Rc::as_ptr(items) as usize, Rc::strong_count(items));
+            for it in items.iter() {
+                dem_khong_cache(it, seen);
+            }
+        }
+        super::super::stream::StreamSrc::Set { items, .. } => {
+            dem_them(seen, Rc::as_ptr(items) as usize, Rc::strong_count(items));
+            for it in items.iter() {
+                dem_khong_cache(it, seen);
+            }
+        }
+        _ => {}
+    }
+    for op in &st.ops {
+        match op {
+            super::super::stream::StreamOp::Map(f)
+            | super::super::stream::StreamOp::FilterMap(f)
+            | super::super::stream::StreamOp::Filter(f)
+            | super::super::stream::StreamOp::TakeWhile { f, .. }
+            | super::super::stream::StreamOp::DropWhile { f, .. } => dem_khong_cache(f, seen),
+            super::super::stream::StreamOp::FlatMap { f, cur, .. } => {
+                dem_khong_cache(f, seen);
+                dem_them(seen, Rc::as_ptr(cur) as usize, Rc::strong_count(cur));
+                for it in cur.iter() {
+                    dem_khong_cache(it, seen);
+                }
+            }
+            super::super::stream::StreamOp::Chain { other, .. }
+            | super::super::stream::StreamOp::Zip { other, .. } => {
+                dem_khong_cache_stream(other, seen);
+            }
+            super::super::stream::StreamOp::Take { .. }
+            | super::super::stream::StreamOp::Skip { .. }
+            | super::super::stream::StreamOp::Enumerate { .. } => {}
+        }
     }
 }
 

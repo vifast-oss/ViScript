@@ -606,7 +606,26 @@ fn la_method_loi(ty: &Type, ten_ty: &str, m: &str) -> bool {
         ),
         Type::Stream(_) => matches!(
             m,
-            "map" | "filter" | "take" | "skip" | "collect" | "count" | "first"
+            "map"
+                | "filter_map"
+                | "filter"
+                | "flat_map"
+                | "take"
+                | "skip"
+                | "take_while"
+                | "drop_while"
+                | "enumerate"
+                | "chain"
+                | "zip"
+                | "fold"
+                | "any"
+                | "all"
+                | "find"
+                | "last"
+                | "nth"
+                | "collect"
+                | "count"
+                | "first"
         ),
         Type::TypeRef { name, args } if name == "Chan" && args.len() == 1 => matches!(
             m,

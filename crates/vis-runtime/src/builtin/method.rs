@@ -9,6 +9,8 @@ use crate::codes::{OVERFLOW, RT};
 use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
+use super::stream_pull::stream_pull_ops;
+
 use crate::stdlib::helper::chung::{loi, ten_kieu};
 use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS, MAX_STR_BYTES};
 
@@ -701,7 +703,6 @@ pub(crate) fn stream_from_value(v: Value, span: Span) -> vis_core::trap::R<Value
     ))))
 }
 
-use super::stream_pull::stream_pull;
 pub fn stream_next_rc(
     host: &mut dyn Host,
     s: &std::rc::Rc<std::cell::RefCell<vis_core::value::VisStream>>,
@@ -727,76 +728,17 @@ pub(crate) fn stream_next(
     if st.done {
         return Ok(None);
     }
-    'outer: loop {
-        let mut v = match stream_pull(host, &mut st.src, span) {
-            Ok(Some(v)) => v,
-            Ok(None) => {
-                st.done = true;
-                return Ok(None);
-            }
-            Err(e) => {
-                st.done = true;
-                return Err(e);
-            }
-        };
-        // apply ops
-        let mut i = 0usize;
-        let mut hit_take_zero = false;
-        while i < st.ops.len() {
-            match &st.ops[i] {
-                vis_core::value::StreamOp::Map(f) => {
-                    v = host.call_1(f, v, span)?;
-                }
-                vis_core::value::StreamOp::FilterMap(f) => {
-                    let k = host.call_1(f, v, span)?;
-                    if let Some(payload) = k.opt_payload() {
-                        v = payload.clone();
-                    } else if k.is_none() {
-                        continue 'outer;
-                    } else {
-                        return Err(trap_dich(
-                            RT,
-                            format!("`filter_map` cần hàm trả `Option`, được `{}`", k.show()),
-                            span,
-                            vis_diag::MsgId::CallbackReturn,
-                            ["filter_map".to_string(), k.show()],
-                        ));
-                    }
-                }
-                vis_core::value::StreamOp::Filter(f) => {
-                    let keep = host.call_1(f, v.clone(), span)?;
-                    if !keep.truthy(span)? {
-                        continue 'outer;
-                    }
-                }
-                vis_core::value::StreamOp::Skip { left } => {
-                    if *left > 0 {
-                        if let vis_core::value::StreamOp::Skip { left } = &mut st.ops[i] {
-                            if *left > 0 {
-                                *left -= 1;
-                                continue 'outer;
-                            }
-                        }
-                    }
-                }
-                vis_core::value::StreamOp::Take { .. } => {
-                    if let vis_core::value::StreamOp::Take { left } = &mut st.ops[i] {
-                        if *left == 0 {
-                            st.done = true;
-                            return Ok(None);
-                        }
-                        *left -= 1;
-                        if *left == 0 {
-                            hit_take_zero = true;
-                        }
-                    }
-                }
-            }
-            i += 1;
-        }
-        if hit_take_zero {
+    let n = st.ops.len();
+    match stream_pull_ops(host, st, n, span) {
+        Ok(Some(v)) => Ok(Some(v)),
+        Ok(None) => {
             st.done = true;
+            Ok(None)
         }
-        return Ok(Some(v));
+        Err(e) => {
+            // Đóng nguồn khi lỗi giữa luồng (ADR-036: không rò rỉ/kéo tiếp nguồn hỏng).
+            st.done = true;
+            Err(e)
+        }
     }
 }

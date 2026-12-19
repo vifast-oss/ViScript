@@ -69,6 +69,20 @@ pub enum BuiltinMethodId {
     StreamCollect,
     StreamCount,
     StreamFirst,
+    /// **ST-1386 (0.13-3b/ADR-036)** — adapter lười mới cho `stream[T]`.
+    StreamFlatMap,
+    StreamTakeWhile,
+    StreamDropWhile,
+    StreamEnumerate,
+    StreamChain,
+    StreamZip,
+    /// **ST-1386** — bộ tiêu thụ mới.
+    StreamFold,
+    StreamAny,
+    StreamAll,
+    StreamFind,
+    StreamLast,
+    StreamNth,
     ChanSend,
     ChanRecv,
     ChanRecvTimeout,
@@ -131,6 +145,8 @@ pub enum DacThu {
     HamLocLong,
     HamEach,
     SumSo,
+    /// **ST-1386** — hàng đặc thù khác (vd `stream.chain`/`zip`/`fold`): tyck rẽ theo `id`.
+    DacBiet,
 }
 
 /// Một hàng của bảng builtin.

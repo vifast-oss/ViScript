@@ -19,6 +19,8 @@ pub(super) mod phu;
 mod provenance;
 /// **ST-1369 (ADR-035 hướng A)**: kiểu `ref[T]`/`weak[T]` — tách khỏi `goi.rs` (R1-mềm).
 mod refweak;
+/// **ST-1386**: phương thức `stream[T]` (tách khỏi `goi.rs` giữ R1-mềm).
+mod stream;
 mod toan_tu;
 use phu::{builtin_value_ty, static_key};
 

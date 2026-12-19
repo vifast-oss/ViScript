@@ -196,6 +196,87 @@ fn cay_moi(
     Some(gop)
 }
 
+fn dem_list_con(
+    items: &Rc<Vec<Value>>,
+    cache: &mut DemCache,
+    m: &mut HashMap<usize, (usize, usize)>,
+) -> bool {
+    let ip = Rc::as_ptr(items) as usize;
+    let isc = Rc::strong_count(items);
+    let gop = cay_moi(ip, isc, cache, |m2, cache| {
+        for it in items.iter() {
+            if !gop_con(m2, dem_cay_con(it, cache)) {
+                return false;
+            }
+        }
+        true
+    });
+    gop_con(m, gop)
+}
+
+/// **ST-1386** — gộp cây con của `StreamSrc` + `ops` (kể cả `flat_map.cur` và `chain/zip.other`
+/// lồng) vào `m`; `Value::Stream` gọi sau khi đã seed chính Rc stream.
+fn dem_stream_con(
+    st: &super::stream::VisStream,
+    cache: &mut DemCache,
+    m: &mut HashMap<usize, (usize, usize)>,
+) -> bool {
+    match &st.src {
+        super::stream::StreamSrc::List { items, .. } => {
+            if !dem_list_con(items, cache, m) {
+                return false;
+            }
+        }
+        super::stream::StreamSrc::Set { items, .. } => {
+            let ip = Rc::as_ptr(items) as usize;
+            let isc = Rc::strong_count(items);
+            let gop = cay_moi(ip, isc, cache, |m2, cache| {
+                for it in items.iter() {
+                    if !gop_con(m2, dem_cay_con(it, cache)) {
+                        return false;
+                    }
+                }
+                true
+            });
+            if !gop_con(m, gop) {
+                return false;
+            }
+        }
+        super::stream::StreamSrc::Range { .. }
+        | super::stream::StreamSrc::Lines { .. }
+        | super::stream::StreamSrc::JsonLines { .. }
+        | super::stream::StreamSrc::CsvRows { .. } => {}
+    }
+    for op in &st.ops {
+        match op {
+            super::stream::StreamOp::Map(f)
+            | super::stream::StreamOp::FilterMap(f)
+            | super::stream::StreamOp::Filter(f)
+            | super::stream::StreamOp::TakeWhile { f, .. }
+            | super::stream::StreamOp::DropWhile { f, .. } => {
+                if !gop_con(m, dem_cay_con(f, cache)) {
+                    return false;
+                }
+            }
+            super::stream::StreamOp::FlatMap { f, cur, .. } => {
+                if !gop_con(m, dem_cay_con(f, cache)) || !dem_list_con(cur, cache, m) {
+                    return false;
+                }
+            }
+            super::stream::StreamOp::Chain { other, .. }
+            | super::stream::StreamOp::Zip { other, .. } => {
+                if !dem_stream_con(other, cache, m) {
+                    return false;
+                }
+            }
+            super::stream::StreamOp::Take { .. }
+            | super::stream::StreamOp::Skip { .. }
+            | super::stream::StreamOp::Enumerate { .. } => {}
+        }
+    }
+    true
+}
+
 fn dem_cay_con(v: &Value, cache: &mut DemCache) -> Option<CayConGop> {
     match v {
         Value::Fn(c) => {
@@ -287,54 +368,8 @@ fn dem_cay_con(v: &Value, cache: &mut DemCache) -> Option<CayConGop> {
             let mut m: HashMap<usize, (usize, usize)> = HashMap::new();
             m.insert(p, (1, Rc::strong_count(s)));
             if let Ok(st) = s.try_borrow() {
-                match &st.src {
-                    super::stream::StreamSrc::List { items, .. } => {
-                        let ip = Rc::as_ptr(items) as usize;
-                        let isc = Rc::strong_count(items);
-                        let gop = cay_moi(ip, isc, cache, |m2, cache| {
-                            for it in items.iter() {
-                                if !gop_con(m2, dem_cay_con(it, cache)) {
-                                    return false;
-                                }
-                            }
-                            true
-                        });
-                        if !gop_con(&mut m, gop) {
-                            return None;
-                        }
-                    }
-                    super::stream::StreamSrc::Set { items, .. } => {
-                        let ip = Rc::as_ptr(items) as usize;
-                        let isc = Rc::strong_count(items);
-                        let gop = cay_moi(ip, isc, cache, |m2, cache| {
-                            for it in items.iter() {
-                                if !gop_con(m2, dem_cay_con(it, cache)) {
-                                    return false;
-                                }
-                            }
-                            true
-                        });
-                        if !gop_con(&mut m, gop) {
-                            return None;
-                        }
-                    }
-                    super::stream::StreamSrc::Range { .. } => {}
-                    super::stream::StreamSrc::Lines { .. }
-                    | super::stream::StreamSrc::JsonLines { .. }
-                    | super::stream::StreamSrc::CsvRows { .. } => {}
-                }
-                for op in &st.ops {
-                    match op {
-                        super::stream::StreamOp::Map(f)
-                        | super::stream::StreamOp::FilterMap(f)
-                        | super::stream::StreamOp::Filter(f) => {
-                            if !gop_con(&mut m, dem_cay_con(f, cache)) {
-                                return None;
-                            }
-                        }
-                        super::stream::StreamOp::Take { .. }
-                        | super::stream::StreamOp::Skip { .. } => {}
-                    }
+                if !dem_stream_con(&st, cache, &mut m) {
+                    return None;
                 }
             }
             Some(Rc::new(
@@ -342,6 +377,159 @@ fn dem_cay_con(v: &Value, cache: &mut DemCache) -> Option<CayConGop> {
             ))
         }
         _ => Some(Rc::new(Vec::new())),
+    }
+}
+
+/// **ST-1386** — duyệt `StreamSrc` + `ops` của `VisStream` (không tính node Rc của chính
+/// stream; `Value::Stream` đã tính node trước, còn `chain/zip.other` là `Box` nội bộ).
+#[allow(clippy::too_many_arguments)]
+fn visit_stream_no_node(
+    u: usize,
+    st: &super::stream::VisStream,
+    live: &HashMap<usize, StrongNode>,
+    ext_rc: &mut HashMap<usize, usize>,
+    edges: &mut HashMap<usize, Vec<usize>>,
+    edges_seen: &mut HashSet<usize>,
+    container_refs: &HashMap<usize, (usize, usize)>,
+    visited_containers: &mut HashSet<usize>,
+    da_bung_theo_goc: &mut HashSet<usize>,
+    may_subtract: bool,
+) {
+    match &st.src {
+        super::stream::StreamSrc::List { items, .. } => {
+            let ip = Rc::as_ptr(items) as usize;
+            if da_bung_theo_goc.insert(ip) {
+                let (seen_i, strong_i) = container_refs
+                    .get(&ip)
+                    .copied()
+                    .unwrap_or((0, Rc::strong_count(items)));
+                let items_internal = seen_i == strong_i;
+                let items_first = visited_containers.insert(ip);
+                let item_sub = may_subtract && items_internal && items_first;
+                for it in items.iter() {
+                    visit_edges(
+                        u,
+                        it,
+                        live,
+                        ext_rc,
+                        edges,
+                        edges_seen,
+                        container_refs,
+                        visited_containers,
+                        da_bung_theo_goc,
+                        item_sub,
+                    );
+                }
+            }
+        }
+        super::stream::StreamSrc::Set { items, .. } => {
+            let ip = Rc::as_ptr(items) as usize;
+            if da_bung_theo_goc.insert(ip) {
+                let (seen_i, strong_i) = container_refs
+                    .get(&ip)
+                    .copied()
+                    .unwrap_or((0, Rc::strong_count(items)));
+                let items_internal = seen_i == strong_i;
+                let items_first = visited_containers.insert(ip);
+                let item_sub = may_subtract && items_internal && items_first;
+                for it in items.iter() {
+                    visit_edges(
+                        u,
+                        it,
+                        live,
+                        ext_rc,
+                        edges,
+                        edges_seen,
+                        container_refs,
+                        visited_containers,
+                        da_bung_theo_goc,
+                        item_sub,
+                    );
+                }
+            }
+        }
+        super::stream::StreamSrc::Range { .. }
+        | super::stream::StreamSrc::Lines { .. }
+        | super::stream::StreamSrc::JsonLines { .. }
+        | super::stream::StreamSrc::CsvRows { .. } => {}
+    }
+    for op in &st.ops {
+        match op {
+            super::stream::StreamOp::Map(f)
+            | super::stream::StreamOp::FilterMap(f)
+            | super::stream::StreamOp::Filter(f)
+            | super::stream::StreamOp::TakeWhile { f, .. }
+            | super::stream::StreamOp::DropWhile { f, .. } => {
+                visit_edges(
+                    u,
+                    f,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    da_bung_theo_goc,
+                    may_subtract,
+                );
+            }
+            super::stream::StreamOp::FlatMap { f, cur, .. } => {
+                visit_edges(
+                    u,
+                    f,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    da_bung_theo_goc,
+                    may_subtract,
+                );
+                let ip = Rc::as_ptr(cur) as usize;
+                if da_bung_theo_goc.insert(ip) {
+                    let (seen_i, strong_i) = container_refs
+                        .get(&ip)
+                        .copied()
+                        .unwrap_or((0, Rc::strong_count(cur)));
+                    let items_internal = seen_i == strong_i;
+                    let items_first = visited_containers.insert(ip);
+                    let item_sub = may_subtract && items_internal && items_first;
+                    for it in cur.iter() {
+                        visit_edges(
+                            u,
+                            it,
+                            live,
+                            ext_rc,
+                            edges,
+                            edges_seen,
+                            container_refs,
+                            visited_containers,
+                            da_bung_theo_goc,
+                            item_sub,
+                        );
+                    }
+                }
+            }
+            super::stream::StreamOp::Chain { other, .. }
+            | super::stream::StreamOp::Zip { other, .. } => {
+                visit_stream_no_node(
+                    u,
+                    other,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    da_bung_theo_goc,
+                    may_subtract,
+                );
+            }
+            super::stream::StreamOp::Take { .. }
+            | super::stream::StreamOp::Skip { .. }
+            | super::stream::StreamOp::Enumerate { .. } => {}
+        }
     }
 }
 
@@ -588,87 +776,18 @@ fn visit_edges(
             let first = visited_containers.insert(cp);
             let child_sub = may_subtract && internal && first;
             if let Ok(st) = s.try_borrow() {
-                match &st.src {
-                    super::stream::StreamSrc::List { items, .. } => {
-                        // B3: items Rc<Vec<Value>> là container riêng; phải kiểm internal/first.
-                        let ip = Rc::as_ptr(items) as usize;
-                        if da_bung_theo_goc.insert(ip) {
-                            let (seen_i, strong_i) = container_refs
-                                .get(&ip)
-                                .copied()
-                                .unwrap_or((0, Rc::strong_count(items)));
-                            let items_internal = seen_i == strong_i;
-                            let items_first = visited_containers.insert(ip);
-                            let item_sub = child_sub && items_internal && items_first;
-                            for it in items.iter() {
-                                visit_edges(
-                                    u,
-                                    it,
-                                    live,
-                                    ext_rc,
-                                    edges,
-                                    edges_seen,
-                                    container_refs,
-                                    visited_containers,
-                                    da_bung_theo_goc,
-                                    item_sub,
-                                );
-                            }
-                        }
-                    }
-                    super::stream::StreamSrc::Set { items, .. } => {
-                        let ip = Rc::as_ptr(items) as usize;
-                        if da_bung_theo_goc.insert(ip) {
-                            let (seen_i, strong_i) = container_refs
-                                .get(&ip)
-                                .copied()
-                                .unwrap_or((0, Rc::strong_count(items)));
-                            let items_internal = seen_i == strong_i;
-                            let items_first = visited_containers.insert(ip);
-                            let item_sub = child_sub && items_internal && items_first;
-                            for it in items.iter() {
-                                visit_edges(
-                                    u,
-                                    it,
-                                    live,
-                                    ext_rc,
-                                    edges,
-                                    edges_seen,
-                                    container_refs,
-                                    visited_containers,
-                                    da_bung_theo_goc,
-                                    item_sub,
-                                );
-                            }
-                        }
-                    }
-                    super::stream::StreamSrc::Range { .. } => {}
-                    super::stream::StreamSrc::Lines { .. }
-                    | super::stream::StreamSrc::JsonLines { .. }
-                    | super::stream::StreamSrc::CsvRows { .. } => {}
-                }
-                for op in &st.ops {
-                    match op {
-                        super::stream::StreamOp::Map(f)
-                        | super::stream::StreamOp::FilterMap(f)
-                        | super::stream::StreamOp::Filter(f) => {
-                            visit_edges(
-                                u,
-                                f,
-                                live,
-                                ext_rc,
-                                edges,
-                                edges_seen,
-                                container_refs,
-                                visited_containers,
-                                da_bung_theo_goc,
-                                child_sub,
-                            );
-                        }
-                        super::stream::StreamOp::Take { .. }
-                        | super::stream::StreamOp::Skip { .. } => {}
-                    }
-                }
+                visit_stream_no_node(
+                    u,
+                    &st,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    da_bung_theo_goc,
+                    child_sub,
+                );
             }
         }
         _ => {}

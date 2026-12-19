@@ -407,6 +407,53 @@ fn soundness_record_chia_se_khong_bi_xoa_nham() {
 }
 
 /// **ST-966 Pha 1A** — oracle: bản đếm cây-con cũ (không cache) để đối chiếu.
+fn dem_stream_ops_cu(
+    st: &super::super::stream::VisStream,
+    seen: &mut HashMap<usize, (usize, usize)>,
+) {
+    for op in &st.ops {
+        match op {
+            super::super::stream::StreamOp::Map(f)
+            | super::super::stream::StreamOp::FilterMap(f)
+            | super::super::stream::StreamOp::Filter(f)
+            | super::super::stream::StreamOp::TakeWhile { f, .. }
+            | super::super::stream::StreamOp::DropWhile { f, .. } => dem_cu(f, seen),
+            super::super::stream::StreamOp::FlatMap { f, cur, .. } => {
+                dem_cu(f, seen);
+                let ip = Rc::as_ptr(cur) as usize;
+                seen.entry(ip).or_insert((0, Rc::strong_count(cur))).0 += 1;
+                for it in cur.iter() {
+                    dem_cu(it, seen);
+                }
+            }
+            super::super::stream::StreamOp::Chain { other, .. }
+            | super::super::stream::StreamOp::Zip { other, .. } => {
+                match &other.src {
+                    super::super::stream::StreamSrc::List { items, .. } => {
+                        let ip = Rc::as_ptr(items) as usize;
+                        seen.entry(ip).or_insert((0, Rc::strong_count(items))).0 += 1;
+                        for it in items.iter() {
+                            dem_cu(it, seen);
+                        }
+                    }
+                    super::super::stream::StreamSrc::Set { items, .. } => {
+                        let ip = Rc::as_ptr(items) as usize;
+                        seen.entry(ip).or_insert((0, Rc::strong_count(items))).0 += 1;
+                        for it in items.iter() {
+                            dem_cu(it, seen);
+                        }
+                    }
+                    _ => {}
+                }
+                dem_stream_ops_cu(other, seen);
+            }
+            super::super::stream::StreamOp::Take { .. }
+            | super::super::stream::StreamOp::Skip { .. }
+            | super::super::stream::StreamOp::Enumerate { .. } => {}
+        }
+    }
+}
+
 fn dem_cu(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
     match v {
         Value::Fn(c) => {
@@ -488,14 +535,7 @@ fn dem_cu(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                     }
                     _ => {}
                 }
-                for op in &st.ops {
-                    match op {
-                        super::super::stream::StreamOp::Map(f)
-                        | super::super::stream::StreamOp::FilterMap(f)
-                        | super::super::stream::StreamOp::Filter(f) => dem_cu(f, seen),
-                        _ => {}
-                    }
-                }
+                dem_stream_ops_cu(&st, seen);
             }
         }
         _ => {}
