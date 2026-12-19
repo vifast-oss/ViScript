@@ -107,14 +107,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // `time.parse_with`, ST-732a/VD-766 lên 412 với `http.serve/serve_once/resp`). Đổi số này là
     // **đổi API std** (`VD-129`) — phải có VD nêu đích danh tên thêm/xoá và regen
     // `agent/API-STD.txt`; không sửa lặng lẽ.
-    // ST-1373/ST-1375/ST-1376/ST-1379/ST-1382 (VD-1007/ADR-039): 461→494 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +blake3 2; module 29→33).
+    // ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382 (VD-1007/ADR-039): 461→500 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +shell 6, +blake3 2; module 29→34).
     assert_eq!(
         StdId::COUNT,
-        494,
-        "StdId::COUNT (số hàm std.*: 494 sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1382; mốc ST-1214: 461)"
+        500,
+        "StdId::COUNT (số hàm std.*: 500 sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382; mốc ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 494, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 494, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 500, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 500, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -137,7 +137,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 494 = 208 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi` sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1382).
+/// (`API-STD = 500 = 214 Result[_, Error] + 64 Option/T? + 222 không kênh lỗi` sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -160,8 +160,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (494, 208, 64, 222),
-        "mô hình lỗi stdlib sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1382 (v0.9.0: 461/181/64/216): Result/Option/không kênh"
+        (500, 214, 64, 222),
+        "mô hình lỗi stdlib sau ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382 (v0.9.0: 461/181/64/216): Result/Option/không kênh"
     );
 }
 

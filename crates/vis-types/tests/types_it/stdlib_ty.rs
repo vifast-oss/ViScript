@@ -77,9 +77,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-874/VD-898: 424→427 (`fs.read_lines_stream`, `csv.stream`,
         // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
         // `proc.run_out`, `proc.run_with_out`); ST-1214: 462→461 (xoá `path.is_abs`);
-        // ST-1373/VD-1007 + ST-1375 + ST-1376 + ST-1379 + ST-1382: 461→494 (+4 text, +4 compress, +5 coll, +6 testing, +6 time, +6 net, +2 blake3; module 33).
-        494,
-        "bảng chữ ký phải đủ 494 hàm (ST-1373/ST-1375/ST-1376/ST-1379/ST-1382)"
+        // ST-1373/VD-1007 + ST-1375 + ST-1376 + ST-1379 + ST-1380 + ST-1382: 461→500 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +shell 6, +blake3 2; module 34).
+        500,
+        "bảng chữ ký phải đủ 500 hàm (ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382)"
     );
 }
 
@@ -1457,4 +1457,29 @@ fn fs_read_raw_write_raw_va_proc_out_kieu_dung() {
     assert_eq!(rw.params[0], Ty::PathLike, "cmd nhận PathLike (ST-1319)");
     assert_eq!(rw.params[3], Ty::PathLike, "cwd nhận PathLike (ST-1309)");
     assert_eq!(rw.ret, Ty::ResultProcOutErr);
+}
+
+/// **ST-1380 (ADR-039/ADR-041)** — chữ ký `std/shell` và `Ty::ResultListStrErr` mới.
+#[test]
+fn shell_ky_va_result_list_str_err() {
+    for (ten, params, ret) in [
+        ("shell.quote_posix", &[Ty::Str][..], Ty::ResultStrErr),
+        ("shell.quote_windows", &[Ty::Str][..], Ty::ResultStrErr),
+        ("shell.join_posix", &[Ty::ListStr][..], Ty::ResultStrErr),
+        ("shell.join_windows", &[Ty::ListStr][..], Ty::ResultStrErr),
+        ("shell.split_posix", &[Ty::Str][..], Ty::ResultListStrErr),
+        ("shell.split_windows", &[Ty::Str][..], Ty::ResultListStrErr),
+    ] {
+        let f = sig_of(ten).unwrap_or_else(|| panic!("thiếu `{ten}`"));
+        assert_eq!(f.params, params, "`{ten}`: tham số");
+        assert_eq!(f.ret, ret, "`{ten}`: kiểu trả");
+    }
+    assert_eq!(Ty::ResultListStrErr.ten(), "Result[list[str], Error]");
+    assert_eq!(
+        Ty::ResultListStrErr.sang_type(),
+        Type::Result(
+            Box::new(Type::List(Box::new(Type::Str))),
+            Box::new(Ty::Error.sang_type())
+        )
+    );
 }

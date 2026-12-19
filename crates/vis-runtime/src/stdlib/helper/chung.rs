@@ -176,6 +176,7 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::ResultStrStr
         | Ty::ResultUnitStr
         | Ty::ResultListStrStr
+        | Ty::ResultListStrErr
         | Ty::ResultHead
         | Ty::HttpResp
         | Ty::HttpHeadResp

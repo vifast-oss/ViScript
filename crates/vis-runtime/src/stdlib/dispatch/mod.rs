@@ -29,6 +29,7 @@ pub(crate) mod proc;
 pub(crate) mod rand;
 pub(crate) mod regex;
 pub(crate) mod semver;
+pub(crate) mod shell;
 pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod stream_io;

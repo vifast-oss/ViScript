@@ -56,6 +56,10 @@ pub enum Ty {
     ResultUnitStr,
     /// `Result[list[str], str]` — ST-33 (`std.fs.list`).
     ResultListStrStr,
+    /// `Result[list[str], Error]` — **ST-1380 (ADR-039/ADR-041)** (`shell.split_posix`/
+    /// `shell.split_windows`). Cùng lớp dữ liệu với `ResultListStrStr` nhưng nêu đúng `Error`
+    /// theo mẫu `ResultStrErr`/`ResultIntErr` (tên cũ `ResultListStrStr` thuộc thời lỗi `str`).
+    ResultListStrErr,
     /// `Result[map[str, {error}], Error]` — ST-109 (`http.head`): map có `status` (int) + `headers`
     /// (map), nên value để `{error}` (động, không ép sai kiểu). **VD-222**: lỗi → bản ghi dựng sẵn `Error`.
     ResultHead,
@@ -336,6 +340,11 @@ impl Ty {
                 Box::new(Type::List(Box::new(Type::Str))),
                 Box::new(Self::Error.sang_type()),
             ),
+            // **ST-1380** — `Result[list[str], Error]` (`shell.split_*`).
+            Ty::ResultListStrErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::Str))),
+                Box::new(Self::Error.sang_type()),
+            ),
             Ty::ResultHead => Type::Result(
                 Box::new(Self::HttpHeadResp.sang_type()),
                 Box::new(Self::Error.sang_type()),
@@ -453,6 +462,8 @@ impl Ty {
             Ty::ResultStrStr => "Result[str, Error]",
             Ty::ResultUnitStr => "Result[(), Error]",
             Ty::ResultListStrStr => "Result[list[str], Error]",
+            // **ST-1380** — `Result[list[str], Error]` (`shell.split_*`).
+            Ty::ResultListStrErr => "Result[list[str], Error]",
             Ty::ResultHead => "Result[HttpHeadResp, Error]",
             Ty::HttpResp => "HttpResp",
             Ty::HttpHeadResp => "HttpHeadResp",
@@ -519,6 +530,7 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultStrStr => "Result[str, Error]".to_string(),
         Ty::ResultUnitStr => "Result[(), Error]".to_string(),
         Ty::ResultListStrStr => "Result[list[str], Error]".to_string(),
+        Ty::ResultListStrErr => "Result[list[str], Error]".to_string(),
         Ty::Error => "Error".to_string(),
         Ty::Json => "Json".to_string(),
         Ty::ResultJsonErr => "Result[Json, Error]".to_string(),

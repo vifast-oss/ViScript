@@ -661,15 +661,22 @@ std_registry! {
     // ----- ST-1382 (VD-1007/ADR-039): crypto.blake3 + blake3_bytes (append cuối, index cũ giữ nguyên) -----
     CryptoBlake3 => "crypto.blake3": [Ty::Str] -> Ty::Str,
     CryptoBlake3Bytes => "crypto.blake3_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
+    // ----- ST-1380 (ADR-039/ADR-041): std/shell — quoting/join/split POSIX + Windows thuần Rust -----
+    ShellQuotePosix => "shell.quote_posix": [Ty::Str] -> Ty::ResultStrErr,
+    ShellQuoteWindows => "shell.quote_windows": [Ty::Str] -> Ty::ResultStrErr,
+    ShellJoinPosix => "shell.join_posix": [Ty::ListStr] -> Ty::ResultStrErr,
+    ShellJoinWindows => "shell.join_windows": [Ty::ListStr] -> Ty::ResultStrErr,
+    ShellSplitPosix => "shell.split_posix": [Ty::Str] -> Ty::ResultListStrErr,
+    ShellSplitWindows => "shell.split_windows": [Ty::Str] -> Ty::ResultListStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 33] = [
+pub const MODULES: [&str; 34] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing",
+    "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing", "shell",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

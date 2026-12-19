@@ -366,6 +366,12 @@ regex.replace_first	(str, str, str) -> Result[str, Error]
 regex.split	(str, str) -> Result[list[str], Error]
 semver.compare	(str, str) -> Result[int, Error]
 semver.is_valid	(str) -> bool
+shell.join_posix	(list[str]) -> Result[str, Error]
+shell.join_windows	(list[str]) -> Result[str, Error]
+shell.quote_posix	(str) -> Result[str, Error]
+shell.quote_windows	(str) -> Result[str, Error]
+shell.split_posix	(str) -> Result[list[str], Error]
+shell.split_windows	(str) -> Result[list[str], Error]
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.as_bool	(SqlValue) -> bool?
 sqlite.as_float	(SqlValue) -> float?
