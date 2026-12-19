@@ -35,7 +35,7 @@ Nguyên tắc chống xung đột giữ như 0.13/0.14: các **file nóng** (`vi
 |---|---|---|
 | 0.15-0a | Kiểm kê đọc-only: mô hình `Error` hiện tại + 248 hàm `Result`; `cap[Net]` ở UDP/DNS/TLS/HTTP; plugin runtime/webassembly engine thực tế; chu kỳ `ref/weak`/`CycleTracker`; `stream` seam; phân bổ dung lượng `.wasm` theo crate/section | **Đã có bản kiểm kê** [`JOURNAL/2026-12-19-kiem-ke-015.md`](JOURNAL/2026-12-19-kiem-ke-015.md) (0.15-0a); các đề xuất ADR ở §8 cùng journal chờ chốt |
 | 0.15-0b | Chốt ADR cho: `Error.kind/code/context`, `select`, `std/sync`, blocking pool/signal, plugin fuel/memory runtime, wasm catalog split, `defer` trap/pending + cycle `ref`; đặt cổng cảnh báo wasm 1,80 MiB/fail 1,90 MiB | `VD` + ADR `ACCEPTED`; `AGENTS`/sổ đồng bộ |
-| 0.15-0c | Hạ tầng chống flake: helper retry `ETXTBSY` dùng chung; test drop sâu trên thread `stack_size(1 MiB)` ngay Linux; helper cổng ephemeral; `cargo test --workspace` song song 10/10 vòng | 10/10 xanh, 0 flake; log ngoài repo |
+| 0.15-0c | Hạ tầng chống flake: helper retry `ETXTBSY` dùng chung; test drop sâu trên thread `stack_size(1 MiB)` ngay Linux; helper cổng ephemeral; dọn cache test `vs3-w2-bin-cache-*`/`vs3-w2-h2-*`; `cargo test --workspace` song song 10/10 vòng | **Baseline 10/10 vòng rc=0** trên `ead387e33` (`/home/ps/vislogs/prep-015-workspace-10x-lan2.log` sha256 `9922acf8…`; `TMPDIR` ngoài tmpfs — lần đầu đỏ giả do `/tmp` đầy cache); còn helper dùng chung/cleanup/drop test cho `0.15` |
 
 ### 0.15-1 — Runtime correctness & bộ nhớ
 | Việc | Nội dung | Tiêu chí xong |
