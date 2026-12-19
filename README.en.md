@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 591`, 35 modules on `main` after `ST-1418`; `v0.14.0`: `565/34`; historical `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 593`, 35 modules on `main` after `ST-1418`; `v0.14.0`: `565/34`; historical `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -501,7 +501,7 @@ ok 2 - add_negative
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
 | `std/time` | 85 functions: UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; since `v0.13.0`: RFC 3339 and IANA/DST `zone_offset`/`format_rfc3339_zone` (TZif v1–v4, `VIS_TZDIR`/`TZDIR`); since `v0.14.0`: 7 first-class types `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime` + 63 functions, DST gap/fold `reject\|earlier\|later\|compatible`, embedded 33-zone tzdb fallback on native (not bundled in WASM), method sugar `d.format()`/`i.epoch_ms()`… |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); since `v0.13.0`: `blake3`/`blake3_bytes` (32-byte hex, pure Rust; no keyed/derive/XOF/SIMD yet) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); since `v0.13.0`: `blake3`/`blake3_bytes`, `blake3_keyed`/`blake3_keyed_bytes` (32-byte hex, pure Rust, 32-byte key; no derive/XOF/SIMD yet) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write (cap-gated); since `v0.13.0`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` and DNS `resolve` (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = block, non-UTF-8 ⇒ `Err`) |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |

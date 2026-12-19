@@ -15,3 +15,10 @@
 
 - Kiểm kê 29 module/461 hàm trước khi thêm; API-STD/reference/docs 5 ngữ tái sinh; test negative security (zip-bomb/ReDoS/depth/DNS-pinning/Windows reparse/quoting/shell injection/plugin fuel); 3-OS/WASI; benchmark.
 - Phần fallback (HTTP/2 server, full UCA/CLDR, full interactive job control, `Decimal`) ghi non-goal rõ nếu không đạt.
+
+## Cập nhật `ST-1429` (0.15-3C, 2026-12-20; theo `VD-1014`, `VD-1026`)
+
+- BLAKE3 thêm `keyed_hash` thuần Rust (0 dependency, 0 `unsafe`): `crypto.blake3_keyed(key: str, msg: str)`
+  và `crypto.blake3_keyed_bytes(key: str, list[int]) -> Result[str, Error]`; khóa phải đúng 32 byte
+  (sai độ dài/byte sai ⇒ `Err` kind `crypto`), vector chính thức `test_vectors.json` (rỗng/1/64/1024/
+  1025/2048/4096/102400 byte); vẫn chưa derive-key/XOF/SIMD.

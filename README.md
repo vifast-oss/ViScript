@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 591`, 35 module trên `main` sau `ST-1418`; `v0.14.0`: `565/34`; lịch sử `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 593`, 35 module trên `main` sau `ST-1418`; `v0.14.0`: `565/34`; lịch sử `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -502,7 +502,7 @@ ok 2 - cong_so_am
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
 | `std/time` | 85 hàm: UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; từ `v0.13.0`: RFC 3339 và IANA/DST `zone_offset`/`format_rfc3339_zone` (TZif v1–v4, `VIS_TZDIR`/`TZDIR`); từ `v0.14.0`: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime` + 63 hàm, DST gap/fold `reject\|earlier\|later\|compatible`, fallback tzdb 33 múi giờ native (WASM không nhúng), method sugar `d.format()`/`i.epoch_ms()`… |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`); từ `v0.13.0`: `blake3`/`blake3_bytes` (32 byte hex thuần Rust, chưa keyed/derive/XOF/SIMD) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`); từ `v0.13.0`: `blake3`/`blake3_bytes`, `blake3_keyed`/`blake3_keyed_bytes` (32 byte hex thuần Rust, khóa 32 byte; chưa derive/XOF/SIMD) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write (theo cap); từ `v0.13.0`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` và `resolve` DNS (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = chặn, non-UTF8 ⇒ `Err`) |
 | `std/http` | client HTTP/1.1 keep-alive + HTTP/2, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |

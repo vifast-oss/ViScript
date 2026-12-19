@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use sha2::{Digest, Sha256, Sha512};
 
-use super::super::blake3::blake3_hex;
+use super::super::blake3::{blake3_hex, blake3_keyed_hex};
 use super::super::*;
 
 pub(crate) fn hex_lower(bytes: &[u8]) -> String {
@@ -264,6 +264,25 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             Ok(bs) => Ok(Value::ok(Value::Str(blake3_hex(&bs)))),
             Err(e) => err_res(name, format!("crypto.blake3_bytes: {e}")),
         },
+        StdId::CryptoBlake3Keyed | StdId::CryptoBlake3KeyedBytes => {
+            let key = chuoi(name, &args[0], 0, span)?;
+            let kb = key.as_bytes();
+            let Ok(k): Result<[u8; 32], _> = kb.try_into() else {
+                return Ok(err_std(
+                    name,
+                    format!("`{name}`: khóa phải đúng 32 byte, được {}", kb.len()),
+                ));
+            };
+            if id == StdId::CryptoBlake3Keyed {
+                let msg = chuoi(name, &args[1], 1, span)?;
+                Ok(Value::ok(Value::Str(blake3_keyed_hex(&k, msg.as_bytes()))))
+            } else {
+                match bytes_tu_list_result(&args[1]) {
+                    Ok(bs) => Ok(Value::ok(Value::Str(blake3_keyed_hex(&k, &bs)))),
+                    Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
+                }
+            }
+        }
         StdId::CryptoCtEq => {
             let a = chuoi(name, &args[0], 0, span)?;
             let b = chuoi(name, &args[1], 1, span)?;

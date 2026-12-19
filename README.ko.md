@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 591`, `ST-1418` 이후 `main`은 35개 모듈, `v0.14.0`은 `565/34`; 역사 `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 593`, `ST-1418` 이후 `main`은 35개 모듈, `v0.14.0`은 `565/34`; 역사 `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -491,7 +491,7 @@ ok 2 - add_negative
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines`(NDJSON) |
 | `std/time` | 85개 함수: UTC ISO-8601, `format`/`parse_with`, `sleep_ms`(sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns`; `v0.13.0` 추가: RFC 3339 및 IANA/DST `zone_offset`/`format_rfc3339_zone`(TZif v1–v4, `VIS_TZDIR`/`TZDIR`); `v0.14.0` 추가: 7개 일등 타입 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime` + 63개 함수, DST gap/fold `reject\|earlier\|later\|compatible`, 네이티브용 33개 시간대 tzdb 내장 폴백(WASM 미내장), method sugar `d.format()`/`i.epoch_ms()` 등 |
-| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`(CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI는 `VS0604` trap); `v0.13.0` 추가: `blake3`/`blake3_bytes`(32바이트 hex, 순수 Rust; keyed/derive/XOF/SIMD 미지원) |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`(CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI는 `VS0604` trap); `v0.13.0` 추가: `blake3`/`blake3_bytes`, `blake3_keyed`/`blake3_keyed_bytes`(32바이트 hex, 순수 Rust, 32바이트 키; derive/XOF/SIMD 미지원) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write(cap 기반); `v0.13.0` 추가: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close`와 DNS `resolve`(핸들 `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = 블록, 비UTF-8 ⇒ `Err`) |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 클라이언트, TLS, `gzip`; `request/get_json/...`; 서버 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |

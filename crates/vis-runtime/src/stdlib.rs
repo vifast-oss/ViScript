@@ -568,6 +568,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SyncSemaphoreNew
         | StdId::SyncSemaphoreAvailable
         | StdId::SyncSemaphoreWith) => dispatch::sync::goi(host, id, args, span),
+        id @ (StdId::CryptoBlake3Keyed | StdId::CryptoBlake3KeyedBytes) => {
+            dispatch::crypto::goi(id, args, span)
+        }
     }
 }
 

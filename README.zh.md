@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 591`，`ST-1418` 后的 `main` 为 35 个模块，`v0.14.0` 为 `565/34`；历史 `v0.13.0` 为 `502/34`，`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 593`，`ST-1418` 后的 `main` 为 35 个模块，`v0.14.0` 为 `565/34`；历史 `v0.13.0` 为 `502/34`，`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -495,7 +495,7 @@ ok 2 - cong_so_am
 | `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`，`invert`/`filter`/`from_entries`/`values_sorted` |
 | `std/json` | `decode`/`encode`，`get_path`/`set_path`/`remove_path`/pointer，`merge_patch`，`decode_lines`/`encode_lines`（NDJSON） |
 | `std/time` | 85 个函数：UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns`；`v0.13.0` 新增：RFC 3339 以及 IANA/DST `zone_offset`/`format_rfc3339_zone`（TZif v1–v4、`VIS_TZDIR`/`TZDIR`）；`v0.14.0` 新增：7 个一等类型 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime` + 63 个函数，DST gap/fold `reject\|earlier\|later\|compatible`，原生目标内置 33 个时区的 tzdb 回退（WASM 不内置），method sugar `d.format()`/`i.epoch_ms()` 等 |
-| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝）；`v0.13.0` 新增：`blake3`/`blake3_bytes`（32 字节 hex，纯 Rust；尚未支持 keyed/derive/XOF/SIMD） |
+| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝）；`v0.13.0` 新增：`blake3`/`blake3_bytes`、`blake3_keyed`/`blake3_keyed_bytes`（32 字节 hex，纯 Rust，32 字节密钥；尚未支持 derive/XOF/SIMD） |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write（受 cap 约束）；`v0.13.0` 新增：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` 与 DNS `resolve`（句柄 `U<n>`，`cap[Net]`，max_bytes 1..=65507，timeout 0 表示阻塞，非 UTF-8 ⇒ `Err`） |
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |

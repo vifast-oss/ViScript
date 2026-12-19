@@ -19,6 +19,8 @@ const CHUNK_START: u32 = 1 << 0;
 const CHUNK_END: u32 = 1 << 1;
 const PARENT: u32 = 1 << 2;
 const ROOT: u32 = 1 << 3;
+/// **ST-1429** — cờ chế độ `keyed_hash` (khóa 32 byte) theo đặc tả BLAKE3.
+const KEYED_HASH: u32 = 1 << 4;
 
 /// IV giống SHA-256 (BLAKE3 dùng nguyên hằng số này cho hash thường).
 const IV: [u32; 8] = [
@@ -166,9 +168,9 @@ impl Output {
 }
 
 /// Đầu ra của một chunk (0..=1024 byte) với bộ đếm chunk tương ứng.
-fn chunk_output(chunk: &[u8], chunk_counter: u64) -> Output {
+fn chunk_output(chunk: &[u8], chunk_counter: u64, cv_init: [u32; 8], mode_flags: u32) -> Output {
     debug_assert!(chunk.len() <= CHUNK_LEN);
-    let mut cv = IV;
+    let mut cv = cv_init;
     let mut blocks_compressed = 0usize;
     let mut pos = 0usize;
     // Mọi khối đầy đủ trừ khối cuối (khối cuối có thể đủ 64 byte vẫn chưa nén).
@@ -176,11 +178,12 @@ fn chunk_output(chunk: &[u8], chunk_counter: u64) -> Output {
         let mut block = [0u8; BLOCK_LEN];
         block.copy_from_slice(&chunk[pos..pos + BLOCK_LEN]);
         let words = words_from_block(&block);
-        let flags = if blocks_compressed == 0 {
-            CHUNK_START
-        } else {
-            0
-        };
+        let flags = mode_flags
+            | if blocks_compressed == 0 {
+                CHUNK_START
+            } else {
+                0
+            };
         cv = first_8_words(compress(
             &cv,
             &words,
@@ -194,7 +197,7 @@ fn chunk_output(chunk: &[u8], chunk_counter: u64) -> Output {
     let rem = &chunk[pos..];
     let mut block = [0u8; BLOCK_LEN];
     block[..rem.len()].copy_from_slice(rem);
-    let mut flags = CHUNK_END;
+    let mut flags = mode_flags | CHUNK_END;
     if blocks_compressed == 0 {
         flags |= CHUNK_START;
     }
@@ -208,39 +211,48 @@ fn chunk_output(chunk: &[u8], chunk_counter: u64) -> Output {
 }
 
 /// Đầu ra nút cha: `left_cv || right_cv`, cờ `PARENT`, bộ đếm 0, độ dài khối 64.
-fn parent_output(left_cv: [u32; 8], right_cv: [u32; 8]) -> Output {
+fn parent_output(
+    left_cv: [u32; 8],
+    right_cv: [u32; 8],
+    cv_init: [u32; 8],
+    mode_flags: u32,
+) -> Output {
     let mut block_words = [0u32; 16];
     block_words[..8].copy_from_slice(&left_cv);
     block_words[8..].copy_from_slice(&right_cv);
     Output {
-        input_cv: IV,
+        input_cv: cv_init,
         block_words,
         counter: 0,
         block_len: BLOCK_LEN as u32,
-        flags: PARENT,
+        flags: mode_flags | PARENT,
     }
 }
 
-/// BLAKE3 hash 32 byte mặc định (không keyed, không derive context).
-pub(crate) fn blake3(bytes: &[u8]) -> [u8; 32] {
+/// BLAKE3 32 byte cho một chế độ (`keyed = Some` ⇒ keyed_hash với khóa 32 byte).
+fn blake3_chung(bytes: &[u8], keyed: Option<[u32; 8]>) -> [u8; 32] {
+    let (cv_init, mode_flags) = match keyed {
+        Some(k) => (k, KEYED_HASH),
+        None => (IV, 0),
+    };
     if bytes.is_empty() {
-        return chunk_output(&[], 0).root_hash();
+        return chunk_output(&[], 0, cv_init, mode_flags).root_hash();
     }
     let total_chunks = bytes.len().div_ceil(CHUNK_LEN);
     let mut cv_stack: Vec<[u32; 8]> = Vec::new();
     for (i, chunk) in bytes.chunks(CHUNK_LEN).enumerate() {
         if i + 1 == total_chunks {
-            let mut output = chunk_output(chunk, i as u64);
+            let mut output = chunk_output(chunk, i as u64, cv_init, mode_flags);
             while let Some(left) = cv_stack.pop() {
-                output = parent_output(left, output.chaining_value());
+                output = parent_output(left, output.chaining_value(), cv_init, mode_flags);
             }
             return output.root_hash();
         }
-        let mut new_cv = chunk_output(chunk, i as u64).chaining_value();
+        let mut new_cv = chunk_output(chunk, i as u64, cv_init, mode_flags).chaining_value();
         let mut total_chunks_done = (i + 1) as u64;
         while total_chunks_done & 1 == 0 {
             let left = cv_stack.pop().expect("stack CV có nút trái để gộp");
-            new_cv = parent_output(left, new_cv).chaining_value();
+            new_cv = parent_output(left, new_cv, cv_init, mode_flags).chaining_value();
             total_chunks_done >>= 1;
         }
         cv_stack.push(new_cv);
@@ -248,10 +260,27 @@ pub(crate) fn blake3(bytes: &[u8]) -> [u8; 32] {
     unreachable!("bytes không rỗng luôn có chunk cuối")
 }
 
-/// Helper hex thường 64 ký tự cho [`blake3`].
-pub(crate) fn blake3_hex(bytes: &[u8]) -> String {
+/// BLAKE3 hash 32 byte mặc định (không keyed, không derive context).
+pub(crate) fn blake3(bytes: &[u8]) -> [u8; 32] {
+    blake3_chung(bytes, None)
+}
+
+/// Từ khóa 32 byte little-endian thành 8 từ khóa BLAKE3.
+fn tu_khoa_words(key: &[u8; 32]) -> [u32; 8] {
+    let mut w = [0u32; 8];
+    for (i, x) in w.iter_mut().enumerate() {
+        *x = u32::from_le_bytes([key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]]);
+    }
+    w
+}
+
+/// **ST-1429** — BLAKE3 `keyed_hash` 32 byte với khóa đúng 32 byte.
+pub(crate) fn blake3_keyed(key: &[u8; 32], bytes: &[u8]) -> [u8; 32] {
+    blake3_chung(bytes, Some(tu_khoa_words(key)))
+}
+
+fn hex_digest(digest: &[u8; 32]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
-    let digest = blake3(bytes);
     let mut buf = [0u8; 64];
     for (i, &b) in digest.iter().enumerate() {
         buf[2 * i] = HEX[(b >> 4) as usize];
@@ -260,6 +289,16 @@ pub(crate) fn blake3_hex(bytes: &[u8]) -> String {
     std::str::from_utf8(&buf)
         .expect("hex ASCII luôn là UTF-8 hợp lệ")
         .to_string()
+}
+
+/// Helper hex thường 64 ký tự cho [`blake3`].
+pub(crate) fn blake3_hex(bytes: &[u8]) -> String {
+    hex_digest(&blake3(bytes))
+}
+
+/// Helper hex thường 64 ký tự cho [`blake3_keyed`].
+pub(crate) fn blake3_keyed_hex(key: &[u8; 32], bytes: &[u8]) -> String {
+    hex_digest(&blake3_keyed(key, bytes))
 }
 
 #[cfg(test)]
@@ -372,6 +411,61 @@ mod tests {
         assert_eq!(
             blake3_hex(b"The quick brown fox jumps over the lazy dog"),
             "2f1514181aadccd913abd94cfa592701a5686ab23f8df1dff1b74710febc6d4a"
+        );
+    }
+
+    /// **ST-1429** — vector `keyed_hash` chính thức từ `test_vectors.json` (khóa ASCII 32 byte
+    /// `whats the Elvish word for friend`), lấy 32 byte đầu (64 hex).
+    #[test]
+    fn vector_keyed_hash_chinh_thuc() {
+        let key: [u8; 32] = *b"whats the Elvish word for friend";
+        let mau = |n: usize| -> Vec<u8> { (0..n).map(|i| (i % 251) as u8).collect() };
+        let vectors: &[(usize, &str)] = &[
+            (
+                0,
+                "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26",
+            ),
+            (
+                1,
+                "6d7878dfff2f485635d39013278ae14f1454b8c0a3a2d34bc1ab38228a80c95b",
+            ),
+            (
+                64,
+                "ba8ced36f327700d213f120b1a207a3b8c04330528586f414d09f2f7d9ccb7e6",
+            ),
+            (
+                1024,
+                "75c46f6f3d9eb4f55ecaaee480db732e6c2105546f1e675003687c31719c7ba4",
+            ),
+            (
+                1025,
+                "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69",
+            ),
+            (
+                2048,
+                "879cf1fa2ea0e79126cb1063617a05b6ad9d0b696d0d757cf053439f60a99dd1",
+            ),
+            (
+                4096,
+                "befc660aea2f1718884cd8deb9902811d332f4fc4a38cf7c7300d597a081bfc0",
+            ),
+            (
+                102400,
+                "1c35d1a5811083fd7119f5d5d1ba027b4d01c0c6c49fb6ff2cf75393ea5db4a7",
+            ),
+        ];
+        for &(n, mong_doi) in vectors {
+            assert_eq!(
+                blake3_keyed_hex(&key, &mau(n)),
+                mong_doi,
+                "lệch keyed vector n={n}"
+            );
+        }
+        // Khóa khác ⇒ hash khác vector (khóa thực sự ảnh hưởng).
+        let key2 = [0u8; 32];
+        assert_ne!(
+            blake3_keyed_hex(&key2, b"abc"),
+            blake3_keyed_hex(&key, b"abc")
         );
     }
 
