@@ -14,6 +14,11 @@ pub(crate) fn preflight(vm: &Vm<'_>, steps_n: usize, w: u32) -> bool {
     {
         return false;
     }
+    // **ST-1438**: khi có tín hiệu dừng mềm, rời vòng fast tại biên 1024 bước để `exec_raw`
+    // chạy safe point `worker_tick`/trap huỷ (0 extra atomic load ngoài biên).
+    if (vm.steps >> 10) != (next_steps >> 10) && vis_core::signal::da_yeu_cau_dung() {
+        return false;
+    }
     if w != 0 && (w as i64) > vm.budget_remaining {
         return false;
     }

@@ -168,6 +168,9 @@ impl<'m> Th<'m> {
                     .dich(vis_diag::MsgId::SafetyFuel, [cap.to_string()]),
                 ));
             }
+            if vm.steps & 0x3FF == 0 && vis_core::signal::da_yeu_cau_dung() {
+                return Err(Abort::Trap(Trap::mau(RT, "t0558", span_at(f, pc), &[])));
+            }
             if vm.steps & 0xFFF == 0 {
                 if let Some(dl) = vm.deadline {
                     if std::time::Instant::now() >= dl {

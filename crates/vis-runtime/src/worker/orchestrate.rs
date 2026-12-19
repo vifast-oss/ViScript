@@ -32,6 +32,11 @@ pub fn worker_tick(
     if steps & 1023 != 0 {
         return None;
     }
+    // **ST-1438 (0.15-2C/VD-1034)**: tín hiệu OS đặt cờ dừng mềm (khi HTTP server đang chạy)
+    // ⇒ trap huỷ tại safe point để handler dài không giữ event loop/drain vô hạn.
+    if vis_core::signal::da_yeu_cau_dung() {
+        return Some(Abort::Trap(Trap::mau(crate::codes::RT, "t0558", span, &[])));
+    }
     if let Some(d) = deadline {
         if Instant::now() >= d {
             return Some(Abort::Trap(Trap::mau(crate::codes::RT, "t0558", span, &[])));

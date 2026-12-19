@@ -130,7 +130,13 @@ fn main():
                 Ok(_): http.resp(200, {}, "cham")
                 Err(e): http.resp(500, {}, e.message)
         else:
-            http.resp(200, {}, "ok")
+            if p == "/spin":
+                var x = 0
+                while x >= 0:
+                    x = x + 1
+                http.resp(200, {}, "thoat")
+            else:
+                http.resp(200, {}, "ok")
     match http.serve("127.0.0.1:{port}", xu_ly):
         Ok(_): print("ket thuc")
         Err(e): print("loi: " + e.message)
@@ -264,6 +270,49 @@ fn st1436_khong_http_thoat_ma_tin_hieu() {
             .unwrap_or_else(|| panic!("tin={tin}: không thoát"));
         assert_eq!(st.code(), Some(mong), "tin={tin}");
         assert!(t0.elapsed() < Duration::from_secs(2), "tin={tin}: quá chậm");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
+
+/// **ST-1438 (0.15-2C/VD-1034)** — handler dài (vòng lặp không thoát) bị trap huỷ tại safe point
+/// khi tín hiệu dừng đến: server trả 500 cho request đang chạy rồi drain thoát `0` < 2 s, cả
+/// interp lẫn VM (không chờ hết drain 5 s hay VM safety fuel).
+#[test]
+fn st1438_tin_hieu_huy_handler_vong_lap_dai() {
+    for vm in [false, true] {
+        let d = tam(&format!("spin-{}", if vm { "vm" } else { "interp" }));
+        let (_giu, port) = cong_tu_do();
+        let p = ghi(&d, "srv", &chuong_trinh_srv(port, 250));
+        let mut c = spawn(&p, vm);
+        let addr = format!("127.0.0.1:{port}");
+        let mut s = loop {
+            match TcpStream::connect(&addr) {
+                Ok(s) => break s,
+                Err(_) => std::thread::sleep(Duration::from_millis(10)),
+            }
+        };
+        s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        s.write_all(b"GET /spin HTTP/1.1\r\nHost: x\r\n\r\n")
+            .unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        let t0 = Instant::now();
+        gui_tin_hieu(c.id(), "TERM");
+        let mut out = Vec::new();
+        s.read_to_end(&mut out).expect("đọc đáp handler bị huỷ");
+        assert_eq!(
+            status(&out),
+            500,
+            "vm={vm}: handler bị huỷ phải trả 500: {}",
+            String::from_utf8_lossy(&out)
+        );
+        let st = ket_thuc(&mut c, Duration::from_secs(2))
+            .unwrap_or_else(|| panic!("vm={vm}: handler dài không bị huỷ để drain"));
+        assert!(st.success(), "vm={vm}: exit={st:?}");
+        assert!(
+            t0.elapsed() < Duration::from_secs(2),
+            "vm={vm}: huỷ quá chậm {:?}",
+            t0.elapsed()
+        );
         let _ = std::fs::remove_dir_all(&d);
     }
 }
