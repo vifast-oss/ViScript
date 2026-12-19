@@ -48,8 +48,8 @@ newline** sau khi runtime chạy:
   tyck/codegen trước runtime **không ghi** tệp; lỗi ghi tệp ⇒ stderr + exit 2; khi thành công không đổi
   stdout/stderr/mã thoát chương trình. Bộ đếm tắt mặc định theo luồng (thread-local), không đổi `VBC1`
   hay cache key.
-- **Giới hạn:** `--workers > 1` có thể không cộng lời gọi worker vào `functions`; entry async đặc biệt
-  có thể thiếu `main`; đây là subset tối thiểu (chưa có debugger DAP hay coverage lcov).
+- **Lưu ý (`ST-1398`):** đã đếm đủ worker (`--workers > 1`) và entry async (`async fn main`) vào
+  `functions`; đây là subset tối thiểu (chưa có debugger DAP hay coverage lcov).
 
 ## Kỹ thuật tối ưu hoá thực dụng
 

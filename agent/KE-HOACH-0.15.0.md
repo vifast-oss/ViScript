@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # KẾ HOẠCH `v0.15.0` — HARDENING & PRODUCTION READINESS (HƯỚNG `1.0.0`)
 
-> **Trạng thái**: kế hoạch mới sau `v0.14.0` (2026-12-19). `v0.14.0` đã phát hành bộ kiểu thời gian hạng nhất + IANA/DST + TOML local date-time (`ST-1393`, `VD-1010`/`VD-1011`); các hạng mục hardening/đồng thời/HTTP/plugin runtime rộng hơn của `agent/KE-HOACH-0.14.0.md` còn lại được chuyển tiếp sang `v0.15.0` (vẫn giữ dòng `0.x`, **chưa tag `1.0.0`**).
+> **Trạng thái**: **ĐANG TRIỂN KHAI** (2026-12-19, `VD-1013`/`VD-1014`): chủ dự án giao Agent 0/Agent 2 quyền quyết định và triển khai cải tiến hiệu năng/ổn định/công thái học/bảo mật, cho phép refactor không cần tương thích cũ. Đã xong baseline 0.15-0c (`ST-1397`) và lát đầu `ST-1398` (`vis run --profile` worker/async). Các hạng mục còn lại triển khai dần tới mốc dừng **10:00 JST thứ Hai 2026-12-21**, phần chưa kịp ghi non-goal trung thực.
 > **Nguyên tắc**: additive-first; mọi thay đổi phá vỡ/ngữ nghĩa/API/`VBC1`/plugin ABI phải có `VD` + ADR trước khi chạm mã; giữ `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài mới chưa ADR; parity interp↔VM↔WASI; tài liệu 5 ngữ (`vi/en/ja/zh/ko`); số liệu phải đo thật, không tuyên bố khống.
 > **Mốc thời gian**: phiên làm việc hiện tại chạy tới mốc dừng **10:00 JST thứ Hai 2026-12-21**; các sóng dưới đây là lộ trình nhiều phiên, phần nào chưa kịp phải ghi `non-goal`/trạng thái trung thực.
 

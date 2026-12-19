@@ -159,8 +159,8 @@ Bản `v0.13.0` (2026-12-19, `VD-1008`; `API-STD = 502/34`; lịch sử `v0.12.0
   `stderr_bytes`, `functions[{name,calls}]` sắp byte tên; lambda `<lambda>`, bỏ tiền tố module/`$async`)
   sau khi runtime chạy; không đi với `--dry`/`--dump-bytecode`/`--dump-deps` (exit 2); cho phép
   `--interp`/`--stdin`/`-e`/`--tap`/`--time`/`--sandbox`; lặp/rỗng/thiếu ⇒ exit 2; lỗi trước runtime
-  không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi stdout/stderr/exit. Giới hạn: `--workers > 1` có thể
-  không cộng worker vào `functions`, entry async đặc biệt có thể thiếu `main`.
+  không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi stdout/stderr/exit. Từ `ST-1398`: đếm đủ worker
+  (`--workers > 1`) và entry async (`async fn main`).
 - Công cụ phát triển trong `v0.14.0` (từ `v0.13.0`): `vis lint` L001–L005 (`--json`/`--format sarif`, `--allow`/`--deny`, `--fix` an toàn L004, cấu hình `[lint]` trong `vis.toml`); `vis check --format text|json|sarif`; `vis test --reporter tap|json|junit` (alias `--junit`, `--junit-out <tệp>`) và snapshot `.snap`/`--update-snapshots`; REPL giữ trạng thái qua `if`/`for`/biểu thức, `:load` nguyên tử, không tự chạy `fn main`, top-level `await`; LSP tách `goi_y` + code action auto-import `use std/<module>`.
 - Tự định tuyến `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
 - Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
@@ -333,8 +333,8 @@ Chi tiết và cách xử lý: [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-le
    `functions[{name,calls}]` sắp byte tên; lambda `<lambda>`, bỏ tiền tố module/`$async`); không đi với
    `--dry`/`--dump-bytecode`/`--dump-deps`; lặp/rỗng/thiếu ⇒ exit 2; cho phép `--interp`/`--stdin`/`-e`/
    `--tap`/`--time`/`--sandbox`; lỗi trước runtime không ghi; lỗi ghi ⇒ stderr + exit 2; không đổi
-   stdout/stderr/exit; thread-local không đổi VBC1/cache. Giới hạn: `--workers > 1` có thể không cộng
-   worker vào `functions`, entry async đặc biệt có thể thiếu `main`; debugger DAP/coverage lcov vẫn non-goal.
+   stdout/stderr/exit; bộ đếm toàn cục (`ST-1398`) đếm đủ worker/async entry, không đổi VBC1/cache;
+   debugger DAP/coverage lcov vẫn non-goal.
 9. **Công cụ & DX** (`ST-1371`, `ST-1372`, `ST-1374`, `ST-1377`, `ST-1378`, `ST-1383`) — `vis lint` L001–L005 (allow/deny, JSON/SARIF, fix an toàn L004, `[lint]` trong `vis.toml`); `vis check --format text|json|sarif`; `vis test` JUnit XML (`--reporter junit`/`--junit`/`--junit-out`) và snapshot `.snap`/`--update-snapshots`; REPL giữ trạng thái qua khối/biểu thức, `:load` nguyên tử, không tự chạy `fn main`, top-level `await`; LSP tách `goi_y` + auto-import `use std/<module>`. Không đổi stdout/stderr/exit mặc định của chế độ cũ.
 10. **Non-goal trong `v0.13.0` (không phải tính năng đã có)** — `Future[T]` lười/`Task[T]` redesign,
    `Iterator[T]`/`Iterable`/`.lazy()`/`for await`, `select {}`/`std/sync`, kiểu hạng nhất
