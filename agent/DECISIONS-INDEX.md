@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1015`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1016`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1004** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1005** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1018,3 +1018,4 @@
 | VD-1013 | Bản thảo kế hoạch `v0.15.0` (hardening & production readiness) và lộ trình `v0.16.0` → `1.0.0` sau phát hành `v0.14.0` — chủ dự án + Agent 2, 2026-12-19 | đã chốt | 13865 |
 | VD-1014 | Chủ dự án giao Agent 0/Agent 2 quyền quyết định và triển khai các cải tiến tiếp theo (hiệu năng, ổn định, công thái học, bảo mật), cho phép refactor phá vỡ tương thích cũ — chủ dự án, 2026-12-19 | đã chốt | 13871 |
 | VD-1015 | `defer` chạy LIFO khi trap/`panic` (giữ trap gốc); `Pending` chỉ treo; đồng nhất interp/frame/VM — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13880 |
+| VD-1016 | `Error` có `kind`/`code` máy đọc được, giữ cú pháp 3 trường cũ; `Result.context` kế thừa `kind`/`code` — Agent 0/2 theo `VD-1014`, 2026-12-19 | đã chốt | 13890 |

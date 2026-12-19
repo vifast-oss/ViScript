@@ -13886,3 +13886,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. `Abort::Pending` là treo/resume, không chạy defer; trạng thái gỡ trap giữ qua suspend.
   4. VM giữ `VBC1 VERSION = 2`, thêm builtin nội bộ `$defer_push`/`$defer_pop` + stack trong `FrameExtras.defer`; bump nhãn cache `-st1416defertrap` (khoá mới `d12895f9…`). Huỷ tác vụ ở frame purge sâu chưa gỡ defer (ghi non-goal).
 - **Kiểm chứng**: `defer_it` 9/9 PASS (gồm trap LIFO/top-level/map/loop/scope/defer kép/frame `chan(0)` parity interp≡VM); `vis-loader khoa_cache_ghim`, `vis-bytecode` 4/4, `vis-vm` 49/49, `vis-interp` defer PASS; gate/vis-diff ghi trong journal.
+
+### VD-1016 — `Error` có `kind`/`code` máy đọc được, giữ cú pháp 3 trường cũ; `Result.context` kế thừa `kind`/`code` — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` mục `0.15-1C`; `ADR-038` mục 4 (cập nhật `ST-1417`).
+- **Quyết định**:
+  1. Bản ghi dựng sẵn `Error` thêm hai trường `kind: str`, `code: str` sau `span` (giữ `Value` 32B, `RecId(0)`, `Error` trait 3 phương thức cũ); mặc định `kind = "error"`, `code = ""` được điền ở lowering cho cả constructor `Error(...)` lẫn literal có kiểu `Error`, nên mã cũ 3 trường vẫn biên dịch/chạy.
+  2. `Value::ban_ghi_error_kem` + helper `err_std(ten, msg)` phân loại `kind` thô theo module (`io/network/parse/time/process/database/assertion/crypto/data`) và `code = ten`; các site chưa chuyển dùng mặc định `"error"`/`""`. `json.encode(Error)` phát thêm `kind`/`code`.
+  3. `Result.context` trên `Err(Error)` giữ `.source` và kế thừa `kind`/`code` của bản gốc; nguồn không phải `Error` mang `kind = "context"`, `code = ""`.
+  4. Bump nhãn cache `-st1417errorkind` (khoá `ed63243a…`) do bytecode bản ghi `Error` đổi 5 trường.
+- **Kiểm chứng**: `vd_205` 31/31 + `st1417_error_kind_code_va_context` PASS (interp≡VM; sai kiểu `kind: 1` ⇒ VS0412); `vd267_panic`/`st876_sqlite`/`show_eq` PASS; clippy/gate/vis-diff ghi journal.
