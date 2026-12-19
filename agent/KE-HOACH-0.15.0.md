@@ -97,7 +97,7 @@ Nguyên tắc chống xung đột giữ như 0.13/0.14: các **file nóng** (`vi
 9. 3-OS full, WASI, clippy, soak 10 vòng, tài liệu 5 ngữ/upgrade guide, phát hành `v0.15.0` đúng cổng.
 
 ### P1 — giá trị cao nếu không trễ Freeze
-- Seam async I/O/`Seek`; attribute (`@json`/`@cfg`/`@default`), labeled `break/continue`/`break value`; keyed BLAKE3; additive `base64`/`url`/`rand`/`log`; REPL/LSP nâng cao; `vis bench --compare`; `vis fmt` wrap; `vis test` fixture; HTTP multipart MVP; plugin bytes streaming.
+- Seam async I/O/`Seek`; attribute (`@json`/`@cfg`/`@default`), labeled `break/continue`/`break value`; keyed BLAKE3; additive `base64`/`url`/`rand`/`log`; REPL/LSP nâng cao; `vis bench --compare` (đã bổ sung `--threshold` ở `ST-1400`); `vis fmt` wrap; `vis test` fixture; HTTP multipart MVP; plugin bytes streaming.
 
 ### P2 — hoãn rõ sang `v0.16.0`/`1.0.0`
 - Redesign `Future[T]` lười (giữ `Task[T]` eager + `scope:` + `select`); full trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`; HTTP/2 server, TLS server; `Decimal`; named/default args toàn bộ `std/*`; DAP debugger/coverage lcov/property test/doctest; LSP type hierarchy/coverage overlay; ViShell job control; đóng kín coherence/orphan/object-safety/`never`/họ `checked/wrapping/saturating`/`float` trong `Eq/Ord/Hash`; BLAKE3 SIMD/XOF; POSIX TZ footer đầy đủ; soak 24h + fuzz 8h.

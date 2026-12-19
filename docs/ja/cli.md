@@ -194,9 +194,10 @@ vis bench bench/so_sanh.vis            # 特定のファイル/ディレクト�
 vis bench --filter map_build --json    # bench 名/パスで絞り込み、機械可読出力
 vis bench --warmup 2 --iters 1000 --samples 7
 vis bench --json-out base.json && vis bench --compare base.json  # median_ns を比較（差分は stderr）
+vis bench --compare base.json --threshold 10%  # CI ゲート：10% 超の悪化やベースライン欠落で exit 1
 ```
 
-各 `bench fn` は、元のソースファイルに対して子プロセス `vis run --no-cache` として実行される（`use ./`、`../`、`vis.lock`、同一パッケージ内の `pub(pkg)`、`[dev-dependencies]` を保持）。計測は `W` 回のウォームアップ後、`N` 回のループを `time.monotonic_ns()` で囲んで行う。フラグ: `--interp`、`--strict-caps`/`--no-strict-caps`、`--cap <spec>`、`--filter <キーワード>`（大文字小文字不問、空白区切りの複数語は bench 名/ファイルパスに対して AND）、`--list`、`--json`、`--json-out <path>`、`--warmup <N>`（既定 2）、`--iters <N>`（省略時はサンプルあたり約 50 ms となるよう自動調整）、`--samples <N>`（既定 5、1..=10000）。stdout の表形式は `bench <名前> (<ファイル>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…` である。終了コードは `0` が成功、`1` が bench のトラップ/エラー、`2` が使用法エラーまたはパス未検出である。
+各 `bench fn` は、元のソースファイルに対して子プロセス `vis run --no-cache` として実行される（`use ./`、`../`、`vis.lock`、同一パッケージ内の `pub(pkg)`、`[dev-dependencies]` を保持）。計測は `W` 回のウォームアップ後、`N` 回のループを `time.monotonic_ns()` で囲んで行う。フラグ: `--interp`、`--strict-caps`/`--no-strict-caps`、`--cap <spec>`、`--filter <キーワード>`（大文字小文字不問、空白区切りの複数語は bench 名/ファイルパスに対して AND）、`--list`、`--json`、`--json-out <path>`、`--compare <baseline.json>`（median_ns の差分を stderr に表示、stdout/exit は不変）、`--threshold <pct>`（`--compare` 必須、`10`/`10%` 形式。median_ns がしきい値を超えて悪化・ベースライン欠落・bench 失敗時は総括を stderr に出して exit 1、stdout は不変）、`--warmup <N>`（既定 2）、`--iters <N>`（省略時はサンプルあたり約 50 ms となるよう自動調整）、`--samples <N>`（既定 5、1..=10000）。stdout の表形式は `bench <名前> (<ファイル>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…` である。終了コードは `0` が成功、`1` が bench のトラップ/エラー、`2` が使用法エラーまたはパス未検出である。
 
 ## 4. コード整形
 

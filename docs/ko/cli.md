@@ -194,11 +194,12 @@ vis bench bench/so_sanh.vis            # 특정 파일/디렉터리
 vis bench --filter map_build --json    # bench 이름/경로로 필터링, 기계 판독 가능 출력
 vis bench --warmup 2 --iters 1000 --samples 7
 vis bench --json-out base.json && vis bench --compare base.json  # median_ns 비교 (delta는 stderr)
+vis bench --compare base.json --threshold 10%  # CI 게이트: 10% 초과 회귀 또는 베이스라인 누락 시 exit 1
 ```
 
 각 `bench fn`은 원본 파일을 대상으로 `vis run --no-cache` 자식 프로세스에서 실행됩니다(따라서 `use ./`, `../`, `vis.lock`, 동일 패키지 내 `pub(pkg)`, `[dev-dependencies]`가 유지됩니다). 측정은 `W`회의 워밍업 이후 `N`회 반복 구간을 `time.monotonic_ns()`로 계측하는 방식으로 수행됩니다.
 
-지원 플래그는 `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`, `--filter <키워드>`(대소문자 무시; 공백으로 구분된 여러 단어는 bench 이름/파일 경로에 대해 AND), `--list`, `--json`, `--json-out <path>`, `--warmup <N>`(기본값 2), `--iters <N>`(생략 시 표본당 약 50ms가 되도록 자동 보정), `--samples <N>`(기본값 5, 범위 1..=10000)입니다.
+지원 플래그는 `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`, `--filter <키워드>`(대소문자 무시; 공백으로 구분된 여러 단어는 bench 이름/파일 경로에 대해 AND), `--list`, `--json`, `--json-out <path>`, `--compare <baseline.json>`(stderr에 median_ns delta 출력, stdout/exit 불변), `--threshold <pct>`(`--compare` 필요, `10`/`10%` 허용; median_ns가 임계값을 넘거나 베이스라인 누락·bench 실패 시 stderr 요약 후 exit 1, stdout 불변), `--warmup <N>`(기본값 2), `--iters <N>`(생략 시 표본당 약 50ms가 되도록 자동 보정), `--samples <N>`(기본값 5, 범위 1..=10000)입니다.
 
 stdout 표 형식은 다음과 같습니다.
 

@@ -250,6 +250,7 @@ vis bench bench/so_sanh.vis            # tệp/thư mục cụ thể
 vis bench --filter map_build --json    # lọc tên bench/đường dẫn (không phân biệt hoa/thường, nhiều từ AND), đầu ra máy đọc
 vis bench --warmup 2 --iters 1000 --samples 7
 vis bench --json-out base.json && vis bench --compare base.json  # so median_ns (delta ra stderr)
+vis bench --compare base.json --threshold 10%  # cổng CI: vượt 10% / thiếu baseline ⇒ exit 1
 ```
 
 Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đúng tệp gốc (giữ `use ./`,
@@ -257,6 +258,9 @@ Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đún
 quanh `N` vòng sau `W` vòng khởi động. Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`,
 `--cap <spec>`, `--filter <từ khoá>` (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng
 trắng là AND trên tên bench/đường dẫn), `--list`, `--json`, `--json-out <path>`,
+`--compare <baseline.json>` (in delta median_ns ra stderr, không đổi stdout/exit),
+`--threshold <pct>` (cần `--compare`; nhận `10`/`10%`; median_ns tăng quá ngưỡng, thiếu
+baseline hoặc benchmark lỗi ⇒ exit 1 kèm tổng kết stderr; stdout giữ nguyên),
 `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
 `--samples <N>` (mặc định 5, 1..=10000). Bảng stdout:
 `bench <tên> (<tệp>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`;

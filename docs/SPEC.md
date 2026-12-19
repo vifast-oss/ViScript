@@ -1177,7 +1177,7 @@ vis check [--syntax] [--no-extern] [--json [--with-help] | --format text|json|sa
 vis check --fix [--dry-run] <tệp…> | vis fix [--dry-run] <tệp…> | vis check --stdin [--format text|json|sarif]
 vis lint [--json] [--format text|json|sarif] [--allow <rule>] [--deny <rule>] [--fix] [--lang vi|en|ja|zh|ko] <tệp|thư-mục>...
 vis test [cờ] [--reporter tap|json|junit] [--junit] [--junit-out <tệp>] [--update-snapshots|--snapshot-update] [thư mục|tệp]
-vis bench [cờ] [--compare <baseline.json>] [thư mục|tệp]
+vis bench [cờ] [--compare <baseline.json> [--threshold <pct>]] [thư mục|tệp]
 vis add <spec> … | vis remove <tên> | vis sync [--locked|--frozen|--offline] | vis update [<tên>]
 vis fmt ... | vis lsp --stdio | vis completion <bash|zsh|fish> | vis pkg ... | vis cache ... | vis plugin ...
 vis init [--lib|--bin] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc [<path>|--std] [--format md|json|html] [--out <thư-mục>] [--module <tên>] [--public-only] | vis repl
