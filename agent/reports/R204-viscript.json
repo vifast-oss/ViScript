@@ -1,7 +1,7 @@
 {
   "project": "viscript",
   "round": 204,
-  "head": "8b1b5c477",
+  "head": "6d9116a7b",
   "build_id": "R204-viscript-2026-12-19",
   "tasks": [
     {
@@ -14531,7 +14531,10 @@
       "gates": [
         "fast"
       ],
-      "note": "(0.14-1 · VD-1010) Bộ kiểu thời gian hạng nhất + 63 hàm std/time + IANA/DST gap/fold + fallback tzdb 33 múi giờ native + TOML local date-time; API-STD 565/34"
+      "note": "(0.14-1 · VD-1010) Bộ kiểu thời gian hạng nhất + 63 hàm std/time + IANA/DST gap/fold + fallback tzdb 33 múi giờ native + TOML local date-time; API-STD 565/34",
+      "commits": [
+        "c3159c64b"
+      ]
     },
     {
       "id": "ST-1394",
@@ -14539,7 +14542,10 @@
       "gates": [
         "fast"
       ],
-      "note": "(0.14-2 · VD-1011) Tài liệu 5 ngữ + upgrade guide 0.13→0.14 + bump 0.14.0 + cache key 60e2ec5e… + sổ/ROADMAP/BOI"
+      "note": "(0.14-2 · VD-1011) Tài liệu 5 ngữ + upgrade guide 0.13→0.14 + bump 0.14.0 + cache key 60e2ec5e… + sổ/ROADMAP/BOI",
+      "commits": [
+        "6d9116a7b"
+      ]
     },
     {
       "id": "ST-1395",
@@ -14579,7 +14585,7 @@
   "perf": {
     "release": "v0.14.0 — code/tài liệu xong 2026-12-19, đang chạy cổng đầy đủ và phát hành (bổ sung kết quả sau khi đạt cổng)",
     "wave": "0.14.0 bộ kiểu thời gian hạng nhất + IANA/DST + TOML local date-time (VD-1010/VD-1011)",
-    "h_code": "8b1b5c477",
+    "h_code": "c3159c64b",
     "api_std": "565/34",
     "api_codes": 59,
     "catalog": 631,
