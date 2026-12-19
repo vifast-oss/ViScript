@@ -249,7 +249,7 @@ spawn으로 작업을 만들고 await로 기다려 값이 작업을 통해 흐�
   tzdb 없음/Windows/WASI ⇒ `Err`; 일등 시민 `datetime`/`instant`/`timezone` 타입은 아직 없음).
 - `stream[T]`: 핵심 메서드 22개(`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`,
   `fold`, `any`, `all`, `find`, `last`, `nth` 추가, `ST-1415`의 `try_collect`/`try_for_each`
-  (`stream[Result[T,E]]`의 `Err`에서 조기 종료)).
+  (`stream[Result[T,E]]`의 `Err`에서 조기 종료); `ST-1423`부터 `flat_map`은 `stream[U]`를 반환하는 콜백도 지연 평탄화).
 - `type`/`enum`의 `derives Default, Ord, Hash`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
   bound `[T: Ord]`/`[T: Hash]`; `#[default]` 없음; `float`/`fn`은 `Ord`/`Hash`에서 거부.
 - `vis run --profile <파일>`은 런타임 후 한 줄 JSON 프로파일 기록(최소 subset, DAP/coverage 없음).

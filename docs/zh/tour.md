@@ -184,7 +184,7 @@ fn main():
     print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
 ```
 
-`flat_map` 回调只能返回 `list[U]`（不能返回 stream）；尚无 `Iterator[T]` trait、`.lazy()`、
+`flat_map` 回调可返回 `list[U]` 或 `stream[U]`（嵌套 stream 惰性展平，`ST-1423`）；尚无 `Iterator[T]` trait、`.lazy()`、
 `for await`；但对 `stream[Result[T,E]]` 的 `try_collect`/`try_for_each` 会在首个 `Err` 处停止
 （`ST-1415`），且 `zip` 在可估算长度时不会多拉元素（`ST-1409`）。
 

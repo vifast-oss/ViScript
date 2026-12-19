@@ -169,7 +169,7 @@ fn stream_adapter_chan_lambda_arity_kieu() {
     for (body, msg) in [
         (
             "print([1].stream().flat_map(x => x).collect())",
-            "`flat_map` cần hàm trả `list`, được `int`",
+            "`flat_map` cần hàm trả `list` (hoặc `stream` cho stream), được `int`",
         ),
         (
             "print([1].stream().take_while((a, b) => true).collect())",
@@ -291,4 +291,42 @@ fn stream_try_chan_doan_tinh() {
         "let r: list[Result[int, str]] = [Ok(1)]\n    print(r.stream().try_collect(1))",
     );
     assert!(d.contains("VS0401"), "{d}");
+}
+
+/// **ST-1423 (VD-1020)** — `stream.flat_map` nhận cả callback trả `stream[U]`, bung lười
+/// đúng từng phần tử; parity interp ≡ VM, rỗng/trộn list-stream, stream con dùng chung tiêu thụ
+/// một lần, và callback không gọi thừa khi `take`.
+#[test]
+fn stream_flat_map_tra_stream_luoi_va_parity() {
+    let src = r#"fn main():
+    print([1, 2, 3].stream().flat_map(x => stream(x..=x + 1)).collect())
+    print([1, 2].stream().flat_map(x => [x, x * 10]).flat_map(x => stream([x, x + 1])).collect())
+    print([1, 2, 3].stream().flat_map(x => stream(0..0)).collect())
+    print([1, 2, 3].stream().flat_map((x: int) => if x == 2: stream(0..0) else: stream(x..=x)).collect())
+    print([1].stream().flat_map(x => stream(["a", "b"])).collect())
+    let f = fn(x: int) -> stream[int]:
+        print("g" + str(x))
+        stream(x..=x + 10)
+    print([1, 2, 3].stream().flat_map(f).take(4).collect())
+    let inner = stream(7..=9)
+    print([1, 2].stream().flat_map((x: int) => inner).collect())
+    let xs: stream[int] = [1, 2].stream().flat_map(x => stream(x..=x + 1))
+    print(xs.collect())
+    print([1, 2, 3].stream().flat_map(x => stream(x..=x)).chain([9]).collect())
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    let mong = concat!(
+        "[1, 2, 2, 3, 3, 4]\n",
+        "[1, 2, 10, 11, 2, 3, 20, 21]\n",
+        "[]\n",
+        "[1, 3]\n",
+        "[a, b]\n",
+        "g1\n",
+        "[1, 2, 3, 4]\n",
+        "[7, 8, 9]\n",
+        "[1, 2, 2, 3]\n",
+        "[1, 2, 3, 9]\n",
+    );
+    assert_eq!(o, mong);
 }

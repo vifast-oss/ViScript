@@ -323,7 +323,7 @@ pub(super) const NHOM: &[BuiltinMethod] = &[
         arity: 1,
         params: &[],
         ret: Ty::Var(0),
-        hien_thi: "stream.flat_map(stream[T], fn(T) -> list[U]) -> stream[U]",
+        hien_thi: "stream.flat_map(stream[T], fn(T) -> list[U] | stream[U]) -> stream[U]",
         dac_thu: DacThu::HamMap,
     },
     BuiltinMethod {

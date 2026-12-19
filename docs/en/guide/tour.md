@@ -249,7 +249,7 @@ Beyond the lessons above, `v0.13.0` adds (see [`../../SPEC.md`](../../SPEC.md) a
   (missing tzdb/Windows/WASI ⇒ `Err`; no first-class `datetime`/`instant`/`timezone` types yet).
 - `stream[T]`: 22 core methods (adds `flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`, `zip`,
   `fold`, `any`, `all`, `find`, `last`, `nth`; `ST-1415` adds `try_collect`/`try_for_each` on
-  `stream[Result[T,E]]` short-circuiting on `Err`).
+  `stream[Result[T,E]]` short-circuiting on `Err`; since `ST-1423` `flat_map` also accepts a callback returning `stream[U]`, flattened lazily).
 - `derives Default, Ord, Hash` on `type`/`enum`: `T.default()`/`T.default[int]()`, `x.cmp(y)`, `x.hash()`,
   bounds `[T: Ord]`/`[T: Hash]`; no `#[default]` attribute; `float`/`fn` rejected for `Ord`/`Hash`.
 - `vis run --profile <file>` writes a one-line JSON profile after runtime (minimal subset; no DAP/coverage).

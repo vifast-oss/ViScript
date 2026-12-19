@@ -84,10 +84,14 @@ pub enum StreamOp {
         left: usize,
     },
     /// **ST-1386** — bung mỗi phần tử thành `list[U]` rồi phát lần lượt; giữ `cur`/`idx` để kéo lười.
+    /// **ST-1423 (VD-1020)** — `inner` giữ `Value::Stream` khi callback trả `stream[U]` để bung lười
+    /// (chỉ kéo đúng 1 phần tử/lần, không vật chất hoá; hết inner thì xoá về `None` và kéo phần tử
+    /// kế tiếp của nguồn ngoài).
     FlatMap {
         f: Value,
         cur: Rc<VisList>,
         idx: usize,
+        inner: Option<Value>,
     },
     /// **ST-1386** — phát tới phần tử đầu tiên predicate sai (gồm cả phần tử đó không phát).
     TakeWhile {

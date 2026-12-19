@@ -97,6 +97,7 @@ pub(super) fn stream_method(
                     f,
                     cur: std::rc::Rc::new(vis_core::value::VisList::new(Vec::new())),
                     idx: 0,
+                    inner: None,
                 },
                 "take_while" => StreamOp::TakeWhile { f, stopped: false },
                 _ => StreamOp::DropWhile { f, dropping: true },

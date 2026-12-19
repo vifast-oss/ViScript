@@ -358,6 +358,11 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
         ),
         (
             MsgId::CallbackReturn,
+            vec!["stream_flat_map".into(), "5".into()],
+            "`flat_map` cần hàm trả `list` hoặc `stream`, được `5`",
+        ),
+        (
+            MsgId::CallbackReturn,
             vec!["where_bool".into(), "1".into()],
             "`where`: hàm lọc phải trả `bool`, được `1`",
         ),

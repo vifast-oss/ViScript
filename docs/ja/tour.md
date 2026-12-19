@@ -180,7 +180,7 @@ fn main():
     print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
 ```
 
-`flat_map` のコールバックは `list[U]` のみ返せます（stream 不可）。`Iterator[T]` trait、`.lazy()`、
+`flat_map` のコールバックは `list[U]` または `stream[U]` を返せます（ネスト stream は遅延フラット化、`ST-1423`）。`Iterator[T]` trait、`.lazy()`、
 `for await` はまだありませんが、`stream[Result[T,E]]` の `try_collect`/`try_for_each` は最初の `Err`
 で停止します（`ST-1415`）。`zip` は長さが推定できる場合に余分に引きません（`ST-1409`）。
 

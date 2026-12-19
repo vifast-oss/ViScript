@@ -184,7 +184,7 @@ fn main():
     print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
 ```
 
-`flat_map` 콜백은 `list[U]`만 반환할 수 있습니다(stream 불가). `Iterator[T]` trait, `.lazy()`,
+`flat_map` 콜백은 `list[U]` 또는 `stream[U]`를 반환할 수 있습니다(중첩 stream은 지연 평탄화, `ST-1423`). `Iterator[T]` trait, `.lazy()`,
 `for await`는 아직 없지만, `stream[Result[T,E]]`의 `try_collect`/`try_for_each`는 첫 `Err`에서
 멈춥니다(`ST-1415`). `zip`은 길이를 추정할 수 있으면 긴 쪽에서 더 끌지 않습니다(`ST-1409`).
 

@@ -249,7 +249,7 @@ Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本�
   缺少 tzdb/Windows/WASI ⇒ `Err`；尚无 `datetime`/`instant`/`timezone` 一等类型）。
 - `stream[T]`：22 个核心方法（新增 `flat_map`、`take_while`、`drop_while`、`enumerate`、`chain`、`zip`、
   `fold`、`any`、`all`、`find`、`last`、`nth`，以及 `ST-1415` 的 `try_collect`/`try_for_each`
-  （对 `stream[Result[T,E]]` 遇到 `Err` 提前停止））。
+  （对 `stream[Result[T,E]]` 遇到 `Err` 提前停止）；自 `ST-1423` 起 `flat_map` 也接受返回 `stream[U]` 的回调并惰性展平）。
 - `type`/`enum` 支持 `derives Default, Ord, Hash`：`T.default()`/`T.default[int]()`、`x.cmp(y)`、`x.hash()`、
   约束 `[T: Ord]`/`[T: Hash]`；无 `#[default]` 属性；`float`/`fn` 在 `Ord`/`Hash` 中被拒绝。
 - `vis run --profile <文件>` 在运行时后写入单行 JSON 概要（最小子集，不含 DAP/覆盖率）。

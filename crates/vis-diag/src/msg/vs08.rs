@@ -26,6 +26,12 @@ pub(super) fn thu(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> Str
                     "`flat_map` 回调必须返回 `list`，得到 `{s}`",
                     "`flat_map` 콜백은 `list`를 반환해야 합니다({s})",
                 ),
+                "stream_flat_map" => (
+                    "`flat_map` callback must return `list` or `stream`, got `{s}`",
+                    "`flat_map` コールバックは `list` または `stream` を返さなければなりません（{s}）",
+                    "`flat_map` 回调必须返回 `list` 或 `stream`，得到 `{s}`",
+                    "`flat_map` 콜백은 `list` 또는 `stream`을 반환해야 합니다({s})",
+                ),
                 "filter_map" => (
                     "`filter_map` callback must return `Option`, got `{s}`",
                     "`filter_map` コールバックは `Option` を返さなければなりません（{s}）",

@@ -7,7 +7,7 @@ use vis_core::value::stream::{CsvStreamState, StreamOp, StreamSrc, VisStream};
 use vis_core::value::Value;
 use vis_syntax::Span;
 
-use super::method::stream_next;
+use super::method::{stream_next, stream_next_rc};
 use super::{trap_dich, Host};
 use crate::codes::RT;
 use std::rc::Rc;
@@ -451,10 +451,16 @@ pub(super) fn stream_pull_ops(
             };
             return Ok(Some(Value::list(vec![a, b])));
         }
-        // `flat_map`: phát hết list hiện tại rồi mới kéo/phân rã phần tử kế tiếp.
+        // `flat_map`: phát hết list hiện tại (hoặc stream con đang mở) rồi mới kéo/phân rã
+        // phần tử kế tiếp. **ST-1423**: callback trả `stream[U]` được bung lười từng phần tử.
         if matches!(&st.ops[idx], StreamOp::FlatMap { .. }) {
-            let (f, cur, cur_idx) = match &st.ops[idx] {
-                StreamOp::FlatMap { f, cur, idx: ci } => (f.clone(), Rc::clone(cur), *ci),
+            let (f, cur, cur_idx, inner) = match &st.ops[idx] {
+                StreamOp::FlatMap {
+                    f,
+                    cur,
+                    idx: ci,
+                    inner,
+                } => (f.clone(), Rc::clone(cur), *ci, inner.clone()),
                 _ => unreachable!(),
             };
             if cur_idx < cur.len() {
@@ -463,6 +469,17 @@ pub(super) fn stream_pull_ops(
                     *ci = cur_idx + 1;
                 }
                 return Ok(Some(v));
+            }
+            if let Some(Value::Stream(rc)) = inner {
+                match stream_next_rc(host, &rc, span)? {
+                    Some(v) => return Ok(Some(v)),
+                    None => {
+                        if let StreamOp::FlatMap { inner: slot, .. } = &mut st.ops[idx] {
+                            *slot = None;
+                        }
+                        continue;
+                    }
+                }
             }
             let Some(x) = stream_pull_ops(host, st, idx, span)? else {
                 return Ok(None);
@@ -478,13 +495,21 @@ pub(super) fn stream_pull_ops(
                         *ci = 0;
                     }
                 }
+                Value::Stream(rc) => {
+                    if let StreamOp::FlatMap { inner: slot, .. } = &mut st.ops[idx] {
+                        *slot = Some(Value::Stream(rc));
+                    }
+                }
                 other => {
                     return Err(trap_dich(
                         RT,
-                        format!("`flat_map` cần hàm trả `list`, được `{}`", other.show()),
+                        format!(
+                            "`flat_map` cần hàm trả `list` hoặc `stream`, được `{}`",
+                            other.show()
+                        ),
                         span,
                         vis_diag::MsgId::CallbackReturn,
-                        ["flat_map".to_string(), other.show()],
+                        ["stream_flat_map".to_string(), other.show()],
                     ))
                 }
             }

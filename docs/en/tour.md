@@ -186,7 +186,7 @@ fn main():
     print([1, 2, 3].stream().fold(0, (a, x) => a + x))              // 6
 ```
 
-`flat_map` only accepts a callback returning `list[U]` (not a stream); there is no `Iterator[T]`
+`flat_map` accepts a callback returning either `list[U]` or `stream[U]` (nested streams are flattened lazily, `ST-1423`); there is no `Iterator[T]`
 trait, `.lazy()`, or `for await` yet; `try_collect`/`try_for_each` on `stream[Result[T,E]]` stop at
 the first `Err` (`ST-1415`), and `zip` does not over-pull when length is estimable (`ST-1409`).
 

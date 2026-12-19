@@ -16,3 +16,12 @@
 - Breaking so với `v0.12.0`: `async fn` trả `Future` lười thay vì `Task` eager; cần port test/tài liệu.
 - Test bắt buộc: parity interp/VM/WASI, cancel/timeout/scope, `--workers >1`, `select` tất định, stream lỗi/đóng nguồn, must-use.
 - Phần chưa làm kịp phải ghi non-goal có `VD`; không giữ API nửa cũ nửa mới.
+
+## Cập nhật `ST-1423` (2026-12-19; `VD-1020`)
+
+- `stream.flat_map` nhận callback trả `list[U]` **hoặc** `stream[U]`: stream con được bung lười
+  từng phần tử (`StreamOp::FlatMap.inner` giữ `Value::Stream`), hết stream con mới kéo phần tử ngoài
+  kế tiếp; callback rỗng liên tiếp được bỏ qua; stream con dùng chung qua nhiều phần tử được tiêu thụ
+  một lần (giữ `Rc<RefCell<VisStream>>`, không clone trạng thái). Tyck nhận cả hai kiểu trả;
+  `list.flat_map` giữ nguyên nghĩa. `Value::Stream` không đổi kích thước `Value` (32B); GC duyệt
+  thêm `inner`; runtime kiểm tra `.inner` phải là stream, còn lại trap `VS0501` (`stream_flat_map`).

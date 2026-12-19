@@ -113,7 +113,8 @@ impl<'a> Checker<'a> {
                 }
                 BuiltinMethodId::StreamFlatMap => {
                     // **ST-1386**: giống `list.flat_map` nhưng lười; hàm 1 tham số trả
-                    // `list[U]` ⇒ `stream[U]`.
+                    // `list[U]` ⇒ `stream[U]`. **ST-1423 (VD-1020)**: nhận cả callback trả
+                    // `stream[U]` (bung lười) ⇒ `stream[U]`.
                     let f = arg_tys.first().cloned().unwrap_or(Type::Error);
                     if let Type::Fn(params, _) = &f {
                         if params.len() != 1 {
@@ -123,6 +124,7 @@ impl<'a> Checker<'a> {
                     match f {
                         Type::Fn(_, ret) => match *ret {
                             Type::List(inner) => Type::Stream(inner),
+                            Type::Stream(inner) => Type::Stream(inner),
                             Type::Error => Type::Stream(Box::new(Type::Error)),
                             other => {
                                 self.diag_mau(

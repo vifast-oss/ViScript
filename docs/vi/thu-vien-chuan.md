@@ -305,13 +305,13 @@ sort/chunk/analytics. `slice` cắt theo phần tử, âm tính từ cuối, **k
 
 **`stream[T]` adapter lười** (`ST-1386`, từ `v0.13.0`; `ST-1415` thêm `try_collect`/`try_for_each`): `stream[T]` có **22**
 phương thức lõi — 8 gốc (`map`, `filter_map`, `filter`, `take`, `skip`, `collect`, `count`, `first`) + 12
-adapter/tiêu thụ: lười `flat_map(fn(T) -> list[U])`, `take_while(fn(T) -> bool)`,
+adapter/tiêu thụ: lười `flat_map(fn(T) -> list[U] | stream[U])` (stream lồng bung lười từng phần tử, `ST-1423`), `take_while(fn(T) -> bool)`,
 `drop_while(fn(T) -> bool)`, `enumerate()` (cặp `tuple[int, T]` như `list.enumerate`), `chain(stream[T] |
 list[T])`, `zip(stream[T] | list[T])`; tiêu thụ `fold(init, fn(acc, x) -> U)`, `any(fn(T) -> bool)`,
 `all(fn(T) -> bool)`, `find(fn(T) -> bool) -> T?`, `last() -> T?`, `nth(int) -> T?` (âm/ngoài biên ⇒
 `None`), `try_collect()` (trên `stream[Result[T,E]]` ⇒ `Result[list[T], E]`), `try_for_each(fn(T) -> ())`
 (trên `stream[Result[T,E]]` ⇒ `Result[(), E]`; dừng sớm ở `Err`, không kéo thừa). Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`); parity interp≡VM; `Value` vẫn 32B.
-**Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]`, chưa có `Iterator[T]`/`.lazy()`/`for await`;
+**Giới hạn:** chưa có `Iterator[T]`/`.lazy()`/`for await`;
 `try_collect`/`try_for_each` chỉ bắt `Err` phần tử, lỗi nguồn vẫn trap; `zip` kéo phía ngắn hơn trước nên không kéo thừa phía dài khi ước lượng được độ dài (List/Set/Range…, `ST-1409`; không ước lượng được vẫn có thể kéo thừa 1 phần tử); `vis doc --std
 --methods` hiện xuất **99** phương thức lõi (98 hàng `METHODS` + `SHOW_UNIVERSAL`).
 

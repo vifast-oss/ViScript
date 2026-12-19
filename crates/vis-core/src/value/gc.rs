@@ -258,9 +258,14 @@ fn dem_stream_con(
                     return false;
                 }
             }
-            super::stream::StreamOp::FlatMap { f, cur, .. } => {
+            super::stream::StreamOp::FlatMap { f, cur, inner, .. } => {
                 if !gop_con(m, dem_cay_con(f, cache)) || !dem_list_con(cur, cache, m) {
                     return false;
+                }
+                if let Some(v) = inner {
+                    if !gop_con(m, dem_cay_con(v, cache)) {
+                        return false;
+                    }
                 }
             }
             super::stream::StreamOp::Chain { other, .. }
@@ -473,7 +478,7 @@ fn visit_stream_no_node(
                     may_subtract,
                 );
             }
-            super::stream::StreamOp::FlatMap { f, cur, .. } => {
+            super::stream::StreamOp::FlatMap { f, cur, inner, .. } => {
                 visit_edges(
                     u,
                     f,
@@ -486,6 +491,20 @@ fn visit_stream_no_node(
                     da_bung_theo_goc,
                     may_subtract,
                 );
+                if let Some(v) = inner {
+                    visit_edges(
+                        u,
+                        v,
+                        live,
+                        ext_rc,
+                        edges,
+                        edges_seen,
+                        container_refs,
+                        visited_containers,
+                        da_bung_theo_goc,
+                        may_subtract,
+                    );
+                }
                 let ip = Rc::as_ptr(cur) as usize;
                 if da_bung_theo_goc.insert(ip) {
                     let (seen_i, strong_i) = container_refs

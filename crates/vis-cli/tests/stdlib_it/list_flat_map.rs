@@ -79,7 +79,7 @@ fn flat_map_chan_lambda_sai_kieu() {
     for (body, msg) in [
         (
             "print([1].flat_map(x => x))",
-            "cần hàm trả `list`, được `int`",
+            "cần hàm trả `list` (hoặc `stream` cho stream), được `int`",
         ),
         (
             "print([1].flat_map((a, b) => [a]))",

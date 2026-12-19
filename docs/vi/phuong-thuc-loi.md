@@ -204,7 +204,7 @@ Luồng **kéo lười** gồm **22 phương thức lõi**: 8 gốc + 12 adapter
 | `collect` | `stream.collect(stream[T]) -> list[T]` |
 | `count` | `stream.count(stream[T]) -> int` |
 | `first` | `stream.first(stream[T]) -> T?` (kéo **một** phần tử) |
-| `flat_map` | `stream.flat_map(stream[T], fn(T) -> list[U]) -> stream[U]` (callback chỉ trả `list[U]`; chưa trả stream) |
+| `flat_map` | `stream.flat_map(stream[T], fn(T) -> list[U] \| stream[U]) -> stream[U]` (stream con bung lười từng phần tử; hết stream con mới kéo phần tử ngoài kế tiếp, `ST-1423`) |
 | `take_while` | `stream.take_while(stream[T], fn(T) -> bool) -> stream[T]` (dừng ở phần tử đầu tiên predicate sai) |
 | `drop_while` | `stream.drop_while(stream[T], fn(T) -> bool) -> stream[T]` (bỏ tiền tố predicate đúng) |
 | `enumerate` | `stream.enumerate(stream[T]) -> stream[tuple[int, T]]` (cặp như `list.enumerate`, in `[[0, x], …]`) |
@@ -243,7 +243,7 @@ fn main():
     print(xs_loi.stream().try_collect())                                    # Err(boom)
 ```
 
-**Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]` (chưa trả stream); chưa có trait
+**Giới hạn:** chưa có trait
 `Iterator[T]`/`Iterable`, `.lazy()`, `for await`; `try_collect`/`try_for_each` dừng ở `Err` phần tử,
 còn lỗi nguồn (I/O/parse) vẫn trap như cũ; `zip` ước lượng độ
 dài khi nguồn là List/Set/Range (kể cả Map/Filter/…/Take/Skip/Chain/Zip) và kéo phía ngắn trước nên
