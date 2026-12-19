@@ -280,6 +280,7 @@ vis fmt --check --list src/      # chỉ in tệp cần sửa
 vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/    # chuẩn hoá/gom use/from/pub use (opt-in)
+vis fmt --line-width 80 --write src/    # ngắt dòng dài tại dấu phẩy/pipe (opt-in, idempotent)
 vis fmt --lang en app.vis               # câu lỗi cú pháp dịch sang tiếng Anh
 ```
 
@@ -292,7 +293,10 @@ chẩn đoán từ vựng chưa có mẫu dùng câu ngắn sổ mã bản đị
 nguyên. `--normalize-use` (opt-in) sắp xếp/khử trùng và gom danh sách `use`/`from`/`pub use`/
 `pub from`/`pub(pkg) use`/`pub(pkg) from` (giữ ranh giới visibility, giữ node có chú thích bên
 trong, không gom qua chú thích/dòng trống); `pub ( pkg )` được chuẩn hoá thành `pub(pkg)` mặc
-định. `pub(test)` đã bỏ ở `v0.7.0` (parser báo `VS0201`).
+định. `pub(test)` đã bỏ ở `v0.7.0` (parser báo `VS0201`). `--line-width <N>` (opt-in, `ST-1405`,
+`N` trong `20..=1000`) ngắt dòng dài tại dấu phẩy trong ngoặc hoặc trước `|>`/`.`/`?.`, thụt lề
+theo độ sâu khối + ngoặc, không cắt token/comment, lossless và idempotent; chỉ áp cho script
+(`.vish` giữ nguyên; `--stdin --mode command` + cờ ⇒ exit 2).
 
 ## 5. Tài liệu API từ chú thích `##`
 

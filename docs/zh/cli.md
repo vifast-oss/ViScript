@@ -214,10 +214,11 @@ vis fmt --check --list src/      # 仅列出需要修正的文件
 vis fmt --indent-report src/     # 报告各文件的缩进情况
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/    # 规范化/合并 use/from/pub use（需显式启用）
+vis fmt --line-width 80 --write src/    # 在逗号/管道处折行（需显式启用，幂等）
 vis fmt --lang en app.vis               # 将语法错误诊断消息翻译为英文
 ```
 
-默认行为包括：NFC 规范化、CRLF→LF、制表符→4 个空格、去除行尾空白、确保文件以单个换行符结尾。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）通过 `MsgId` 与带参数的目录模板翻译 `fmt` 错误中的语法诊断消息（包括文本、`--json` 与 `--stdin` 输出，ST-1294）；没有目录模板的词法诊断使用所选语言的短消息。优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；默认 `vi` 保持字节级原始输出。`--normalize-space`（需显式启用）进一步规范化表达式空白；未指定时保持原样。`--normalize-use`（需显式启用）对 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 列表进行排序/去重与合并（保持可见性边界，保留内部含注释的节点，不跨越注释/空行合并）；`pub ( pkg )` 默认规范化为 `pub(pkg)`。`pub(test)` 已于 `v0.7.0` 移除（解析器报告 `VS0201`）。
+默认行为包括：NFC 规范化、CRLF→LF、制表符→4 个空格、去除行尾空白、确保文件以单个换行符结尾。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）通过 `MsgId` 与带参数的目录模板翻译 `fmt` 错误中的语法诊断消息（包括文本、`--json` 与 `--stdin` 输出，ST-1294）；没有目录模板的词法诊断使用所选语言的短消息。优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；默认 `vi` 保持字节级原始输出。`--normalize-space`（需显式启用）进一步规范化表达式空白；未指定时保持原样。`--normalize-use`（需显式启用）对 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 列表进行排序/去重与合并（保持可见性边界，保留内部含注释的节点，不跨越注释/空行合并）；`pub ( pkg )` 默认规范化为 `pub(pkg)`。`pub(test)` 已于 `v0.7.0` 移除（解析器报告 `VS0201`）。`--line-width <N>`（需显式启用，`ST-1405`，`N` 取 `20..=1000`）在括号内逗号后或 `|>`/`.`/`?.` 前折行，按块深度+括号深度缩进，不拆分 token/注释，无损且幂等；仅适用于脚本（`.vish` 不变；`--stdin --mode command` 同用退出码 2）。
 
 ## 5. 从 `##` 注释生成 API 文档
 

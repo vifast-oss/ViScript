@@ -230,6 +230,7 @@ vis fmt --check --list src/           # print only files that need formatting
 vis fmt --indent-report src/          # per-file indentation report
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/  # normalize/group use/from/pub use (opt-in)
+vis fmt --line-width 80 --write src/  # wrap long lines at commas/pipes (opt-in, idempotent)
 vis fmt --lang en app.vis             # localize syntax-error diagnostics
 ```
 
@@ -237,7 +238,7 @@ vis fmt --lang en app.vis             # localize syntax-error diagnostics
 
 Default normalization includes NFC normalization, CRLF-to-LF conversion, tab-to-four-spaces conversion, trailing-whitespace removal, and exactly one final newline. `--lang vi|en|ja|zh|ko` (or `VIS_LANG`, or `[diagnostics] lang` in `vis.toml`) localizes syntax diagnostics emitted by formatting errors (text, `--json`, and `--stdin` modes) through `MsgId`/catalog templates with arguments (ST-1294); lexer diagnostics without a catalog template use the localized short catalog sentence. Precedence is `--lang` > `VIS_LANG` > `vis.toml` > `vi`; the default `vi` output remains byte-identical.
 
-`--normalize-space` is opt-in and additionally normalizes expression spacing; without it, spacing is preserved. `--normalize-use` is opt-in and sorts/deduplicates/groups `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` lists (visibility boundaries are preserved, nodes containing internal comments are preserved, and grouping does not cross comments or blank lines). `pub ( pkg )` is normalized to `pub(pkg)` by default. `pub(test)` was removed in `v0.7.0` (the parser reports `VS0201`).
+`--normalize-space` is opt-in and additionally normalizes expression spacing; without it, spacing is preserved. `--normalize-use` is opt-in and sorts/deduplicates/groups `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` lists (visibility boundaries are preserved, nodes containing internal comments are preserved, and grouping does not cross comments or blank lines). `pub ( pkg )` is normalized to `pub(pkg)` by default. `pub(test)` was removed in `v0.7.0` (the parser reports `VS0201`). `--line-width <N>` (opt-in, `ST-1405`, `N` in `20..=1000`) wraps long lines at commas inside brackets or before `|>`/`.`/`?.`, indenting by block + bracket depth without splitting tokens/comments; it is lossless and idempotent and applies to scripts only (`.vish` is unchanged; `--stdin --mode command` with this flag exits 2).
 
 ## 9. API documentation (`vis doc`)
 

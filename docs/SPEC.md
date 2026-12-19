@@ -1365,6 +1365,12 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
   giữ node có chú thích bên trong và không gom qua chú thích/dòng trống/khai báo khác
   (idempotent). `pub ( pkg )` được chuẩn hoá mặc định thành `pub(pkg)` (không cần cờ);
   `--normalize-space` cũng thu `pub(pkg)` và chuẩn hoá khoảng trắng quanh `from`/`test`/`bench`/`weak`.
+- `--line-width <N>` / `--line-width=<N>` (`ST-1405`, opt-in, 0 đổi mặc định): ngắt dòng tham lam
+  khi vượt `N` scalar (20..=1000) tại điểm an toàn ngữ pháp — sau `,` trong ngoặc hoặc trước
+  `|>`/`.`/`?.` — thụt lề `4 × (độ sâu khối + độ sâu ngoặc)`, không cắt token/comment, lossless token,
+  idempotent; chỉ `Mode::Script` (`.vish` giữ nguyên; `--stdin --mode command` + cờ ⇒ exit 2). Cờ lặp
+  /thiếu/ngoài miền ⇒ exit 2; dùng được với `--stdin`, `--check`, `--write`, `--json`, `--list`,
+  `--diff`, `--stat`, `--normalize-space`, `--normalize-use`.
 - `vis fmt <tệp|thư-mục>` in ra stdout; `--write` ghi đè; `--check` exit 0/1/2;
   `--json`, `--list`, `--diff`, `--stat`; `--stdin [--check] [--mode script|command]`;
   `--indent-report`.

@@ -213,10 +213,11 @@ vis fmt --check --list src/      # 修正が必要なファイルのみ列挙
 vis fmt --indent-report src/     # ファイルごとのインデント報告
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/    # use/from/pub use の正規化・統合（オプトイン）
+vis fmt --line-width 80 --write src/    # カンマ/パイプで長い行を折り返し（オプトイン・冪等）
 vis fmt --lang en app.vis               # 構文エラー文を英語にする
 ```
 
-既定の整形規則: NFC 正規化、CRLF→LF、タブ→4スペース、行末空白の除去、末尾改行はちょうど1つ。`--lang vi|en|ja|zh|ko`（または `VIS_LANG`、`vis.toml` の `[diagnostics] lang`）は、`fmt` エラー内の構文診断文を `MsgId`/カタログのテンプレート（引数付き）で翻訳する（テキスト、`--json`、`--stdin` のすべて、ST-1294）。カタログテンプレートがない字句解析の診断は、選択言語のコード短文を使う。優先順位は `--lang` > `VIS_LANG` > `vis.toml` > `vi` であり、既定の `vi` はバイト列同一を保持する。`--normalize-space`（オプトイン）は式内の空白も追加で正規化する。未指定の場合は保持される。`--normalize-use`（オプトイン）は `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` の並べ替え・重複除去・統合を行う（可視性の境界を保持し、内部にコメントを持つノードは保持し、コメント/空行をまたいで統合しない）。`pub ( pkg )` は既定で `pub(pkg)` に正規化される。`pub(test)` は `v0.7.0` で廃止済みであり（パーサは `VS0201` を報告する）。
+既定の整形規則: NFC 正規化、CRLF→LF、タブ→4スペース、行末空白の除去、末尾改行はちょうど1つ。`--lang vi|en|ja|zh|ko`（または `VIS_LANG`、`vis.toml` の `[diagnostics] lang`）は、`fmt` エラー内の構文診断文を `MsgId`/カタログのテンプレート（引数付き）で翻訳する（テキスト、`--json`、`--stdin` のすべて、ST-1294）。カタログテンプレートがない字句解析の診断は、選択言語のコード短文を使う。優先順位は `--lang` > `VIS_LANG` > `vis.toml` > `vi` であり、既定の `vi` はバイト列同一を保持する。`--normalize-space`（オプトイン）は式内の空白も追加で正規化する。未指定の場合は保持される。`--normalize-use`（オプトイン）は `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` の並べ替え・重複除去・統合を行う（可視性の境界を保持し、内部にコメントを持つノードは保持し、コメント/空行をまたいで統合しない）。`pub ( pkg )` は既定で `pub(pkg)` に正規化される。`pub(test)` は `v0.7.0` で廃止済みであり（パーサは `VS0201` を報告する）。`--line-width <N>`（オプトイン、`ST-1405`、`N` は `20..=1000`）は括弧内のカンマまたは `|>`/`.`/`?.` の前で長い行を折り返し、ブロック＋括弧の深さに応じて字下げする（トークン/コメントを分割せず、ロスレスかつ冪等）。スクリプト限定で `.vish` は変更されず、`--stdin --mode command` との併用は終了コード 2。
 
 ## 5. `##` 注釈からの API 文書生成
 

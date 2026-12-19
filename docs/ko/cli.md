@@ -221,12 +221,13 @@ vis fmt --check --list src/      # 수정이 필요한 파일만 출력
 vis fmt --indent-report src/     # 파일별 들여쓰기 보고서
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/    # use/from/pub use 정규화/병합 (옵트인)
+vis fmt --line-width 80 --write src/    # 쉼표/파이프에서 긴 줄 줄바꿈 (옵트인, 멱등)
 vis fmt --lang en app.vis               # 구문 오류 문장을 영어로 출력
 ```
 
 기본 포맷 규칙은 NFC 정규화, CRLF→LF 변환, 탭→공백 4칸, 행 끝 공백 제거, 파일 끝 개행 정확히 1개입니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `fmt` 오류의 구문 진단 문장을 인자가 있는 `MsgId`/카탈로그 템플릿으로 번역합니다(text, `--json`, `--stdin` 모두 해당, ST-1294). 카탈로그 템플릿이 없는 렉서 진단은 선택된 언어의 코드북 짧은 문장을 사용합니다. 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`이며, 기본값 `vi`는 바이트 동일성을 유지합니다.
 
-`--normalize-space`(옵트인)는 식 주변 공백을 추가로 정규화합니다. 지정하지 않으면 기존 공백을 유지합니다. `--normalize-use`(옵트인)는 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 목록을 정렬·중복 제거·병합합니다(가시성 경계 유지, 내부 주석이 있는 노드 유지, 주석/빈 줄을 가로질러 병합하지 않음). `pub ( pkg )`는 기본적으로 `pub(pkg)`로 정규화됩니다. `pub(test)`는 `v0.7.0`에서 제거되었으며, 파서는 `VS0201`을 보고합니다.
+`--normalize-space`(옵트인)는 식 주변 공백을 추가로 정규화합니다. 지정하지 않으면 기존 공백을 유지합니다. `--normalize-use`(옵트인)는 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 목록을 정렬·중복 제거·병합합니다(가시성 경계 유지, 내부 주석이 있는 노드 유지, 주석/빈 줄을 가로질러 병합하지 않음). `pub ( pkg )`는 기본적으로 `pub(pkg)`로 정규화됩니다. `pub(test)`는 `v0.7.0`에서 제거되었으며, 파서는 `VS0201`을 보고합니다. `--line-width <N>`(옵트인, `ST-1405`, `N`은 `20..=1000`)은 괄호 안 쉼표 뒤 또는 `|>`/`.`/`?.` 앞에서 긴 줄을 줄바꿈하며 블록+괄호 깊이로 들여쓰기합니다(토큰/주석을 자르지 않고 무손실·멱등). 스크립트에만 적용되며 `.vish`는 그대로이고 `--stdin --mode command`와 함께 쓰면 종료 코드 2입니다.
 
 ## 5. `##` 주석으로부터 API 문서 생성
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1801` QUEUE (cuối `ST-1403`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1803` QUEUE (cuối `ST-1405`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -31,5 +31,7 @@
 | `0.15-1E` plugin | DONE `ST-1401` — ABI v3 cưỡng chế động memory_max/fuel (wasmtime/Python/Node); Node fuel fail-closed | `fccc713a6`; `crates/vis-plugin-host/src/wasi/{runner,mod}.rs`; `plugin_it` 25/25 |
 | `0.15-4C` test fixture | DONE `ST-1402` — `before_each()`/`after_each()` quanh mỗi `test fn`, hook lỗi làm đỏ, `--filter`/`--list` không chạy hook | `7c2ed1da5`; `crates/vis-cli/src/vistest.rs`; `vis_test_fixture` 4/4 |
 | `0.15-3D` wasm size | DONE `ST-1403` — profile release z+LTO+1 CGU; gzip-9 1.335.798 B (−35,0%); cổng cảnh báo 1,80/lỗi 1,90 MiB; web-build --apply + wasm-suite 30/30 | `7be16b644`; `vis-host-wasm/Cargo.toml`; `bin/vis-web-build` |
+| `0.15-3D` web VM | DONE `ST-1404` — worker.js truyền `--vm` để web chạy VM thật | `6b1eb3f33`; `web/server/static/worker.js` |
+| `0.15-4C` fmt wrap | DONE `ST-1405` — `vis fmt --line-width N` ngắt dòng lossless/idempotent, CLI + test + docs | `155fbc5ce`; `crates/vis-fmt/src/ngat_dong.rs`; `fmt_line_width_ngat_dong_va_idempotent` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
