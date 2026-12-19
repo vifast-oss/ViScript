@@ -34,7 +34,9 @@
 // `#[allow(dead_code)]`: mỗi tệp test chỉ dùng **một phần** danh sách (vis-syntax dùng bản 6 khối,
 // ba tệp còn lại dùng bản 7 khối) nên mục không dùng ở tệp này là mục dùng ở tệp khác.
 #[allow(dead_code)]
-const DOC_EXCLUDED: [usize; 6] = [327, 472, 485, 663, 715, 794];
+// **ST-1417**: thêm 3 dòng ghi chú Error.kind/code ở §6.1 ⇒ dịch +3:
+// 327→330, 472→475, 485→488, 663→666, 715→718, 794→797.
+const DOC_EXCLUDED: [usize; 6] = [330, 475, 488, 666, 718, 797];
 
 /// Vị trí khối `713` (`extern cmd git(…, ...rest: str)`) trong `DOC_EXCLUDED` — khối **duy nhất** không bị vis-syntax loại trừ.
 #[allow(dead_code)]
