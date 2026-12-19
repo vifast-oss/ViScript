@@ -10,7 +10,9 @@
 //! - `let __sel = $select_wait(n, 0/1 ...)`
 //! - `if __sel == 0: … elif __sel == 1: … else: …` (nhánh cuối là else để không so thừa)
 //! - nhánh `recv ... as <pat>`: `let <pat> = $select_take(t_ch_i)` (kiểu `T?`); nhánh recv
-//!   không có `as` gọi `$select_take(t_ch_i)` dạng câu lệnh để xả giá trị đã chọn.
+//!   không có `as` gọi `$select_take(t_ch_i)` dạng câu lệnh để xả giá trị đã chọn;
+//! - nhánh `await <task> as <pat>`: `let <pat> = await t_task` (kiểu `T`), không có `as` chỉ
+//!   `await` để lan lỗi/nuốt giá trị; runtime chọn nhánh task đã xong (hoặc sắp xong).
 
 use vis_hir::hir::{BinOp, HCond, HExpr, HPat, HStmt, Lit, LitKind};
 use vis_hir::ty::Type;
@@ -112,6 +114,7 @@ impl<'a> Lowerer<'a> {
                                     "send" => loai = 1,
                                     "timeout" => loai = 2,
                                     "else" => loai = 3,
+                                    "await" => loai = 4,
                                     _ => {}
                                 }
                             } else if t.kind == Kind::Ident && t.text == "as" {
@@ -165,7 +168,7 @@ impl<'a> Lowerer<'a> {
         for arm in arms_cst {
             let mut arg1 = None;
             let mut arg2 = None;
-            if matches!(arm.loai, 0..=2) {
+            if matches!(arm.loai, 0..=2 | 4) {
                 if let Some(n) = arm.e1 {
                     let e = self.lower_expr(n);
                     let (s, v) = self.bien_tam(e, n.span);
@@ -245,6 +248,27 @@ impl<'a> Lowerer<'a> {
                     });
                 } else {
                     body_stmts.push(HStmt::Expr(take));
+                }
+            } else if arm.loai == 4 {
+                let Some(task) = arm.arg1.clone() else {
+                    self.pop_frame();
+                    continue;
+                };
+                let await_task = HExpr::Await {
+                    expr: Box::new(task),
+                    span: arm.span,
+                };
+                if let Some(pnode) = arm.pat {
+                    let pat = self.lower_pat(pnode);
+                    body_stmts.push(HStmt::Let {
+                        pat,
+                        ty: None,
+                        init: await_task,
+                        else_: None,
+                        span: arm.span,
+                    });
+                } else {
+                    body_stmts.push(HStmt::Expr(await_task));
                 }
             }
             let mut than_body = self.lower_suite(arm.than);

@@ -4,9 +4,10 @@
 //! Builtin nội bộ `$select_wait` nhận mã hoá phẳng do tầng hạ sinh:
 //! `(n, kind₁, arg1₁, arg2₁, guard₁, …, kindₙ, arg1ₙ, arg2ₙ, guardₙ)` với
 //! `kind`: `0` recv (`arg1` kênh), `1` send (`arg1` kênh, `arg2` giá trị),
-//! `2` timeout (`arg1` ms), `3` else. Mỗi nhánh guard false bị bỏ qua khi vào.
-//! Kết quả là **chỉ số nhánh nguồn** thắng; nhánh recv đã tiêu thụ giá trị và
-//! cất vào `FrameTest.select_result` để `$select_take(kênh)` trả `T?`.
+//! `2` timeout (`arg1` ms), `3` else, `4` await (`arg1` `Task[T]`). Mỗi nhánh guard false
+//! bị bỏ qua khi vào. Kết quả là **chỉ số nhánh nguồn** thắng; nhánh recv đã tiêu thụ giá
+//! trị và cất vào `FrameTest.select_result` để `$select_take(kênh)` trả `T?`; nhánh await
+//! để thân nhánh tự `await` task đã xong (lấy cache/lan lỗi như bình thường).
 //!
 //! Bất biến giữ như `select_*` cũ: quét xoay vòng theo `select_turn` (fairness), claim
 //! chung `Rc<RefCell<Option<usize>>>` cho mọi hướng/kênh, timer dùng reactor timer
@@ -22,23 +23,30 @@ use super::{Chan, ChanSend, ChanSendState, Pending, Scheduler, Wait};
 use crate::builtin::Host;
 use crate::codes::{DEADLOCK, RT};
 use vis_core::trap::{Abort, Trap, R};
-use vis_core::value::Value;
+use vis_core::value::{Task, TrangThai, Value};
 
 #[derive(Debug, Clone)]
 pub(crate) struct SelectAnyOp {
     /// Chỉ số nhánh nguồn 0..n.
     pub(crate) idx: usize,
-    /// 0 = recv, 1 = send.
+    /// 0 = recv, 1 = send, 4 = await task.
     pub(crate) kind: u8,
     pub(crate) id: u32,
     /// Giá trị gửi cho nhánh send.
     pub(crate) value: Value,
-    pub(crate) chan: Rc<RefCell<Chan>>,
+    pub(crate) chan: Option<Rc<RefCell<Chan>>>,
+    pub(crate) task: Option<Rc<Task>>,
 }
 
 impl SelectAnyOp {
     fn la_gui(&self) -> bool {
         self.kind == 1
+    }
+    fn la_task(&self) -> bool {
+        self.kind == 4
+    }
+    fn chan(&self) -> Option<&Rc<RefCell<Chan>>> {
+        self.chan.as_ref()
     }
 }
 
@@ -182,7 +190,36 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
                     kind: *kind as u8,
                     id,
                     value,
-                    chan: c,
+                    chan: Some(c),
+                    task: None,
+                });
+            }
+            4 => {
+                let t = match args.get(base + 1) {
+                    Some(Value::Task(t)) => Rc::clone(t),
+                    other => {
+                        let shown = other.map(|v| v.show()).unwrap_or_else(|| "?".into());
+                        return Err(Abort::Trap(
+                            Trap::new(
+                                RT,
+                                format!("`select`: nhánh await cần `Task[T]`, được `{shown}`"),
+                                span,
+                            )
+                            .dich(
+                                vis_diag::MsgId::ArgTypeMismatch,
+                                ["select".into(), "1".into(), "Task[T]".into(), shown],
+                            ),
+                        ));
+                    }
+                };
+                let id = t.id;
+                ch_ops.push(SelectAnyOp {
+                    idx: i,
+                    kind: 4,
+                    id,
+                    value: Value::Unit,
+                    chan: None,
+                    task: Some(t),
                 });
             }
             2 => {
@@ -223,7 +260,7 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
                 return Err(Abort::Trap(
                     Trap::new(RT, format!("`select_wait`: mã nhánh lạ {kind}"), span).dich(
                         vis_diag::MsgId::TypeMismatch,
-                        ["select kind".into(), "0..3".into(), kind.to_string()],
+                        ["select kind".into(), "0..4".into(), kind.to_string()],
                     ),
                 ))
             }
@@ -287,16 +324,20 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
             .get(&frame)
             .and_then(|s| s.ops.iter().find(|o| o.idx == idx).cloned());
         if let Some(op) = op {
+            if op.la_task() {
+                don_xong(host, frame, true);
+                return Ok(Value::Int(op.idx as i64));
+            }
             if op.la_gui() {
                 don_xong(host, frame, true);
                 return Ok(Value::Int(op.idx as i64));
             }
-            let v = if op.id == 0 {
-                None
-            } else {
-                op.chan.borrow_mut().recv_values.remove(&frame)
+            let Some(c) = op.chan() else {
+                don_xong(host, frame, true);
+                return Ok(Value::Int(op.idx as i64));
             };
-            let closed = op.chan.borrow().closed;
+            let v = c.borrow_mut().recv_values.remove(&frame);
+            let closed = c.borrow().closed;
             if let Some(v) = v {
                 host.sched()
                     .borrow_mut()
@@ -344,13 +385,24 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
             let pos = (start + pass) % n_kenh;
             // `start` là chỉ số trong danh sách kênh đang hoạt động; quay vòng danh sách.
             let Some(op) = ops.get(pos) else { continue };
+            if op.la_task() {
+                let xong = op.task.as_ref().is_some_and(|t| {
+                    matches!(t.trang_thai.get(), TrangThai::Xong | TrangThai::Huy)
+                });
+                if xong {
+                    kq = Some((op.idx, 4, None, false));
+                    break 'quet;
+                }
+                continue;
+            }
+            let Some(c) = op.chan() else { continue };
             if op.la_gui() {
-                if op.chan.borrow().closed {
+                if c.borrow().closed {
                     continue;
                 }
                 let r = crate::rt::chan::method(
                     host,
-                    Rc::clone(&op.chan),
+                    Rc::clone(c),
                     "send_timeout",
                     vec![Value::Int(0), op.value.clone()],
                     span,
@@ -373,14 +425,14 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
                     Err(e) => return Err(e),
                 }
             } else {
-                if let Some(v) = op.chan.borrow_mut().recv_values.remove(&frame) {
+                if let Some(v) = c.borrow_mut().recv_values.remove(&frame) {
                     kq = Some((op.idx, 0, Some(v), false));
                     break 'quet;
                 }
-                let closed = op.chan.borrow().closed;
+                let closed = c.borrow().closed;
                 let r = crate::rt::chan::method(
                     host,
-                    Rc::clone(&op.chan),
+                    Rc::clone(c),
                     "recv_timeout",
                     vec![Value::Int(0)],
                     span,
@@ -457,7 +509,17 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
         };
         (st.ops.clone(), st.timer, st.timeout)
     };
-    let con_song = ops.iter().any(|op| !op.chan.borrow().closed);
+    let con_song = ops.iter().any(|op| {
+        if op.la_task() {
+            op.task
+                .as_ref()
+                .is_some_and(|t| !matches!(t.trang_thai.get(), TrangThai::Xong | TrangThai::Huy))
+        } else if let Some(c) = op.chan() {
+            !c.borrow().closed
+        } else {
+            false
+        }
+    });
     if !con_song && else_idx.is_none() && timeout.is_none() {
         don_xong(host, frame, false);
         return Err(Abort::Trap(
@@ -481,14 +543,34 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
         ));
     }
 
-    // 4) Đăng ký wait-set trên mọi nhánh kênh còn mở + timer (nếu có).
-    let mut waits: Vec<(u32, bool)> = Vec::new();
+    // 4) Đăng ký wait-set trên mọi nhánh kênh/task còn chờ + timer (nếu có).
+    let mut waits: Vec<(Wait, u64)> = Vec::new();
     for op in &ops {
-        if op.chan.borrow().closed {
+        if op.la_task() {
+            let (w, g) = {
+                let sc = host.sched().borrow();
+                match sc.frame.external.get(&op.id) {
+                    Some((key, gen)) => (
+                        Wait::Event {
+                            key: *key,
+                            gen: *gen,
+                        },
+                        *gen,
+                    ),
+                    None => (Wait::Task(op.id), sc.frame.gen),
+                }
+            };
+            if !waits.iter().any(|(x, _)| *x == w) {
+                waits.push((w, g));
+            }
+            continue;
+        }
+        let Some(c) = op.chan() else { continue };
+        if c.borrow().closed {
             continue;
         }
         {
-            let mut ch = op.chan.borrow_mut();
+            let mut ch = c.borrow_mut();
             if op.la_gui() {
                 if !ch.send_waiters.iter().any(|s| s.frame == frame && s.select) {
                     ch.send_waiters.push_back(ChanSend {
@@ -502,11 +584,12 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
                 ch.recv_waiters.push_back(frame);
             }
         }
-        if !waits
-            .iter()
-            .any(|(id, send)| *id == op.id && *send == op.la_gui())
-        {
-            waits.push((op.id, op.la_gui()));
+        let w = Wait::Chan {
+            id: op.id,
+            send: op.la_gui(),
+        };
+        if !waits.iter().any(|(x, _)| *x == w) {
+            waits.push((w, 0));
         }
     }
     let timer_waiter = if let Some((idx, ms)) = timeout {
@@ -535,21 +618,18 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
         None
     };
     let mut it = waits.into_iter();
-    if let Some((first_id, first_send)) = it.next() {
-        for (id, send_dir) in it {
+    if let Some((first_wait, _)) = it.next() {
+        for (w, g) in it {
             host.sched().borrow_mut().frame_register(super::Waiter {
                 frame,
-                wait: Wait::Chan { id, send: send_dir },
-                gen: 0,
+                wait: w,
+                gen: g,
             });
         }
         return Err(Abort::Pending(Pending {
             task: None,
             span,
-            wait: Some(Wait::Chan {
-                id: first_id,
-                send: first_send,
-            }),
+            wait: Some(first_wait),
         }));
     }
     if let Some((key, gen)) = timer_waiter {
@@ -573,11 +653,13 @@ fn wait(host: &mut dyn Host, args: Vec<Value>, span: Span) -> R<Value> {
 }
 
 fn don_waiters_old(host: &mut dyn Host, frame: u32) {
-    host.sched()
-        .borrow_mut()
-        .frame
-        .waiters
-        .retain(|w| !(w.frame == frame && matches!(w.wait, Wait::Chan { .. })));
+    host.sched().borrow_mut().frame.waiters.retain(|w| {
+        !(w.frame == frame
+            && matches!(
+                w.wait,
+                Wait::Chan { .. } | Wait::Task(_) | Wait::Event { .. }
+            ))
+    });
     let kenh: Vec<_> = host
         .sched()
         .borrow()
@@ -613,11 +695,13 @@ fn don_xong(host: &mut dyn Host, frame: u32, _xoa_value: bool) {
     if let Some(st) = st {
         xoa_timer_key(host, st.timer);
     }
-    host.sched()
-        .borrow_mut()
-        .frame
-        .waiters
-        .retain(|w| !(w.frame == frame && matches!(w.wait, Wait::Chan { .. })));
+    host.sched().borrow_mut().frame.waiters.retain(|w| {
+        !(w.frame == frame
+            && matches!(
+                w.wait,
+                Wait::Chan { .. } | Wait::Task(_) | Wait::Event { .. }
+            ))
+    });
 }
 
 /// `frame_cancel_one` gọi: dọn state + result + waiter/timer của `select_any`.

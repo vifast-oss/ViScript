@@ -421,8 +421,8 @@ impl<'a> Parser<'a> {
     }
 
     /// `NEWLINE INDENT select_arm+ DEDENT`.
-    /// `arm := (recv expr ['as' pattern] | send expr ',' expr | timeout expr) ['if' expr] ':' suite`
-    /// `     | else ':' suite`.
+    /// `arm := (recv expr ['as' pattern] | send expr ',' expr | await expr ['as' pattern]
+    ///           | timeout expr) ['if' expr] ':' suite | else ':' suite`.
     fn select_body(&mut self) -> PResult<Node> {
         let mut elems = Vec::new();
         elems.push(self.expect_newline()?);
@@ -457,6 +457,8 @@ impl<'a> Parser<'a> {
             "send"
         } else if self.at_ident("timeout") {
             "timeout"
+        } else if self.at_kw("await") {
+            "await"
         } else if self.at_kw("else") {
             "else"
         } else {
@@ -491,6 +493,15 @@ impl<'a> Parser<'a> {
             "timeout" => {
                 let ms = self.expr()?;
                 Self::push_node(&mut arm, ms);
+            }
+            "await" => {
+                let t = self.expr()?;
+                Self::push_node(&mut arm, t);
+                if self.at_ident("as") {
+                    arm.push(self.bump());
+                    let p = self.parse_pattern()?;
+                    Self::push_node(&mut arm, p);
+                }
             }
             "else" => can_guard = false,
             _ => unreachable!(),

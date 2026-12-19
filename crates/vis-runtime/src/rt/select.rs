@@ -661,7 +661,11 @@ fn claim(host: &mut dyn Host, frame: u32, id: u32, send: bool) -> bool {
         if st.claim.borrow().is_some() {
             return false;
         }
-        let Some(op) = st.ops.iter().find(|o| o.id == id && (o.kind == 1) == send) else {
+        let Some(op) = st
+            .ops
+            .iter()
+            .find(|o| o.id == id && ((send && o.kind == 1) || (!send && o.kind == 0)))
+        else {
             return false;
         };
         let idx = op.idx;

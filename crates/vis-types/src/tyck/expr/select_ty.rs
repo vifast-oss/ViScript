@@ -79,6 +79,19 @@ impl<'a> Checker<'a> {
                 3 => {
                     // else
                 }
+                4 => {
+                    // await <Task[T]>
+                    let t = self.kiem_expr(e1);
+                    match t {
+                        Type::Error => {}
+                        Type::TypeRef { name, args }
+                            if (name == "Task" || name == "task") && args.len() == 1 => {}
+                        other => {
+                            let shown = self.show(&other);
+                            self.diag_mau(MISMATCH, "t0211", e1.span(), &[shown]);
+                        }
+                    }
+                }
                 _ => {
                     self.diag_mau(
                         MISMATCH,

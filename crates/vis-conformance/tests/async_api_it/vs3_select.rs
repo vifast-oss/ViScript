@@ -825,3 +825,115 @@ fn st1441_select_van_la_dinh_danh_binh_thuong() {
         ok(out, "5\n");
     }
 }
+
+#[test]
+fn st1442_select_await_task_don() {
+    let (i, v) = chay_hai(
+        r#"async fn tra() -> int:
+    7
+
+async fn chu() -> str:
+    "xin"
+
+fn main():
+    let t1 = spawn tra()
+    let t2 = spawn chu()
+    select:
+        await t1 as a:
+            print("t1", a)
+        await t2 as b:
+            print("t2", b)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "t1 7\n");
+    }
+}
+
+#[test]
+fn st1442_select_await_va_kenh_cung_luc() {
+    let (i, v) = chay_hai(
+        r#"async fn gui(c: Chan[int]) -> int:
+    c.send(5)
+    5
+
+fn main():
+    let c = chan[int](0)
+    let t = spawn gui(c)
+    select:
+        await t as v:
+            print("task", v)
+        recv c as x:
+            print("chan", x)
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "chan Some(5)\n");
+    }
+}
+
+#[test]
+fn st1442_select_timeout_khi_task_dang_cho() {
+    let (i, v) = chay_hai(
+        r#"async fn doi(c: Chan[int]) -> int:
+    match c.recv():
+        Some(v): v
+        None: 0
+
+fn main():
+    let c = chan[int](0)
+    let t = spawn doi(c)
+    select:
+        await t as v:
+            print("task", v)
+        timeout 10:
+            print("timeout")
+    c.close()
+"#,
+    );
+    for out in [&i, &v] {
+        ok(out, "timeout\n");
+    }
+}
+
+#[test]
+fn st1442_select_await_sai_kieu_bi_tyck_chan() {
+    let src = r#"fn main():
+    select:
+        await 1 as x:
+            print(x)
+"#;
+    let p = parse(src, Mode::Script);
+    let l = lex(src, Mode::Script);
+    let h = vis_types::lower_with(&p.cst, &l, vis_types::LowerOptions::default());
+    let t = vis_types::check(&h.hir, &h.symbols, &h.types);
+    assert!(
+        t.diags.iter().any(|d| d.code.short == "VS0412"),
+        "phải báo VS0412: {:?}",
+        t.diags
+    );
+}
+
+#[test]
+fn st1442_select_await_task_loi_lan_ma_goc() {
+    let src = r#"async fn loi() -> int:
+    panic("no")
+
+fn main():
+    let t = spawn loi()
+    select:
+        await t as v:
+            print("khong", v)
+"#;
+    let (i, v) = chay_hai(src);
+    for out in [&i, &v] {
+        assert_eq!(out.exit, 1, "{:?}", out.diagnostics);
+        assert_eq!(
+            out.diagnostics.first().map(|d| d.code.short),
+            Some("VS0506"),
+            "{:?}",
+            out.diagnostics
+        );
+        assert!(!out.stdout.contains("khong"), "{:?}", out.stdout);
+    }
+}
