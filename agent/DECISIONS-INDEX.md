@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1028** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1029** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1042,3 +1042,4 @@
 | VD-1037 | Cú pháp `select:` cho nhiều kênh/timer/else/guard — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14027 |
 | VD-1038 | `select:` hỗ trợ nhánh `await <Task[T]>` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14034 |
 | VD-1039 | Dự thảo hướng dẫn nâng cấp `0.14 → 0.15` — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14041 |
+| VD-1040 | Chuẩn bị phát hành `v0.15.0`: bump phiên bản, cache, đồng bộ tài liệu 5 ngữ — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14048 |
