@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1000`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1004`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **989** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **993** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1003,3 +1003,7 @@
 | VD-998 | Sóng bổ sung `0.12-49`: LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên (Agent 0, 2026-12-19) | đã chốt | 13743 |
 | VD-999 | Sóng bổ sung `0.12-50`: REPL `:doc std.<module>[.<fn>]` bí danh module chuẩn (Agent 0, 2026-12-19) | đã chốt | 13750 |
 | VD-1000 | Chốt phát hành `v0.12.0` và chuyển sang lập kế hoạch `v0.13.0` (Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13757 |
+| VD-1001 | Kế hoạch `v0.13.0`: chuyên đề `ref[T]`/`weak[T]` sau ADR, giữ dòng `0.x` (Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13768 |
+| VD-1002 | `antigravity-planner` mặc định dùng `gemini-helium-xhigh` (Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13775 |
+| VD-1003 | Gia cố test timeout cây cháu cho macOS: nới timeout fixture 1500ms (ST-1367, Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13781 |
+| VD-1004 | Sửa tương thích Windows cho path.join_all/join và sua_lien trong Pre-Freeze 0.12.0 (ST-1368, Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13788 |

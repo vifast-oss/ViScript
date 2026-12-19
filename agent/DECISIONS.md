@@ -13765,3 +13765,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. Sau phát hành lập `agent/KE-HOACH-0.13.0.md` (`VD-1001`), trọng tâm `ref[T]`/`weak[T]` sau ADR, giữ `0.x`/chưa vội `1.0.0`, không làm lại việc `0.12.0`.
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`.
 
+### VD-1001 — Kế hoạch `v0.13.0`: chuyên đề `ref[T]`/`weak[T]` sau ADR, giữ dòng `0.x` (Agent 0 + Agent 2, 2026-12-19)
+
+- **Căn cứ**: `VD-950` (hoãn `ref/weak` sang `0.13.0` sau ADR), `VD-1000` (phát hành `0.12.0`), chỉ thị chủ dự án lập kế hoạch `0.13.0` sau phát hành.
+- **Quyết định**: lập [`agent/KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md) với 4 sóng `0.13-0..0.13-3`: `0.13-0` ADR-034 so sánh A (ô nhớ + borrow động, khuyến nghị)/B (kiểm soát tĩnh)/C (giữ identity) + đặc tả 5 ngữ (chưa code trước ADR); `0.13-1` lõi runtime/kiểu `ref[T]`/`weak[T]` giữ `Value` 32B hoặc ADR chốt, parity interp/VM/WASM/Send/worker; `0.13-2` LSP/REPL/fmt/docs/benchmark; `0.13-3` Pre-Freeze + phát hành `v0.13.0` khi đủ điều kiện. Không đưa `datetime`/`instant`, `Future`/`Iterator`, `select {}`, `ST-1288` hay `1.0.0` vào `0.13.0` nếu chưa có VD riêng. 5 câu hỏi Q1–Q5 chờ Agent 0 chốt trước khi code.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B (trừ khi ADR chốt), 0 `unsafe`, 0 dependency mới, không `vis migrate`, không retag `v0.1.0..v0.12.0`; chưa bump/tag/push/release `0.13.0`.
+- **Kiểm chứng**: `vis-docs-check`/`vis-state-check`/`web-sync-check` PASS sau khi cập nhật liên kết; kế hoạch được tham chiếu từ `SPEC.md`/`COMPATIBILITY.md`.
+
+### VD-1002 — `antigravity-planner` mặc định dùng `gemini-helium-xhigh` (Agent 0 + Agent 2, 2026-12-19)
+
+- **Căn cứ**: yêu cầu chủ dự án ngày 2026-12-19 đổi `agy planner`/`antigravity-planner` sang model helium xhigh; `~/.local/bin/agy models` có `gemini-helium-xhigh` (Gemini Helium XHigh).
+- **Quyết định**: cập nhật `~/.agents/skills/antigravity-planner/SKILL.md` + `scripts/consult.sh`: mặc định `MODEL="${AGY_PLAN_MODEL:-gemini-helium-xhigh}"`, in rõ `model=` khi chạy, vẫn cho phép ghi đè `AGY_PLAN_MODEL`; cập nhật quy tắc hiện hành trong `AGENTS.md`/`agent/BOI-CANH-NHANH.md` (ghi model thực tế, vẫn không phải Agent 0); giữ lịch sử `VD-944`/`VD-945` nguyên văn.
+- **Bất biến**: không đổi mã sản phẩm/API; không retag `v0.1.0..v0.12.0`; chưa bump/tag/push/release `0.13.0`.
+
+### VD-1003 — Gia cố test timeout cây cháu cho macOS: nới timeout fixture 1500ms (ST-1367, Agent 0 + Agent 2, 2026-12-19)
+
+- **Căn cứ**: Pre-Freeze `v0.12.0` lần chạy macOS full đầu tiên trên `8809d049c` đỏ oan ở `vd270_test_jobs::timeout_giet_cay_chau_giu_ong` do tiến trình cháu trên macOS khởi động chậm hơn 300ms; không phải lỗi sản phẩm.
+- **Quyết định**: nới timeout fixture `300ms → 1500ms`, nới bound chờ kết quả `5s`, cập nhật kỳ vọng TAP/JSON tương ứng; chỉ đổi test, không đổi mã sản phẩm/API.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không retag `v0.1.0..v0.11.0`.
+- **Kiểm chứng**: test lẻ PASS; macOS full lần 2 trên `54fad90ef` PASS (log `/home/ps/vislogs/release-v0.12.0/gate-macos-full2.log`).
+
+### VD-1004 — Sửa tương thích Windows cho path.join_all/join và sua_lien trong Pre-Freeze 0.12.0 (ST-1368, Agent 0 + Agent 2, 2026-12-19)
+
+- **Căn cứ**: Pre-Freeze `v0.12.0` trên `psvn` (Windows, commit `8809d049c`) lộ 3 lỗi tương thích nền tảng: `path.join_all`/`path.join` dùng separator `\` còn kỳ vọng test ghi `/`; `sua_lien` của web server dùng `path.dirname`/`path.join` Windows sinh `\` trước `path.normalize` (POSIX thuần) nên link tương đối sai.
+- **Quyết định**: trong test `st1292_path`/`st1297_pathlike` dựng kỳ vọng theo `cfg!(windows)`; trong `web/server/lib/content.vis::sua_lien` chuẩn hoá `\` → `/` ở `dirname`/`raw`/kết quả `path.join` trước khi gọi `path.normalize`; không đổi hành vi macOS/Linux, không đổi API/ABI/format.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không retag `v0.1.0..v0.11.0`.
+- **Kiểm chứng**: test Windows targeted `st1292_path`, `st1297_pathlike`, `st880b_pkg_v2::test_web_server_lib_xanh` PASS (log `win-targeted.log`); local `vis test web/server/lib` 16/16 PASS; full gate Windows trên commit cuối chạy lại sau đó.
