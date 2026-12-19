@@ -81,6 +81,8 @@ pub fn run_voi_env(
 ) -> (RunOutput, std::collections::HashMap<String, Value>) {
     crate::rt::fee::bat_dau_phien();
     let mut it = interp::Interp::new(hir, symbols, types);
+    // **ST-1372**: REPL không dùng `fn main` làm entry point tự động; `main` chỉ callable.
+    it.bo_qua_main();
     if let Some(ten) = env_theo_ten {
         // Khoá theo **tên** rồi ánh xạ sang `sym` của HIR hiện tại: `sym` không ổn định
         // khi thêm `fn`/item ở lượt sau, còn tên cấp tệp thì ổn định.

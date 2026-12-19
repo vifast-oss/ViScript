@@ -310,3 +310,36 @@ fn st1360_doc_biet_danh_std_module() {
     }
     assert!(!err.contains("không thấy"), "không được báo lỗi: {err:?}");
 }
+
+/// **ST-1372** — hồi quy PTY giả: trạng thái `var` phải sống qua `if`, `for`, lời gọi hàm
+/// đột biến trong biểu thức (kể cả tuple), và lỗi kiểu không làm mất trạng thái trước.
+#[test]
+fn st1372_ptty_trang_thai_qua_if_for_bieu_thuc() {
+    let input = "\
+var x = 0\r
+if true: x = 1\r
+print(x)\r
+for i in 0..4:\r
+    x += i\r
+\r
+print(x)\r
+fn bump(n: int) -> int:\r
+    x = x + n\r
+    x\r
+\r
+let z = bump(2)\r
+print(z)\r
+let w = (bump(3), x)\r
+print(w)\r
+print(x)\r
+let bad: int = \"s\"\r
+print(x)\r
+:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "1\n7\n9\n[12, 12]\n12\n12\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+    assert!(err.contains("VS0412"), "lỗi kiểu phải ở stderr: {err:?}");
+}

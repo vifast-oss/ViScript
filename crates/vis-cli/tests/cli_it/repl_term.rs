@@ -279,6 +279,117 @@ fn st1216_repl_lang_tu_vis_toml() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **ST-1372** — `:load` chạy tệp vào cùng phiên, giữ đột biến trong `if`/`for`/biểu thức;
+/// tệp lỗi kiểu hoặc lỗi runtime không phá biến đã có trong phiên.
+#[test]
+fn st1372_repl_load_giu_trang_thai_va_loi_khong_pha() {
+    let d = std::env::temp_dir().join(format!("vis-repl-1372-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục");
+    let ok = d.join("nap_state.vis");
+    std::fs::write(
+        &ok,
+        "\
+var loaded = 10
+fn bump_loaded(n: int) -> int:
+    loaded = loaded + n
+    loaded
+
+if true:
+    bump_loaded(2)
+
+for i in 0..3:
+    loaded += i
+
+let expr = (bump_loaded(1), loaded)
+",
+    )
+    .expect("ghi tệp");
+    let bad_type = d.join("bad_type.vis");
+    std::fs::write(&bad_type, "let bad: int = \"s\"\nlet newvar = 99\n").expect("ghi tệp");
+    let bad_runtime = d.join("bad_runtime.vis");
+    std::fs::write(&bad_runtime, "loaded = 999\npanic(\"no\")\n").expect("ghi tệp");
+    let input = format!(
+        "var keep = 5\n:load {}\nloaded\nexpr\nbump_loaded(4)\nloaded\n:load {}\nkeep\nloaded\n:load {}\nkeep\nloaded\n:quit\n",
+        ok.display(),
+        bad_type.display(),
+        bad_runtime.display()
+    );
+    let (ma, out, err) = chay_vis(&["repl"], &input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "=> 16 : int\n=> [16, 16] : tuple[int, int]\n=> 20 : int\n=> 20 : int\n=> 5 : int\n=> 20 : int\n=> 5 : int\n=> 20 : int\n",
+        "stdout: {out:?}"
+    );
+    assert!(err.contains("VS0412"), "lỗi kiểu: {err:?}");
+    assert!(err.contains("VS0501"), "lỗi runtime: {err:?}");
+    assert!(
+        !out.contains("999"),
+        "đột biến của lượt lỗi không được commit: {out:?}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1372** — `fn main` trong REPL/`:load` chỉ là hàm thường: không tự chạy mỗi lượt,
+/// không chặn câu lệnh cấp tệp; gọi tay `main()` vẫn chạy.
+#[test]
+fn st1372_repl_main_khong_chiem_phien() {
+    let d = std::env::temp_dir().join(format!("vis-repl-1372-main-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục");
+    let f = d.join("co_main.vis");
+    std::fs::write(
+        &f,
+        "\
+fn main():
+    print(\"main\")
+
+var loaded = 7
+if true:
+    loaded += 1
+
+print(loaded)
+",
+    )
+    .expect("ghi tệp");
+    let input = format!(":load {}\nloaded\nmain()\n:quit\n", f.display());
+    let (ma, out, err) = chay_vis(&["repl"], &input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "8\n=> 8 : int\nmain\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+    let input = "fn main():\n    print(\"main\")\n\nlet x = 2\nprint(x)\nmain()\n:quit\n";
+    let (ma, out, err) = chay_vis(&["repl"], input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "2\nmain\n", "stdout: {out:?} stderr: {err:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1372** — `await` cấp tệp chạy trong REPL, kể cả task tạo ở lượt trước; đột biến
+/// trong tác vụ async vẫn giữ qua lượt.
+#[test]
+fn st1372_repl_top_level_await_giu_trang_thai() {
+    let input = "\
+var count = 0
+async fn tinh(n: int) -> int:
+    count = count + 1
+    n * 2
+
+let task = tinh(21)
+count
+await task
+count
+:quit
+";
+    let (ma, out, err) = chay_vis(&["repl"], input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "=> 1 : int\n=> 42 : int\n=> 1 : int\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+}
+
 /// **ST-1258** — lỗi chuỗi một dòng/interpolation hở không được coi là chuỗi ba nháy đang
 /// chờ: phải báo lỗi và nộp dòng kế tiếp, không nuốt đến `:quit`.
 #[test]

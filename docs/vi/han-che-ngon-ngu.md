@@ -263,9 +263,10 @@ lặp lại.
 
 ## 12. Hạn chế công cụ/runtime đã biết (`v0.12.0` hiện hành)
 
-- **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
-  giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
-  `if`/`for` không giữ (xem `ST-824`, `docs/cli.md` §6).
+- **REPL**: trạng thái cấp tệp (kể cả đột biến trong `if`/`for`/biểu thức/gọi hàm) được giữ qua
+  lượt (`ST-839`, `ST-879`, hồi quy `ST-1372`); `fn main` chỉ là hàm thường, không tự chạy mỗi
+  lượt. Chẩn đoán kiểu trong REPL vẫn có thể in `0:0` thay vì dòng/cột như `vis check`
+  (xem [cli.md](cli.md) §6).
 - **LSP quick-fix `VS0402`**: từ `ST-835`/`v0.5.1` chạy trên **CST** nên xử lý được arm nhiều dòng,
   comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách và CRLF (`ST-829`, `VD-859`).
 - **CSPRNG trên Windows**: đã hỗ trợ từ `ST-873`/`VD-897` bằng `ring::rand::SystemRandom` (feature

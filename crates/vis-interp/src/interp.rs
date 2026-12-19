@@ -299,6 +299,13 @@ impl<'a> Interp<'a> {
         self.env_module = env;
     }
 
+    /// **ST-1372** — REPL không tự chạy `fn main` mỗi lượt: `main` chỉ là hàm thường
+    /// (gọi tường minh bằng `main()`), nếu không mọi câu lệnh cấp tệp/`:load` sau khi
+    /// định nghĩa `main` sẽ bị bỏ qua và tác dụng phụ của `main` bị lặp mỗi lượt.
+    pub(crate) fn bo_qua_main(&mut self) {
+        self.main = None;
+    }
+
     /// **ST-839** — bỏ qua các câu lệnh cấp tệp kết thúc trước `moc` (prefix đã chạy).
     pub(crate) fn dat_bo_qua_truoc(&mut self, moc: usize) {
         self.bo_qua_truoc = moc;
