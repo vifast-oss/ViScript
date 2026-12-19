@@ -468,3 +468,39 @@ fn st1399_use_giu_qua_luot_va_chan_doan_co_vi_tri() {
         diag[1]
     );
 }
+
+/// **ST-1406** — `:doc` liệt kê method sugar của bảy kiểu thời gian (`:doc Instant.`,
+/// `:doc PlainDate.`, `:doc timezone.`) kèm chữ ký hàm `std/time` tương ứng; một nguồn bảng
+/// alias với tyck/runtime.
+#[test]
+fn st1406_doc_method_thoi_gian_va_alias_bang() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        ":doc Instant.\n:doc PlainDate.\n:doc timezone.\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.is_empty(), "stderr: {err:?}");
+    assert!(
+        out.contains("Instant.epoch_ms  time.instant_ms(Instant) -> int"),
+        ":doc Instant.: {out:?}"
+    );
+    assert!(
+        out.contains("Instant.format_utc  time.instant_format_utc(Instant) -> Result[str, Error]"),
+        ":doc Instant.: {out:?}"
+    );
+    assert!(
+        out.contains(
+            "PlainDate.add_days  time.date_add_days(PlainDate, int) -> Result[PlainDate, Error]"
+        ),
+        ":doc PlainDate.: {out:?}"
+    );
+    assert!(
+        out.contains("timezone.name  time.zone_name(TimeZone) -> str"),
+        ":doc timezone.: {out:?}"
+    );
+    // Không lặp nhãn, sắp theo byte trong từng nhóm.
+    let instant: Vec<&str> = out.lines().filter(|l| l.starts_with("Instant.")).collect();
+    let mut sap = instant.clone();
+    sap.sort();
+    assert_eq!(instant, sap, "phải sắp theo byte: {instant:?}");
+}

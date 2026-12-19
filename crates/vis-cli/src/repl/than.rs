@@ -325,6 +325,28 @@ pub(super) fn liet_ke_thanh_vien(
             }
         }
     }
+    // **ST-1406**: `:doc Instant.`/`:doc PlainDate.`/`:doc ZonedDateTime.`/`:doc timezone.`…
+    // liệt kê method sugar của bảy kiểu thời gian kèm chữ ký hàm std/time tương ứng.
+    let kind_tg = match recv {
+        "instant" | "Instant" => Some("instant"),
+        "datetime" | "DateTime" => Some("datetime"),
+        "timezone" | "TimeZone" => Some("timezone"),
+        "zoned" | "ZonedDateTime" | "zoned_datetime" => Some("zoned"),
+        "date" | "PlainDate" => Some("date"),
+        "plain_time" | "PlainTime" => Some("plain_time"),
+        "plain_datetime" | "PlainDateTime" => Some("plain_datetime"),
+        _ => None,
+    };
+    if let Some(kind) = kind_tg {
+        for (method, fn_name) in vis_hir::stdlib::time_method_aliases(kind) {
+            let label = format!("{recv}.{method}");
+            if da.insert(label.clone()) {
+                let sig = vis_hir::stdlib::chu_ky(&format!("time.{fn_name}"))
+                    .unwrap_or_else(|| format!("time.{fn_name}"));
+                ds.push((label, sig));
+            }
+        }
+    }
     if recv == "*" {
         let m = &vis_hir::builtin_method::SHOW_UNIVERSAL;
         let label = format!("*.{}", m.ten);
