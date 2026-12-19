@@ -26,6 +26,8 @@ mod pkg_resolver;
 mod siet_caps_pkg;
 #[path = "net_pkg_it/st843_async_http.rs"]
 mod st843_async_http;
+#[path = "net_pkg_it/udp_dns.rs"]
+mod udp_dns;
 #[path = "net_pkg_it/vs3_cookie_auth.rs"]
 mod vs3_cookie_auth;
 #[path = "net_pkg_it/vs3_default.rs"]

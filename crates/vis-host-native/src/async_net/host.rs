@@ -54,6 +54,36 @@ impl NetHost for AsyncNetHost {
         let mut n = self.inner.borrow_mut();
         NetHost::close(&mut *n, t)
     }
+    /// **ST-1379**: UDP + DNS chuyển tiếp qua `AsyncNet` dùng chung `NetGuard` cap.
+    fn udp_bind(&mut self, d: &str) -> Result<String, String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::udp_bind(&mut *n, d)
+    }
+    fn udp_local_addr(&mut self, t: &str) -> Result<String, String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::udp_local_addr(&mut *n, t)
+    }
+    fn udp_send_to(&mut self, t: &str, d: &str, du: &[u8]) -> Result<usize, String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::udp_send_to(&mut *n, t, d, du)
+    }
+    fn udp_recv_from(
+        &mut self,
+        t: &str,
+        toi_da: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<u8>, String), String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::udp_recv_from(&mut *n, t, toi_da, timeout_ms)
+    }
+    fn udp_close(&mut self, t: &str) -> Result<(), String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::udp_close(&mut *n, t)
+    }
+    fn resolve(&mut self, h: &str) -> Result<Vec<String>, String> {
+        let mut n = self.inner.borrow_mut();
+        NetHost::resolve(&mut *n, h)
+    }
     fn ghi_nhat_ky(&mut self, d: &str) {
         self.inner.borrow_mut().ghi_nhat_ky(d)
     }

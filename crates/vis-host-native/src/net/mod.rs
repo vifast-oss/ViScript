@@ -16,6 +16,8 @@
 //! mở kết nối mới. Server đóng kết nối idle ⇒ tầng HTTP thử lại một lần (GET/HEAD) trên kết nối mới.
 mod dia_chi;
 use dia_chi::*;
+pub(crate) mod udp;
+use udp::UdpKho;
 
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
@@ -178,6 +180,8 @@ pub struct Net {
     /// Kết nối TLS đã handshake khi thử h2 nhưng server chọn HTTP/1.1; tầng HTTP/1.1 dùng lại.
     #[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
     h2_http1: Option<(String, tls::KenhTls)>,
+    /// **ST-1379**: sổ socket UDP (`U<n>`).
+    udp: UdpKho,
 }
 
 impl Net {
@@ -198,6 +202,7 @@ impl Net {
             h2_phien: std::collections::HashMap::new(),
             #[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
             h2_http1: None,
+            udp: UdpKho::moi(),
         }
     }
 
@@ -605,7 +610,7 @@ impl NetHost for Net {
 
     fn close(&mut self, tay: &str) -> Result<(), String> {
         // **ST-65**: `close` đóng được **cả** kết nối (`C…`) lẫn listener (`L…`); `close_listen`
-        // của ngôn ngữ cũng đi qua đây.
+        // của ngôn ngữ cũng đi qua đây. **ST-1379**: handle UDP `U<n>` cũng đóng qua đây.
         if let Some(i) = self.tay.iter().position(|t| t.ten == tay) {
             self.tay.remove(i);
             return Ok(());
@@ -614,9 +619,46 @@ impl NetHost for Net {
             self.nghe.remove(i);
             return Ok(());
         }
+        if self.udp.xoa(tay) {
+            return Ok(());
+        }
         Err(format!(
             "tay mạng `{tay}` không tồn tại (chưa nối/listen hoặc đã `close`)"
         ))
+    }
+
+    /// **ST-1379**: UDP bind qua `UdpKho`; cap do `NetGuard` kiểm trước khi gọi host thật.
+    fn udp_bind(&mut self, dia_chi: &str) -> Result<String, String> {
+        self.nhat_ky("udp_bind", dia_chi);
+        self.udp.bind(dia_chi)
+    }
+
+    fn udp_local_addr(&mut self, tay: &str) -> Result<String, String> {
+        self.udp.local_addr(tay)
+    }
+
+    fn udp_send_to(&mut self, tay: &str, dia_chi: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        self.nhat_ky("udp_send_to", dia_chi);
+        self.udp.send_to(tay, dia_chi, du_lieu)
+    }
+
+    fn udp_recv_from(
+        &mut self,
+        tay: &str,
+        toi_da: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<u8>, String), String> {
+        self.udp.recv_from(tay, toi_da, timeout_ms)
+    }
+
+    fn udp_close(&mut self, tay: &str) -> Result<(), String> {
+        self.udp.close(tay)
+    }
+
+    /// **ST-1379**: DNS resolve thật (không cap trong host; `NetGuard` kiểm `cap[Net]`).
+    fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
+        self.nhat_ky("resolve", host);
+        udp::phan_giai_dns(host)
     }
 
     /// **ST-64**: nhật ký tầng giao thức (HTTP) khi `--explain-perms`.

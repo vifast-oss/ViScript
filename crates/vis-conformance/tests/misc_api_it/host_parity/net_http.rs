@@ -241,6 +241,89 @@ fn main():
                 Err(e): print("dong2=" + e.message)
 "#;
 
+/// **ST-1379** — trọn 6 hàm mới `net.udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/
+/// `udp_close`/`resolve` trên loopback thật trong cùng tiến trình; đầu ra tất định (không in cổng
+/// ephemeral) để so từng byte giữa interp và VM.
+pub(super) const SRC_NET_UDP: &str = r#"use std/net
+use std/map
+
+fn main():
+    match net.udp_bind("127.0.0.1:0"):
+        Err(e): print("bind=" + e.message)
+        Ok(a):
+            match net.udp_bind("127.0.0.1:0"):
+                Err(e): print("bind2=" + e.message)
+                Ok(b):
+                    match net.udp_local_addr(b):
+                        Err(e): print("local=" + e.message)
+                        Ok(bb):
+                            match net.udp_send_to(a, bb, "hi"):
+                                Ok(n): print("gui {n}")
+                                Err(e): print("gui=" + e.message)
+                            match net.udp_recv_from(b, 16, 1000):
+                                Ok(m): print("nhan=" + map.get_or(m, "data", "?"))
+                                Err(e): print("nhan=" + e.message)
+                            match net.udp_recv_from(b, 16, 40):
+                                Ok(_): print("timeout=KHONG-DUOC-PHEP")
+                                Err(e): print("timeout=" + e.message)
+                    match net.udp_close(a):
+                        Ok(_): print("dong-a ok")
+                        Err(e): print("dong-a=" + e.message)
+                    match net.udp_close(b):
+                        Ok(_): print("dong-b ok")
+                        Err(e): print("dong-b=" + e.message)
+    match net.udp_local_addr("U99"):
+        Ok(_): print("local-sai=KHONG-DUOC-PHEP")
+        Err(e): print("local-sai=" + e.message)
+    match net.udp_send_to("U99", "127.0.0.1:9", "x"):
+        Ok(_): print("send-sai=KHONG-DUOC-PHEP")
+        Err(e): print("send-sai=" + e.message)
+    match net.udp_recv_from("U99", 8, 10):
+        Ok(_): print("recv-sai=KHONG-DUOC-PHEP")
+        Err(e): print("recv-sai=" + e.message)
+    match net.udp_close("U99"):
+        Ok(_): print("close-sai=KHONG-DUOC-PHEP")
+        Err(e): print("close-sai=" + e.message)
+    match net.resolve("127.0.0.1"):
+        Ok(v): print("dns4={len(v)} {v[0]}")
+        Err(e): print("dns4=" + e.message)
+    match net.resolve("::1"):
+        Ok(v): print("dns6={v[0]}")
+        Err(e): print("dns6=" + e.message)
+    match net.resolve("localhost"):
+        Ok(v):
+            let co = len(v) > 0
+            print("dns-lo={co}")
+        Err(e): print("dns-lo=" + e.message)
+    match net.resolve(""):
+        Ok(_): print("dns-rong=KHONG-DUOC-PHEP")
+        Err(_): print("dns-rong=loi")
+"#;
+
+/// **ST-1379** — parity interp↔VM cho UDP + DNS trên host native thật (không mạng ngoài).
+#[test]
+fn net_udp_dns_loopback_parity() {
+    let d = tam("net-udp");
+    let (out, err) = hai_duong(&d, "net-udp", SRC_NET_UDP);
+    assert_eq!(
+        out,
+        "gui 2\n\
+         nhan=hi\n\
+         timeout=quá thời gian chờ dữ liệu UDP từ `U2` sau 40 ms\n\
+         dong-a ok\n\
+         dong-b ok\n\
+         local-sai=tay UDP `U99` không tồn tại (chưa bind hoặc đã `udp_close`)\n\
+         send-sai=tay UDP `U99` không tồn tại (chưa bind hoặc đã `udp_close`)\n\
+         recv-sai=tay UDP `U99` không tồn tại (chưa bind hoặc đã `udp_close`)\n\
+         close-sai=tay UDP `U99` không tồn tại (chưa bind hoặc đã `udp_close`)\n\
+         dns4=1 127.0.0.1\n\
+         dns6=::1\n\
+         dns-lo=true\n\
+         dns-rong=loi\n",
+        "net-udp: {out}\nstderr: {err}"
+    );
+}
+
 /// **ST-315d** — `net.connect` + `net.connect_timeout` + `net.read`/`write`/`close` tới
 /// **server Rust thật** (thread trong test, `TcpListener` loopback). Server ghi lại đúng byte
 /// client gửi ⇒ chứng minh chiều ghi của cả hai engine, không chỉ tự nói với mình.

@@ -67,6 +67,7 @@ impl AsyncNet {
             frame_h2: HashMap::new(),
             next_conn: 0,
             next_listen: 0,
+            udp: crate::net::udp::UdpKho::moi(),
             giai_thich,
         })
     }

@@ -5,3 +5,5 @@
 mod cookie;
 #[path = "net_it/net.rs"]
 mod net;
+#[path = "net_it/udp.rs"]
+mod udp;

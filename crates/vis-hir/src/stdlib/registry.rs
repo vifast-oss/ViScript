@@ -209,6 +209,13 @@ std_registry! {
     NetAccept => "net.accept": [Ty::Str] -> Ty::ResultStrStr,
     NetAcceptTimeout => "net.accept_timeout": [Ty::Str, Ty::Int] -> Ty::ResultStrStr,
     NetCloseListen => "net.close_listen": [Ty::Str] -> Ty::ResultUnitStr,
+    // ----- std.net UDP + DNS (ST-1379, ADR-039 0.13-5b) -----
+    NetUdpBind => "net.udp_bind": [Ty::Str] -> Ty::ResultStrErr,
+    NetUdpLocalAddr => "net.udp_local_addr": [Ty::Str] -> Ty::ResultStrErr,
+    NetUdpSendTo => "net.udp_send_to": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultIntErr,
+    NetUdpRecvFrom => "net.udp_recv_from": [Ty::Str, Ty::Int, Ty::Int] -> Ty::ResultMapStrErr,
+    NetUdpClose => "net.udp_close": [Ty::Str] -> Ty::ResultUnitStr,
+    NetResolve => "net.resolve": [Ty::Str] -> Ty::ResultListStrStr,
     // ----- std.http -----
     HttpGet => "http.get": [Ty::Str] -> Ty::ResultStrStr,
     HttpGetTimeout => "http.get_timeout": [Ty::Str, Ty::Int] -> Ty::ResultStrStr,

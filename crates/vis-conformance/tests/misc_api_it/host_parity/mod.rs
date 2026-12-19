@@ -19,12 +19,12 @@ mod net_http;
 mod sqlite;
 
 use self::fs::{SRC_FS, SRC_FS_LINK, SRC_FS_LOI};
-use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
+use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 120 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 120] = [
+/// 126 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 126] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -118,6 +118,13 @@ pub const HOST_69: [&str; 120] = [
     "net.local_addr",
     "net.read",
     "net.write",
+    // net UDP + DNS (6 — ST-1379, 0.13-5b)
+    "net.resolve",
+    "net.udp_bind",
+    "net.udp_close",
+    "net.udp_local_addr",
+    "net.udp_recv_from",
+    "net.udp_send_to",
     // http server (4 — ST-732a/VD-766; ST-745a/VD-779 http.json)
     "http.json",
     "http.resp",
@@ -165,6 +172,7 @@ const SRC_PHU: &[(&str, &str)] = &[
     ("sqlite-meta", SRC_SQLITE_META),
     ("net", SRC_NET),
     ("net-client", SRC_NET_CLIENT),
+    ("net-udp", SRC_NET_UDP),
     ("http", SRC_HTTP),
     ("http-server", SRC_HTTP_SERVER),
 ];
@@ -381,8 +389,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        120,
-        "StdId host phải đúng 120 (ST-1375 thêm 6 time.*): {tu_all:?}"
+        126,
+        "StdId host phải đúng 126 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }

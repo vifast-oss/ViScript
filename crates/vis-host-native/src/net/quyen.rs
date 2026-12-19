@@ -94,6 +94,35 @@ impl NetHost for NetGuard<'_> {
     fn close(&mut self, tay: &str) -> Result<(), String> {
         self.trong.close(tay)
     }
+    /// **ST-1379**: bind UDP là truy cập mạng ⇒ kiểm `cap[Net]` trên địa chỉ bind.
+    fn udp_bind(&mut self, dia_chi: &str) -> Result<String, String> {
+        self.quyen.kiem_net(dia_chi)?;
+        self.trong.udp_bind(dia_chi)
+    }
+    fn udp_local_addr(&mut self, tay: &str) -> Result<String, String> {
+        self.trong.udp_local_addr(tay)
+    }
+    /// **ST-1379**: mỗi lần gửi UDP kiểm `cap[Net]` cho **đích** — không gửi tới đích ngoài cap.
+    fn udp_send_to(&mut self, tay: &str, dia_chi: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        self.quyen.kiem_net(dia_chi)?;
+        self.trong.udp_send_to(tay, dia_chi, du_lieu)
+    }
+    fn udp_recv_from(
+        &mut self,
+        tay: &str,
+        toi_da: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<u8>, String), String> {
+        self.trong.udp_recv_from(tay, toi_da, timeout_ms)
+    }
+    fn udp_close(&mut self, tay: &str) -> Result<(), String> {
+        self.trong.udp_close(tay)
+    }
+    /// **ST-1379**: DNS resolve là truy cập mạng ⇒ kiểm `cap[Net]` cho `host` trước khi phân giải.
+    fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
+        self.quyen.kiem_net(host)?;
+        self.trong.resolve(host)
+    }
     fn ghi_nhat_ky(&mut self, dong: &str) {
         self.trong.ghi_nhat_ky(dong);
     }
@@ -262,5 +291,104 @@ mod tests {
         assert!(!tai_su_dung, "host giả không có pool");
         assert!(g.connect_http("[::2]:443", true, true, 10).is_err());
         assert!(g.tra_http("C2", true).is_ok());
+    }
+
+    /// **ST-1379**: `NetGuard` kiểm `cap[Net]` cho `udp_bind`/`udp_send_to`/`resolve`; handle UDP
+    /// đã bind/đóng chỉ đi qua guard, còn strict-caps không có cap thì từ chối cả bind lẫn DNS.
+    #[test]
+    fn net_guard_kiem_cap_udp_va_dns() {
+        use vis_core::host::DAU_QUYEN;
+        #[derive(Default)]
+        struct GiaUdp {
+            goi: Vec<String>,
+        }
+        impl NetHost for GiaUdp {
+            fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+                Err("unused".into())
+            }
+            fn listen(&mut self, _: &str) -> Result<String, String> {
+                Err("unused".into())
+            }
+            fn local_addr(&mut self, _: &str) -> Result<String, String> {
+                Err("unused".into())
+            }
+            fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+                Err("unused".into())
+            }
+            fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+                Err("unused".into())
+            }
+            fn write(&mut self, _: &str, _: &[u8]) -> Result<(), String> {
+                Err("unused".into())
+            }
+            fn close(&mut self, _: &str) -> Result<(), String> {
+                Err("unused".into())
+            }
+            fn udp_bind(&mut self, d: &str) -> Result<String, String> {
+                self.goi.push(format!("bind:{d}"));
+                Ok("U1".into())
+            }
+            fn udp_local_addr(&mut self, t: &str) -> Result<String, String> {
+                self.goi.push(format!("local:{t}"));
+                Ok("127.0.0.1:1234".into())
+            }
+            fn udp_send_to(&mut self, t: &str, d: &str, du: &[u8]) -> Result<usize, String> {
+                self.goi.push(format!("send:{t}:{d}:{}", du.len()));
+                Ok(du.len())
+            }
+            fn udp_recv_from(
+                &mut self,
+                t: &str,
+                n: usize,
+                _: u64,
+            ) -> Result<(Vec<u8>, String), String> {
+                self.goi.push(format!("recv:{t}:{n}"));
+                Ok((b"ok".to_vec(), "127.0.0.1:9".into()))
+            }
+            fn udp_close(&mut self, t: &str) -> Result<(), String> {
+                self.goi.push(format!("close:{t}"));
+                Ok(())
+            }
+            fn resolve(&mut self, h: &str) -> Result<Vec<String>, String> {
+                self.goi.push(format!("resolve:{h}"));
+                Ok(vec!["127.0.0.1".into()])
+            }
+        }
+
+        let q = quyen_co_net(&["127.0.0.1"]);
+        let mut trong = GiaUdp::default();
+        let mut g = NetGuard {
+            trong: &mut trong,
+            quyen: &q,
+        };
+        assert_eq!(g.udp_bind("127.0.0.1:0").unwrap(), "U1");
+        let e = g.udp_bind("10.0.0.1:0").unwrap_err();
+        assert!(e.starts_with(DAU_QUYEN) && e.contains("cap[Net]"), "{e}");
+        assert_eq!(g.udp_local_addr("U1").unwrap(), "127.0.0.1:1234");
+        assert_eq!(g.udp_send_to("U1", "127.0.0.1:9", b"ab").unwrap(), 2);
+        let e = g.udp_send_to("U1", "10.0.0.1:9", b"ab").unwrap_err();
+        assert!(e.starts_with(DAU_QUYEN) && e.contains("cap[Net]"), "{e}");
+        assert_eq!(
+            g.udp_recv_from("U1", 8, 1).unwrap(),
+            (b"ok".to_vec(), "127.0.0.1:9".into())
+        );
+        g.udp_close("U1").unwrap();
+        assert_eq!(g.resolve("127.0.0.1").unwrap(), vec!["127.0.0.1"]);
+        let e = g.resolve("example.com").unwrap_err();
+        assert!(e.starts_with(DAU_QUYEN) && e.contains("cap[Net]"), "{e}");
+        // Cap cụ thể 127.0.0.1 không tự mở "localhost" (ST-935).
+        assert!(g.resolve("localhost").is_err());
+
+        // Strict caps không khai cap nào: chặn cả UDP lẫn DNS bằng VS0604.
+        let q0 = quyen_co_net(&[]);
+        let mut trong0 = GiaUdp::default();
+        let mut g0 = NetGuard {
+            trong: &mut trong0,
+            quyen: &q0,
+        };
+        let e = g0.udp_bind("127.0.0.1:0").unwrap_err();
+        assert!(e.starts_with(DAU_QUYEN) && e.contains("VS0604"), "{e}");
+        let e = g0.resolve("127.0.0.1").unwrap_err();
+        assert!(e.starts_with(DAU_QUYEN) && e.contains("cap[Net]"), "{e}");
     }
 }

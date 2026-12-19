@@ -282,6 +282,52 @@ pub trait NetHost {
     /// Đóng tay; tay lạ ⇒ `Err`.
     fn close(&mut self, tay: &str) -> Result<(), String>;
 
+    /// **ST-1379 (ADR-039, 0.13-5b)** — bind một socket **UDP** trên `dia_chi` (`host:port`, cổng
+    /// `0` lấy cổng tạm). Trả **handle mờ** `"U<n>"`; host không hỗ trợ ⇒ `Err` dữ liệu rõ ràng.
+    fn udp_bind(&mut self, dia_chi: &str) -> Result<String, String> {
+        let _ = dia_chi;
+        Err("UDP không được hỗ trợ bởi host mạng này".to_string())
+    }
+
+    /// **ST-1379** — địa chỉ local thực tế của handle UDP (`ip:port`).
+    fn udp_local_addr(&mut self, tay: &str) -> Result<String, String> {
+        let _ = tay;
+        Err("UDP không được hỗ trợ bởi host mạng này".to_string())
+    }
+
+    /// **ST-1379** — gửi một datagram tới `dia_chi`; trả **số byte đã gửi**. Host phải kiểm
+    /// `cap[Net]` cho đích trước khi gửi (ở `NetGuard`).
+    fn udp_send_to(&mut self, tay: &str, dia_chi: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        let _ = (tay, dia_chi, du_lieu);
+        Err("UDP không được hỗ trợ bởi host mạng này".to_string())
+    }
+
+    /// **ST-1379** — nhận một datagram tối đa `toi_da` byte, chờ tối đa `timeout_ms` (`0` = chặn).
+    /// Trả `(bytes, "ip:port nguồn")`; hết giờ ⇒ `Err` chứa "quá thời gian".
+    fn udp_recv_from(
+        &mut self,
+        tay: &str,
+        toi_da: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<u8>, String), String> {
+        let _ = (tay, toi_da, timeout_ms);
+        Err("UDP không được hỗ trợ bởi host mạng này".to_string())
+    }
+
+    /// **ST-1379** — đóng handle UDP; tay lạ ⇒ `Err`.
+    fn udp_close(&mut self, tay: &str) -> Result<(), String> {
+        let _ = tay;
+        Err("UDP không được hỗ trợ bởi host mạng này".to_string())
+    }
+
+    /// **ST-1379 (ADR-039, 0.13-5b)** — phân giải tên miền/IP literal sang danh sách địa chỉ IP
+    /// dạng chuỗi (đã lọc trùng, sắp ổn định). Host phải kiểm `cap[Net]` cho `host` ở `NetGuard`;
+    /// host không hỗ trợ ⇒ `Err` dữ liệu rõ ràng.
+    fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
+        let _ = host;
+        Err("DNS không được hỗ trợ bởi host mạng này".to_string())
+    }
+
     /// **ST-64**: nhật ký cho **tầng giao thức** (HTTP) khi `--explain-perms`; mặc định **không in**.
     /// CLI cài để in `NET http GET …` ra stderr; interp/VM không biết stderr.
     fn ghi_nhat_ky(&mut self, _dong: &str) {}

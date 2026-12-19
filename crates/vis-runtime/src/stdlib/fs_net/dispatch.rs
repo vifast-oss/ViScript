@@ -404,6 +404,121 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.close(tay).map(|()| Value::Unit), span)
         }
+        // **ST-1379 (ADR-039, 0.13-5b)**: UDP + DNS thật qua `NetHost`. Lỗi dữ liệu ⇒ `Err(Error)`;
+        // thiếu host ⇒ `VS0604`; vi phạm cap ⇒ trap `VS0604` từ `NetGuard`. Đường async frame trả
+        // `Err` rõ thay vì gọi host chặn (không treo scheduler — ADR-039).
+        StdId::NetUdpBind => {
+            let dia_chi = chuoi(name, &args[0], 0, span)?;
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(host.udp_bind(dia_chi).map(Value::Str), span)
+        }
+        StdId::NetUdpLocalAddr => {
+            let tay = chuoi(name, &args[0], 0, span)?;
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(host.udp_local_addr(tay).map(Value::Str), span)
+        }
+        StdId::NetUdpSendTo => {
+            let tay = chuoi(name, &args[0], 0, span)?;
+            let dia_chi = chuoi(name, &args[1], 1, span)?;
+            let du_lieu = chuoi(name, &args[2], 2, span)?;
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            const UDP_MAX: usize = 65_507;
+            if du_lieu.len() > UDP_MAX {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!(
+                        "`{name}`: dữ liệu {} byte vượt trần UDP {UDP_MAX} byte",
+                        du_lieu.len()
+                    ),
+                    None,
+                )));
+            }
+            hop_nhat_fs(
+                host.udp_send_to(tay, dia_chi, du_lieu.as_bytes())
+                    .map(|n| Value::Int(n as i64)),
+                span,
+            )
+        }
+        StdId::NetUdpRecvFrom => {
+            let tay = chuoi(name, &args[0], 0, span)?;
+            let toi_da = so(name, &args[1], 1, span)?;
+            let timeout = so(name, &args[2], 2, span)?;
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            const UDP_MAX: i64 = 65_507;
+            if !(1..=UDP_MAX).contains(&toi_da) {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: max_bytes phải trong 1..={UDP_MAX}, được {toi_da}"),
+                    None,
+                )));
+            }
+            if timeout < 0 {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: timeout_ms không được âm, được {timeout}"),
+                    None,
+                )));
+            }
+            match host.udp_recv_from(tay, toi_da as usize, timeout as u64) {
+                Ok((bytes, from)) => {
+                    let n = bytes.len();
+                    let data = match String::from_utf8(bytes) {
+                        Ok(s) => s,
+                        Err(e) => {
+                            let vi_tri = e.utf8_error().valid_up_to();
+                            return Ok(Value::err(Value::ban_ghi_error(
+                                format!(
+                                    "`{name}`: dữ liệu UDP không phải UTF-8 hợp lệ ({n} byte, lỗi tại byte {vi_tri})"
+                                ),
+                                None,
+                            )));
+                        }
+                    };
+                    let map = Value::map(vec![
+                        (Value::Str("data".to_string()), Value::Str(data)),
+                        (Value::Str("from".to_string()), Value::Str(from)),
+                        (Value::Str("bytes".to_string()), Value::Str(n.to_string())),
+                    ]);
+                    Ok(Value::ok(map))
+                }
+                Err(e) => hop_nhat_fs(Err(e), span),
+            }
+        }
+        StdId::NetUdpClose => {
+            let tay = chuoi(name, &args[0], 0, span)?;
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(host.udp_close(tay).map(|()| Value::Unit), span)
+        }
+        StdId::NetResolve => {
+            let hostname = chuoi(name, &args[0], 0, span)?;
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let host = host.net().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(
+                host.resolve(hostname)
+                    .map(|ds| Value::list(ds.into_iter().map(Value::Str).collect())),
+                span,
+            )
+        }
         // **ST-64 (VD-100/VD-105)**: giao thức HTTP **trong crate này** (`net.rs`), socket qua host.
         // Lỗi HTTP/mạng là `Err(str)` (dữ liệu); thiếu host ⇒ `VS0604`. Mặc định 5000 ms.
         StdId::HttpGet | StdId::HttpGetTimeout => http_get_value(host, args, span, name),

@@ -146,6 +146,8 @@ pub struct AsyncNet {
     frame_h2: HashMap<u32, Vec<(String, u64)>>,
     next_conn: u32,
     next_listen: u32,
+    /// **ST-1379**: sổ socket UDP (`U<n>`) — dùng chung helper thật với `Net` sync.
+    udp: crate::net::udp::UdpKho,
     giai_thich: bool,
 }
 
@@ -356,7 +358,8 @@ impl NetHost for AsyncNet {
     fn close(&mut self, tay: &str) -> Result<(), String> {
         let mut existed = self.streams.remove(tay).is_some()
             || self.listeners.remove(tay).is_some()
-            || self.connects.remove(tay);
+            || self.connects.remove(tay)
+            || self.udp.xoa(tay);
         #[cfg(feature = "tls")]
         {
             existed |= self.tls.remove(tay).is_some();
@@ -388,6 +391,40 @@ impl NetHost for AsyncNet {
         } else {
             Err(format!("tay mạng `{tay}` không tồn tại"))
         }
+    }
+
+    /// **ST-1379**: UDP + DNS thật qua helper dùng chung (chặn có hạn; engine chặn đường async
+    /// frame ở tầng dispatch để không treo scheduler).
+    fn udp_bind(&mut self, dia_chi: &str) -> Result<String, String> {
+        self.nhat_ky("udp_bind", dia_chi);
+        self.udp.bind(dia_chi)
+    }
+
+    fn udp_local_addr(&mut self, tay: &str) -> Result<String, String> {
+        self.udp.local_addr(tay)
+    }
+
+    fn udp_send_to(&mut self, tay: &str, dia_chi: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        self.nhat_ky("udp_send_to", dia_chi);
+        self.udp.send_to(tay, dia_chi, du_lieu)
+    }
+
+    fn udp_recv_from(
+        &mut self,
+        tay: &str,
+        toi_da: usize,
+        timeout_ms: u64,
+    ) -> Result<(Vec<u8>, String), String> {
+        self.udp.recv_from(tay, toi_da, timeout_ms)
+    }
+
+    fn udp_close(&mut self, tay: &str) -> Result<(), String> {
+        self.udp.close(tay)
+    }
+
+    fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
+        self.nhat_ky("resolve", host);
+        crate::net::udp::phan_giai_dns(host)
     }
 
     fn ghi_nhat_ky(&mut self, dong: &str) {
@@ -747,6 +784,7 @@ impl FrameReactorBackend for AsyncNet {
         self.streams.remove(handle);
         self.listeners.remove(handle);
         self.connects.remove(handle);
+        self.udp.xoa(handle);
         #[cfg(feature = "tls")]
         {
             self.tls.remove(handle);

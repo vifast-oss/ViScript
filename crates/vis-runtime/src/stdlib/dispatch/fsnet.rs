@@ -62,7 +62,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::NetListen
         | StdId::NetLocalAddr
         | StdId::NetRead
-        | StdId::NetWrite) => fs_net::dispatch::goi(host, id, args, span),
+        | StdId::NetWrite
+        | StdId::NetUdpBind
+        | StdId::NetUdpLocalAddr
+        | StdId::NetUdpSendTo
+        | StdId::NetUdpRecvFrom
+        | StdId::NetUdpClose
+        | StdId::NetResolve) => fs_net::dispatch::goi(host, id, args, span),
         _ => unreachable!("dispatch::fsnet::goi chỉ nhận StdId::Fs*/Net*/Http*"),
     }
 }
