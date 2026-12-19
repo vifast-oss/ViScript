@@ -2,6 +2,8 @@
 //! **ST-732a (ADR-018/VD-765)** — `std.http.serve` + `std.http.serve_once`.
 //! **ST-842 (ADR-020/VD-875)** — phục vụ **nhiều kết nối** bằng event loop hợp tác một luồng;
 //! `http.resp_bytes` gửi thân nhị phân trực tiếp, bỏ base64.
+//! **ST-1433 (0.15-3A/VD-1029)** — `http.sse(stream[str])`: đáp `text/event-stream` dạng chunked,
+//! kéo lười từng sự kiện (`data: …\n\n`) và ghi dần; kết thúc stream ⇒ chunk `0` rồi đóng kết nối.
 //!
 //! Vòng lặp: accept không chờ (`NetHost::thu_accept`) + mỗi kết nối một lát đọc/ghi
 //! (`thu_doc`/`thu_ghi`) theo máy trạng thái `DocDau -> DocThan -> GhiDap`. Handler vẫn gọi
@@ -24,6 +26,8 @@ use vis_http::server::{
 enum ThanDap {
     Chuoi(String),
     NhiPhan(Vec<u8>),
+    /// **ST-1433** — thân là `stream[str]` của `http.sse`; máy chủ ghi từng sự kiện thành chunk SSE.
+    Sse(Value),
 }
 
 /// Hạn tuyệt đối cho từng pha (ADR-020 §3.3) — lấy từ `vis_core::limits`.
@@ -43,6 +47,49 @@ const LAT_DOC: usize = 8 * 1024;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
+    // **ST-1433 (0.15-3A/VD-1029)**: `http.sse(events: stream[str]) -> HttpResp` — dựng đáp
+    // `text/event-stream`; thân là chính stream để `http_server` kéo/ghi từng sự kiện.
+    if id == StdId::HttpSse {
+        if !matches!(args.first(), Some(Value::Stream(_))) {
+            let got = args
+                .first()
+                .map(Value::show)
+                .unwrap_or_else(|| "?".to_string());
+            return Err(loi_dich(
+                format!("`{name}`: đối số 1 phải là `stream[str]`, được `{got}`"),
+                span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    "1".to_string(),
+                    "stream[str]".to_string(),
+                    got,
+                ],
+            ));
+        }
+        let events = args[0].clone();
+        return Ok(Value::map(vec![
+            (Value::Str("status".to_string()), Value::Int(200)),
+            (
+                Value::Str("headers".to_string()),
+                Value::map(vec![
+                    (
+                        Value::Str("Content-Type".to_string()),
+                        Value::Str("text/event-stream; charset=utf-8".to_string()),
+                    ),
+                    (
+                        Value::Str("Cache-Control".to_string()),
+                        Value::Str("no-cache".to_string()),
+                    ),
+                    (
+                        Value::Str("X-Accel-Buffering".to_string()),
+                        Value::Str("no".to_string()),
+                    ),
+                ]),
+            ),
+            (Value::Str("body".to_string()), events),
+        ]));
+    }
     // **ST-745a (VD-779)**: `http.json(status, value)` — đáp JSON **compact** (không khoảng
     // trắng, khoá sắp theo encoder) + `Content-Type: application/json`; giá trị không mã hoá
     // được (NaN/vô cực, map khoá không phải chuỗi) ⇒ trap như `json.encode`.
@@ -182,6 +229,8 @@ enum TrangThai {
         du_lai: Vec<u8>,
         dem: usize,
     },
+    /// **ST-1433** — đáp SSE streaming: trạng thái + bước ghi nằm ở `http_sse`.
+    GhiSse(super::http_sse::TienSse),
 }
 
 struct Conn {
@@ -449,6 +498,10 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
                 None => None,
             }
         }
+        TrangThai::GhiSse(st) => match super::http_sse::buoc(host, tay, st, cx.span, now) {
+            super::http_sse::Buoc::Tiep(st) => Some(TrangThai::GhiSse(st)),
+            super::http_sse::Buoc::Dong => None,
+        },
     }
 }
 
@@ -530,6 +583,7 @@ fn goi_handler(
     cx: &BoiCanh<'_>,
 ) -> TrangThai {
     let la_head = dau.method == "HEAD";
+    let http11 = dau.http11;
     let mut giu = giu_hieu_luc(dau.giu_ket_noi, cx.mot, dem);
     let req = dung_yeu_cau(dau, body);
     // **ST-1296 (VD-950)** — mỗi request là một đơn vị an toàn mới của VM (`safety_fuel` không
@@ -556,9 +610,29 @@ fn goi_handler(
     if (100..=199).contains(&status) {
         giu = false;
     }
+    if let ThanDap::Sse(stream) = body {
+        // HEAD: chỉ gửi phần đầu (không kéo stream, tránh tác dụng phụ), đóng sau đó.
+        if la_head {
+            let bytes = dung_dap_bytes_co_than(status, &headers, &[], true, false);
+            return TrangThai::GhiDap {
+                bytes,
+                off: 0,
+                han: Instant::now() + HAN_GHI,
+                giu: false,
+                du_lai,
+                dem: dem + 1,
+            };
+        }
+        let mut bytes = vis_http::server::dung_dau_sse(status, &headers, http11);
+        if bytes.is_empty() {
+            bytes.extend_from_slice(b"HTTP/1.1 500 Internal Server Error\r\n\r\n");
+        }
+        return TrangThai::GhiSse(super::http_sse::moi(stream, bytes, http11));
+    }
     let bytes = match &body {
         ThanDap::Chuoi(s) => dung_dap_co_than(status, &headers, s, la_head, giu),
         ThanDap::NhiPhan(b) => dung_dap_bytes_co_than(status, &headers, b, la_head, giu),
+        ThanDap::Sse(_) => unreachable!("đã xử lý ở trên"),
     };
     TrangThai::GhiDap {
         bytes,
@@ -650,6 +724,7 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
             "body" => match val {
                 Value::Str(s) => body = Some(ThanDap::Chuoi(s.clone())),
                 Value::Bytes(b) => body = Some(ThanDap::NhiPhan(b.clone())),
+                Value::Stream(_) => body = Some(ThanDap::Sse(val.clone())),
                 _ => {}
             },
             _ => {}
@@ -760,6 +835,7 @@ mod tests {
         match body {
             ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG"),
             ThanDap::Chuoi(_) => panic!("phải là byte thô"),
+            ThanDap::Sse(_) => panic!("không phải SSE"),
         }
     }
 
@@ -796,6 +872,7 @@ mod tests {
         match body {
             ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG\x00\xff"),
             ThanDap::Chuoi(_) => panic!("phải là byte thô"),
+            ThanDap::Sse(_) => panic!("không phải SSE"),
         }
     }
 }

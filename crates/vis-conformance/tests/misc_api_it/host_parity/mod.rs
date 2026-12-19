@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 191 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 191] = [
+/// 192 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 192] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -131,6 +131,7 @@ pub const HOST_69: [&str; 191] = [
     "http.resp_bytes",
     "http.serve",
     "http.serve_once",
+    "http.sse",
     // http (4)
     "http.get",
     "http.get_json",
@@ -456,8 +457,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        191,
-        "StdId host phải đúng 191 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types): {tu_all:?}"
+        192,
+        "StdId host phải đúng 192 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
@@ -674,6 +675,7 @@ fn main():
     match http.serve("127.0.0.1:1", xu_ly):
         Ok(_): print("xong")
         Err(e): print(e.message)
+    let _ = http.sse([1, 2].stream().map(x => str(x)))
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.

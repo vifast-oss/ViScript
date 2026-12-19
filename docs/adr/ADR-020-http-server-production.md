@@ -150,3 +150,9 @@ Quyết định này ở trạng thái **`ACCEPTED`**. Cơ sở chốt là `VD-8
 - `web/server/main.vis` — bối cảnh dogfood.
 - `web/server/lib/util.vis`, `web/server/lib/headers.vis` — vị trí dự kiến cho router/CORS ở tầng ViScript thuần.
 - `agent/API-STD.txt` — hợp đồng bề mặt API chuẩn bị cập nhật khi triển khai.
+
+## Cập nhật `ST-1433` (2026-12-20; `VD-1029`)
+
+- **Bổ sung**: `http.sse(events: stream[str]) -> HttpResp` (`API-STD` 593→594, vẫn 35 module; `HttpResp` không đổi; 0 dependency/0 unsafe). `dung_dau_sse(status, headers, chunked)` bỏ `Content-Length`/`Transfer-Encoding`/`Connection` do handler đặt và kiểm/tách trùng header như đáp thường; HTTP/1.1 gửi `Transfer-Encoding: chunked`, HTTP/1.0 gửi thô; cả hai luôn `Connection: close`.
+- **Vòng sự kiện**: `TrangThai::GhiSse` + `http_sse::{TienSse,moi,buoc}` kéo **đúng một** sự kiện `Str` mỗi lượt, đóng gói `data: <dòng>\n…\n\n` (chuẩn hoá CRLF/CR→LF, chunk hex theo byte UTF-8) rồi ghi không chờ (`thu_ghi`) — chỉ một sự kiện nằm trong bộ nhớ, xong stream ghi chunk `0` (HTTP/1.1) hoặc đóng (HTTP/1.0). Stream trap/phần tử không phải `str` ⇒ log stderr, ghi chunk kết thúc rồi đóng; không tái dùng kết nối. `HEAD` trả `Content-Length: 0` và **không kéo** stream.
+- **Giới hạn trung thực**: vẫn một luồng, callback stream chạy trên event loop nên không được chặn lâu; không hỗ trợ `Last-Event-ID`/resume, không TLS server, không SIGTERM drain. `http.sse` có test unit định dạng + E2E loopback thật (chunked/HTTP/1.0/HEAD/parity interp≡VM/tyck) trong `net_pkg_it/http_sse.rs`.

@@ -218,17 +218,20 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 | `http.resp(status, headers, body)` | Dựng `HttpResp` văn bản; hữu ích khi không thể viết trực tiếp map literal trộn kiểu |
 | `http.resp_bytes(status, headers, body)` | Như `resp` nhưng thân là `bytes`, ghi trực tiếp (ảnh/font/wasm) |
 | `http.json(status, value)` | Như `resp` nhưng thân là `json.encode` dạng compact và tự đặt `Content-Type: application/json` |
+| `http.sse(events)` | Trả `text/event-stream` từ `stream[str]`: chunked, mỗi sự kiện thành `data: …` + dòng trống, kéo lười dần; hết stream ghi chunk `0` và đóng (không keep-alive). `HEAD` không kéo stream |
 
 Handler nhận map yêu cầu `{method, path, query, headers, body}`:
 - `path` đã tách query và giải mã percent-encoding;
 - `query` và `headers` là `map[str, str]` (khóa header được chuẩn hóa về chữ thường; header trùng tên được nối bằng `", "`);
 - `body` là chuỗi UTF-8 theo cơ chế lossy.
 
-Handler trả `HttpResp` (được dựng bằng `http.resp`/`http.resp_bytes`/`http.json`). Nếu status nằm ngoài khoảng `100..=599`, máy chủ trả 500.
+Handler trả `HttpResp` (được dựng bằng `http.resp`/`http.resp_bytes`/`http.json`/`http.sse`). Nếu status nằm ngoài khoảng `100..=599`, máy chủ trả 500.
 
 `http.resp_bytes` nhận `bytes` (ví dụ từ `fs.read_bytes` + `bytes.from_list`) và ghi nguyên byte, không mã hóa base64. Header `X-Vis-Body-Encoding: base64` chỉ còn là cơ chế tương thích cũ cho `http.resp`.
 
 `http.json(status, value)` mã hóa ở dạng compact và tự đặt `Content-Type: application/json`. Khi cần biểu diễn nhiều trường khác kiểu (ví dụ `bool` và `int`), nên dựng bản ghi có `derives Json` rồi truyền vào, vì map literal của ViScript yêu cầu các giá trị đồng nhất kiểu.
+
+**SSE streaming (`ST-1433`)**: `http.sse(events)` nhận `stream[str]` (ví dụ `events.map(...)`/`fs.read_lines_stream(...)`), luôn trả `200`, `Content-Type: text/event-stream; charset=utf-8`, `Cache-Control: no-cache`, `X-Accel-Buffering: no`, `Transfer-Encoding: chunked`, `Connection: close`. Mỗi sự kiện được chuẩn hoá CRLF/CR→LF, xuất từng dòng `data: <dòng>` + dòng trống; HTTP/1.1 đóng gói HTTP chunk (`Transfer-Encoding: chunked`), HTTP/1.0 ghi thô và đóng sau sự kiện cuối, và **chỉ kéo sự kiện kế tiếp sau khi chunk trước ghi xong** (backpressure 1 sự kiện). Stream lỗi hoặc phần tử không phải `str` sẽ ghi chunk kết thúc `0` rồi đóng; `HEAD` trả header rỗng thân và không kéo stream. Stream callback vẫn chạy trên vòng lặp sự kiện một luồng nên không nên chặn lâu; chưa có `Last-Event-ID`/resume hay TLS server.
 
 ```python
 use std/http

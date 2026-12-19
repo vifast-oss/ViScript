@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 593`、`ST-1418` 後の `main` は 35 モジュール、`v0.14.0` は `565/34`。履歴 `v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 594`、`ST-1433` 後の `main` は 35 モジュール、`v0.14.0` は `565/34`。履歴 `v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -508,7 +508,7 @@ ok 2 - cong_so_am
 | `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`v0.13.0` 追加：`blake3`/`blake3_bytes`、`blake3_keyed`/`blake3_keyed_bytes`（32 バイト hex、純粋 Rust、32 バイトキー。derive/XOF/SIMD は未対応） |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write（cap に従う）。`v0.13.0` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json` |
 | `std/sqlite` | パラメータ化クエリ、`row_maps`/`row_map`/`as_*`、`transaction` |
 | `std/math` | f64/i64、`gcd/lcm/is_prime`、`signum`/`clamp_int`/`min_int`/`max_int`、三角関数/双曲線関数 |
 | `std/base64` | 標準 + URL-safe。`encode_bytes`/`decode_bytes` |

@@ -24,6 +24,7 @@ mod dispatch;
 mod fs_net;
 pub(crate) mod helper;
 mod http_server;
+mod http_sse;
 mod list;
 mod path;
 mod sqlite;
@@ -290,7 +291,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
             dispatch::time_json::goi(id, args, span)
         }
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
-        StdId::HttpResp | StdId::HttpRespBytes | StdId::HttpJson | StdId::HttpServe | StdId::HttpServeOnce => {
+        StdId::HttpResp
+        | StdId::HttpRespBytes
+        | StdId::HttpJson
+        | StdId::HttpServe
+        | StdId::HttpServeOnce
+        | StdId::HttpSse => {
             http_server::goi(host, id, args, span)
         }
         StdId::UrlEncode

@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.14.0` 已于 2026-12-19 发布；`ST-1418` 后 `main` 新增 `std/sync`：**35 个模块、593 个函数**；历史 `v0.13.0` 为 34 个模块、502 个函数，`v0.12.0` 为 29 个模块、461 个函数）：当前 `main` 为 **35 个模块、593 个函数**。
+`main`（`v0.14.0` 已于 2026-12-19 发布；`ST-1418` 后 `main` 新增 `std/sync`：**35 个模块、594 个函数**；历史 `v0.13.0` 为 34 个模块、502 个函数，`v0.12.0` 为 29 个模块、461 个函数）：当前 `main` 为 **35 个模块、594 个函数**。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
 ## `v0.14.0` 新增内容（2026-12-19 发布）
@@ -18,7 +18,7 @@
 
 **`v0.14.0` 如实限制**：并非完整 Temporal（仅 7 个类型、毫秒、年份 `0000..=9999`、仅格里高利历、新型无自定义格式串）；`PlainDateTime.epoch_ms()`/`from_ms()` 为视为 UTC 的民用时间；`DateTime` 不保留 `-00:00`；TZif 解析仍是子集（POSIX TZ footer 基本支持）；内置回退仅原生 33 个时区；WASM 无 tzdb 时返回 `Err`；`sleep_ms` 仍为同步。`KE-HOACH-0.14.0.md` 中更广泛的加固/并发/HTTP/插件运行时项目不属于本版本；本版本未运行 soak 24h/fuzz 8h；未打 `1.0.0` 标签。详见 [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。
 
-- **当前 `main` 新增（`ST-1418`、0.15-2B）**: `std/sync` 增加 14 个函数——`AtomicInt`/`AtomicBool`（`new/load/store/add/sub/swap/cas`，`Ordering::SeqCst`；`store` 返回旧值）以及闭包作用域的 `Mutex`/`RwLock`/`Once`/`WaitGroup`/`Semaphore`（`mutex_new`/`mutex_with`、`rwlock_new`/`rwlock_read`/`rwlock_write`、`once_new`/`once_with`、`waitgroup_new`/`waitgroup_add`/`waitgroup_done`/`waitgroup_wait`、`semaphore_new`/`semaphore_available`/`semaphore_with`；trap 时 RAII 自动解锁、不污染、同线程重入返回 `Err`、回调 `Pending` 转为 trap、`once_with` 出错后重置可重试、semaphore 许可 RAII 归还且超时有限、`ST-1429` 新增 32 字节密钥的 BLAKE3 keyed `crypto.blake3_keyed`/`blake3_keyed_bytes`）。`main`: **35 个模块、593 个函数**（`593 = 259 Result + 64 Option + 270 非通道`）。限制：尚未实现 `Mutex[T]`/`try_with`。
+- **当前 `main` 新增（`ST-1418`、0.15-2B）**: `std/sync` 增加 14 个函数——`AtomicInt`/`AtomicBool`（`new/load/store/add/sub/swap/cas`，`Ordering::SeqCst`；`store` 返回旧值）以及闭包作用域的 `Mutex`/`RwLock`/`Once`/`WaitGroup`/`Semaphore`（`mutex_new`/`mutex_with`、`rwlock_new`/`rwlock_read`/`rwlock_write`、`once_new`/`once_with`、`waitgroup_new`/`waitgroup_add`/`waitgroup_done`/`waitgroup_wait`、`semaphore_new`/`semaphore_available`/`semaphore_with`；trap 时 RAII 自动解锁、不污染、同线程重入返回 `Err`、回调 `Pending` 转为 trap、`once_with` 出错后重置可重试、semaphore 许可 RAII 归还且超时有限、`ST-1429` 新增 32 字节密钥的 BLAKE3 keyed `crypto.blake3_keyed`/`blake3_keyed_bytes`）。`main`: **35 个模块、594 个函数**（`594 = 259 Result + 64 Option + 271 非通道`。`ST-1433` 新增 `http.sse(stream[str]) -> HttpResp`（分块 `text/event-stream`，逐事件惰性写入，`HEAD` 不拉取流））。限制：尚未实现 `Mutex[T]`/`try_with`。
 
 ## 历史：`v0.13.0` 新增内容（2026-12-19 发布）
 

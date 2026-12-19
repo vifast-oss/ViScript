@@ -234,6 +234,8 @@ std_registry! {
     // ----- std.http server (ST-732a, ADR-018/VD-765) -----
     HttpServe => "http.serve": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
     HttpServeOnce => "http.serve_once": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
+    // **ST-1433 (0.15-3A/VD-1029)**: đáp SSE streaming từ `stream[str]` (chunked, đóng sau khi hết stream).
+    HttpSse => "http.sse": [Ty::Stream(&Ty::Str)] -> Ty::HttpResp,
     HttpResp => "http.resp": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Str] -> Ty::HttpResp,
     HttpRespBytes => "http.resp_bytes": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Bytes] -> Ty::HttpResp,
     // **ST-745a (VD-779)**: đáp JSON gọn cho handler — `json_strict` compact + Content-Type.

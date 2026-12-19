@@ -537,6 +537,54 @@ pub fn dung_dap_bytes_co_than(
     out
 }
 
+/// **ST-1433 (0.15-3A/VD-1029)** — dựng phần đầu đáp **SSE streaming**; HTTP/1.1 dùng
+/// `Transfer-Encoding: chunked`, HTTP/1.0 ghi thô, luôn `Connection: close`. Bỏ `Content-Length`/`Transfer-Encoding`/`Connection` do handler đặt;
+/// header còn lại được kiểm/tách trùng như đáp thường. Thân do `vis-runtime` gửi từng sự kiện
+/// dạng chunk và kết thúc bằng chunk `0`.
+pub fn dung_dau_sse(status: u16, headers: &[(String, String)], chunked: bool) -> Vec<u8> {
+    let status = if (100..=599).contains(&status) {
+        status
+    } else {
+        500
+    };
+    let mut out = format!("HTTP/1.1 {status} {}\r\n", ly_do(status)).into_bytes();
+    let mut co_ct = false;
+    let mut da: Vec<String> = Vec::new();
+    for (k, v) in headers {
+        let kl = k.to_ascii_lowercase();
+        if matches!(
+            kl.as_str(),
+            "content-length" | "transfer-encoding" | "connection"
+        ) {
+            continue;
+        }
+        if !hop_le_ten_header(k)
+            || v.contains('\r')
+            || v.contains('\n')
+            || crate::request::co_ctl_header(v)
+        {
+            continue;
+        }
+        if da.contains(&kl) {
+            continue;
+        }
+        da.push(kl.clone());
+        if kl == "content-type" {
+            co_ct = true;
+        }
+        out.extend_from_slice(format!("{k}: {v}\r\n").as_bytes());
+    }
+    if !co_ct {
+        out.extend_from_slice(b"Content-Type: text/event-stream; charset=utf-8\r\n");
+    }
+    if chunked {
+        out.extend_from_slice(b"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n");
+    } else {
+        out.extend_from_slice(b"Connection: close\r\n\r\n");
+    }
+    out
+}
+
 #[cfg(test)]
 #[path = "server_tests.rs"]
 mod tests;
