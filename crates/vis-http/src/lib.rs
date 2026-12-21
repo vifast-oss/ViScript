@@ -56,6 +56,9 @@ mod tests;
 #[path = "http_1xx_tests.rs"]
 mod http_1xx_tests;
 
+#[cfg(test)]
+mod fuzz_tests;
+
 pub mod async_http;
 pub use async_http::{
     http_get_async, http_get_bytes_async, http_head_async, http_request_async,
