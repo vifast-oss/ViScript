@@ -824,23 +824,32 @@ fn st972_chunked_cham_khong_chan_client_khac() {
         let doc =
             a.s.write_all(b"n \r\n0\r\n\r\n")
                 .and_then(|()| a.s.read_to_end(&mut out));
-        let cham_han = t_a.elapsed() >= Duration::from_secs(5);
+        let da = t_a.elapsed();
+        let cham_han = da >= Duration::from_secs(5);
+        // **ST-1472**: dưới tải, hạn 5 s phía server có thể đóng kết nối vài ms trước khi
+        // đồng hồ test kịp vượt 5 s (flush/close/đo lệch thứ tự) ⇒ chấp nhận biên 100 ms cho
+        // nhánh timeout 408/ConnectionReset; lỗi sớm hơn vẫn là lỗi thật.
+        let sap_han = da + Duration::from_millis(100) >= Duration::from_secs(5);
         match doc {
             Ok(_) if status(&out) == 200 && than(&out) == "Xin " => break,
             Ok(_) => {
-                if status(&out) == 408 && cham_han && lan < 4 {
+                if status(&out) == 408 && sap_han && lan < 4 {
                     continue;
                 }
                 panic!(
-                    "đáp chunked A sai sau {lan} lượt (chạm hạn={cham_han}): {}",
+                    "đáp chunked A sai sau {lan} lượt (chạm hạn={cham_han}, da={:.3}s): {}",
+                    da.as_secs_f64(),
                     String::from_utf8_lossy(&out)
                 );
             }
             Err(e) => {
-                if cham_han && lan < 4 {
+                if sap_han && lan < 4 {
                     continue;
                 }
-                panic!("gửi/đọc nốt chunked A lỗi sau {lan} lượt (chạm hạn={cham_han}): {e}");
+                panic!(
+                    "gửi/đọc nốt chunked A lỗi sau {lan} lượt (chạm hạn={cham_han}, da={:.3}s): {e}",
+                    da.as_secs_f64()
+                );
             }
         }
     }
