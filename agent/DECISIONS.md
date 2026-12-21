@@ -14118,3 +14118,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1045`/`ADR-047` (lỗi HTTP/mạng/cap như `http.get`); `ST-1452`/`ST-1453`; phát hiện sync thêm tiền tố `` `http.get_bytes`: `` còn async trả thô (`HTTP 404`, `quá 5 lần chuyển hướng HTTP (tối đa 5)`).
 - **Quyết định**: bỏ tiền tố tên hàm ở nhánh sync `http_get_bytes_value` để thông điệp sync ≡ async ≡ `http.get`; `kind="network"`/`code=<tên hàm>` vẫn do `hop_nhat_fs_ten`/`err_std` gắn. Non-2xx `Ok(304)` của `vis_http::http_get_bytes` (dành cho registry) cũng thành `Err("HTTP 304")` thống nhất. Thêm test E2E `st1456_http_get_bytes_redirect_gzip_loop_va_thong_diep_dong_bo_async`: server loopback thêm `/redir` (Location tương đối `/bin`), `/gzip` (gzip tất định 28 byte), `/loop` (tự chuyển hướng), kiểm sync/async × interp/VM ra cùng chuỗi; không đổi API/`API-STD`/`API-CODES`/`MsgId`/`VBC1`/`Value` 32B.
 - **Kiểm chứng**: `net_pkg_it http_bytes` 3/3; gate/vis-diff/workspace ghi journal.
+
+
+### VD-1050 — Tối ưu `toml.decode` bằng tiêu thụ cây `Node` + nội bộ hoá tên `Json` — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21
+
+- **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-4A`; `ST-1458`; cùng hướng `ST-1454` (`json.get_path*` mượn node).
+- **Quyết định**: đổi `node_to_value` trong `crates/vis-core/src/toml/mod.rs` nhận `Node` theo giá trị để chuyển `String`/`BTreeMap` vào `Value` không clone; thêm `TenJson` thread-local giữ sẵn `Name` của `Json`/`Num`/`Bool`/`Str`/`Arr`/`Obj` (một lần/thread, như `json::TEN_JSON`) truyền xuống đệ quy, tránh tra `NAME_CACHE` mỗi nút. Giữ nguyên ngữ nghĩa `toml.decode`/`encode`, không đổi API/`API-STD` (`597/35`)/`API-CODES`/`MsgId`/`VBC1`/`Value` 32B.
+- **Đo**: `tombbench` 5 cặp A/B xen kẽ `taskset -c 8 --runs 5` (log `/home/ps/vislogs/st1458-ab-tombbench.log`, JSON `/tmp/opencode/bench-toml-{base,new}-{1..5}.json`, có fuzz nền): interp median `18 → 17 ms` (new ≤ base 4/5 cặp, 1 cặp 17→21 do nhiễu tải); VM median `12 → 12 ms` (12/13/15/12/12 → 11/12/14/12/12) — **không nhận** là cải thiện VM. Baseline `/tmp/opencode/vis-base-toml`, new `/tmp/opencode/vis-new-toml`.
+- **Kiểm chứng**: `vis-core toml` 15/15; gate/vis-diff/workspace ghi journal.
