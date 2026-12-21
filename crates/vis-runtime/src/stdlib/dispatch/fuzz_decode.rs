@@ -11,8 +11,14 @@ use std::time::{Duration, Instant};
 
 use super::super::http_multipart;
 use super::super::*;
+use super::base64;
+use super::bytes;
 use super::compress;
+use super::csv;
+use super::semver;
 use super::shell;
+use super::text;
+use super::url;
 
 struct Lcg(u64);
 
@@ -299,6 +305,176 @@ fn fuzz_decode_compress_shell_multipart() {
     let giay = bat_dau.elapsed().as_secs_f64();
     println!(
         "RUNTIME-FUZZ seed={seed} ca={tong} gz_dec_ok={gz_ok} zl_dec_ok={zl_ok} sh_ok={sh_ok} mp_ok={mp_ok} vi_pham={} giay={:.2} ca_giay={:.0}",
+        vi_pham.len(),
+        giay,
+        if giay > 0.0 { tong as f64 / giay } else { 0.0 }
+    );
+    assert!(vi_pham.is_empty(), "vi phạm: {vi_pham:?}");
+}
+
+/// **ST-1465** — fuzz no-panic cho các decoder/parser thuần khác: base64, url, csv, semver,
+/// text.normalize, bytes.from_hex. Mọi đối số đúng kiểu; lỗi dữ liệu phải trả `Ok(Value)` (Err
+/// data), không panic và không `Abort`. Chạy dài:
+/// `VIS_MISC_FUZZ_SECONDS=7200 cargo test -p vis-runtime --lib fuzz_decode -- --nocapture`.
+#[test]
+fn fuzz_decoders_khac_khong_panic() {
+    let seed = std::env::var("VIS_MISC_FUZZ_SEED")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .unwrap_or(0x5EED_2026_1222);
+    let ca_toi_da = std::env::var("VIS_MISC_FUZZ_CA")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(1000);
+    let giay = std::env::var("VIS_MISC_FUZZ_SECONDS")
+        .ok()
+        .and_then(|s| s.trim().parse::<f64>().ok())
+        .filter(|&n| n > 0.0)
+        .unwrap_or(0.0);
+    let bat_dau = Instant::now();
+    let han = Duration::from_secs_f64(giay);
+    let mut rng = Lcg(seed);
+    const KY2: &[char] = &[
+        'a', 'b', '1', '9', '+', '/', '=', '%', '2', 'E', 'F', '?', '#', '&', ';', ',', '"', '\'',
+        '\\', ' ', '\t', '\r', '\n', '[', ']', '(', ')', '.', '-', '_', ':', '@', 'é', '中', '😀',
+        '\u{0}',
+    ];
+    let seeds: &[&str] = &[
+        "aGVsbG8=",
+        "aHR0cHM6Ly9leGFtcGxlLmNvbS9hP2I9MQ==",
+        "https://example.com/a/b?x=1&y=2",
+        "NFC",
+        "NFD",
+        "NFKC",
+        "NFKD",
+        "123",
+        "1.2.3",
+        "a,b,\"c\"\n1,2,3",
+        "deadbeef",
+    ];
+    let forms = ["NFC", "NFD", "NFKC", "NFKD", "nfc", "", "x"];
+    let delim = [",", ";", "\t", "|", "é", "\n", "\r", "\0", "x", ""];
+    let mut tong = 0u64;
+    let mut ok = 0u64;
+    let mut vi_pham: Vec<String> = Vec::new();
+    loop {
+        if giay > 0.0 {
+            if bat_dau.elapsed() >= han {
+                break;
+            }
+        } else if tong >= ca_toi_da {
+            break;
+        }
+        tong += 1;
+        let s = if rng.duoi(3) == 0 {
+            let base = seeds[rng.duoi(seeds.len())];
+            let mut cs: Vec<char> = base.chars().collect();
+            for _ in 0..(1 + rng.duoi(4)) {
+                match rng.duoi(3) {
+                    0 if !cs.is_empty() => {
+                        let i = rng.duoi(cs.len());
+                        cs[i] = KY2[rng.duoi(KY2.len())];
+                    }
+                    1 => {
+                        let i = rng.duoi(cs.len() + 1);
+                        cs.insert(i, KY2[rng.duoi(KY2.len())]);
+                    }
+                    _ if !cs.is_empty() => {
+                        let i = rng.duoi(cs.len());
+                        cs.remove(i);
+                    }
+                    _ => {}
+                }
+            }
+            cs.into_iter().collect::<String>()
+        } else {
+            let n = rng.duoi(64);
+            (0..n).map(|_| KY2[rng.duoi(KY2.len())]).collect::<String>()
+        };
+        let s2 = if rng.duoi(2) == 0 {
+            s.clone()
+        } else {
+            seeds[rng.duoi(seeds.len())].to_string()
+        };
+        let form = forms[rng.duoi(forms.len())];
+        let dm = delim[rng.duoi(delim.len())];
+        // Mỗi lời gọi trong catch_unwind; `goi` module trả `R<Value>` — Err(_) = Abort bất ngờ.
+        let cases: Vec<(&str, StdId, Vec<Value>)> = vec![
+            (
+                "base64.decode",
+                StdId::Base64Decode,
+                vec![Value::Str(s.clone())],
+            ),
+            (
+                "base64.decode_url",
+                StdId::Base64DecodeUrl,
+                vec![Value::Str(s.clone())],
+            ),
+            (
+                "base64.decode_str",
+                StdId::Base64DecodeStr,
+                vec![Value::Str(s.clone())],
+            ),
+            (
+                "bytes.from_hex",
+                StdId::BytesFromHex,
+                vec![Value::Str(s.clone())],
+            ),
+            (
+                "semver.compare",
+                StdId::SemverCompare,
+                vec![Value::Str(s.clone()), Value::Str(s2.clone())],
+            ),
+            ("url.parse", StdId::UrlParse, vec![Value::Str(s.clone())]),
+            (
+                "url.parse_query",
+                StdId::UrlParseQuery,
+                vec![Value::Str(s.clone())],
+            ),
+            ("csv.parse", StdId::CsvParse, vec![Value::Str(s.clone())]),
+            (
+                "csv.parse_with",
+                StdId::CsvParseWith,
+                vec![Value::Str(s.clone()), Value::Str(dm.to_string())],
+            ),
+            (
+                "text.normalize",
+                StdId::TextNormalize,
+                vec![Value::Str(s.clone()), Value::Str(form.to_string())],
+            ),
+        ];
+        for (ten, id, args) in cases {
+            let kq = catch_unwind(AssertUnwindSafe(|| match id {
+                StdId::Base64Decode | StdId::Base64DecodeUrl | StdId::Base64DecodeStr => {
+                    base64::goi(id, &args, Span::new(0, 0))
+                }
+                StdId::BytesFromHex => bytes::goi(id, &args, Span::new(0, 0)),
+                StdId::SemverCompare => semver::goi(id, &args, Span::new(0, 0)),
+                StdId::UrlParse | StdId::UrlParseQuery => url::goi(id, &args, Span::new(0, 0)),
+                StdId::CsvParse | StdId::CsvParseWith => csv::goi(id, &args, Span::new(0, 0)),
+                StdId::TextNormalize => text::goi(id, &args, Span::new(0, 0)),
+                _ => unreachable!(),
+            }));
+            match kq {
+                Ok(Ok(_)) => ok += 1,
+                Ok(Err(e)) => {
+                    vi_pham.push(format!("{ten} Abort ca={tong} args={args:?}: {e:?}"));
+                    break;
+                }
+                Err(_) => {
+                    vi_pham.push(format!("{ten} panic ca={tong} args={args:?}"));
+                    break;
+                }
+            }
+        }
+        if !vi_pham.is_empty() {
+            break;
+        }
+    }
+    let giay = bat_dau.elapsed().as_secs_f64();
+    println!(
+        "MISC-FUZZ seed={seed} ca={tong} goi_ok={ok} vi_pham={} giay={:.2} ca_giay={:.0}",
         vi_pham.len(),
         giay,
         if giay > 0.0 { tong as f64 / giay } else { 0.0 }
