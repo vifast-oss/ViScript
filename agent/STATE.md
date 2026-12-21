@@ -6,7 +6,7 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh, bản phát hành, quy trình hiện hành.
 2. [`ROADMAP.md`](ROADMAP.md) — hạng mục, việc kế, bất biến.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất ([`R204-viscript.md`](reports/R204-viscript.md)) và sổ việc (`1849` hàng, cuối `ST-1451` DONE; hoàn tất gần nhất `ST-1393` DONE; kế hoạch 0.12.0 ở [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md), 0.13.0 ở [`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), 0.14.0 ở [`KE-HOACH-0.14.0.md`](KE-HOACH-0.14.0.md)).
+3. [`reports/`](reports/) — báo cáo vòng mới nhất ([`R205-viscript.md`](reports/R205-viscript.md)) và sổ việc (`1849` hàng, cuối `ST-1451` DONE; hoàn tất gần nhất `ST-1393` DONE; kế hoạch 0.12.0 ở [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md), 0.13.0 ở [`KE-HOACH-0.13.0.md`](KE-HOACH-0.13.0.md), 0.14.0 ở [`KE-HOACH-0.14.0.md`](KE-HOACH-0.14.0.md)).
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định (`VD-01..VD-1040`) và chỉ mục.
 5. [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) — gói bối cảnh một lần cho Agent 0 chat-only; [`MAU-BAN-GIAO-A0.md`](MAU-BAN-GIAO-A0.md) — mẫu bàn giao.
 
