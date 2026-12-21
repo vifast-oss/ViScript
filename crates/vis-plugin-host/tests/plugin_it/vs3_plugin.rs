@@ -782,7 +782,9 @@ fn st1439_stress_100_plugin_ac_y() {
     let goc_loop = std::fs::read(plugin_mau_v3_cham().expect("plugin loop")).expect("đọc wasm");
     let loop_wasm = thay_cung_do_dai(&goc_loop, b"timeout_ms=150", b"timeout_ms=025");
     let goc_mem = std::fs::read(plugin_mau_v3().expect("plugin mem")).expect("đọc wasm");
-    let mem_wasm = thay_cung_do_dai(&goc_mem, b"timeout_ms=5000", b"timeout_ms=0500");
+    // **ST-1471**: nới timeout plugin phình 500 ms → 9000 ms — dưới tải macOS, khởi động runtime
+    // + xin 128 MiB có thể vượt 500 ms và bị kill quá hạn trước khi chạm trần memory_max 32 MiB.
+    let mem_wasm = thay_cung_do_dai(&goc_mem, b"timeout_ms=5000", b"timeout_ms=9000");
     let p_loop = d.join("quay.wasm");
     let p_mem = d.join("phinh.wasm");
     std::fs::write(&p_loop, loop_wasm).expect("ghi wasm loop");
@@ -791,7 +793,7 @@ fn st1439_stress_100_plugin_ac_y() {
         PluginWasi::nap(&p_loop, Vec::new(), ChinhSach::moi()).expect("nạp plugin loop");
     let mem_plugin = PluginWasi::nap(&p_mem, Vec::new(), ChinhSach::moi()).expect("nạp plugin mem");
     assert_eq!(loop_plugin.manifest().timeout_ms, Some(25));
-    assert_eq!(mem_plugin.manifest().timeout_ms, Some(500));
+    assert_eq!(mem_plugin.manifest().timeout_ms, Some(9000));
 
     #[cfg(target_os = "linux")]
     let fd_truoc = dem_fd();
