@@ -35,6 +35,11 @@ pub trait Host {
     fn call_1(&mut self, f: &Value, arg: Value, span: Span) -> vis_core::trap::R<Value> {
         self.call(f, vec![arg], span)
     }
+    /// **ST-1450 (0.16-4A/VD-1044)** — gọi callback 2 đối số (vd `stream.fold`) không bắt buộc
+    /// cấp `Vec`; mặc định gọi [`Host::call`], VM phủ đường `TinyLambda` 2 tham số khi trúng.
+    fn call_2(&mut self, f: &Value, a: Value, b: Value, span: Span) -> vis_core::trap::R<Value> {
+        self.call(f, vec![a, b], span)
+    }
     /// Hệ thống tệp (ST-33). Mặc định: `None` ⇒ môi trường không có host ⇒ `VS0604`.
     fn fs(&mut self) -> Option<&mut dyn FsHost> {
         None

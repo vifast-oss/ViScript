@@ -369,6 +369,68 @@ impl<'a> Vm<'a> {
                 let (_, val) = rec.fields.iter().find(|(k, _)| k == ten)?;
                 val.clone()
             }
+            // Callback 2 tham số không gọi qua `call_1`; trượt xuống kiểm arity chuẩn.
+            super::fast_code::TinyLambda::Add2 { .. }
+            | super::fast_code::TinyLambda::Sub2 { .. }
+            | super::fast_code::TinyLambda::Mul2 { .. } => return None,
+        };
+        if self.profile_on {
+            if let Some(fc) = self.m.funcs.get(fi as usize) {
+                vis_core::profile::ghi_nhan_goi(&fc.name);
+            }
+        }
+        self.steps += len;
+        if self.budget_fast_ok {
+            self.budget_remaining -= w;
+            self.budget_used += w;
+        }
+        let d = t.dinh();
+        if d > self.dinh {
+            self.dinh = d;
+        }
+        Some(v)
+    }
+
+    /// **ST-1450 (0.16-4A/VD-1044)** — `TinyLambda` 2 tham số cho `stream.fold`: cùng hợp đồng
+    /// charge `steps`/`budget`/`dinh` như [`Self::eval_tiny`], tràn/sai kiểu ⇒ `None` để đường
+    /// chuẩn sinh trap byte-exact.
+    fn eval_tiny_2(
+        &mut self,
+        fi: u32,
+        t: super::fast_code::TinyLambda,
+        a: &Value,
+        b: &Value,
+    ) -> Option<Value> {
+        let len = t.len();
+        if self.steps + len > self.safety_fuel {
+            return None;
+        }
+        let mut w = 0i64;
+        if self.budget_fast_ok {
+            w = self.tiny_w.get(fi as usize).copied().flatten()? as i64;
+            if w > self.budget_remaining {
+                return None;
+            }
+        } else if self.budget_fee.is_some() || (self.steps..self.steps + len).any(|s| s & 1023 == 0)
+        {
+            return None;
+        }
+        let v = match t {
+            super::fast_code::TinyLambda::Add2 { .. } => match (a, b) {
+                (Value::Int(x), Value::Int(y)) => Value::Int(x.checked_add(*y)?),
+                _ => return None,
+            },
+            super::fast_code::TinyLambda::Sub2 { .. } => match (a, b) {
+                (Value::Int(x), Value::Int(y)) => Value::Int(x.checked_sub(*y)?),
+                _ => return None,
+            },
+            super::fast_code::TinyLambda::Mul2 { .. } => match (a, b) {
+                (Value::Int(x), Value::Int(y)) => Value::Int(x.checked_mul(*y)?),
+                _ => return None,
+            },
+            super::fast_code::TinyLambda::Mul { .. }
+            | super::fast_code::TinyLambda::RemEq { .. }
+            | super::fast_code::TinyLambda::Field { .. } => return None,
         };
         if self.profile_on {
             if let Some(fc) = self.m.funcs.get(fi as usize) {
@@ -686,6 +748,19 @@ impl Host for Vm<'_> {
                 std::slice::from_ref(&(other.show()).to_string()),
             ))),
         }
+    }
+
+    fn call_2(&mut self, f: &Value, a: Value, b: Value, span: Span) -> R<Value> {
+        if let Value::Vm(v) = f {
+            if self.fast_code_ok && self.deadline.is_none() {
+                if let Some(t) = self.tiny.get(v.idx as usize).copied().flatten() {
+                    if let Some(out) = self.eval_tiny_2(v.idx, t, &a, &b) {
+                        return Ok(out);
+                    }
+                }
+            }
+        }
+        self.call(f, vec![a, b], span)
     }
 
     fn worker_parallel(&self) -> bool {

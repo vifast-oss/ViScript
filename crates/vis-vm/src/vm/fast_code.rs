@@ -231,18 +231,41 @@ pub(crate) fn compile_fast_code(
 /// giữ nguyên `steps`/`budget`/`dinh` và thông điệp trap byte-exact.
 #[derive(Clone, Copy)]
 pub(crate) enum TinyLambda {
-    Mul { len: u8 },
-    RemEq { len: u8, mod_c: i64, eq_c: i64 },
-    Field { len: u8, field_const: u32 },
+    Mul {
+        len: u8,
+    },
+    RemEq {
+        len: u8,
+        mod_c: i64,
+        eq_c: i64,
+    },
+    Field {
+        len: u8,
+        field_const: u32,
+    },
+    /// **ST-1450** — callback 2 tham số `(acc, x) => acc <op> x` cho `stream.fold` (Int, checked;
+    /// tràn/sai kiểu ⇒ `None` để rơi đường chuẩn sinh trap byte-exact).
+    Add2 {
+        len: u8,
+    },
+    Sub2 {
+        len: u8,
+    },
+    Mul2 {
+        len: u8,
+    },
 }
 
 impl TinyLambda {
     /// Số lệnh gốc của mẫu (dùng charge `steps`/`budget` y hệt đường chuẩn).
     pub(crate) fn len(self) -> usize {
         match self {
-            Self::Mul { len, .. } | Self::RemEq { len, .. } | Self::Field { len, .. } => {
-                len as usize
-            }
+            Self::Mul { len, .. }
+            | Self::RemEq { len, .. }
+            | Self::Field { len, .. }
+            | Self::Add2 { len }
+            | Self::Sub2 { len }
+            | Self::Mul2 { len } => len as usize,
         }
     }
 
@@ -263,7 +286,8 @@ pub(crate) fn compile_tiny_lambdas(
     m.funcs
         .iter()
         .map(|f| {
-            if f.nparams != 1 {
+            let nparams = f.nparams;
+            if nparams != 1 && nparams != 2 {
                 return None;
             }
             // Codegen phát **toàn bộ** prologue `LoadCaptured(c); Assign(s)` cho `<closure>` (kể cả
@@ -283,6 +307,22 @@ pub(crate) fn compile_tiny_lambdas(
             }
             let body = &f.code[k..];
             let pro = k as u8;
+            if nparams == 2 {
+                return match body {
+                    [
+                        Instr::LoadLocal(0),
+                        Instr::LoadLocal(1),
+                        Instr::Bin(op),
+                        Instr::Return,
+                    ] => match op {
+                        vis_hir::BinOp::Add => Some(TinyLambda::Add2 { len: 4 + pro }),
+                        vis_hir::BinOp::Sub => Some(TinyLambda::Sub2 { len: 4 + pro }),
+                        vis_hir::BinOp::Mul => Some(TinyLambda::Mul2 { len: 4 + pro }),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+            }
             match body {
                 [Instr::LoadLocal(0), Instr::LoadLocal(0), Instr::Bin(vis_hir::BinOp::Mul), Instr::Return] => {
                     Some(TinyLambda::Mul { len: 4 + pro })

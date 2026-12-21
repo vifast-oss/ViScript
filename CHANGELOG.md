@@ -5,6 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành (hướng `v0.16.0`)
 
+- **`stream.fold` nhanh hơn trên VM** (`ST-1450`, `VD-1044`): thêm `Host::call_2` (mặc định gọi `Host::call`) và `TinyLambda::Add2/Sub2/Mul2` cho callback 2 tham số `(acc, x) => acc ± x`/`acc * x` kiểu `int` (checked; tràn/sai kiểu/`float`/closure khác mẫu rơi đường chuẩn byte-exact). `streambench` VM median `88 → 63 ms` (~−28%, 5 cặp A/B xen kẽ `taskset -c 4`, có tải fuzz nền; interp không đổi ngoài nhiễu). Không đổi `API-STD`/`VBC1`/`Value` 32B.
 - **`http.parse_multipart(content_type, body) -> Result[list[map[str, str]], Error]`** (`ST-1449`, `VD-1043`, `ADR-046`): parser `multipart/form-data` thuần, additive; mỗi phần `{name, filename, content_type, body}` (đều `str`), boundary RFC 2046, `Content-Disposition: form-data` (cần `name`), bỏ qua preamble/epilogue; trần 8 MiB body, 64 KiB/100 header mỗi phần, 1024 phần; chỉ phần UTF-8 (chưa hỗ trợ nhị phân/`filename*`/obs-fold). `API-STD` trên `main`: `595/35` (`595 = 260 Result + 64 Option + 271 không kênh`; `v0.15.0`: `594/35`).
 
 ## v0.15.0 — 2026-12-21

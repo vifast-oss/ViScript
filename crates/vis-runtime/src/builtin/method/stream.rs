@@ -207,7 +207,7 @@ pub(super) fn stream_method(
                 )
             })?;
             while let Some(x) = stream_next(host, &mut st, span)? {
-                let moi = host.call(&f, vec![acc, x], span)?;
+                let moi = host.call_2(&f, acc, x, span)?;
                 if std::mem::discriminant(&moi) != kieu_acc {
                     return Err(loi(
                         format!(

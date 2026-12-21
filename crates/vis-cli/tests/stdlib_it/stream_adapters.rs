@@ -330,3 +330,31 @@ fn stream_flat_map_tra_stream_luoi_va_parity() {
     );
     assert_eq!(o, mong);
 }
+
+/// **ST-1450 (0.16-4A/VD-1044)** — đường `TinyLambda` 2 tham số cho `stream.fold` (Add/Sub/Mul
+/// Int checked) và fallback không đổi ngữ nghĩa: tràn số/khác kiểu/closure không khớp mẫu đi
+/// đường chuẩn, trap/thông điệp/exit byte-identical giữa interp và VM.
+#[test]
+fn stream_fold_tiny_checked_va_float_fallback_parity() {
+    let src = r#"fn main():
+    print([1, 2, 3, 4].stream().fold(0, (a, x) => a + x))
+    print([1, 2, 3, 4].stream().fold(10, (a, x) => a - x))
+    print([1, 2, 3, 4].stream().fold(1, (a, x) => a * x))
+    print(stream(1..=100).fold(0, (a, x) => a + x))
+    print([1.5, 2.5].stream().fold(0.5, (a, x) => a + x))
+    print(["a", "b"].stream().fold("", (a, x) => a + x))
+    print([1, 2].stream().fold(7, (a, x) => a + x * 0))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(o, "10\n0\n24\n5050\n4.5\nab\n7\n");
+
+    let over = "fn main():\n    print([1].stream().fold(9223372036854775807, (a, x) => a + x))\n";
+    let (c, _o, e) = hai_duong(over);
+    assert_ne!(c, 0, "tràn i64 phải trap");
+    assert!(!e.is_empty(), "phải có thông điệp trap");
+    let under = "fn main():\n    print([1].stream().fold(-9223372036854775808, (a, x) => a - 1))\n";
+    let (c, _o, e) = hai_duong(under);
+    assert_ne!(c, 0, "tràn dưới i64 phải trap");
+    assert!(!e.is_empty(), "phải có thông điệp trap");
+}
