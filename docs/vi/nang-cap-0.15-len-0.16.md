@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Nâng cấp từ `v0.15.0` lên `v0.16.0` — bản nháp trên `main`
 
-> **Trạng thái:** **BẢN NHÁP** cho nhánh phát triển hướng `v0.16.0` (cập nhật tới `ST-1469`, 2026-12-22). **Chưa phát hành `v0.16.0`**: chưa tag, chưa build/ký phát hành, chưa deploy web. Bản công khai hiện hành vẫn là `v0.15.0` (2026-12-21, `VD-1040`/`VD-1041`); hướng dẫn này sẽ được chốt lại cùng commit phát hành.
+> **Trạng thái:** **BẢN NHÁP** cho nhánh phát triển hướng `v0.16.0` (cập nhật tới `ST-1471`, mã chốt tạm `0aebc67bb`, 2026-12-22). **Chưa phát hành `v0.16.0`**: chưa tag, chưa build/ký phát hành, chưa deploy web. Bản công khai hiện hành vẫn là `v0.15.0` (2026-12-21, `VD-1040`/`VD-1041`); hướng dẫn này sẽ được chốt lại cùng commit phát hành.
 >
 > **Bất biến trên `main`:** `API-STD = 597` hàm / **35 module** (`597 = 262 Result + 64 Option/T? + 271 không kênh`; `v0.15.0`: `594/35`), `API-CODES = 59`, catalog `MsgId` **631** mẫu 5 ngữ, `VBC1 MAGIC = VBC1` + `VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (nhận V1/V2/V3), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới ngoài ngoại lệ lịch sử (`regex-lite`; `signal-hook-registry` bắc cầu bởi `tokio/signal` theo `ADR-043`/`VD-1032`). Không có `vis migrate`.
 >
@@ -30,9 +30,9 @@ Các lát trên `main` (`ST-1449`..`ST-1469`) là **additive** trong phạm vi A
 ### 1.3. Công cụ, ổn định & bằng chứng
 
 - **`vis lint --fix`** (`ST-1455`, `VD-1048`): tự xoá dòng `L003 unused-import` khi câu `use`/`from ... use` chỉ có đúng một mục không dùng và chiếm trọn một dòng; nhiều mục/dùng chung dòng/chú thích cùng dòng giữ nguyên.
-- **Ổn định test dưới tải**: `ST-1457` (`cache_fastpath` thử lại 3 lượt lấy min, `repl_term` chịu `BrokenPipe`), `ST-1462` (`http_signal` chờ marker `SLOW` thay ngủ), `ST-1467` (`st844c3` bỏ print race trong task bị scope huỷ), `ST-1469` (`http_server::dung` chờ child 20 s thay 5 s).
+- **Ổn định test dưới tải**: `ST-1457` (`cache_fastpath` thử lại 3 lượt lấy min, `repl_term` chịu `BrokenPipe`), `ST-1462` (`http_signal` chờ marker `SLOW` thay ngủ), `ST-1467` (`st844c3` bỏ print race trong task bị scope huỷ), `ST-1469` (`http_server::dung` chờ child 20 s thay 5 s), `ST-1470` (`http_bytes` server loopback `shutdown(Write)` + drain trước drop, hết RST 10053 trên Windows), `ST-1471` (stress 100 plugin nới timeout plugin phình 500→9000 ms trên macOS tải).
 - **Fuzz dài 0-LLM** (log ngoài repo `/home/ps/vislogs/peak-016-fuzz-*.log`): parser 8h `2,30 tỷ ca / 52,0 tỷ token` 0 vi phạm (và seed thứ hai 8h chạy tới ~06:58 JST 22/12); lex 2h `508M ca` + 4h `733,8M ca` phủ 10 mã lỗi + 25/25 kind; JSON/TOML/INI decoder 2h `260,8M ca` + 4h `617,8M ca` + 4h seed mới `620,7M ca`; runtime compress/shell/multipart 2h `132,6M ca` + 4h `200,9M ca` + 4h `215,2M ca`; TZif+POSIX footer 2h `2,46 tỷ ca`; HTTP parser 2h và base64/url/csv/semver/text/hex 2h đang chạy hoàn tất ~06:00–06:10 JST. Tất cả 0 vi phạm.
-- **Đa nền tảng**: trên commit `7f4337294` đã chạy native full: Linux `vis-dev gate --fast` + workspace + clippy; macOS `bin/vis-gate-macos --full` PASS 302 s (wasm-suite 30/30); Windows `bin/vis-gate-windows --full` PASS (clippy + workspace + host conformance + targets core 49/49, sqlite 48+1 EXPECTED_RED). Các commit sau (`ST-1461`..`ST-1469`) sẽ được kiểm lại trước mốc bàn giao.
+- **Đa nền tảng (mã chốt tạm `0aebc67bb`)**: Linux `gate --fast` PASS + `vis-diff 100k lech=0` + `cargo test --workspace` PASS + clippy workspace `-D warnings` PASS; macOS `bin/vis-gate-macos --full` final4 PASS 523,2 s (gồm wasm-suite 30/30; log `/home/ps/vislogs/remote-gate-macos-016-final4.log`, sha256 `7e094f2d…`); Windows `bin/vis-gate-windows --full` final3 PASS (clippy + workspace + host conformance + targets core 49/49, sqlite 48+1 EXPECTED_RED; log `/home/ps/vislogs/remote-gate-windows-016-final3.log`, sha256 `d06ff7ad…`). Các lần đỏ flake trước đó trên cùng chuỗi mã (`st1113` SIGKILL trên macOS, plugin stress quá hạn 500 ms, RST 10053 `http_bytes` trên Windows) đã được xử lý/ghi log trung thực trong journal; test `st1113` cô lập trên `mps` PASS 3/3.
 
 ## 2. Hướng dẫn nâng cấp
 
