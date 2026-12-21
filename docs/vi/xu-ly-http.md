@@ -203,7 +203,7 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 
 - **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên cần tự kiểm tra `status`; trong khi `get`/`get_timeout` coi mọi mã ngoài 2xx là `Err` và không cho biết mã cụ thể.
 - **Timeout là hạn của từng lượt**, không phải tổng thời gian; tổng xấu nhất xấp xỉ `số lượt × timeout + tổng backoff`. Nên đặt trần riêng nếu API chậm.
-- **Trong frame async**: `get_resp`/`request` và `time.sleep_ms` đều được hỗ trợ theo cơ chế hợp tác (không chặn worker). Vẫn nên đặt timeout/trần tổng phù hợp vì đây là chờ mạng thực. `get_bytes`/`get_bytes_timeout` chưa có đường reactor riêng: trong frame async vẫn kiểm `cap[Net]` fail-closed rồi trả `Err` rõ (`chưa hỗ trợ trong frame async (không fallback blocking)`), không chặn scheduler.
+- **Trong frame async**: `get_resp`/`request` và `time.sleep_ms` đều được hỗ trợ theo cơ chế hợp tác (không chặn worker). Vẫn nên đặt timeout/trần tổng phù hợp vì đây là chờ mạng thực. `get_bytes`/`get_bytes_timeout` dùng chung state machine reactor với `get` (hình `ThanBytes`): chạy hợp tác trong frame async, kiểm `cap[Net]` fail-closed, không fallback blocking.
 - **Không thử lại mù quáng** khi handler có tác dụng phụ (thanh toán, gửi thư). Khóa idempotency ở header `Idempotency-Key` phải do phía máy chủ hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ: [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 
 ## Server HTTP

@@ -148,32 +148,57 @@ fn main():
 }
 
 #[test]
-fn st1452_http_get_bytes_frame_async_tra_loi_ro_va_cap_fail_closed() {
+fn st1452_http_get_bytes_frame_async_ok_loi_va_cap_fail_closed() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (addr, h) = server_bin(Arc::clone(&stop));
     let d = tam("async");
-    let p = ghi(
+    let src = format!(
+        r#"use std/http
+use std/bytes
+
+async fn lay() -> str:
+    var out = ""
+    match http.get_bytes_timeout("http://{addr}/bin", 2000):
+        Ok(b): out = out + "ok:" + bytes.hex(b)
+        Err(e): out = out + "err1:" + e.message
+    match http.get_bytes("http://{addr}/missing"):
+        Ok(_): out = out + "|BAD"
+        Err(e): out = out + "|err:" + e.kind + ":" + e.code + ":" + e.message
+    out
+
+fn main():
+    print(await spawn lay())
+"#
+    );
+    let p = ghi(&d, "async", &src);
+    let a = chay(&p, false, false);
+    let b = chay(&p, true, false);
+    stop.store(true, Ordering::Relaxed);
+    let _ = h.join();
+    assert_eq!(a.0, 0, "stderr: {}", a.2);
+    assert_eq!(b.0, 0, "stderr: {}", b.2);
+    assert_eq!(a.1, b.1, "parity async");
+    assert_eq!(
+        a.1.trim(),
+        "ok:000102fffe7f800a|err:network:http.get_bytes:HTTP 404"
+    );
+    // strict-caps: thiếu cap[Net] phải trap VS0604 (exit 101) ngay trong frame async.
+    let cap_script = ghi(
         &d,
-        "async",
+        "async-cap",
         r#"use std/http
 
 async fn lay() -> str:
     match http.get_bytes_timeout("http://127.0.0.1:1/", 50):
         Ok(_): "BAD"
-        Err(e): e.kind + ":" + e.code + ":" + e.message
+        Err(e): e.kind + ":" + e.code
 
 fn main():
     print(await spawn lay())
 "#,
     );
-    let a = chay(&p, false, false);
-    let b = chay(&p, true, false);
-    assert_eq!(a.0, 0, "stderr: {}", a.2);
-    assert_eq!(b.0, 0, "stderr: {}", b.2);
-    assert_eq!(a.1, b.1, "parity async");
-    assert!(a.1.contains("network:http.get_bytes_timeout:"), "{}", a.1);
-    assert!(a.1.contains("chưa hỗ trợ trong frame async"), "{}", a.1);
-    // strict-caps: thiếu cap[Net] phải trap VS0604 (exit 2) ngay trong frame async, không fallback block.
-    let c = chay(&p, false, true);
-    let d2 = chay(&p, true, true);
+    let c = chay(&cap_script, false, true);
+    let d2 = chay(&cap_script, true, true);
     assert_eq!(c.0, 101, "async task lỗi VS0604 ⇒ exit 101: {:?}", c);
     assert_eq!(d2.0, 101, "async task lỗi VS0604 ⇒ exit 101: {:?}", d2);
     assert!(c.2.contains("VS0604"), "{}", c.2);

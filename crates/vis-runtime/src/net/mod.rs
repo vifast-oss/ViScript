@@ -112,6 +112,16 @@ pub(crate) fn http_get_async(
     vis_http::http_get_async(&mut Env(host), url, timeout_ms, span)
 }
 
+/// **ST-1453** — GET nhị phân trên frame async (cùng state machine `http_get_async`, trả `bytes`).
+pub(crate) fn http_get_bytes_async(
+    host: &mut dyn Host,
+    url: &str,
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    vis_http::http_get_bytes_async(&mut Env(host), url, timeout_ms, span)
+}
+
 pub(crate) fn http_head_async(
     host: &mut dyn Host,
     url: &str,

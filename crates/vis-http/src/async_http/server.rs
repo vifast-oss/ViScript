@@ -72,6 +72,8 @@ pub(super) fn ket_qua_than(
     };
     Ok(if st.hinh == HinhDang::DayDu {
         phan_hoi_map(status, headers, &body)
+    } else if st.hinh == HinhDang::ThanBytes {
+        ok_bytes(&body)
     } else {
         ok_body(&body)
     })

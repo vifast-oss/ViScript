@@ -100,6 +100,8 @@ enum PhuongThuc {
 enum HinhDang {
     /// `http.get*`: trả thân `str`, theo redirect.
     ThanStr,
+    /// **ST-1453 (0.16-2/VD-1046)**: `http.get_bytes*` — trả thân `bytes` nguyên vẹn, theo redirect.
+    ThanBytes,
     /// `http.head*`: trả `{status, headers}`, không theo redirect.
     DauHead,
     /// `http.get_resp`/`request`/`post`/`put`/`patch`/`delete`: trả
@@ -160,7 +162,7 @@ struct HttpAsync {
 mod ket_qua;
 use ket_qua::{
     ghi_log, ket_qua_head, ket_qua_head_meta, la_het_gio, loi_http, luu_set_cookie, nhan_ok,
-    ok_body, phan_hoi_map, thong_tin, yeu_cau,
+    ok_body, ok_bytes, phan_hoi_map, thong_tin, yeu_cau,
 };
 
 thread_local! {
@@ -191,7 +193,32 @@ pub fn http_get_async(
     timeout_ms: u64,
     span: Span,
 ) -> R<Value> {
-    chay(host, PhuongThuc::Get, url, timeout_ms, span)
+    chay(
+        host,
+        PhuongThuc::Get,
+        HinhDang::ThanStr,
+        url,
+        timeout_ms,
+        span,
+    )
+}
+
+/// **ST-1453** — GET nhị phân trên frame async: cùng state machine `http.get` nhưng trả
+/// `Value::Bytes` (không lossy UTF-8).
+pub fn http_get_bytes_async(
+    host: &mut dyn AsyncHttpEnv,
+    url: &str,
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    chay(
+        host,
+        PhuongThuc::Get,
+        HinhDang::ThanBytes,
+        url,
+        timeout_ms,
+        span,
+    )
 }
 
 pub fn http_head_async(
@@ -200,7 +227,14 @@ pub fn http_head_async(
     timeout_ms: u64,
     span: Span,
 ) -> R<Value> {
-    chay(host, PhuongThuc::Head, url, timeout_ms, span)
+    chay(
+        host,
+        PhuongThuc::Head,
+        HinhDang::DauHead,
+        url,
+        timeout_ms,
+        span,
+    )
 }
 
 /// **ST-843 (ADR-021)** — `http.get_resp`/`request`/`post`/`put`/`patch`/`delete` trên frame
@@ -285,6 +319,7 @@ fn chay_day_du(
 fn chay(
     host: &mut dyn AsyncHttpEnv,
     phuong_thuc: PhuongThuc,
+    hinh: HinhDang,
     url: &str,
     timeout_ms: u64,
     span: Span,
@@ -294,11 +329,7 @@ fn chay(
     let mut st = match cu {
         Some(s)
             if s.phuong_thuc == phuong_thuc
-                && s.hinh
-                    == match phuong_thuc {
-                        PhuongThuc::Get => HinhDang::ThanStr,
-                        PhuongThuc::Head => HinhDang::DauHead,
-                    }
+                && s.hinh == hinh
                 && s.url_goc == url
                 && s.headers_nguoi_dung.is_empty()
                 && s.than.is_empty() =>
@@ -309,9 +340,9 @@ fn chay(
         Some(mut s) => {
             // State cũ bị bỏ (vd task bị huỷ rồi frame id tái dùng): đóng tài nguyên.
             s.dong(host);
-            HttpAsync::moi(phuong_thuc, url, timeout_ms, id)
+            HttpAsync::moi(phuong_thuc, hinh, url, timeout_ms, id)
         }
-        None => HttpAsync::moi(phuong_thuc, url, timeout_ms, id),
+        None => HttpAsync::moi(phuong_thuc, hinh, url, timeout_ms, id),
     };
     match drive(host, &mut st, span) {
         Ok(Some(v)) => {
@@ -367,11 +398,7 @@ impl HttpAsync {
         }
     }
 
-    fn moi(phuong_thuc: PhuongThuc, url: &str, timeout_ms: u64, khoa: u32) -> Self {
-        let hinh = match phuong_thuc {
-            PhuongThuc::Get => HinhDang::ThanStr,
-            PhuongThuc::Head => HinhDang::DauHead,
-        };
+    fn moi(phuong_thuc: PhuongThuc, hinh: HinhDang, url: &str, timeout_ms: u64, khoa: u32) -> Self {
         let timeout_ms = timeout_ms.max(1);
         Self {
             phuong_thuc,

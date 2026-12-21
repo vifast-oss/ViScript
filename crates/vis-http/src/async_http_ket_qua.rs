@@ -61,6 +61,11 @@ pub(super) fn ok_body(bytes: &[u8]) -> Value {
     Value::ok(Value::Str(String::from_utf8_lossy(bytes).into_owned()))
 }
 
+/// **ST-1453** — thân nhị phân giữ nguyên byte cho `http.get_bytes*` trên frame async.
+pub(super) fn ok_bytes(bytes: &[u8]) -> Value {
+    Value::ok(Value::Bytes(bytes.to_vec()))
+}
+
 pub(super) fn loi_http(msg: impl Into<String>) -> Value {
     Value::err(Value::ban_ghi_error(msg, None))
 }

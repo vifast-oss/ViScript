@@ -11,15 +11,14 @@
   thân 8 MiB, giữ nguyên byte (không lossy). Chỉ mã 2xx ⇒ `Ok(bytes)`; non-2xx/redirect lỗi/mạng ⇒
   `Err(Error)` với `kind="network"`, `code="http.get_bytes"`/`"http.get_bytes_timeout"`. Thiếu
   `cap[Net]` ⇒ trap `VS0604` như mọi lối mạng (kiểm qua `NetHost::connect_http` hoặc `check_net`).
-  Trong frame async chưa có reactor bytes: vẫn kiểm `cap[Net]` fail-closed bằng
-  `vis_http::http_url_authority` + `NetHost::check_net`, rồi trả `Err` rõ
-  (`chưa hỗ trợ trong frame async (không fallback blocking)`) — không chặn scheduler. Không đổi
+  Trên frame async, `ST-1453` thêm hình `HinhDang::ThanBytes` vào cùng state machine reactor
+  (`AsyncNet` + `check_net` fail-closed, không fallback blocking): `http.get_bytes*` chạy hợp tác
+  như `http.get*` và trả `Ok(bytes)`/`Err(Error)` `kind="network"`. Không đổi
   `Value` 32B, `VBC1`, `API-CODES`, `MsgId`; `API-STD` trên `main` thành `597/35` (`597 = 262
   Result + 64 Option + 271 không kênh`).
-- **Non-goal/giới hạn**: chưa có async bytes trên reactor (frame async trả `Err`), chưa hỗ trợ
-  method/body tuỳ ý cho bytes (chỉ GET), chưa trả `status`/`headers` kèm bytes (`get_resp` vẫn
-  dạng `str` lossy) — các mục này có thể bổ sung sau bằng ADR riêng.
+- **Non-goal/giới hạn**: chưa hỗ trợ method/body tuỳ ý cho bytes (chỉ GET), chưa trả
+  `status`/`headers` kèm bytes (`get_resp` vẫn dạng `str` lossy) — có thể bổ sung sau bằng ADR riêng.
 - **Kiểm chứng**: `net_pkg_it/http_bytes` 2/2 (byte nhị phân 0x00/0xff, timeout, 404 ⇒ `Err
-  network:http.get_bytes`, parity interp≡VM; frame async `Err` + strict-cap `VS0604`); cap audit
+  network:http.get_bytes`, parity interp≡VM; frame async OK/404 + strict-cap `VS0604` (exit 101)); cap audit
   thêm ca `http-get-bytes*`; `stdid_tests`/`stdlib_ty`/`fmt_doc_v13`/`host_parity`/`api_dong_bang`
   PASS; `API-STD` regen 597/35.

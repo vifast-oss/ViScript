@@ -281,6 +281,8 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     };
     Ok(H2Buoc::Xong(if st.hinh == HinhDang::DayDu {
         phan_hoi_map(resp.status, &resp.headers, &body)
+    } else if st.hinh == HinhDang::ThanBytes {
+        ok_bytes(&body)
     } else {
         ok_body(&body)
     }))
@@ -351,7 +353,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         // **ST-997**: `http.get` async (ThanStr) gặp 304 ⇒ Err("HTTP 304") như sync
         // (VD-920); DayDu vẫn trả map, 204/101 cuối vẫn Ok(""). Đáp tạm 1xx đã bị
         // bỏ ở vòng parse phía trên nên không tới được đây.
-        if (status == 304 || status == 101) && st.hinh == HinhDang::ThanStr {
+        if (status == 304 || status == 101)
+            && matches!(st.hinh, HinhDang::ThanStr | HinhDang::ThanBytes)
+        {
             if giu && st.du.len() == st.than_bat_dau {
                 st.giu_ket_noi = true;
             }

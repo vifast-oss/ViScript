@@ -758,17 +758,13 @@ fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &
         5_000
     };
     if host.sched().borrow().frame.enabled {
-        let authority = match vis_http::http_url_authority(url) {
-            Ok(a) => a,
-            Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
-        };
-        let net = host.net().ok_or_else(|| khong_host(name, span))?;
-        if let Err(e) = net.check_net(&authority) {
-            return hop_nhat_fs_ten(name, Err(e), span);
+        if host.sched().borrow().frame.backend.is_some() {
+            return crate::net::http_get_bytes_async(host, url, timeout.max(0) as u64, span)
+                .map(|v| wrap_bytes_error(name, v));
         }
         return Ok(err_std(
             name,
-            format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+            "async HTTP cần reactor backend thật (không fallback blocking)",
         ));
     }
     let net = host.net().ok_or_else(|| khong_host(name, span))?;
@@ -778,6 +774,25 @@ fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &
         Err(e) if e.starts_with(DAU_QUYEN) => hop_nhat_fs_ten(name, Err(e), span),
         Err(e) => hop_nhat_fs_ten(name, Err(format!("`{name}`: {e}")), span),
     }
+}
+
+/// **ST-1453** — giữ `kind="network"`/`code=name` cho `Err(Error)` trả từ state machine async
+/// (sync đã có `hop_nhat_fs_ten`/`err_std`); `Ok(bytes)` giữ nguyên.
+fn wrap_bytes_error(name: &str, v: Value) -> Value {
+    if let Some((ea, va, ag)) = v.as_enum() {
+        if ea == "Result" && va == "Err" {
+            if let Some(Value::Record(rec)) = ag.first() {
+                if rec.name == "Error" {
+                    if let Some((_, Value::Str(msg))) =
+                        rec.fields.iter().find(|(k, _)| k == "message")
+                    {
+                        return err_std(name, msg.clone());
+                    }
+                }
+            }
+        }
+    }
+    v
 }
 
 /// `Result[Str, Error]` của `http.get` → `Result[Json, Error]`: `Ok` ⇒ `decode_strict_boc`,
