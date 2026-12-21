@@ -2,7 +2,7 @@
 //! **ST-1449 (0.16-2/VD-1043)** — CLI E2E `http.parse_multipart`: tyck + dispatch + parity
 //! interp ≡ VM, parse thân form-data (field + file + escape), và lỗi data trả `Err` không trap.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn tam(tag: &str) -> PathBuf {
@@ -12,7 +12,7 @@ fn tam(tag: &str) -> PathBuf {
     d
 }
 
-fn ghi(d: &PathBuf, ten: &str, src: &str) -> PathBuf {
+fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
     let p = d.join(format!("{ten}.vis"));
     std::fs::write(
         &p,
@@ -22,7 +22,7 @@ fn ghi(d: &PathBuf, ten: &str, src: &str) -> PathBuf {
     p
 }
 
-fn chay(p: &PathBuf, vm: bool) -> (i32, String, String) {
+fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-cache").arg("--no-strict-caps");
     if !vm {
