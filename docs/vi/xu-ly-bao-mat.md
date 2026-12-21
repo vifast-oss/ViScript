@@ -19,7 +19,7 @@ Tài liệu áp dụng cho các chương trình ViScript sử dụng các miền
 - Biến môi trường và ghi nhật ký (`std/env`, `std/log`) với quyền `cap[Env]`.
 - Terminal, nhập liệu tương tác (`std/term`, `std/io`) với quyền `cap[Term]`.
 
-Các khuyến nghị dưới đây phản ánh hành vi của ViScript v0.13.0 (bản phát hành hiện hành, 2026-12-19; gồm cưỡng chế `cap[Env]`/`cap[Term]`, `ST-1387`/`ADR-039`). Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
+Các khuyến nghị dưới đây phản ánh hành vi của ViScript v0.15.0 (bản phát hành hiện hành, 2026-12-21; gồm cưỡng chế `cap[Env]`/`cap[Term]`, `ST-1387`/`ADR-039`; kiểm toán `cap[Net]` fail-closed `ST-1437`; guard SSRF/DNS pinning `VIS_SSRF_GUARD` từ `v0.15.0`; `http.parse_multipart`/`http.get_bytes` bổ sung trên `main` hướng `0.16.0`). Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
 
 Tài liệu này không thay thế đánh giá bảo mật ở tầng hệ điều hành, hạ tầng mạng, hay chính sách triển khai. Cơ chế strict-caps của ViScript là lớp phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy, không phải sandbox của hệ điều hành.
 
@@ -71,7 +71,7 @@ Khuyến nghị:
 Khuyến nghị:
 
 - Luôn truyền đối số dưới dạng danh sách argv; không xây dựng lệnh bằng cách nối chuỗi.
-- Hiểu đúng phạm vi của `cap[Proc]`: đây là quyền chạy tiến trình, **không phải** danh sách cho phép lệnh. Nếu cần giới hạn chương trình được chạy, ứng dụng phải tự kiểm tra tên/đường dẫn chương trình.
+- Hiểu đúng phạm vi của `cap[Proc]`: đây là quyền chạy tiến trình. Có thể giới hạn danh sách lệnh được phép bằng `--grant <tên>=<đường-dẫn-lệnh>` (nhiều lần cho cùng `cap[Proc]` ⇒ allowlist so đường dẫn canonical; không có `--grant` cho `cap[Proc]` thì không giới hạn lệnh ngoài strict-caps), hoặc ứng dụng tự kiểm tra tên/đường dẫn chương trình.
 - Không truyền secret qua argv (có thể bị lộ qua công cụ quan sát tiến trình như `ps`) hoặc qua biến môi trường kế thừa nếu không cần thiết. Ưu tiên truyền qua stdin/pipe.
 - Không có cơ chế `sh -c` ngầm định. Nếu chủ đích gọi shell, cần gọi `sh` với `["-c", ...]` và tự chịu trách nhiệm về việc trích dẫn đối số.
 - Khi buộc phải tạo chuỗi dòng lệnh, dùng module **thuần** `std/shell` (từ `v0.13.0`,
@@ -99,7 +99,7 @@ Khuyến nghị:
 
 Khuyến nghị:
 
-- Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết. Audit `ST-1437` (`net_pkg_it/cap_net_audit.rs`) khoá fail-closed mọi lối TCP/TLS/HTTP/HTTP2/serve/UDP/DNS: thiếu cap ⇒ `VS0604` (async bọc `VS0506`, exit 101), cap khai hẹp không nới sang host/đích khác.
+- Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết. Audit `ST-1437` (`net_pkg_it/cap_net_audit.rs`) khoá fail-closed mọi lối TCP/TLS/HTTP/HTTP2/serve/UDP/DNS: thiếu cap ⇒ `VS0604` (async bọc `VS0506`, exit 101), cap khai hẹp không nới sang host/đích khác; các lối HTTP mới `http.parse_multipart` (không truy cập mạng), `http.get_bytes`/`http.get_bytes_timeout` (`ST-1452`) theo đúng biên cap này (frame async kiểm `cap[Net]` trước khi trả lỗi chưa hỗ trợ).
 - Từ `ST-1432`, đặt `VIS_SSRF_GUARD=1` để bật guard SSRF/DNS pinning: chặn loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu (kể cả IPv4-mapped IPv6 như `::ffff:127.0.0.1`), kiểm sau khi phân giải DNS và nối đúng `SocketAddr` đã duyệt (giữ nguyên SNI); một địa chỉ bị chặn trong tập kết quả ⇒ từ chối cả tập; `net.resolve` cũng fail-closed. Mặc định tắt để giữ tương thích test loopback; nên bật trong dịch vụ xử lý URL do người dùng cung cấp.
 - Coi lỗi chứng chỉ (`UnknownIssuer`, hết hạn, v.v.) là tín hiệu an toàn cần xử lý, không phải vật cản cần bỏ qua.
 - Với máy chủ, `http.serve`/`serve_once` **không cung cấp TLS** và chỉ nên lắng nghe trên `127.0.0.1`. Khi triển khai thực tế, nên đặt sau reverse proxy (ví dụ Caddy/nginx) để kết thúc TLS, giới hạn kích thước thân yêu cầu và bổ sung các chính sách bảo vệ.

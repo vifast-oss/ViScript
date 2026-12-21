@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một quy trình nâng cấp lược đồ cơ sở dữ liệu SQLite (schema migration) trong ViScript v0.13.0, nhằm đáp ứng các yêu cầu sau:
+Tài liệu này trình bày một quy trình nâng cấp lược đồ cơ sở dữ liệu SQLite (schema migration) trong ViScript v0.15.0, nhằm đáp ứng các yêu cầu sau:
 
 - **Bảo toàn dữ liệu**: dữ liệu hiện hữu không bị mất khi lược đồ thay đổi.
 - **Tính lũy đẳng (idempotent)**: mỗi bước migration chỉ được áp dụng một lần; khi chương trình khởi động lại, các bước đã hoàn tất không được thực thi lặp.
