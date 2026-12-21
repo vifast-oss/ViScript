@@ -42,3 +42,6 @@ pub(crate) mod time_sleep;
 pub(crate) mod time_types;
 pub(crate) mod toml;
 pub(crate) mod url;
+
+#[cfg(test)]
+mod fuzz_decode;
