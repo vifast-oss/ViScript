@@ -475,3 +475,231 @@ fn doc_tzdb_he_thong_neu_co() {
         );
     }
 }
+
+// ---------------------------------------------------------------------------
+// **ST-1463 (0.16-4)** — fuzz tất định cho `parse_tzif` + `parse_posix_tz`.
+// Mặc định 1.000 ca để gate nhanh; chạy dài:
+// `VIS_TZIF_FUZZ_SECONDS=7200 cargo test -p vis-core --lib tzif -- --nocapture`.
+// ---------------------------------------------------------------------------
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self) -> u64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        self.0 >> 11
+    }
+    fn duoi(&mut self, n: usize) -> usize {
+        if n == 0 {
+            0
+        } else {
+            (self.next() % n as u64) as usize
+        }
+    }
+}
+
+#[test]
+fn fuzz_tzif_va_posix_footer_khong_panic() {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::time::{Duration, Instant};
+
+    let seed = std::env::var("VIS_TZIF_FUZZ_SEED")
+        .ok()
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(0x5EED_2026_1222);
+    let ca_toi_da = std::env::var("VIS_TZIF_FUZZ_CA")
+        .ok()
+        .and_then(|s| s.parse::<u64>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(1000);
+    let giay = std::env::var("VIS_TZIF_FUZZ_SECONDS")
+        .ok()
+        .and_then(|s| s.parse::<f64>().ok())
+        .filter(|&n| n > 0.0)
+        .unwrap_or(0.0);
+    let bat_dau = Instant::now();
+    let han = Duration::from_secs_f64(giay);
+    let mut rng = Lcg(seed);
+
+    let goc = build_simple_v2(
+        &[(ts(2026, 3, 8, 7, 0, 0), 1), (ts(2026, 11, 1, 6, 0, 0), 0)],
+        &[(-18000, false, "EST"), (-14400, true, "EDT")],
+        "EST5EDT,M3.2.0,M11.1.0",
+    );
+    let goc2 = build_simple_v2(
+        &[(ts(2024, 10, 6, 2, 0, 0), 1), (ts(2024, 4, 7, 3, 0, 0), 0)],
+        &[(36000, false, "AEST"), (39600, true, "AEDT")],
+        "AEST-10AEDT,M10.1.0,M4.1.0/3",
+    );
+    let ma_footer = [
+        "EST5EDT,M3.2.0,M11.1.0",
+        "AEST-10AEDT,M10.1.0,M4.1.0/3",
+        "UTC0",
+        "XST3XDT,J60/2,J300/2",
+        "<+0330>-3:30",
+        "GMT0BST,M3.5.0/1,M10.5.0",
+    ];
+    let ky_tu_footer: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-:,'/<> .";
+    let mut tong = 0u64;
+    let mut tzif_ok = 0u64;
+    let mut footer_ok = 0u64;
+    let mut vi_pham: Vec<String> = Vec::new();
+
+    loop {
+        if giay > 0.0 {
+            if bat_dau.elapsed() >= han {
+                break;
+            }
+        } else if tong >= ca_toi_da {
+            break;
+        }
+        tong += 1;
+        // 1) Mutate/nới/ngẫu nhiên byte TZif.
+        let mut data = if rng.duoi(5) == 0 {
+            let n = rng.duoi(128);
+            let mut v: Vec<u8> = (0..n).map(|_| (rng.next() & 0xff) as u8).collect();
+            if rng.duoi(2) == 0 && v.len() >= 4 {
+                v[..4].copy_from_slice(b"TZif");
+            }
+            v
+        } else {
+            let g = if rng.duoi(2) == 0 { &goc } else { &goc2 };
+            g.clone()
+        };
+        let thao_tac = 1 + rng.duoi(4);
+        for _ in 0..thao_tac {
+            match rng.duoi(5) {
+                0 if !data.is_empty() => {
+                    let i = rng.duoi(data.len());
+                    data[i] ^= 1 << rng.duoi(8);
+                }
+                1 => {
+                    let i = rng.duoi(data.len() + 1);
+                    data.insert(i, (rng.next() & 0xff) as u8);
+                }
+                2 if !data.is_empty() => {
+                    let i = rng.duoi(data.len());
+                    data.remove(i);
+                }
+                3 if !data.is_empty() => {
+                    let n = rng.duoi(data.len() + 1);
+                    data.truncate(n);
+                }
+                _ => {
+                    if !data.is_empty() {
+                        let i = rng.duoi(data.len());
+                        data[i] = (rng.next() & 0xff) as u8;
+                    }
+                }
+            }
+            if data.len() > 4096 {
+                data.truncate(4096);
+            }
+        }
+        let kq = catch_unwind(AssertUnwindSafe(|| match parse_tzif(&data) {
+            Ok(z) => {
+                let mut ts_list = vec![
+                    i64::MIN,
+                    -1,
+                    0,
+                    ts(2024, 1, 1, 0, 0, 0),
+                    ts(2026, 3, 8, 7, 0, 0),
+                    ts(2038, 1, 19, 3, 14, 8),
+                    i64::MAX,
+                ];
+                for _ in 0..4 {
+                    ts_list.push((rng.next() as i64).wrapping_mul(1024));
+                }
+                for t in ts_list {
+                    let off = z.offset_seconds_at(t);
+                    if off.abs() > i64::from(MAX_UTC_OFFSET_SECS) {
+                        return (true, format!("offset ngoài biên {off} tại {t}"));
+                    }
+                }
+                (true, String::new())
+            }
+            Err(_) => (false, String::new()),
+        }));
+        match kq {
+            Ok((ok, why)) => {
+                if ok {
+                    tzif_ok += 1;
+                }
+                if !why.is_empty() {
+                    vi_pham.push(format!("TZIF bất biến ca={tong}: {why} data={data:?}"));
+                    break;
+                }
+            }
+            Err(_) => {
+                vi_pham.push(format!("TZIF panic ca={tong} data={data:?}"));
+                break;
+            }
+        }
+        // 2) Fuzz footer POSIX trực tiếp (đột biến mẫu + chuỗi ngẫu nhiên).
+        let s = if rng.duoi(2) == 0 {
+            let base = ma_footer[rng.duoi(ma_footer.len())].to_string();
+            let mut cs: Vec<char> = base.chars().collect();
+            for _ in 0..(1 + rng.duoi(3)) {
+                match rng.duoi(3) {
+                    0 if !cs.is_empty() => {
+                        let i = rng.duoi(cs.len());
+                        cs[i] = ky_tu_footer[rng.duoi(ky_tu_footer.len())] as char;
+                    }
+                    1 => {
+                        let i = rng.duoi(cs.len() + 1);
+                        cs.insert(i, ky_tu_footer[rng.duoi(ky_tu_footer.len())] as char);
+                    }
+                    _ if !cs.is_empty() => {
+                        let i = rng.duoi(cs.len());
+                        cs.remove(i);
+                    }
+                    _ => {}
+                }
+            }
+            cs.into_iter().collect::<String>()
+        } else {
+            let n = rng.duoi(48);
+            (0..n)
+                .map(|_| ky_tu_footer[rng.duoi(ky_tu_footer.len())] as char)
+                .collect::<String>()
+        };
+        let kq = catch_unwind(AssertUnwindSafe(|| match parse_posix_tz(&s) {
+            Some(p) => {
+                for _ in 0..8 {
+                    let t = (rng.next() as i64).wrapping_mul(1_000_003);
+                    if let Some(off) = p.offset_at(t) {
+                        if off.abs() > i64::from(MAX_UTC_OFFSET_SECS) {
+                            return (true, format!("footer offset ngoài biên {off}"));
+                        }
+                    }
+                }
+                (true, String::new())
+            }
+            None => (false, String::new()),
+        }));
+        match kq {
+            Ok((ok, why)) => {
+                if ok {
+                    footer_ok += 1;
+                }
+                if !why.is_empty() {
+                    vi_pham.push(format!("FOOTER bất biến ca={tong}: {why} s={s:?}"));
+                    break;
+                }
+            }
+            Err(_) => {
+                vi_pham.push(format!("FOOTER panic ca={tong} s={s:?}"));
+                break;
+            }
+        }
+    }
+    let giay = bat_dau.elapsed().as_secs_f64();
+    println!(
+        "TZIF-FUZZ seed={seed} ca={tong} tzif_ok={tzif_ok} footer_ok={footer_ok} vi_pham={} giay={:.2} ca_giay={:.0}",
+        vi_pham.len(),
+        giay,
+        if giay > 0.0 { tong as f64 / giay } else { 0.0 }
+    );
+    assert!(vi_pham.is_empty(), "vi phạm: {vi_pham:?}");
+}
