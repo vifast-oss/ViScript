@@ -142,6 +142,7 @@ http.get_timeout	(str, int) -> Result[str, Error]
 http.head	(str) -> Result[HttpHeadResp, Error]
 http.head_timeout	(str, int) -> Result[HttpHeadResp, Error]
 http.json	(int, T) -> HttpResp
+http.parse_multipart	(str, str) -> Result[list[map[str, str]], Error]
 http.patch	(str, str) -> Result[HttpResp, Error]
 http.post	(str, str) -> Result[HttpResp, Error]
 http.post_json	(str, str) -> Result[HttpResp, Error]
