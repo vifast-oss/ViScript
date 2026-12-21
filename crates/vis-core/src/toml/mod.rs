@@ -13,7 +13,7 @@ mod parse;
 
 use std::collections::BTreeMap;
 
-use crate::value::Value;
+use crate::value::{EnumArgs, Name, Value};
 
 /// Cây TOML trung gian — tách khỏi `Value` để parser/encoder độc lập, dễ test.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,7 +29,7 @@ pub(super) enum Node {
 /// Giải mã TOML thành `Json` (root luôn `Obj`).
 pub fn decode(src: &str) -> Result<Value, String> {
     let node = parse::parse(src)?;
-    Ok(node_to_value(&node))
+    Ok(node_to_value(node))
 }
 
 /// Mã hoá `Json` thành TOML; root phải là `Obj`, `Null`/kiểu lạ ⇒ lỗi.
@@ -44,26 +44,52 @@ pub(super) fn json_parts(v: &Value) -> Option<(&str, &[Value])> {
     }
 }
 
-fn node_to_value(n: &Node) -> Value {
+/// **ST-1458 (0.16-4A)** — tên `Json` nội bộ hoá một lần/thread (như `json::TEN_JSON`), tránh
+/// tra `NAME_CACHE` cho từng nút khi chuyển cây TOML sang `Value`.
+struct TenJson {
+    json: Name,
+    num: Name,
+    bool_: Name,
+    str_: Name,
+    arr: Name,
+    obj: Name,
+}
+
+thread_local! {
+    static TEN_JSON: TenJson = TenJson {
+        json: Name::new("Json"),
+        num: Name::new("Num"),
+        bool_: Name::new("Bool"),
+        str_: Name::new("Str"),
+        arr: Name::new("Arr"),
+        obj: Name::new("Obj"),
+    };
+}
+
+/// Chuyển cây TOML **tiêu thụ** (`Node` theo giá trị) sang `Value` enum `Json`: bỏ clone
+/// `String`/`BTreeMap` trung gian khi decode; giữ nguyên hình dạng/kết quả như trước.
+fn node_to_value(n: Node) -> Value {
+    TEN_JSON.with(|ten| node_to_value_ten(n, ten))
+}
+
+fn node_to_value_ten(n: Node, ten: &TenJson) -> Value {
+    let dong = |bien: &Name, args: EnumArgs| Value::enum_tu(ten.json.clone(), bien.clone(), args);
     match n {
-        Node::Str(s) => Value::enum_val("Json", "Str", vec![Value::Str(s.clone())]),
-        Node::Int(i) => Value::enum_val("Json", "Num", vec![Value::Int(*i)]),
-        Node::Float(f) => Value::enum_val("Json", "Num", vec![Value::Float(*f)]),
-        Node::Bool(b) => Value::enum_val("Json", "Bool", vec![Value::Bool(*b)]),
-        Node::Arr(xs) => Value::enum_val(
-            "Json",
-            "Arr",
-            vec![Value::list(xs.iter().map(node_to_value).collect())],
-        ),
-        Node::Table(t) => Value::enum_val(
-            "Json",
-            "Obj",
-            vec![Value::map(
-                t.iter()
-                    .map(|(k, v)| (Value::Str(k.clone()), node_to_value(v)))
-                    .collect(),
-            )],
-        ),
+        Node::Str(s) => dong(&ten.str_, EnumArgs::One(Value::Str(s))),
+        Node::Int(i) => dong(&ten.num, EnumArgs::One(Value::Int(i))),
+        Node::Float(f) => dong(&ten.num, EnumArgs::One(Value::Float(f))),
+        Node::Bool(b) => dong(&ten.bool_, EnumArgs::One(Value::Bool(b))),
+        Node::Arr(xs) => {
+            let ds = xs.into_iter().map(|x| node_to_value_ten(x, ten)).collect();
+            dong(&ten.arr, EnumArgs::One(Value::list(ds)))
+        }
+        Node::Table(t) => {
+            let kv = t
+                .into_iter()
+                .map(|(k, v)| (Value::Str(k), node_to_value_ten(v, ten)))
+                .collect();
+            dong(&ten.obj, EnumArgs::One(Value::map(kv)))
+        }
     }
 }
 
