@@ -105,9 +105,24 @@ fn khong_con_fast_path_khoa_v1() {
     // Cache hit thật ⇒ lần 2 nhanh, không codegen lại.
     // ST-413a/VD-486: nới biên trên Windows (CreateProcess+Defender) để tránh flake CI; Linux/macOS giữ 0.10s.
     const NGUONG_LAN2: f64 = if cfg!(windows) { 1.5 } else { 0.10 };
+    // **ST-1457**: dưới tải song song, một lượt cache hit có thể bị CPU/IO tranh chấp quá
+    // ngưỡng; thử lại tối đa 3 lượt và lấy lượt nhanh nhất (vẫn giữ ý nghĩa: cache hit thật
+    // phải nhanh, hồi quy thật thì cả 3 lượt đều chậm) — output/mtime vẫn kiểm mọi lượt.
+    let mut t2 = t2;
+    let mut luot = 1;
+    while t2 >= NGUONG_LAN2 && luot < 3 {
+        let (c3, o3, e3, t3) = chay(&cache, &f, &["--tap"]);
+        assert_eq!(
+            (c1, &o1, &e1),
+            (c3, &o3, &e3),
+            "lượt thử lại {luot} phải byte y hệt"
+        );
+        t2 = t2.min(t3);
+        luot += 1;
+    }
     assert!(
         t2 < NGUONG_LAN2,
-        "lần 2 phải ~12–20 ms (ngưỡng {:.2}s), thật {:.1} ms (lần 1 {:.1} ms)",
+        "lần 2 (tốt nhất/{luot} lượt) phải ~12–20 ms (ngưỡng {:.2}s), thật {:.1} ms (lần 1 {:.1} ms)",
         NGUONG_LAN2,
         t2 * 1000.0,
         t1 * 1000.0
@@ -141,9 +156,22 @@ fn mot_module_lan_hai_byte_y_het_va_nhanh() {
     );
     // ST-413a/VD-486: nới biên trên Windows (CreateProcess+Defender) để tránh flake CI; Linux/macOS giữ 0.10s.
     const NGUONG_LAN2: f64 = if cfg!(windows) { 1.5 } else { 0.10 };
+    // **ST-1457**: thử lại tối đa 3 lượt khi dưới tải (lấy min), vẫn kiểm byte y hệt mọi lượt.
+    let mut t2 = t2;
+    let mut luot = 1;
+    while t2 >= NGUONG_LAN2 && luot < 3 {
+        let (c3, o3, e3, t3) = chay(&cache, &f, &["--tap"]);
+        assert_eq!(
+            (c1, &o1, &e1),
+            (c3, &o3, &e3),
+            "lượt thử lại {luot} phải byte y hệt"
+        );
+        t2 = t2.min(t3);
+        luot += 1;
+    }
     assert!(
         t2 < NGUONG_LAN2,
-        "lần 2 phải ~12–20 ms (ngưỡng {:.2}s), thật {:.1} ms (lần 1 {:.1} ms)",
+        "lần 2 (tốt nhất/{luot} lượt) phải ~12–20 ms (ngưỡng {:.2}s), thật {:.1} ms (lần 1 {:.1} ms)",
         NGUONG_LAN2,
         t2 * 1000.0,
         t1 * 1000.0

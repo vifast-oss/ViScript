@@ -26,11 +26,13 @@ fn chay_vis_env(
         cmd.current_dir(d);
     }
     let mut con = cmd.spawn().expect("spawn vis");
-    con.stdin
-        .take()
-        .expect("stdin")
-        .write_all(stdin.as_bytes())
-        .expect("ghi stdin");
+    let mut vao = con.stdin.take().expect("stdin");
+    // **ST-1457**: child có thể thoát sớm (vd flag sai ⇒ exit 2) trước khi đọc hết stdin;
+    // BrokenPipe là hợp lệ, chỉ panic với lỗi ghi khác.
+    if let Err(e) = vao.write_all(stdin.as_bytes()) {
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "ghi stdin: {e}");
+    }
+    drop(vao);
     let o = con.wait_with_output().expect("chờ vis");
     (
         o.status.code().unwrap_or(-1),
