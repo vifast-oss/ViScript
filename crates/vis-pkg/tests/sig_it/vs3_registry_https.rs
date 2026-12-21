@@ -28,7 +28,17 @@ fn tmp_dir(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering as O};
     static DEM: AtomicUsize = AtomicUsize::new(0);
     let n = DEM.fetch_add(1, O::Relaxed);
-    let d = std::env::temp_dir().join(format!("vis-https2-{tag}-{}-{n}", std::process::id()));
+    // **ST-1475**: thêm timestamp nanos vào tên — PID trên macOS bị tái sử dụng giữa các
+    // lần gate, thư mục cũ còn `pkg-repo/keys` (quyền hạn chế) làm `keygen` đỏ VS0708 dù
+    // `tmp_dir` đã cố remove. Tên duy nhất tránh đụng thư mục của tiến trình cũ.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let d = std::env::temp_dir().join(format!(
+        "vis-https2-{tag}-{}-{stamp}-{n}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).expect("tmp");
     d
