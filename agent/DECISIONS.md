@@ -14096,3 +14096,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `HinhDang::ThanBytes` vào state machine `vis-http/src/async_http` (HTTP/1.1 + HTTP/2, redirect ≤5, cookie jar, gzip, trần 8 MiB, kiểm `cap[Net]` qua `check_net` fail-closed) và `http_get_bytes_async`/`vis_runtime::net::http_get_bytes_async`; frame async dùng cùng đường hợp tác như `http.get*`, trả `Ok(bytes)`/`Err(Error)` (gắn `kind="network"`/`code` tên hàm); không fallback blocking. Bỏ helper tạm `http_url_authority` (không còn dùng). Không đổi `API-STD` (`597/35`), `VBC1`, `Value` 32B, `API-CODES`, `MsgId`.
 - **Giới hạn**: vẫn chỉ GET; chưa trả `status`/`headers` kèm bytes; chưa hỗ trợ method/body tuỳ ý.
 - **Kiểm chứng**: `net_pkg_it/http_bytes` 2/2 (async OK nhị phân + 404 `Err network` + strict-cap `VS0604` exit 101, parity interp≡VM; sync test giữ nguyên); cap audit 2/2; gate/vis-diff/workspace ghi journal.
+
+
+### VD-1047 — Tối ưu `json.get_path*` bằng mượn node con — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21
+
+- **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-4A` (hiệu năng đo được); `ST-1454`.
+- **Quyết định**: đổi `tra` trong `crates/vis-runtime/src/stdlib/dispatch/json.rs` sang trả `Option<&Value>` (borrow từ `args[0]`), dùng `VisMap::get_str` cho đoạn object để không cấp `String`/`Value::Str` mỗi đoạn và bỏ clone trung gian; `lay_node` clone một lần ở cuối, giữ nguyên ngữ nghĩa `get_path`/`get_path_*` (rỗng ⇒ gốc, đoạn rỗng/sai chỉ số/thiếu ⇒ `None`). Không đổi API/`API-STD` (`597/35`)/`VBC1`/`Value` 32B/`API-CODES`/`MsgId`.
+- **Đo**: `jsonbench` 5 cặp A/B xen kẽ `taskset -c 4 --runs 5` (log `/home/ps/vislogs/st1454-ab-jsonbench.log`, JSON `/tmp/opencode/bench-json-{base,new}-{1..5}.json`): VM median 5 cặp `12 → 11 ms` (~−8%; cả 5 cặp new ≤ base: 12→11, 12→11, 12→11, 11→11, 11→10 — làm tròn ms thô của `vis run --time`, máy có fuzz nền); interp `23 → 22 ms` (chưa chắc vượt nhiễu ms thô, không nhận là cải thiện). Baseline `/tmp/opencode/vis-base-json`; new `/tmp/opencode/vis-new-json`.
+- **Kiểm chứng**: `vis-runtime --lib json` 10/10; gate/vis-diff/workspace ghi journal.
