@@ -35,6 +35,7 @@ Ngoài phạm vi: TLS đầu cuối tại tiến trình ViScript, cân bằng t�
 | Nhu cầu | Hàm | Hành vi với mã 4xx/5xx | Chuyển hướng |
 |---|---|---|---|
 | Lấy thân khi thành công | `http.get`/`get_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
+| Lấy thân nhị phân khi thành công (giữ nguyên byte) | `http.get_bytes`/`get_bytes_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
 | Đọc status/header/body với mọi mã | `http.get_resp`/`get_resp_timeout` | Trả `Ok` | Không theo chuyển hướng |
 | Lấy JSON đã giải mã | `http.get_json`/`get_json_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
 | Gửi method/body/header tùy ý | `http.request`/`request_timeout` | Trả `Ok` | Không |
@@ -133,7 +134,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 
 ### 6. Timeout, lỗi và giới hạn phía máy khách
 
-- `get`/`get_json` coi mọi mã trạng thái ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm `status` để bên gọi tự quyết định.
+- `get`/`get_json` coi mọi mã trạng thái ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm `status` để bên gọi tự quyết định. `get_bytes`/`get_bytes_timeout` (từ `ST-1452`) trả `Ok(bytes)` giữ nguyên byte nhị phân (cùng quy tắc redirect/cookie/gzip/trần 8 MiB; chỉ 2xx; lỗi HTTP/mạng là `Err(Error)` `kind="network"`).
 - Lỗi mạng/timeout/JSON là `Err` dữ liệu; thiếu `cap[Net]` là trap `VS0604`; sai kiểu tham số là lỗi tĩnh `VS0501`/`VS0412`.
 - `http://` chỉ được dùng với loopback (`localhost`, `127.0.0.0/8`, `::1`); `https://` yêu cầu `cap[Net]` đúng host. URL chứa CR/LF bị từ chối.
 - Giới hạn phản hồi: thân phản hồi tối đa 8 MiB, phần header tối đa 64 KiB; timeout là hạn thời gian chung của một lời gọi.
@@ -202,7 +203,7 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 
 - **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên cần tự kiểm tra `status`; trong khi `get`/`get_timeout` coi mọi mã ngoài 2xx là `Err` và không cho biết mã cụ thể.
 - **Timeout là hạn của từng lượt**, không phải tổng thời gian; tổng xấu nhất xấp xỉ `số lượt × timeout + tổng backoff`. Nên đặt trần riêng nếu API chậm.
-- **Trong frame async**: `get_resp`/`request` và `time.sleep_ms` đều được hỗ trợ theo cơ chế hợp tác (không chặn worker). Vẫn nên đặt timeout/trần tổng phù hợp vì đây là chờ mạng thực.
+- **Trong frame async**: `get_resp`/`request` và `time.sleep_ms` đều được hỗ trợ theo cơ chế hợp tác (không chặn worker). Vẫn nên đặt timeout/trần tổng phù hợp vì đây là chờ mạng thực. `get_bytes`/`get_bytes_timeout` chưa có đường reactor riêng: trong frame async vẫn kiểm `cap[Net]` fail-closed rồi trả `Err` rõ (`chưa hỗ trợ trong frame async (không fallback blocking)`), không chặn scheduler.
 - **Không thử lại mù quáng** khi handler có tác dụng phụ (thanh toán, gửi thư). Khóa idempotency ở header `Idempotency-Key` phải do phía máy chủ hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ: [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 
 ## Server HTTP

@@ -38,6 +38,11 @@ mod request;
 mod url;
 
 pub use client::{http_get, http_get_bytes, http_head, http_request, PhanHoiBytes, PhanHoiHttp};
+/// **ST-1452 (0.16-2/VD-1045)** — authority đã chuẩn hoá của URL (dùng cho `http.get_bytes`
+/// kiểm `cap[Net]` fail-closed ngay cả khi frame async chưa hỗ trợ blocking).
+pub fn http_url_authority(url: &str) -> Result<String, String> {
+    tach_url(url).map(|u| u.authority())
+}
 #[doc(hidden)]
 pub use header::nen_gzip;
 

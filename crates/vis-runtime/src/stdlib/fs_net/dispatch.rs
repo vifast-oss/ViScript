@@ -534,6 +534,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **ST-64 (VD-100/VD-105)**: giao thức HTTP **trong crate này** (`net.rs`), socket qua host.
         // Lỗi HTTP/mạng là `Err(str)` (dữ liệu); thiếu host ⇒ `VS0604`. Mặc định 5000 ms.
         StdId::HttpGet | StdId::HttpGetTimeout => http_get_value(host, args, span, name),
+        StdId::HttpGetBytes | StdId::HttpGetBytesTimeout => {
+            http_get_bytes_value(host, args, span, name)
+        }
         // **ST-601 (VD-668)**: `http.get_json` đi **đúng** đường `http.get` (sync/async) rồi
         // decode thân bằng cùng cửa `json.decode`; lỗi HTTP giữ nguyên, lỗi JSON ⇒ `Err`.
         StdId::HttpGetJson | StdId::HttpGetJsonTimeout => {
@@ -741,6 +744,40 @@ fn http_get_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -
         vis_http::http_get(host, url, timeout.max(0) as u64).map(Value::Str),
         span,
     )
+}
+
+/// **ST-1452 (0.16-2/VD-1045)** — thân `http.get_bytes`/`http.get_bytes_timeout`: GET nhị phân
+/// qua `vis_http::http_get_bytes` (theo redirect tối đa 5, cookie jar, gzip, trần 8 MiB), chỉ 2xx
+/// ⇒ `Ok(bytes)`; lỗi HTTP/mạng/cap là `Err(Error)`/trap `VS0604` như `http.get`. Trong frame
+/// async: kiểm `cap[Net]` fail-closed trước rồi trả `Err` rõ (chưa có đường reactor bytes).
+fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -> R<Value> {
+    let url = chuoi(name, &args[0], 0, span)?;
+    let timeout = if args.len() == 2 {
+        so(name, &args[1], 1, span)?
+    } else {
+        5_000
+    };
+    if host.sched().borrow().frame.enabled {
+        let authority = match vis_http::http_url_authority(url) {
+            Ok(a) => a,
+            Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
+        };
+        let net = host.net().ok_or_else(|| khong_host(name, span))?;
+        if let Err(e) = net.check_net(&authority) {
+            return hop_nhat_fs_ten(name, Err(e), span);
+        }
+        return Ok(err_std(
+            name,
+            format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+        ));
+    }
+    let net = host.net().ok_or_else(|| khong_host(name, span))?;
+    match vis_http::http_get_bytes(net, url, &[], timeout.max(0) as u64) {
+        Ok(r) if (200..300).contains(&r.status) => Ok(Value::ok(Value::Bytes(r.body))),
+        Ok(r) => hop_nhat_fs_ten(name, Err(format!("`{name}`: HTTP {}", r.status)), span),
+        Err(e) if e.starts_with(DAU_QUYEN) => hop_nhat_fs_ten(name, Err(e), span),
+        Err(e) => hop_nhat_fs_ten(name, Err(format!("`{name}`: {e}")), span),
+    }
 }
 
 /// `Result[Str, Error]` của `http.get` → `Result[Json, Error]`: `Ok` ⇒ `decode_strict_boc`,

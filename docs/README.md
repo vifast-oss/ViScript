@@ -49,7 +49,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn (`main`: 595 hàm / 35 module sau `ST-1449`; `v0.15.0`: 594/35; lịch sử 0.14.0: 565/34, 0.13.0: 502/34, 0.12.0: 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn (`main`: 597 hàm / 35 module sau `ST-1452`; `v0.15.0`: 594/35; lịch sử 0.14.0: 565/34, 0.13.0: 502/34, 0.12.0: 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |

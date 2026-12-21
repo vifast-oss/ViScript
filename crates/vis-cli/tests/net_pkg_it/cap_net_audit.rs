@@ -60,6 +60,18 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
             "use std/http\nfn main():\n    match http.get_timeout(\"https://127.0.0.1:1/\", 50):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
         ),
         (
+            "http-get-bytes",
+            "use std/http\nfn main():\n    match http.get_bytes(\"http://127.0.0.1:1/\"):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-get-bytes-timeout",
+            "use std/http\nfn main():\n    match http.get_bytes_timeout(\"http://127.0.0.1:1/\", 50):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-get-bytes-async",
+            "use std/http\nasync fn lay() -> str:\n    match http.get_bytes_timeout(\"http://127.0.0.1:1/\", 50):\n        Ok(_): \"ok\"\n        Err(_): \"err\"\nfn main():\n    print(await spawn lay())\n",
+        ),
+        (
             "http-get-resp",
             "use std/http\nfn main():\n    match http.get_resp(\"http://127.0.0.1:1/\"):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
         ),
@@ -112,7 +124,11 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
         let p = ghi(&d, ten, src);
         for vm in [false, true] {
             let (c, o, e) = chay(&p, vm, true);
-            let ma_mong = if ten == "async-http" { 101 } else { 2 };
+            let ma_mong = if ten == "async-http" || ten == "http-get-bytes-async" {
+                101
+            } else {
+                2
+            };
             assert_eq!(c, ma_mong, "ca={ten} vm={vm}: exit sai, stderr={e}");
             assert!(
                 o.is_empty(),

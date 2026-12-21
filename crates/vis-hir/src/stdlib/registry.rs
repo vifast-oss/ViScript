@@ -219,6 +219,9 @@ std_registry! {
     // ----- std.http -----
     HttpGet => "http.get": [Ty::Str] -> Ty::ResultStrStr,
     HttpGetTimeout => "http.get_timeout": [Ty::Str, Ty::Int] -> Ty::ResultStrStr,
+    // **ST-1452 (0.16-2/VD-1045)**: GET nhị phân (`bytes`, không lossy) + timeout.
+    HttpGetBytes => "http.get_bytes": [Ty::Str] -> Ty::ResultBytesErr,
+    HttpGetBytesTimeout => "http.get_bytes_timeout": [Ty::Str, Ty::Int] -> Ty::ResultBytesErr,
     HttpHead => "http.head": [Ty::Str] -> Ty::ResultHead,
     HttpHeadTimeout => "http.head_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHead,
     // ----- std.http v2 (Sóng 119, VD-516) -----
