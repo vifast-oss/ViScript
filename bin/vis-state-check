@@ -413,6 +413,44 @@ def check_parity_guard(root: Path, loi: list[str]) -> None:
             loi.append(f"PARITY {rel}:{ln}: mảng args CLI chứa `\"--vm\"` — cờ --vm đã bị gỡ")
 
 
+def check_freeze_constants(root: Path, loi: list[str]) -> None:
+    """**ST-1466 (0.16-3)** — khoá máy các hằng đóng băng cho `1.0.0` (chống trôi im lặng):
+    `VBC1` MAGIC + VERSION=2, plugin ABI v3=3, `LOCK_PHIEN_BAN`=4. Mọi thay đổi phải có
+    `VD` + ADR riêng và cập nhật hàm này cùng lúc (không tự ý nới)."""
+    specs = [
+        (
+            "VBC1 MAGIC=VBC1",
+            "crates/vis-bytecode/src/format.rs",
+            r'pub\s+const\s+MAGIC\s*:\s*\[u8;\s*4\]\s*=\s*\*b"VBC1"\s*;',
+        ),
+        (
+            "VBC1 VERSION=2",
+            "crates/vis-bytecode/src/format.rs",
+            r"pub\s+const\s+VERSION\s*:\s*u16\s*=\s*2\s*;",
+        ),
+        (
+            "VIS_PLUGIN_ABI_V3=3",
+            "crates/vis-plugin-abi/src/lib.rs",
+            r"pub\s+const\s+VIS_PLUGIN_ABI_V3\s*:\s*u32\s*=\s*3\s*;",
+        ),
+        (
+            "LOCK_PHIEN_BAN=4",
+            "crates/vis-loader/src/lock_meta.rs",
+            r"pub\s+const\s+LOCK_PHIEN_BAN\s*:\s*u16\s*=\s*4\s*;",
+        ),
+    ]
+    for label, rel, pat in specs:
+        text = read(root / rel)
+        # Cây fixture tối giản cũ không có các tệp Rust này ⇒ bỏ qua (giống kiểm R8); nếu tệp
+        # có mặt trong repo thật mà hằng lệch/không khớp ⇒ đỏ.
+        if text is None:
+            continue
+        if re.search(pat, text, re.MULTILINE) is None:
+            loi.append(
+                f"SỐ-LIỆU freeze: hằng `{label}` không còn đúng trong {rel} (cần VD/ADR riêng)"
+            )
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Đối chiếu số liệu sổ điều khiển ViScript")
     ap.add_argument("--root", default=str(ROOT), help="gốc repo (mặc định: repo hiện tại)")
@@ -815,6 +853,7 @@ def main(argv: list[str] | None = None) -> int:
 
     check_api_web(root, loi)
     check_parity_guard(root, loi)
+    check_freeze_constants(root, loi)
     if loi:
         for line in loi:
             print(line)
