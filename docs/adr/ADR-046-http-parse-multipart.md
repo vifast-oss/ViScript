@@ -19,5 +19,5 @@
   và `body` đã có). Không đổi `Value` 32B, `VBC1`, `API-CODES`, `MsgId`.
 - **Kiểm chứng**: unit `http_multipart` 5/5 (parse 2 phần + escape, preamble/epilogue/boundary
   giả trong nội dung, lỗi Content-Type/boundary/khung, giới hạn 64 tham số + 400 ca rác PRNG không panic,
-  `ST-1461`: `filename*`/obs-fold + ca lỗi); CLI E2E `net_pkg_it/http_multipart` 2/2 parity interp≡VM;
+  `ST-1461`: `filename*`/obs-fold + ca lỗi; `ST-1468`: header CTL bị từ chối, thân NUL/CTL vẫn giữ); CLI E2E `net_pkg_it/http_multipart` 2/2 parity interp≡VM;
   `stdid_tests` 5/5, `stdlib_ty` 66/66, `host_parity` 15/15; `API-STD` regen 595/35.

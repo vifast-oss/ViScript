@@ -9,8 +9,9 @@
 //! - Bỏ qua preamble trước boundary đầu và epilogue sau boundary đóng; `name`/`filename` hỗ trợ
 //!   chuỗi trích dẫn có `\"`/`\\`; **ST-1461**: hỗ trợ `filename*` RFC 5987 (chỉ charset UTF-8,
 //!   percent-decode, ưu tiên hơn `filename`) và gấp dòng header (obs-fold: CRLF + SP/HTAB thay bằng
-//!   một khoảng trắng khi nối vào giá trị trước); phần nhị phân không phải UTF-8 vẫn trả `Err(Error)`
-//!   dữ liệu (không trap).
+//!   một khoảng trắng khi nối vào giá trị trước); **ST-1468**: header phần chứa ký tự điều khiển
+//!   (C0 khác HTAB, DEL) bị từ chối, thân phần vẫn giữ UTF-8 tự do; phần nhị phân không phải
+//!   UTF-8 vẫn trả `Err(Error)` dữ liệu (không trap).
 //! - Trần: body ≤ `HTTP_MAX_BODY_BYTES`, tổng header mỗi phần ≤ `HTTP_MAX_HEADER_BYTES`, tối đa
 //!   `HTTP_MAX_HEADERS` header/phần, tối đa `MAX_PARTS` phần; vi phạm ⇒ `Err`.
 
@@ -268,6 +269,11 @@ fn tach_header(block: &str) -> Result<Vec<(String, String)>, String> {
     for line in block.split("\r\n") {
         if line.is_empty() {
             continue;
+        }
+        // **ST-1468**: cấm ký tự điều khiển trong header (trừ HTAB): NUL, CR/LF trần, DEL và
+        // CTL C0 khác; thân phần vẫn là UTF-8 tự do (có thể chứa NUL) — chỉ header bị siết.
+        if line.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
+            return Err("header phần multipart chứa ký tự điều khiển".to_string());
         }
         // **ST-1461**: obs-fold — dòng bắt đầu bằng SP/HTAB nối vào giá trị header trước,
         // thay CRLF bằng đúng một khoảng trắng (RFC 9110 §5.5); không có header trước ⇒ Err.
@@ -597,6 +603,36 @@ xin chao
             "--x\r\n continuation\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--x--";
         let e4 = parse("multipart/form-data; boundary=x", b4).expect_err("fold đầu");
         assert!(e4.contains("gấp dòng"), "{e4}");
+    }
+
+    #[test]
+    fn st1468_tu_choi_ky_tu_dieu_khien_trong_header_nhung_than_duoc_phep() {
+        for hdr in [
+            "X-A: a\0b",
+            "X-A: a\rb",
+            "X-A: a\nb",
+            "X-A: a\u{7f}b",
+            "X-A: a\u{1}b",
+        ] {
+            let body = format!(
+                "--x\r\nContent-Disposition: form-data; name=\"a\"\r\n{hdr}\r\n\r\n1\r\n--x--"
+            );
+            let e = parse("multipart/form-data; boundary=x", &body).expect_err(hdr);
+            assert!(e.contains("ký tự điều khiển"), "{hdr:?}: {e}");
+        }
+        // NUL/DEL/CTL trong giá trị header không kèm CR/LF ⇒ đúng lỗi điều khiển.
+        for c in ["\0", "\u{7f}", "\u{1}"] {
+            let body = format!(
+                "--x\r\nContent-Disposition: form-data; name=\"a\"\r\nX-A: a{c}b\r\n\r\n1\r\n--x--"
+            );
+            let e = parse("multipart/form-data; boundary=x", &body).expect_err(c);
+            assert!(e.contains("ký tự điều khiển"), "{c:?}: {e}");
+        }
+        // Thân phần UTF-8 vẫn giữ nguyên NUL/CTL (không bị siết oan).
+        let body =
+            "--x\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\na\0b\u{7f}\u{1}c\r\n--x--";
+        let parts = parse("multipart/form-data; boundary=x", body).unwrap();
+        assert_eq!(parts[0].body, "a\0b\u{7f}\u{1}c");
     }
 
     #[test]

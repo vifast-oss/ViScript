@@ -5,6 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành (hướng `v0.16.0`)
 
+- **`http.parse_multipart` từ chối ký tự điều khiển trong header** (`ST-1468`, tiếp `ADR-046`): header phần chứa C0 khác HTAB hoặc DEL (NUL, CR/LF trần…) ⇒ `Err(Error)` dữ liệu; thân phần vẫn giữ nguyên UTF-8 tự do (kể cả NUL/CTL). Không đổi API/`API-STD`.
 - **`vis-state-check` khoá máy các hằng đóng băng** (`ST-1466`, `VD-1053`, 0.16-3): thêm kiểm nguồn `VBC1 MAGIC=VBC1` + `VERSION=2`, `VIS_PLUGIN_ABI_V3=3`, `LOCK_PHIEN_BAN=4`; trôi im lặng ⇒ checker đỏ, đổi có chủ đích phải kèm `VD`/ADR và cập nhật checker.
 - **`http.parse_multipart` hỗ trợ `filename*` RFC 5987 và obs-fold** (`ST-1461`, tiếp `VD-1043`/`ADR-046`): `filename*` chỉ nhận charset UTF-8, percent-decode chuẩn attr-char, ưu tiên hơn `filename` (charset khác/percent hỏng/UTF-8 hỏng/CRLF mã hoá ⇒ `Err` dữ liệu); dòng header gấp (bắt đầu SP/HTAB) nối vào giá trị trước bằng một khoảng trắng; phần nhị phân vẫn là non-goal. Không đổi API/`API-STD`.
 - **Sửa hai lỗi INI phát hiện bởi fuzz decoder mới** (`ST-1459`): (1) `ini.parse` từ chối ký tự NUL kèm số dòng (trước đây nhận NUL nhưng `encode` lại từ chối ⇒ không roundtrip); (2) `ini.encode` quote đôi giá trị mở đầu bằng `'` (trước đây ghi trần khiến `parse` hiểu là chuỗi literal chưa đóng ⇒ INI sinh ra không đọc lại được). Thêm fuzz tất định `vis-core/tests/core_it/fuzz_decoders.rs` cho `json`/`toml`/`ini` (mặc định 5.000 ca trong gate, chạy dài bằng `VIS_DECODER_CA`/`VIS_DECODER_SECONDS`), kiểm không panic + roundtrip khi decode OK.
