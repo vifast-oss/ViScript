@@ -31,9 +31,9 @@
   - Decoder JSON/TOML/INI: 2h 260.800.978 ca (`c3b33fcd…`) + 4h 617.790.676 ca (`37751106…`) + 4h 620.721.509 ca (`54ed39da…`) = **~1,50 tỷ ca**.
   - Runtime compress/shell/multipart: 2h 132.571.725 ca (`1ab6d10b…`) + 4h 200.911.167 ca (`1925dba9…`) + 4h 215.186.695 ca (`bda46cc9…`) = **~548,7M ca**, shell roundtrip 100%.
   - TZif + POSIX footer 2h: **2.456.815.474 ca** (`9f763b0e…`, 75,4M tzif_ok, 193,6M footer_ok).
-  - HTTP parser 2h: seed `20261222` 225.923.681 ca (`dd5eeaee…`) + seed `20261223` 319.960.779 ca (`e4adb48c…`) = ~545,9M ca; misc base64/url/csv/semver/text/hex 2h: seed `20261222` 253.773.125 ca / 2,54 tỷ lời gọi (`fbd3617d…`), seed `20261223` chạy tới ~08:03 JST.
+  - HTTP parser 2h: seed `20261222` 225.923.681 ca (`dd5eeaee…`) + seed `20261223` 319.960.779 ca (`e4adb48c…`) = ~545,9M ca; misc base64/url/csv/semver/text/hex 2h: seed `20261222` 253.773.125 ca (`fbd3617d…`) + seed `20261223` 287.803.732 ca (`c77e3938…`) = ~541,6M ca / ~5,42 tỷ lời gọi.
   - VBC1 decoder/verifier 2.000.000 ca (`7a8c6e59…`) + VM đột biến 10 phút 1.610.547 ca (`d4f244b2…`) 0 vi phạm.
-- **Chưa chạy**: soak 24h; fuzz HTTP/2 server/TLS; chưa chốt Pre-Freeze 3-OS + wasm + ký phát hành trên commit phát hành (vì `v0.16.0` chưa phát hành).
+- **Chưa chạy/đạt**: soak 24h; soak 10 vòng trên bản `0.16` dev chưa đạt trọn 10/10 (lan4 qua gate-1/2 + diff-1/2 rồi đỏ gate-3 `st972_serve_once_ep_dong_du_client_xin_keep_alive` ConnectionReset; test cô lập PASS 20/20; các flake trước đã sửa `ST-1472/1473/1474`; log đầy đủ trong journal); fuzz HTTP/2 server/TLS; chưa chốt Pre-Freeze 3-OS + wasm + ký phát hành trên commit phát hành (vì `v0.16.0` chưa phát hành).
 
 ## 2. Quyết định mới (`VD-1042..VD-1053`)
 
