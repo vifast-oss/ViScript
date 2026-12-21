@@ -26,7 +26,7 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.15.0`（2026-12-20；hardening & production readiness，增量、无兼容性破坏；`select:` 通道/任务/定时器/else/guard、`Error.kind`/`code`/context、`std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/drain/自适应 poll/信号 + 协作取消、插件 runtime fuel/memory + stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,335,798 B、`API-STD = 594/35`；历史 `v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。详见 [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
-- `0.14` → `v0.15.0` 升级指南（2026-12-20 发布，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。历史 `0.13` → `v0.14.0`：[`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。历史 `0.12` → `v0.13.0`：[`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
+- 当前文档对应发布版本：`v0.15.0`（2026-12-21；hardening & production readiness，增量、无兼容性破坏；`select:` 通道/任务/定时器/else/guard、`Error.kind`/`code`/context、`std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/drain/自适应 poll/信号 + 协作取消、插件 runtime fuel/memory + stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,335,798 B、`API-STD = 594/35`；历史 `v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。详见 [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
+- `0.14` → `v0.15.0` 升级指南（2026-12-21 发布，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。历史 `0.13` → `v0.14.0`：[`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。历史 `0.12` → `v0.13.0`：[`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
 - 完整文档目录（以越南语为正本）见 [`../README.md`](../README.md)。

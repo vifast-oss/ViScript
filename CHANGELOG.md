@@ -3,9 +3,9 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.15.0 — 2026-12-20
+## v0.15.0 — 2026-12-21
 
-Phát hành 0.15.0 (dòng `0.x`, **chỉ tag `v0.15.0`, không phải `1.0.0`**; bản **hardening & production readiness**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1040`, phạm vi theo `VD-1014`). Bất biến: `API-STD = 594` hàm / **35 module** (`594 = 259 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.15.0+v015-2026-12-20-0.15-hardening-select-http-sync`, khoá cache ghim `6d44daec008f5a7fd0d05410b36670608e04116fd4e4788e38cfdb283848306b`.
+Phát hành 0.15.0 (dòng `0.x`, **chỉ tag `v0.15.0`, không phải `1.0.0`**; bản **hardening & production readiness**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1040`, phạm vi theo `VD-1014`). Bất biến: `API-STD = 594` hàm / **35 module** (`594 = 259 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.15.0+v015-2026-12-21-0.15-hardening-select-http-sync`, khoá cache ghim `6d44daec008f5a7fd0d05410b36670608e04116fd4e4788e38cfdb283848306b`.
 
 **Thay đổi chính so với v0.14.0**
 

@@ -11,7 +11,7 @@
 
 **一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`0.15.0`**（当前公开发行版，2026-12-20） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer"><code>v0.14.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.15.0`**（当前公开发行版，2026-12-21） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer"><code>v0.14.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -523,7 +523,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
 | `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：**`v0.15.0`**（2026-12-20）是 **hardening & production readiness** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.15.0` 标签、不打 `1.0.0`）：通道/任务/定时器/else/guard 的 `select:`、`Error.kind`/`code`/context、闭包作用域 `std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/自适应 poll/OS 信号 + 协作取消、插件 ABI v3 的 fuel/memory 运行时强制 + 100 恶意插件 stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不变量：`API-STD = 594` 个函数 / **35 个模块**（`594 = 259 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.14.0 = 565/34`（一等时间类型）保持。非目标：bounded blocking pool、`select` 惰性 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 服务器；未运行 soak 24h/fuzz 8h。详见：[`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
+> 版本说明：**`v0.15.0`**（2026-12-21）是 **hardening & production readiness** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.15.0` 标签、不打 `1.0.0`）：通道/任务/定时器/else/guard 的 `select:`、`Error.kind`/`code`/context、闭包作用域 `std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/自适应 poll/OS 信号 + 协作取消、插件 ABI v3 的 fuel/memory 运行时强制 + 100 恶意插件 stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不变量：`API-STD = 594` 个函数 / **35 个模块**（`594 = 259 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.14.0 = 565/34`（一等时间类型）保持。非目标：bounded blocking pool、`select` 惰性 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 服务器；未运行 soak 24h/fuzz 8h。详见：[`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
 
 ---
 
@@ -534,7 +534,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.15.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) —— 0.14 → 0.15.0 升级指南（2026-12-20；越南语；`select:`、`Error.kind`/`code`、26 个 `std/sync` 函数、HTTP SSE/drain、信号/取消、插件 stress、wasm；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) —— 0.14 → 0.15.0 升级指南（2026-12-21；越南语；`select:`、`Error.kind`/`code`、26 个 `std/sync` 函数、HTTP SSE/drain、信号/取消、插件 stress、wasm；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) —— 0.13 → 0.14.0 升级指南（2026-12-19 发布；越南语；7 个一等时间类型、63 个 `std/time` 函数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 时区内置回退、method sugar、TOML local date-time；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 历史：0.12 → 0.13.0 升级指南（2026-12-19 发布；覆盖真实 `ref[T]`/`weak[T]`、`defer`、API-STD 502/34、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制、`std/time` IANA/DST、惰性 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile`）。
 - [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。

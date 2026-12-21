@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.15.0` (2026-12-20; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.15.0` (2026-12-21; SemVer `0.x`)
 
 
-> **Trạng thái**: bản **chuẩn bị phát hành** `v0.15.0` (2026-12-20, `VD-1040`; chưa tag cho tới bước phát hành); bản phát hành công khai trước là `v0.14.0` (2026-12-19, `VD-1011`), trước đó lần lượt `v0.13.0` (2026-12-19, `VD-1008`), `v0.12.0` (2026-12-19, `VD-1000`), `v0.11.0` (2026-12-18, `VD-943`), `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`).
+> **Trạng thái**: bản **đã phát hành** `v0.15.0` (2026-12-21, `VD-1040`; đã tag `v0.15.0`, Release `Latest` 14 asset ký Ed25519); bản phát hành công khai trước là `v0.14.0` (2026-12-19, `VD-1011`), trước đó lần lượt `v0.13.0` (2026-12-19, `VD-1008`), `v0.12.0` (2026-12-19, `VD-1000`), `v0.11.0` (2026-12-18, `VD-943`), `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`).
 >
-> **Dòng phát hành**: dòng `0.x` tiếp tục; `v0.15.0` (2026-12-20, `VD-1040`) là bản **hardening & production readiness** additive (không phá vỡ tương thích), bổ sung `select:`, `Error.kind`/`code`/context, `std/sync` 26 hàm, `defer` LIFO khi trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, SSRF guard, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ hợp tác, plugin fuel/memory + stress, tooling/REPL/wasm; **chỉ tag `v0.15.0`**, **không tag `1.0.0`** cho tới chu kỳ dùng thử + ổn định dài. Lịch sử: `v0.14.0` (bộ kiểu thời gian hạng nhất), `v0.13.0` (feature-complete breaking có kiểm soát, kế hoạch `KE-HOACH-0.13.0.md`).
+> **Dòng phát hành**: dòng `0.x` tiếp tục; `v0.15.0` (2026-12-21, `VD-1040`) là bản **hardening & production readiness** additive (không phá vỡ tương thích), bổ sung `select:`, `Error.kind`/`code`/context, `std/sync` 26 hàm, `defer` LIFO khi trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, SSRF guard, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ hợp tác, plugin fuel/memory + stress, tooling/REPL/wasm; **chỉ tag `v0.15.0`**, **không tag `1.0.0`** cho tới chu kỳ dùng thử + ổn định dài. Lịch sử: `v0.14.0` (bộ kiểu thời gian hạng nhất), `v0.13.0` (feature-complete breaking có kiểm soát, kế hoạch `KE-HOACH-0.13.0.md`).
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.15.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 >
-> **Nâng cấp `0.14` → `0.15` (chuẩn bị phát hành 2026-12-20)**: xem [`vi/nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md) (tiếng Việt) cho `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm closure-scoped, `defer` trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ, plugin runtime fuel/memory + stress, tooling/REPL/wasm. Bản này additive, không breaking.
+> **Nâng cấp `0.14` → `0.15` (phát hành 2026-12-21)**: xem [`vi/nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md) (tiếng Việt) cho `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm closure-scoped, `defer` trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ, plugin runtime fuel/memory + stress, tooling/REPL/wasm. Bản này additive, không breaking.
 ## 1. Bất biến phát hành `v0.15.0`
 
 | Hạng mục | Giá trị |
@@ -22,9 +22,9 @@
 | Giá trị lõi | `size_of::<Value>() == 32` |
 | Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
 
-### 1.1 Phạm vi `v0.15.0` chuẩn bị phát hành (2026-12-20)
+### 1.1 Phạm vi `v0.15.0` đã phát hành (2026-12-21)
 
-Bản **chuẩn bị phát hành** hiện hành là **`v0.15.0`** (2026-12-20, `VD-1040`; `API-STD = 594/35`; lịch sử `v0.14.0`: `565/34`). `v0.15.0` là bản **hardening & production readiness** additive (không phá vỡ tương thích, không `vis migrate`): `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm closure-scoped, `defer` LIFO khi trap, Drop lặp + `CycleTracker` `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ hợp tác, plugin ABI v3 cưỡng chế runtime `fuel`/`memory_max` + stress 100 plugin, profile/REPL/bench/fmt/lint/test fixture/wasm. Chi tiết/non-goal: [`vi/nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md).
+Bản **đã phát hành** hiện hành là **`v0.15.0`** (2026-12-21, `VD-1040`; `API-STD = 594/35`; lịch sử `v0.14.0`: `565/34`). `v0.15.0` là bản **hardening & production readiness** additive (không phá vỡ tương thích, không `vis migrate`): `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm closure-scoped, `defer` LIFO khi trap, Drop lặp + `CycleTracker` `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/poll thích nghi/tín hiệu + huỷ hợp tác, plugin ABI v3 cưỡng chế runtime `fuel`/`memory_max` + stress 100 plugin, profile/REPL/bench/fmt/lint/test fixture/wasm. Chi tiết/non-goal: [`vi/nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md).
 
 Bản phát hành công khai trước là **`v0.14.0`** (2026-12-19, `VD-1010`/`VD-1011`; `API-STD = 565/34`; lịch sử `v0.13.0`: `502/34`), bổ sung bộ kiểu thời gian hạng nhất:
 

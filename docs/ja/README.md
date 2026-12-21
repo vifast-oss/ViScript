@@ -26,7 +26,7 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.15.0`（2026-12-20; hardening & production readiness、追加型・互換性破壊なし; `select:` チャネル/タスク/タイマー/else/guard、`Error.kind`/`code`/context、`std/sync` 26 関数、trap 時 `defer` LIFO、反復 Drop + `ref` の `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/drain/適応 poll/シグナル + 協調キャンセル、プラグイン runtime fuel/memory + stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,335,798 B、`API-STD = 594/35`; 履歴 `v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。詳細は [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
-- `0.14` → `v0.15.0` アップグレードガイド（2026-12-20、ベトナム語、`vis migrate` なし）: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。履歴 `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。履歴 `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
+- 現在の文書化対象リリース: `v0.15.0`（2026-12-21; hardening & production readiness、追加型・互換性破壊なし; `select:` チャネル/タスク/タイマー/else/guard、`Error.kind`/`code`/context、`std/sync` 26 関数、trap 時 `defer` LIFO、反復 Drop + `ref` の `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/drain/適応 poll/シグナル + 協調キャンセル、プラグイン runtime fuel/memory + stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,335,798 B、`API-STD = 594/35`; 履歴 `v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。詳細は [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
+- `0.14` → `v0.15.0` アップグレードガイド（2026-12-21、ベトナム語、`vis migrate` なし）: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。履歴 `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。履歴 `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
 - [ブラウザ Playground](https://viscript.vifast.org/ja/playground) では、ローカルインストールなしで ViScript を WebAssembly 上で実行できる。
 - 完全な文書一覧（ベトナム語版が正本）は [`../README.md`](../README.md) を参照。

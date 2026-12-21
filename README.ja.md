@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.15.0`**（現在の公開リリース、2026-12-20） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer"><code>v0.14.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.15.0`**（現在の公開リリース、2026-12-21） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer"><code>v0.14.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.15.0`**（2026-12-20）は **hardening & production readiness** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.15.0` のみタグ・`1.0.0` なし）：チャネル/タスク/タイマー/else/guard の `select:`、`Error.kind`/`code`/context、closure-scoped な `std/sync` 26 関数、trap 時の `defer` LIFO、反復 Drop + `ref` の `CycleTracker`、stream の `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/適応 poll/OS シグナル + 協調キャンセル、プラグイン ABI v3 の fuel/memory ランタイム強制 + 100 悪意プラグイン stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不変条件：`API-STD = 594` 関数 / **35 モジュール**（`594 = 259 Result + 64 Option + 271 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）；履歴 `v0.14.0 = 565/34`（一級時刻型）は維持。非目標：bounded blocking pool、`select` の遅延 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 サーバー；soak 24h/fuzz 8h 未実施。詳細： [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
+> リリース注記：**`v0.15.0`**（2026-12-21）は **hardening & production readiness** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.15.0` のみタグ・`1.0.0` なし）：チャネル/タスク/タイマー/else/guard の `select:`、`Error.kind`/`code`/context、closure-scoped な `std/sync` 26 関数、trap 時の `defer` LIFO、反復 Drop + `ref` の `CycleTracker`、stream の `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/適応 poll/OS シグナル + 協調キャンセル、プラグイン ABI v3 の fuel/memory ランタイム強制 + 100 悪意プラグイン stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不変条件：`API-STD = 594` 関数 / **35 モジュール**（`594 = 259 Result + 64 Option + 271 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）；履歴 `v0.14.0 = 565/34`（一級時刻型）は維持。非目標：bounded blocking pool、`select` の遅延 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 サーバー；soak 24h/fuzz 8h 未実施。詳細： [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
 
 ---
 
@@ -544,7 +544,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.15.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) — 0.14 → 0.15.0 アップグレードガイド（2026-12-20、ベトナム語。`select:`、`Error.kind`/`code`、`std/sync` 26 関数、HTTP SSE/drain、シグナル/キャンセル、プラグイン stress、wasm。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) — 0.14 → 0.15.0 アップグレードガイド（2026-12-21、ベトナム語。`select:`、`Error.kind`/`code`、`std/sync` 26 関数、HTTP SSE/drain、シグナル/キャンセル、プラグイン stress、wasm。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 アップグレードガイド（2026-12-19 リリース、ベトナム語。7 つの一級時刻型、63 の `std/time` 関数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 ゾーン内蔵フォールバック、method sugar、TOML local date-time。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 履歴：0.12 → 0.13.0 アップグレードガイド（2026-12-19 リリース。`ref[T]`/`weak[T]` 実装、`defer`、API-STD 502/34、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`std/time` IANA/DST、遅延 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile` を掲載）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。

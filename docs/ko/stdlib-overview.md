@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.15.0`, 2026-12-20 릴리스; `v0.15.0`: **35개 모듈 594개 함수**; 역사 `v0.13.0`은 34개 모듈 502개 함수, `v0.12.0`은 29개 모듈 461개 함수) 기준: 현재 `v0.15.0`은 **35개 모듈 594개 함수**입니다.
+`main`(`v0.15.0`, 2026-12-21 릴리스; `v0.15.0`: **35개 모듈 594개 함수**; 역사 `v0.13.0`은 34개 모듈 502개 함수, `v0.12.0`은 29개 모듈 461개 함수) 기준: 현재 `v0.15.0`은 **35개 모듈 594개 함수**입니다.
 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 
 ## `v0.14.0`의 새 기능 (2026-12-19 릴리스)

@@ -5,7 +5,7 @@
 
 ## 1. Purpose and Scope
 
-This document describes the minimal installation procedure, the steps required to compile and run an initial ViScript program, commonly used operational commands, and known constraints that are relevant at the beginning of use. The content applies to the stable `v0.15.0` release (2026-12-20; tags only `v0.15.0`, not `1.0.0`).
+This document describes the minimal installation procedure, the steps required to compile and run an initial ViScript program, commonly used operational commands, and known constraints that are relevant at the beginning of use. The content applies to the stable `v0.15.0` release (2026-12-21; tags only `v0.15.0`, not `1.0.0`).
 
 ## 2. Prerequisites
 

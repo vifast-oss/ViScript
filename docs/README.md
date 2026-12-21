@@ -3,7 +3,7 @@
 
 **Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-- Phiên bản tài liệu hiện hành: `v0.15.0` (2026-12-20).
+- Phiên bản tài liệu hiện hành: `v0.15.0` (2026-12-21).
 - **Chiến lược ngôn ngữ (0.15.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
 ## 1. Phạm vi
@@ -28,9 +28,9 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.15.0` (2026-12-20; SemVer `0.x`). |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.15.0` (2026-12-21; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md) | Hướng dẫn nâng cấp 0.14 → `v0.15.0` (2026-12-20; chuẩn bị phát hành): `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm, `defer` trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, SSRF guard, HTTP SSE/drain/poll thích nghi/tín hiệu, plugin fuel/memory + stress, tooling/REPL/wasm giảm dung lượng, non-goal trung thực. |
+| [`nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md) | Hướng dẫn nâng cấp 0.14 → `v0.15.0` (2026-12-21; bản phát hành): `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm, `defer` trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, SSRF guard, HTTP SSE/drain/poll thích nghi/tín hiệu, plugin fuel/memory + stress, tooling/REPL/wasm giảm dung lượng, non-goal trung thực. |
 | [`nang-cap-0.13-len-0.14.md`](vi/nang-cap-0.13-len-0.14.md) | Hướng dẫn nâng cấp từ 0.13 lên `v0.14.0` (phát hành 2026-12-19; bổ sung, không breaking, không `vis migrate`; 7 kiểu thời gian hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 hàm `std/time` mới (`API-STD = 565/34`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, provider tzdb IANA + fallback 33 múi giờ native (WASM không nhúng), method sugar `time_method_alias`, `std/toml` local date/time/local date-time; bản tiếng Việt). |
 | [`nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md) | Lịch sử: hướng dẫn nâng cấp từ 0.12 lên `v0.13.0` (phát hành 2026-12-19; breaking có kiểm soát, không `vis migrate`; `ref[T]`/`weak[T]` thật bỏ identity cũ, `defer`, `API-STD = 502/34` với `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`/`time` RFC 3339 + IANA/DST (`zone_offset`/`format_rfc3339_zone`)/`net` UDP-DNS/`crypto.blake3*`/`toml` offset date-time, adapter lười `stream[T]` (20 phương thức), derives `Default`/`Ord`/`Hash`, `vis run --profile <tệp>`, `vis lint`, `vis check --format`, JUnit/snapshot `.snap`, REPL, LSP auto-import, plugin ABI v3, cưỡng chế `cap[Env]`/`cap[Term]`; bản tiếng Việt). |
 | [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (lịch sử: dọn tài liệu ưu tiên tiếng Việt, guide web render động từ `docs/`). |

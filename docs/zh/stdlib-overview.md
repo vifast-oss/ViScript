@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.15.0` 已于 2026-12-20 发布；`v0.15.0`: **35 个模块、594 个函数**；历史 `v0.13.0` 为 34 个模块、502 个函数，`v0.12.0` 为 29 个模块、461 个函数）：当前 `v0.15.0` 为 **35 个模块、594 个函数**。
+`main`（`v0.15.0` 已于 2026-12-21 发布；`v0.15.0`: **35 个模块、594 个函数**；历史 `v0.13.0` 为 34 个模块、502 个函数，`v0.12.0` 为 29 个模块、461 个函数）：当前 `v0.15.0` 为 **35 个模块、594 个函数**。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
 ## `v0.14.0` 新增内容（2026-12-19 发布）

@@ -5,7 +5,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Tài liệu này trình bày quy trình cài đặt tối thiểu, cách biên dịch/chạy chương trình ViScript đầu tiên, các lệnh vận hành thường dùng và những giới hạn cần lưu ý khi bắt đầu. Nội dung áp dụng cho bản phát hành ổn định `v0.15.0` (2026-12-20; chỉ tag `v0.15.0`, không tag `1.0.0`).
+Tài liệu này trình bày quy trình cài đặt tối thiểu, cách biên dịch/chạy chương trình ViScript đầu tiên, các lệnh vận hành thường dùng và những giới hạn cần lưu ý khi bắt đầu. Nội dung áp dụng cho bản phát hành ổn định `v0.15.0` (2026-12-21; chỉ tag `v0.15.0`, không tag `1.0.0`).
 
 ## 2. Điều kiện tiên quyết
 

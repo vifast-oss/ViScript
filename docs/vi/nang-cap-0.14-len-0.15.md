@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `0.14` lên `v0.15.0` (bản chuẩn bị phát hành 2026-12-20)
+# Nâng cấp từ `0.14` lên `v0.15.0` (bản phát hành 2026-12-21)
 
-> **Trạng thái:** **bản chuẩn bị phát hành `v0.15.0`** (2026-12-20; dòng `0.x`, **chỉ tag `v0.15.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai trước là `v0.14.0` (2026-12-19, `VD-1010`/`VD-1011`). Tài liệu này tổng hợp các thay đổi trong kế hoạch `0.15` (`VD-1014`, các lát `ST-1397`..`ST-1444`) và **non-goal trung thực** còn lại.
+> **Trạng thái:** **bản phát hành `v0.15.0`** (2026-12-21; dòng `0.x`, **chỉ tag `v0.15.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai trước là `v0.14.0` (2026-12-19, `VD-1010`/`VD-1011`). Tài liệu này tổng hợp các thay đổi trong kế hoạch `0.15` (`VD-1014`, các lát `ST-1397`..`ST-1444`) và **non-goal trung thực** còn lại.
 >
 > **Bất biến hiện hành trên `main`:** `API-STD = 594` hàm / **35 module** (`594 = 259 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, catalog `MsgId` **631** mẫu 5 ngữ, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới ngoài ngoại lệ đã ghi (`regex-lite` lịch sử và `signal-hook-registry 1.4.8` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`/`VD-1032`). Không có `vis migrate`.
 
@@ -74,7 +74,7 @@ fn main():
 - **Chưa có bounded blocking pool** cho `fs`/DNS/`sqlite`/`proc` (các thao tác blocking ngoài frame async vẫn chạy đồng bộ; một số hàm UDP/DNS/`std.io` trong frame trả lỗi rõ thay vì chặn scheduler).
 - **`select:`** chưa có nhánh `Future` lười (chưa có kiểu `Future` công khai), chưa dùng làm biểu thức; guard đánh giá một lần lúc vào; WASI đơn luồng tất định.
 - **Chưa có**: HTTP multipart MVP, attribute `@json`/`@cfg`, labeled break/continue/`break value`, TLS server/HTTP2 server, `Decimal`, plugin bytes streaming, debugger DAP/coverage lcov, ViShell job control.
-- **Bằng chứng dài**: soak 24h/fuzz 8h **chưa chạy** (chỉ soak/fuzz ngắn trước phát hành); 3-OS native full/WASI trên đúng commit phát hành sẽ chốt ở bước phát hành; chưa tag `v0.15.0`/`1.0.0`.
+- **Bằng chứng dài**: soak 24h/fuzz 8h **chưa chạy** (chỉ soak 10 vòng + fuzz parser 300 s/lex 60 s trước phát hành); 3-OS native full PASS trên commit `b17e4f37a` (macOS `e7d5549e…`, Windows `0f061931…`), WASI `390/390` + suite `30/30` + conformance `404×2`; đã tag `v0.15.0`, **không tag `1.0.0`**.
 - Không tuyên bố hoàn tất toàn bộ P0/P1 của `KE-HOACH-0.15.0.md`; bảng trạng thái chi tiết ở [`../../agent/ACTIVE.md`](../../agent/ACTIVE.md) và [`../../agent/KE-HOACH-0.15.0.md`](../../agent/KE-HOACH-0.15.0.md).
 
 ## 4. Tham chiếu
