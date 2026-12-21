@@ -26,7 +26,7 @@
   - macOS `vis-gate-macos --full` final4 PASS 523,2 s (`remote-gate-macos-016-final4.log` `7e094f2d…`, wasm-suite 30/30); Windows `vis-gate-windows --full` final3 PASS (`remote-gate-windows-016-final3.log` `d06ff7ad…`, core 49/49 + sqlite 48+1 EXPECTED_RED).
   - Ghi trung thực: các lần chạy trước trên cùng chuỗi mã có flake đã sửa/ghi log (`st1113` SIGKILL trên macOS — cô lập 3/3 PASS; plugin stress quá hạn 500 ms → `ST-1471`; `http_bytes` RST 10053 Windows → `ST-1470`; `http_server::dung` kill 5 s → `ST-1469`; `http_signal` ConnectionReset → `ST-1462`; `st844c3` stdout race → `ST-1467`).
 - **Fuzz dài 0-LLM (tất cả 0 vi phạm, `rc=0`)**:
-  - Parser 8h seed `20261222`: **2.301.640.705 ca / 52.008.450.289 token** (`peak-016-fuzz-parse-8h.log` `9c35546e…`); seed `20261224` 8h chạy tới ~06:59 JST (`peak-016-fuzz-parse-8h-seed24.log`, đang chạy khi cập nhật).
+  - Parser 8h seed `20261222`: **2.301.640.705 ca / 52.008.450.289 token** (`peak-016-fuzz-parse-8h.log` `9c35546e…`); seed `20261224`: **2.268.394.294 ca / 51.258.303.218 token** (`peak-016-fuzz-parse-8h-seed24.log` `ecec1090…`); tổng ~4,57 tỷ ca / ~103,27 tỷ token, 0 vi phạm.
   - Lex 2h: 508.001.280 ca / 9,15B token (`90a3a7f2…`); lex 4h: 733.768.192 ca / 13,21B token (`b79addba…`), phủ 10 mã lỗi + 25/25 kind.
   - Decoder JSON/TOML/INI: 2h 260.800.978 ca (`c3b33fcd…`) + 4h 617.790.676 ca (`37751106…`) + 4h 620.721.509 ca (`54ed39da…`) = **~1,50 tỷ ca**.
   - Runtime compress/shell/multipart: 2h 132.571.725 ca (`1ab6d10b…`) + 4h 200.911.167 ca (`1925dba9…`) + 4h 215.186.695 ca (`bda46cc9…`) = **~548,7M ca**, shell roundtrip 100%.
