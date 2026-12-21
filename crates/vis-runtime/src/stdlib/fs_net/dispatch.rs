@@ -749,7 +749,8 @@ fn http_get_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -
 /// **ST-1452 (0.16-2/VD-1045)** — thân `http.get_bytes`/`http.get_bytes_timeout`: GET nhị phân
 /// qua `vis_http::http_get_bytes` (theo redirect tối đa 5, cookie jar, gzip, trần 8 MiB), chỉ 2xx
 /// ⇒ `Ok(bytes)`; lỗi HTTP/mạng/cap là `Err(Error)`/trap `VS0604` như `http.get`. Trong frame
-/// async: kiểm `cap[Net]` fail-closed trước rồi trả `Err` rõ (chưa có đường reactor bytes).
+/// async: `ST-1453` chạy hợp tác trên cùng state machine reactor (`HinhDang::ThanBytes`), kiểm
+/// `cap[Net]` fail-closed, không fallback blocking.
 fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -> R<Value> {
     let url = chuoi(name, &args[0], 0, span)?;
     let timeout = if args.len() == 2 {
