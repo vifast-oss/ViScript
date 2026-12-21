@@ -11,13 +11,13 @@
   Parser chấp nhận boundary RFC 2046 (1..=70 byte, không kết thúc khoảng trắng, tham số có thể
   trích dẫn), bỏ qua preamble trước boundary đầu và epilogue sau boundary đóng, hỗ trợ escape
   `\"`/`\\` trong `name`/`filename`. Trần: body ≤ 8 MiB, header mỗi phần ≤ 64 KiB/100 header,
-  tối đa 1024 phần, tối đa 64 tham số mỗi header (`Content-Type`/`Content-Disposition`), boundary không trùng phần nội dung không phải dòng boundary hợp lệ.
+  tối đa 1024 phần, tối đa 64 tham số mỗi header (`Content-Type`/`Content-Disposition`), boundary không trùng phần nội dung không phải dòng boundary hợp lệ. **ST-1461 (tiếp `VD-1043`)**: hỗ trợ `filename*` RFC 5987 charset UTF-8 (percent-decode attr-char, ưu tiên hơn `filename` theo RFC 6266; charset khác/percent hỏng/ký tự ngoài attr-char/UTF-8 hỏng/NUL-CR-LF sau giải mã ⇒ `Err` dữ liệu) và obs-fold gấp dòng header (dòng đầu SP/HTAB nối vào giá trị trước bằng một khoảng trắng; không có header trước ⇒ `Err`; tổng header vẫn ≤ 64 KiB/100 header logic).
   Lỗi Content-Type/boundary/header/thiếu boundary đóng/thiếu `name`/nội dung không UTF-8 ⇒
   `Err(Error)` (`kind="network"`, `code="http.parse_multipart"`).
 - **Non-goal/giới hạn**: chưa hỗ trợ phần nhị phân (body vào hàm là `str`, nên chỉ dùng cho
-  field/file văn bản UTF-8); chưa hỗ trợ `filename*` RFC 5987, obs-fold (`header` gấp dòng),
-  nhiều delimiter lồng; chưa tự đọc `req`/streaming multipart (người dùng truyền `content-type`
+  field/file văn bản UTF-8); nhiều delimiter lồng; chưa tự đọc `req`/streaming multipart (người dùng truyền `content-type`
   và `body` đã có). Không đổi `Value` 32B, `VBC1`, `API-CODES`, `MsgId`.
-- **Kiểm chứng**: unit `http_multipart` 4/4 (parse 2 phần + escape, preamble/epilogue/boundary
-  giả trong nội dung, 11 ca lỗi, giới hạn 64 tham số + 400 ca rác PRNG không panic); CLI E2E `net_pkg_it/http_multipart` parity interp≡VM;
+- **Kiểm chứng**: unit `http_multipart` 5/5 (parse 2 phần + escape, preamble/epilogue/boundary
+  giả trong nội dung, lỗi Content-Type/boundary/khung, giới hạn 64 tham số + 400 ca rác PRNG không panic,
+  `ST-1461`: `filename*`/obs-fold + ca lỗi); CLI E2E `net_pkg_it/http_multipart` 2/2 parity interp≡VM;
   `stdid_tests` 5/5, `stdlib_ty` 66/66, `host_parity` 15/15; `API-STD` regen 595/35.

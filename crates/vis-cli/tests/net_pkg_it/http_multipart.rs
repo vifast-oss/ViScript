@@ -79,3 +79,39 @@ fn main():
     assert!(lines[4].starts_with("ERR3 "), "{o1}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1461 (tiếp `ST-1449`/`ST-1451`)** — `filename*` RFC 5987 UTF-8 (ưu tiên hơn `filename`)
+/// + obs-fold gấp dòng header, parity interp ≡ VM; `filename*` charset lạ ⇒ `Err(Error)` data.
+#[test]
+fn st1461_parse_multipart_filename_sao_va_obs_fold_parity() {
+    let d = tam("st1461");
+    let p = ghi(
+        &d,
+        "mp",
+        r#"use std/http
+use std/map
+
+fn main():
+    let ct = "multipart/form-data; boundary=xyz"
+    let raw = "--xyz\r\nContent-Disposition: form-data;\r\n\tname=\"f\";\r\n filename=\"cu.txt\"; filename*=UTF-8''%E2%9C%93%20m%E1%BB%9Bi.txt\r\nContent-Type: text/plain;\r\n charset=utf-8\r\n\r\nnoi dung\r\n--xyz--"
+    match http.parse_multipart(ct, raw):
+        Ok(ps):
+            let p = ps[0]
+            print(map.get_or(p, "name", "") + "|" + map.get_or(p, "filename", "") + "|" + map.get_or(p, "content_type", "") + "|" + map.get_or(p, "body", ""))
+        Err(e): print("ERR " + e.message)
+    let bad = "--xyz\r\nContent-Disposition: form-data; name=\"f\"; filename*=ISO-8859-1''caf%E9.txt\r\n\r\nx\r\n--xyz--"
+    match http.parse_multipart(ct, bad):
+        Ok(_): print("BAD")
+        Err(e): print("ERR2 " + e.kind + ":" + e.code + ":" + str(e.message.contains("filename*")))
+"#,
+    );
+    let (c1, o1, e1) = chay(&p, false);
+    let (c2, o2, e2) = chay(&p, true);
+    assert_eq!(c1, 0, "interp stderr: {e1}");
+    assert_eq!(c2, 0, "vm stderr: {e2}");
+    assert_eq!(o1, o2, "parity interp ≡ VM");
+    let lines: Vec<&str> = o1.lines().collect();
+    assert_eq!(lines[0], "f|✓ mới.txt|text/plain; charset=utf-8|noi dung");
+    assert_eq!(lines[1], "ERR2 network:http.parse_multipart:true");
+    let _ = std::fs::remove_dir_all(&d);
+}

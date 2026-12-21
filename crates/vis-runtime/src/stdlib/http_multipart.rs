@@ -7,8 +7,10 @@
 //! - Trả `Ok(list[map[str, str]])`; mỗi phần có đủ 4 khoá `name`, `filename` (rỗng nếu không có),
 //!   `content_type` (giá trị header `Content-Type` đã trim, rỗng nếu không có), `body` (UTF-8).
 //! - Bỏ qua preamble trước boundary đầu và epilogue sau boundary đóng; `name`/`filename` hỗ trợ
-//!   chuỗi trích dẫn có `\"`/`\\`; không hỗ trợ `filename*`, gấp dòng header (obs-fold), phần nhị
-//!   phân không phải UTF-8 — các ca đó trả `Err(Error)` dữ liệu (không trap).
+//!   chuỗi trích dẫn có `\"`/`\\`; **ST-1461**: hỗ trợ `filename*` RFC 5987 (chỉ charset UTF-8,
+//!   percent-decode, ưu tiên hơn `filename`) và gấp dòng header (obs-fold: CRLF + SP/HTAB thay bằng
+//!   một khoảng trắng khi nối vào giá trị trước); phần nhị phân không phải UTF-8 vẫn trả `Err(Error)`
+//!   dữ liệu (không trap).
 //! - Trần: body ≤ `HTTP_MAX_BODY_BYTES`, tổng header mỗi phần ≤ `HTTP_MAX_HEADER_BYTES`, tối đa
 //!   `HTTP_MAX_HEADERS` header/phần, tối đa `MAX_PARTS` phần; vi phạm ⇒ `Err`.
 
@@ -267,8 +269,20 @@ fn tach_header(block: &str) -> Result<Vec<(String, String)>, String> {
         if line.is_empty() {
             continue;
         }
+        // **ST-1461**: obs-fold — dòng bắt đầu bằng SP/HTAB nối vào giá trị header trước,
+        // thay CRLF bằng đúng một khoảng trắng (RFC 9110 §5.5); không có header trước ⇒ Err.
         if line.starts_with(' ') || line.starts_with('\t') {
-            return Err("header phần multipart gấp dòng chưa hỗ trợ".to_string());
+            let Some((_, prev)) = out.last_mut() else {
+                return Err("header phần multipart gấp dòng khi chưa có header".to_string());
+            };
+            let tiep = line.trim_matches(|c| c == ' ' || c == '\t');
+            if !tiep.is_empty() {
+                if !prev.is_empty() {
+                    prev.push(' ');
+                }
+                prev.push_str(tiep);
+            }
+            continue;
         }
         let Some((k, v)) = line.split_once(':') else {
             return Err("header phần multipart thiếu `:`".to_string());
@@ -288,6 +302,68 @@ fn tach_header(block: &str) -> Result<Vec<(String, String)>, String> {
         out.push((kl, v.to_string()));
     }
     Ok(out)
+}
+
+/// **ST-1461** — giải mã `filename*` RFC 5987 (`charset'lang'percent-encoded`), chỉ nhận UTF-8,
+/// percent-decode theo byte rồi kiểm UTF-8; từ chối percent hỏng, ký tự ngoài attr-char, charset
+/// khác `UTF-8` và NUL/CR/LF sau giải mã.
+fn giai_filename_sao(s: &str) -> Result<String, String> {
+    let mut phan = s.splitn(3, '\'');
+    let charset = phan
+        .next()
+        .ok_or_else(|| "filename* thiếu charset".to_string())?;
+    let _lang = phan
+        .next()
+        .ok_or_else(|| "filename* thiếu dấu `'`".to_string())?;
+    let encoded = phan
+        .next()
+        .ok_or_else(|| "filename* phải có dạng charset'lang'value".to_string())?;
+    if !charset.eq_ignore_ascii_case("UTF-8") {
+        return Err(format!(
+            "filename* chỉ hỗ trợ charset UTF-8, được `{charset}`"
+        ));
+    }
+    let hex = |b: u8| -> Option<u8> {
+        match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        }
+    };
+    let mut out: Vec<u8> = Vec::with_capacity(encoded.len());
+    let b = encoded.as_bytes();
+    let mut i = 0usize;
+    while i < b.len() {
+        let c = b[i];
+        if c == b'%' {
+            if i + 2 >= b.len() {
+                return Err("filename* có percent-encoding cụt".to_string());
+            }
+            let hi = hex(b[i + 1]).ok_or_else(|| "filename* percent-encoding sai".to_string())?;
+            let lo = hex(b[i + 2]).ok_or_else(|| "filename* percent-encoding sai".to_string())?;
+            out.push((hi << 4) | lo);
+            i += 3;
+            continue;
+        }
+        // attr-char RFC 5987 §3.2.1 (không gồm `'`, `%`, `*`).
+        if c.is_ascii_alphanumeric()
+            || matches!(
+                c,
+                b'!' | b'#' | b'$' | b'&' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~'
+            )
+        {
+            out.push(c);
+            i += 1;
+        } else {
+            return Err("filename* chứa ký tự ngoài attr-char RFC 5987".to_string());
+        }
+    }
+    let ten = String::from_utf8(out).map_err(|_| "filename* UTF-8 không hợp lệ".to_string())?;
+    if ten.contains(['\0', '\r', '\n']) {
+        return Err("filename* chứa ký tự điều khiển NUL/CR/LF".to_string());
+    }
+    Ok(ten)
 }
 
 fn parse_phan(raw: &[u8]) -> Result<Phan, String> {
@@ -314,7 +390,11 @@ fn parse_phan(raw: &[u8]) -> Result<Phan, String> {
     let name = tham_so(&params, "name")
         .ok_or_else(|| "phần multipart thiếu tham số `name`".to_string())?
         .to_string();
-    let filename = tham_so(&params, "filename").unwrap_or("").to_string();
+    // **ST-1461**: `filename*` RFC 5987 (nếu có) thắng `filename` theo RFC 6266 §4.3.
+    let filename = match tham_so(&params, "filename*") {
+        Some(sao) => giai_filename_sao(sao)?,
+        None => tham_so(&params, "filename").unwrap_or("").to_string(),
+    };
     let content_type = headers
         .iter()
         .find(|(k, _)| k == "content-type")
@@ -476,6 +556,47 @@ xin chao
             let _ = parse(ct, &body);
             let _ = parse(&format!("multipart/form-data; boundary={body}"), &body);
         }
+    }
+
+    #[test]
+    fn st1461_filename_sao_va_obs_fold() {
+        let body = "--x\r\nContent-Disposition: form-data; name=\"a\";\r\n filename*=UTF-8''%E2%9C%93%20caf%C3%A9.txt\r\n\r\nnoi dung\r\n--x--";
+        let parts = parse("multipart/form-data; boundary=x", body).unwrap();
+        assert_eq!(parts.len(), 1);
+        assert_eq!(parts[0].filename, "✓ café.txt");
+        assert_eq!(parts[0].body, "noi dung");
+
+        // filename* thắng filename khi có cả hai; charset không phân biệt hoa thường, lang bỏ qua.
+        let body2 = "--x\r\nContent-Disposition: form-data; name=\"a\"; filename=\"cu.txt\"; filename*=utf-8'vi'ten%20m%E1%BB%9Bi.txt\r\n\r\n1\r\n--x--";
+        let p2 = parse("multipart/form-data; boundary=x", body2).unwrap();
+        assert_eq!(p2[0].filename, "ten mới.txt");
+
+        // obs-fold: nối dòng SP/HTAB bằng một khoảng trắng; gấp giữa header vẫn parse được.
+        let body3 = "--x\r\nContent-Disposition: form-data;\r\n\tname=\"a\";\r\n filename=\"b.txt\"\r\nX-A: 1\r\n 2\r\n\r\n2\r\n--x--";
+        let p3 = parse("multipart/form-data; boundary=x", body3).unwrap();
+        assert_eq!(p3[0].name, "a");
+        assert_eq!(p3[0].filename, "b.txt");
+
+        // Lỗi filename*: charset lạ, percent cụt/sai, ký tự ngoài attr-char, UTF-8 hỏng, CRLF mã hoá.
+        for sao in [
+            "ISO-8859-1''caf%E9.txt",
+            "UTF-8''abc%",
+            "UTF-8''abc%2G",
+            "UTF-8''a*b",
+            "UTF-8''%FF",
+            "UTF-8''a%0Ab",
+        ] {
+            let b = format!(
+                "--x\r\nContent-Disposition: form-data; name=\"a\"; filename*={sao}\r\n\r\n1\r\n--x--"
+            );
+            let e = parse("multipart/form-data; boundary=x", &b).expect_err(sao);
+            assert!(e.contains("filename*"), "{sao}: {e}");
+        }
+        // obs-fold khi chưa có header nào ⇒ Err.
+        let b4 =
+            "--x\r\n continuation\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--x--";
+        let e4 = parse("multipart/form-data; boundary=x", b4).expect_err("fold đầu");
+        assert!(e4.contains("gấp dòng"), "{e4}");
     }
 
     #[test]
