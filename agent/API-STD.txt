@@ -134,6 +134,8 @@ fs.write_raw	(str | path, bytes) -> Result[(), Error]
 hash.crc32	(bytes) -> int
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
+http.get_bytes	(str) -> Result[bytes, Error]
+http.get_bytes_timeout	(str, int) -> Result[bytes, Error]
 http.get_json	(str) -> Result[Json, Error]
 http.get_json_timeout	(str, int) -> Result[Json, Error]
 http.get_resp	(str) -> Result[HttpResp, Error]
