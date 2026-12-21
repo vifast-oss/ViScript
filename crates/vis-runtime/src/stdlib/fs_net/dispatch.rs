@@ -768,12 +768,14 @@ fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &
         ));
     }
     let net = host.net().ok_or_else(|| khong_host(name, span))?;
-    match vis_http::http_get_bytes(net, url, &[], timeout.max(0) as u64) {
-        Ok(r) if (200..300).contains(&r.status) => Ok(Value::ok(Value::Bytes(r.body))),
-        Ok(r) => hop_nhat_fs_ten(name, Err(format!("`{name}`: HTTP {}", r.status)), span),
-        Err(e) if e.starts_with(DAU_QUYEN) => hop_nhat_fs_ten(name, Err(e), span),
-        Err(e) => hop_nhat_fs_ten(name, Err(format!("`{name}`: {e}")), span),
-    }
+    // **ST-1456**: thông điệp lỗi sync giữ nguyên như `http_get_bytes`/`http.get` (không thêm
+    // tiền tố tên hàm) để sync ≡ frame async; `kind`/`code` vẫn do `hop_nhat_fs_ten` gắn.
+    let kq = match vis_http::http_get_bytes(net, url, &[], timeout.max(0) as u64) {
+        Ok(r) if (200..300).contains(&r.status) => Ok(Value::Bytes(r.body)),
+        Ok(r) => Err(format!("HTTP {}", r.status)),
+        Err(e) => Err(e),
+    };
+    hop_nhat_fs_ten(name, kq, span)
 }
 
 /// **ST-1453** — giữ `kind="network"`/`code=name` cho `Err(Error)` trả từ state machine async

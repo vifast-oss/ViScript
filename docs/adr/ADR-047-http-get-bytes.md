@@ -22,3 +22,6 @@
   network:http.get_bytes`, parity interp≡VM; frame async OK/404 + strict-cap `VS0604` (exit 101)); cap audit
   thêm ca `http-get-bytes*`; `stdid_tests`/`stdlib_ty`/`fmt_doc_v13`/`host_parity`/`api_dong_bang`
   PASS; `API-STD` regen 597/35.
+- **Bổ sung `ST-1456`**: thông điệp lỗi sync được chuẩn hoá không tiền tố tên hàm để sync ≡ frame async ≡
+  `http.get` (`HTTP 404`, `quá 5 lần chuyển hướng HTTP (tối đa 5)`), vẫn giữ `kind="network"`/`code`; test
+  E2E bổ sung redirect tương đối, gzip và trần 5 chuyển hướng trên sync/async × interp/VM (`http_bytes` 3/3).
