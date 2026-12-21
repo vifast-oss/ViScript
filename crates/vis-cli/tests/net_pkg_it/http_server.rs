@@ -99,7 +99,9 @@ fn spawn_them(p: &Path, vm: bool, extra: &[&str]) -> Child {
 
 /// Dừng child (kill nếu chưa thoát) và trả mã thoát.
 fn dung(mut c: Child) -> i32 {
-    for _ in 0..500 {
+    // **ST-1469**: 20 s thay 5 s — dưới tải nặng (fuzz/gate song song) child debug có thể cần
+    // hơn 5 s để drain/exit, tránh kill oan làm đỏ `serve_once_parity_hai_engine`.
+    for _ in 0..2000 {
         if let Ok(Some(st)) = c.try_wait() {
             return st.code().unwrap_or(-1);
         }
