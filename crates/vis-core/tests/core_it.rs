@@ -175,3 +175,6 @@ fn cookie_jar_va_trap_pos() {
     let t = Trap::new(&vis_diag::RUNTIME_CODES[0], "mẫu lỗi", Span::new(0, 3));
     assert_eq!(t.code.short, "VS0501");
 }
+
+#[path = "core_it/fuzz_decoders.rs"]
+mod fuzz_decoders;

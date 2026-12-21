@@ -9,6 +9,12 @@
 
 /// Parse INI thành cặp `(khoá phẳng, value)` theo thứ tự xuất hiện (last-wins giữ vị trí đầu).
 pub fn parse(src: &str) -> Result<Vec<(String, String)>, String> {
+    // **ST-1459**: từ chối NUL (giống TOML/JSON và encode) để `parse`/`encode` đối xứng —
+    // giá trị chứa NUL không thể mã hoá lại được; fuzz decoder phát hiện bất đối xứng này.
+    if let Some(pos) = src.find('\0') {
+        let dong = src[..pos].bytes().filter(|&b| b == b'\n').count() + 1;
+        return Err(format!("dòng {dong}: chứa ký tự NUL"));
+    }
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     let mut out: Vec<(String, String)> = Vec::new();
     let mut section = String::new();
@@ -123,7 +129,10 @@ fn doc_gia_tri(v: &str, so: usize) -> Result<String, String> {
 }
 
 fn quote(s: &str) -> String {
+    // **ST-1459**: giá trị mở đầu bằng `'` phải quote đôi (nếu để trần, parser hiểu là chuỗi
+    // literal `'…'` chưa đóng) — fuzz encoder/parser phát hiện.
     let can = !s.is_empty()
+        && !s.starts_with('\'')
         && s.chars()
             .all(|c| !matches!(c, '"' | '\\' | '\n' | '\r' | '\t' | ';' | '#') && !c.is_control())
         && s.trim() == s;
@@ -248,6 +257,21 @@ mod tests {
         );
         assert!(s.contains("[a]"), "{s}");
         assert!(s.contains("[m.n]"), "{s}");
+    }
+
+    #[test]
+    fn st1459_gia_tri_mo_dau_nhay_don_va_nul() {
+        // Giá trị bắt đầu bằng `'` (hoặc trùng ký tự đặc biệt) phải encode rồi parse lại được.
+        for v in ["'x", "'", "'a b", "x'", "\"x", "a\nb", "a;b", "a#b"] {
+            let pairs = cap(&[("a", v)]);
+            let s = encode(&pairs).expect("encode được");
+            let lai = parse(&s).unwrap_or_else(|e| panic!("parse lại {v:?} từ {s:?}: {e}"));
+            assert_eq!(lai, pairs, "roundtrip {v:?} qua {s:?}");
+        }
+        // NUL bị từ chối ngay khi parse (khớp encode).
+        assert!(parse("a = \"x\0y\"\n").unwrap_err().contains("NUL"));
+        assert!(parse("a = x\0y\n").unwrap_err().contains("dòng 1"));
+        assert!(parse("\n# c\0omment\n").unwrap_err().contains("dòng 2"));
     }
 
     #[test]
