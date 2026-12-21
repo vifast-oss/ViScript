@@ -14104,3 +14104,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: đổi `tra` trong `crates/vis-runtime/src/stdlib/dispatch/json.rs` sang trả `Option<&Value>` (borrow từ `args[0]`), dùng `VisMap::get_str` cho đoạn object để không cấp `String`/`Value::Str` mỗi đoạn và bỏ clone trung gian; `lay_node` clone một lần ở cuối, giữ nguyên ngữ nghĩa `get_path`/`get_path_*` (rỗng ⇒ gốc, đoạn rỗng/sai chỉ số/thiếu ⇒ `None`). Không đổi API/`API-STD` (`597/35`)/`VBC1`/`Value` 32B/`API-CODES`/`MsgId`.
 - **Đo**: `jsonbench` 5 cặp A/B xen kẽ `taskset -c 4 --runs 5` (log `/home/ps/vislogs/st1454-ab-jsonbench.log`, JSON `/tmp/opencode/bench-json-{base,new}-{1..5}.json`): VM median 5 cặp `12 → 11 ms` (~−8%; cả 5 cặp new ≤ base: 12→11, 12→11, 12→11, 11→11, 11→10 — làm tròn ms thô của `vis run --time`, máy có fuzz nền); interp `23 → 22 ms` (chưa chắc vượt nhiễu ms thô, không nhận là cải thiện). Baseline `/tmp/opencode/vis-base-json`; new `/tmp/opencode/vis-new-json`.
 - **Kiểm chứng**: `vis-runtime --lib json` 10/10; gate/vis-diff/workspace ghi journal.
+
+
+### VD-1048 — `vis lint --fix` sửa `L003 unused-import` đơn dòng — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21
+
+- **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-3` (DX/REPL/LSP/tooling); `ST-1455`.
+- **Quyết định**: mở rộng `rule_unused_import` tạo `Sua` xoá trọn dòng khi (a) câu `UseDecl`/`FromUseDecl` chỉ có đúng một binding không dùng, (b) node nằm trên một dòng và chỉ có khoảng trắng trước/sau trên dòng đó (không chú thích/mã khác), (c) không phải `pub use`; `vis lint --fix` áp thêm `L003` ngoài `L001`/`L004`; `ap_dung_fix` chỉ chấp nhận thay rỗng khi vùng hiện tại là khoảng trắng (L004) hoặc đúng một dòng bắt đầu `use `/`from `. Import nhiều mục, câu trải nhiều dòng, hoặc có chú thích cùng dòng giữ nguyên (không sửa mù). Không đổi API/`API-STD` (`597/35`)/`API-CODES`/`MsgId`.
+- **Kiểm chứng**: `cli_it lint` 8/8 (`st1455_lint_fix_unused_import_don_dong`: xoá dòng `use std/io`, giữ dòng trống; `from std/str use upper, lower` giữ nguyên và còn L003; chú thích cùng dòng giữ nguyên); `vis document`/SPEC/cli docs 5 ngữ cập nhật; gate/vis-diff ghi journal.
