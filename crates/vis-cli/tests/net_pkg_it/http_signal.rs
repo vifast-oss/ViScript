@@ -132,6 +132,7 @@ fn main():
     let xu_ly = fn(req):
         let p = map.get_or(req, "path", "")
         if p == "/slow":
+            let _ = io.eprintln("SLOW")
             match time.sleep_ms({ngu}):
                 Ok(_): http.resp(200, {}, "cham")
                 Err(e): http.resp(500, {}, e.message)
@@ -181,7 +182,23 @@ fn st1436_sigint_sigterm_drain_http_serve() {
             .unwrap();
         slow.write_all(b"GET /slow HTTP/1.1\r\nHost: x\r\n\r\n")
             .unwrap();
-        std::thread::sleep(Duration::from_millis(50));
+        // **ST-1462**: đồng bộ bằng dòng `SLOW` handler in ngay đầu `/slow` thay ngủ 50 ms —
+        // dưới tải, tín hiệu tới trước khi handler chạy làm server drain đóng kết nối (flaky).
+        let stderr = c.stderr.take().expect("stderr pipe");
+        let mut reader = BufReader::new(stderr);
+        let mut dong = String::new();
+        loop {
+            dong.clear();
+            let n = reader.read_line(&mut dong).expect("đọc dòng SLOW");
+            assert!(
+                n > 0,
+                "vm={vm} tin={tin}: EOF trước khi handler /slow bắt đầu"
+            );
+            if dong.contains("SLOW") {
+                break;
+            }
+        }
+        let _giu_doc = reader;
         gui_tin_hieu(c.id(), tin);
         let mut out = Vec::new();
         slow.read_to_end(&mut out).expect("đọc đáp slow");
@@ -216,7 +233,19 @@ fn st1436_tin_hieu_lan_hai_thoat_ngay() {
     slow.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
     slow.write_all(b"GET /slow HTTP/1.1\r\nHost: x\r\n\r\n")
         .unwrap();
-    std::thread::sleep(Duration::from_millis(80));
+    // **ST-1462**: chờ handler `/slow` thực sự bắt đầu trước khi gửi tín hiệu (thay ngủ 80 ms).
+    let stderr = c.stderr.take().expect("stderr pipe");
+    let mut reader = BufReader::new(stderr);
+    let mut dong = String::new();
+    loop {
+        dong.clear();
+        let n = reader.read_line(&mut dong).expect("đọc dòng SLOW");
+        assert!(n > 0, "EOF trước khi handler /slow bắt đầu");
+        if dong.contains("SLOW") {
+            break;
+        }
+    }
+    let _giu_doc = reader;
     let t0 = Instant::now();
     gui_tin_hieu(c.id(), "TERM");
     std::thread::sleep(Duration::from_millis(60));
