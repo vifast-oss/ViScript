@@ -720,7 +720,7 @@ pub(crate) fn rule_unused_import(
     }
     let mut out = Vec::new();
     let mut seen: HashSet<(usize, String)> = HashSet::new();
-    for b in bindings {
+    for (bi, b) in bindings.iter().enumerate() {
         if b.vis.khong_private() {
             continue;
         }
@@ -746,15 +746,88 @@ pub(crate) fn rule_unused_import(
             format!("mục nhập `{local}` không được dùng"),
             format!("unused import `{local}`"),
         );
+        // **ST-1455 (VD-1048)** — gợi ý sửa an toàn khi cả câu `use`/`from ... use` chỉ có
+        // đúng mục này và chiếm trọn một dòng (chỉ khoảng trắng trước/sau, không chú thích).
+        let cung_node: Vec<&vis_syntax::use_spec::UseBinding> = bindings
+            .iter()
+            .filter(|x| {
+                use_spans.iter().any(|s| {
+                    s.start <= x.span.start
+                        && x.span.end <= s.end
+                        && s.start <= b.span.start
+                        && b.span.end <= s.end
+                })
+            })
+            .collect();
+        let fix = if cung_node.len() == 1 && bi < bindings.len() {
+            sua_xoa_dong_use(po, b.span).map(|(start, end)| {
+                let end_sp = Span {
+                    start: end,
+                    end,
+                    file: b.span.file,
+                };
+                let (end_line, end_col) = vis_loader::modules::vi_tri(&po.text, end_sp);
+                Sua {
+                    start,
+                    end,
+                    replacement: String::new(),
+                    line,
+                    col,
+                    end_line,
+                    end_col,
+                }
+            })
+        } else {
+            None
+        };
         out.push(ChanDoanLint {
             rule: 2,
             line,
             col,
             message,
-            fix: None,
+            fix,
         });
     }
     out
+}
+
+/// **ST-1455** — khoảng `(bắt_đầu_dòng, kết_thúc_dòng_kèm_newline)` của dòng chứa câu
+/// `use`/`from ... use` duy nhất nếu câu đó chiếm trọn một dòng (chỉ khoảng trắng hai bên).
+/// `None` khi câu trải nhiều dòng, dùng chung dòng với mã/chú thích khác, hoặc span hỏng.
+fn sua_xoa_dong_use(po: &ParseOutput, binding_span: Span) -> Option<(usize, usize)> {
+    let node = po.cst.root.children().find(|n| {
+        matches!(n.kind, NodeKind::UseDecl | NodeKind::FromUseDecl)
+            && n.span.start <= binding_span.start
+            && binding_span.end <= n.span.end
+    })?;
+    let text = &po.text;
+    if node.span.start > text.len()
+        || node.span.end > text.len()
+        || !text.is_char_boundary(node.span.start)
+        || !text.is_char_boundary(node.span.end)
+        || text[node.span.start..node.span.end].contains('\n')
+    {
+        return None;
+    }
+    let start = text[..node.span.start]
+        .rfind('\n')
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let line_end = text[node.span.end..]
+        .find('\n')
+        .map(|i| node.span.end + i)
+        .unwrap_or(text.len());
+    if !text[start..node.span.start].trim().is_empty()
+        || !text[node.span.end..line_end].trim().is_empty()
+    {
+        return None;
+    }
+    let end = if line_end < text.len() {
+        line_end + 1
+    } else {
+        line_end
+    };
+    Some((start, end))
 }
 
 // ===========================================================================

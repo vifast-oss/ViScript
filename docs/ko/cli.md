@@ -110,7 +110,7 @@ vis lint --json src/                 # 단일 압축 JSON 객체 (schema_version
 vis lint --format sarif src/         # CI용 SARIF 2.1.0
 vis lint --allow L004 app.vis        # 규칙 비활성화 (L00x 코드/규칙 이름, 또는 `all`)
 vis lint --deny unused-var app.vis   # 규칙을 error로 승격
-vis lint --fix app.vis               # 안전한 수정 적용 (L001 unused-var → _이름, L004 trailing-whitespace)
+vis lint --fix app.vis               # 안전한 수정 적용 (L001 unused-var → _이름, L003 단일 행 unused-import, L004 trailing-whitespace)
 vis lint --lang en app.vis           # 영어 규칙 메시지 출력
 ```
 

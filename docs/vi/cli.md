@@ -126,7 +126,7 @@ vis lint --json src/                 # một object JSON nén (schema_version 1)
 vis lint --format sarif src/         # SARIF 2.1.0 cho CI
 vis lint --allow L004 app.vis        # tắt rule (mã L00x/tên rule, hoặc `all`)
 vis lint --deny unused-var app.vis   # nâng mức rule thành error
-vis lint --fix app.vis               # áp sửa an toàn (L001 unused-var → _tên, L004 trailing-whitespace)
+vis lint --fix app.vis               # áp sửa an toàn (L001 unused-var → _tên, L003 unused-import đơn dòng, L004 trailing-whitespace)
 vis lint --lang en app.vis           # thông điệp rule tiếng Anh
 ```
 

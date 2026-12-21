@@ -110,7 +110,7 @@ vis lint --json src/                 # 単一の圧縮 JSON オブジェクト�
 vis lint --format sarif src/         # CI 向け SARIF 2.1.0
 vis lint --allow L004 app.vis        # ルールを無効化（L00x コード/ルール名、または `all`）
 vis lint --deny unused-var app.vis   # ルールを error に昇格
-vis lint --fix app.vis               # 安全な修正を適用（L001 unused-var → _名前、L004 trailing-whitespace）
+vis lint --fix app.vis               # 安全な修正を適用（L001 unused-var → _名前、L003 単一行 unused-import、L004 trailing-whitespace）
 vis lint --lang en app.vis           # ルールメッセージを英語で出力
 ```
 

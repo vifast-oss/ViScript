@@ -85,7 +85,7 @@ fn usage_text() -> String {
         "  --allow <rule> / --deny <rule>: tắt rule / nâng mức thành error; nhận mã L001..L005, tên rule hoặc `all`; lặp lại thì cờ sau thắng; CLI thắng `[lint] allow/deny` trong vis.toml\n",
     );
     s.push_str(
-        "  --json = --format json; --format sarif xuất SARIF 2.1.0; --fix chỉ áp gợi ý an toàn (L001 unused-var → `_tên`, L004 trailing-whitespace) rồi lint lại; không đi với --json/--format json|sarif\n",
+        "  --json = --format json; --format sarif xuất SARIF 2.1.0; --fix chỉ áp gợi ý an toàn (L001 unused-var → `_tên`, L003 unused-import đơn dòng chiếm trọn dòng, L004 trailing-whitespace) rồi lint lại; không đi với --json/--format json|sarif\n",
     );
     s.push_str(
         "  --lang vi|en|ja|zh|ko: ngôn ngữ thông điệp (ưu tiên --lang > VIS_LANG > [diagnostics].lang trong vis.toml > vi); thông điệp rule có vi/en, chẩn đoán trình biên dịch đủ 5 ngữ\n",
@@ -441,7 +441,10 @@ fn ap_dung_fix(path: &Path, sua: &[Sua]) -> Result<usize, String> {
         // Chỉ áp đúng gợi ý đã phát hiện trên văn bản hiện tại, tránh làm hỏng tệp nếu đổi giữa chừng.
         let cu = &moi[s.start..s.end];
         let hop_le = if s.replacement.is_empty() {
-            cu.bytes().all(|b| b == b' ' || b == b'\t')
+            cu.bytes().all(|b| b == b' ' || b == b'\t') || {
+                let t = cu.trim();
+                (t.starts_with("use ") || t.starts_with("from ")) && cu.matches('\n').count() <= 1
+            }
         } else {
             // L001: đổi tên định danh `x` → `_x` (giữ nguyên ký tự gốc).
             !cu.is_empty()
@@ -675,7 +678,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             let sua: Vec<Sua> = kq
                 .chan_doan
                 .iter()
-                .filter(|d| matches!(d.code.as_str(), "L001" | "L004"))
+                .filter(|d| matches!(d.code.as_str(), "L001" | "L003" | "L004"))
                 .filter_map(|d| d.fix.clone())
                 .collect();
             if sua.is_empty() {

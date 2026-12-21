@@ -111,7 +111,7 @@ vis lint --json src/                 # 单个紧凑 JSON 对象（schema_version
 vis lint --format sarif src/         # 用于 CI 的 SARIF 2.1.0
 vis lint --allow L004 app.vis        # 禁用规则（L00x 代码/规则名，或 `all`）
 vis lint --deny unused-var app.vis   # 将规则提升为 error
-vis lint --fix app.vis               # 应用安全修复（L001 unused-var → _名称，L004 trailing-whitespace）
+vis lint --fix app.vis               # 应用安全修复（L001 unused-var → _名称，L003 单行 unused-import，L004 trailing-whitespace）
 vis lint --lang en app.vis           # 输出英文规则消息
 ```
 

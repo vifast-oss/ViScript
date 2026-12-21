@@ -263,3 +263,42 @@ fn st1431_lint_fix_unused_var() {
     assert_eq!(c, 0, "{o}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1455 (0.16-4B/VD-1048)** — `vis lint --fix` xoá dòng `use`/`from ... use` không dùng khi
+/// câu đó là mục duy nhất và chiếm trọn một dòng; import nhiều mục/dùng chung dòng giữ nguyên.
+#[test]
+fn st1455_lint_fix_unused_import_don_dong() {
+    let d = thu_muc("fix-l003");
+    let p = d.join("a.vis");
+    let src = "use std/io\n\nfn main():\n    print(\"ok\")\n";
+    std::fs::write(&p, src).unwrap();
+    let fp = p.to_string_lossy().to_string();
+    let (c, o, e) = chay(&["lint", "--fix", &fp]);
+    assert_eq!(c, 0, "fix phải sạch: out={o} err={e}");
+    assert!(o.is_empty(), "stdout sạch: {o}");
+    assert_eq!(
+        std::fs::read_to_string(&p).unwrap(),
+        "\nfn main():\n    print(\"ok\")\n",
+        "dòng use đơn bị xoá, giữ dòng trống"
+    );
+
+    // Nhiều mục trên cùng câu + import dùng chung dòng với mã: KHÔNG tự xoá.
+    let p2 = d.join("b.vis");
+    let src2 = "from std/str use upper, lower\nfn main():\n    print(str.lower(\"A\"))\n";
+    std::fs::write(&p2, src2).unwrap();
+    let fp2 = p2.to_string_lossy().to_string();
+    let (c, o, e) = chay(&["lint", "--fix", &fp2]);
+    assert_eq!(c, 1, "còn L003 nhiều mục: out={o} err={e}");
+    assert!(o.contains("L003"), "{o}");
+    assert_eq!(std::fs::read_to_string(&p2).unwrap(), src2);
+
+    let p3 = d.join("c.vis");
+    let src3 = "use std/io  # giữ chú thích\n\nfn main():\n    print(1)\n";
+    std::fs::write(&p3, src3).unwrap();
+    let fp3 = p3.to_string_lossy().to_string();
+    let (c, o, _e) = chay(&["lint", "--fix", &fp3]);
+    assert_eq!(c, 1, "còn chú thích trên dòng thì không xoá: {o}");
+    assert!(o.contains("L003"), "{o}");
+    assert_eq!(std::fs::read_to_string(&p3).unwrap(), src3);
+    let _ = std::fs::remove_dir_all(&d);
+}

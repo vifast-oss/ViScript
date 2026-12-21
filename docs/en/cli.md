@@ -125,7 +125,7 @@ vis lint --json src/                 # one compact JSON object (schema_version 1
 vis lint --format sarif src/         # SARIF 2.1.0 for CI
 vis lint --allow L004 app.vis        # disable a rule (L00x code/rule name, or `all`)
 vis lint --deny unused-var app.vis   # promote a rule to error
-vis lint --fix app.vis               # apply safe fixes (L001 unused-var → _name, L004 trailing-whitespace)
+vis lint --fix app.vis               # apply safe fixes (L001 unused-var → _name, L003 single-line unused-import, L004 trailing-whitespace)
 vis lint --lang en app.vis           # English rule messages
 ```
 
