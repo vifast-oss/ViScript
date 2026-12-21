@@ -8,6 +8,8 @@
 mod cap_net_audit;
 #[path = "net_pkg_it/http.rs"]
 mod http;
+#[path = "net_pkg_it/http_multipart.rs"]
+mod http_multipart;
 #[path = "net_pkg_it/http_server.rs"]
 mod http_server;
 #[path = "net_pkg_it/http_shutdown.rs"]

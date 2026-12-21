@@ -23,6 +23,7 @@ pub(crate) mod blake3;
 mod dispatch;
 mod fs_net;
 pub(crate) mod helper;
+mod http_multipart;
 mod http_server;
 mod http_sse;
 mod list;
@@ -299,6 +300,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::HttpSse => {
             http_server::goi(host, id, args, span)
         }
+        StdId::HttpParseMultipart => http_multipart::goi(host, id, args, span),
         StdId::UrlEncode
         | StdId::UrlDecode
         | StdId::UrlParse

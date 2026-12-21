@@ -277,6 +277,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         | Ty::ResultListIntErr
         // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` là kiểu **trả** của `csv.parse`.
         | Ty::ResultListListStrErr
+        // **ST-1449**: `Result[list[map[str, str]], Error]` là kiểu trả của `http.parse_multipart`.
+        | Ty::ResultListMapStrStrErr
         // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` là kiểu **trả** của `url.parse`.
         | Ty::ResultMapStrErr
         | Ty::ResultMapStrIntErr

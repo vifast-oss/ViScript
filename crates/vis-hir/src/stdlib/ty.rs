@@ -136,6 +136,9 @@ pub enum Ty {
     /// **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
     /// Biểu diễn dưới là `list[list[str]]`; thêm biến riêng để tên hiển thị đúng lớp.
     ResultListListStrErr,
+    /// **ST-1449 (0.16-2, VD-1043)** — `Result[list[map[str, str]], Error]` (`http.parse_multipart`).
+    /// Mỗi phần multipart là map `{name, filename, content_type, body}` (đều `str`).
+    ResultListMapStrStrErr,
     /// **Sóng 125 (VD-522)** — `Result[map[str, str], Error]` (`std.url.parse`).
     ResultMapStrErr,
     /// **ST-731a (VD-765)** — `Result[map[str, int], Error]` (`std.time.parts`).
@@ -305,6 +308,14 @@ impl Ty {
             // **Sóng 125 (VD-522)** — `Result[map[str, str], Error]` (`std.url.parse`).
             Ty::ResultMapStrErr => Type::Result(
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Str))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **ST-1449** — `Result[list[map[str, str]], Error]` (`http.parse_multipart`).
+            Ty::ResultListMapStrStrErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::Map(
+                    Box::new(Type::Str),
+                    Box::new(Type::Str),
+                )))),
                 Box::new(Self::Error.sang_type()),
             ),
             Ty::ResultMapStrIntErr => Type::Result(
@@ -532,6 +543,7 @@ impl Ty {
             Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             Ty::ResultMapStrErr => "Result[map[str, str], Error]",
             Ty::ResultMapStrIntErr => "Result[map[str, int], Error]",
+            Ty::ResultListMapStrStrErr => "Result[list[map[str, str]], Error]",
             // **ST-1393**
             Ty::Instant => "Instant",
             Ty::DateTime => "DateTime",
@@ -666,6 +678,7 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
         Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
         Ty::ResultMapStrIntErr => "Result[map[str, int], Error]".to_string(),
+        Ty::ResultListMapStrStrErr => "Result[list[map[str, str]], Error]".to_string(),
         Ty::Instant => "Instant".to_string(),
         Ty::DateTime => "DateTime".to_string(),
         Ty::TimeZone => "TimeZone".to_string(),

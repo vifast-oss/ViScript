@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.15.0`, 2026-12-21 릴리스; `v0.15.0`: **35개 모듈 594개 함수**; 역사 `v0.13.0`은 34개 모듈 502개 함수, `v0.12.0`은 29개 모듈 461개 함수) 기준: 현재 `v0.15.0`은 **35개 모듈 594개 함수**입니다.
+`main`(`ST-1449` 후; `v0.15.0`, 2026-12-21 릴리스: **35개 모듈 594개 함수**, `main`: **35개 모듈 595개 함수**; 역사 `v0.13.0`은 34개 모듈 502개 함수, `v0.12.0`은 29개 모듈 461개 함수) 기준: 현재 `main`은 **35개 모듈 595개 함수**입니다(`v0.15.0`은 594/35).
 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 
 ## `v0.14.0`의 새 기능 (2026-12-19 릴리스)
@@ -18,7 +18,7 @@
 
 **`v0.15.0`의 솔직한 한계**: 전체 Temporal은 아님(7개 타입만, ms, 연도 `0000..=9999`, 그레고리력만, 새 타입용 사용자 지정 형식 문자열 없음); `PlainDateTime.epoch_ms()`/`from_ms()`는 민간 시각을 UTC로 간주; `DateTime`은 `-00:00` 미보존; TZif 파서는 여전히 부분 집합(POSIX TZ footer 기본만); 내장 폴백은 네이티브 33개 시간대만; WASM에서 tzdb 없으면 `Err`; `sleep_ms`는 여전히 동기. `KE-HOACH-0.14.0.md`의 더 넓은 강화/동시성/HTTP/플러그인 런타임 항목은 이번 릴리스에 포함되지 않으며 soak 24h/fuzz 8h도 미실행, `1.0.0` 태그 없음. 자세한 내용은 [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md).
 
-- **현재 `main` 추가(`ST-1418`, 0.15-2B)**: `std/sync`에 14개 함수 — `AtomicInt`/`AtomicBool`(`new/load/store/add/sub/swap/cas`, `Ordering::SeqCst`; `store`는 이전 값 반환)과 closure-scoped `Mutex`/`RwLock`/`Once`/`WaitGroup`/`Semaphore`(`mutex_new`/`mutex_with`, `rwlock_new`/`rwlock_read`/`rwlock_write`, `once_new`/`once_with`, `waitgroup_new`/`waitgroup_add`/`waitgroup_done`/`waitgroup_wait`, `semaphore_new`/`semaphore_available`/`semaphore_with`; trap에서도 RAII 해제, 비-poison, 같은 스레드 재진입은 `Err`, callback `Pending`은 trap, `once_with` 실패 시 재시도 위해 리셋, semaphore permit RAII 반환·유한 timeout, `ST-1429`에서 32바이트 키 BLAKE3 keyed `crypto.blake3_keyed`/`blake3_keyed_bytes` 추가). `main`: **35개 모듈 594개 함수**(`594 = 259 Result + 64 Option + 271 비채널`. `ST-1433`에서 `http.sse(stream[str]) -> HttpResp` 추가(chunked `text/event-stream`, 이벤트별 지연 기록, `HEAD`는 스트림을 당기지 않음)). 한계: `Mutex[T]`/`try_with` 미구현.
+- **현재 `main` 추가(`ST-1418`, 0.15-2B)**: `std/sync`에 14개 함수 — `AtomicInt`/`AtomicBool`(`new/load/store/add/sub/swap/cas`, `Ordering::SeqCst`; `store`는 이전 값 반환)과 closure-scoped `Mutex`/`RwLock`/`Once`/`WaitGroup`/`Semaphore`(`mutex_new`/`mutex_with`, `rwlock_new`/`rwlock_read`/`rwlock_write`, `once_new`/`once_with`, `waitgroup_new`/`waitgroup_add`/`waitgroup_done`/`waitgroup_wait`, `semaphore_new`/`semaphore_available`/`semaphore_with`; trap에서도 RAII 해제, 비-poison, 같은 스레드 재진입은 `Err`, callback `Pending`은 trap, `once_with` 실패 시 재시도 위해 리셋, semaphore permit RAII 반환·유한 timeout, `ST-1429`에서 32바이트 키 BLAKE3 keyed `crypto.blake3_keyed`/`blake3_keyed_bytes` 추가). `main`: **35개 모듈 595개 함수**(`595 = 260 Result + 64 Option + 271 비채널`. `ST-1433`에서 `http.sse(stream[str]) -> HttpResp` 추가(chunked `text/event-stream`, 이벤트별 지연 기록, `HEAD`는 스트림을 당기지 않음); `ST-1449`에서 `http.parse_multipart(content_type, body) -> Result[list[map[str, str]], Error]` 추가(RFC 2046 boundary + `Content-Disposition` form-data, 텍스트 부분만, 부분당 헤더 64 KiB/100개, 최대 1024부분, body 8 MiB 제한)). 한계: `Mutex[T]`/`try_with` 미구현.
 
 ## 역사: `v0.13.0`의 새 기능 (2026-12-19 릴리스)
 

@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 594`，`v0.15.0` 为 35 个模块、594 个函数；历史 `v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 595`，`main` 在 `ST-1449` 后为 35 个模块、595 个函数；`v0.15.0` 为 594/35；历史 `v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -523,7 +523,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
 | `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：**`v0.15.0`**（2026-12-21）是 **hardening & production readiness** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.15.0` 标签、不打 `1.0.0`）：通道/任务/定时器/else/guard 的 `select:`、`Error.kind`/`code`/context、闭包作用域 `std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/自适应 poll/OS 信号 + 协作取消、插件 ABI v3 的 fuel/memory 运行时强制 + 100 恶意插件 stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不变量：`API-STD = 594` 个函数 / **35 个模块**（`594 = 259 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.14.0 = 565/34`（一等时间类型）保持。非目标：bounded blocking pool、`select` 惰性 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 服务器；未运行 soak 24h/fuzz 8h。详见：[`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
+> 版本说明：**`v0.15.0`**（2026-12-21）是 **hardening & production readiness** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.15.0` 标签、不打 `1.0.0`）：通道/任务/定时器/else/guard 的 `select:`、`Error.kind`/`code`/context、闭包作用域 `std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/graceful drain/自适应 poll/OS 信号 + 协作取消、插件 ABI v3 的 fuel/memory 运行时强制 + 100 恶意插件 stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,369,143 B。不变量：`API-STD 594` 个函数 / **35 个模块**（`594 = 259 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.14.0 = 565/34`（一等时间类型）保持。非目标：bounded blocking pool、`select` 惰性 Future、HTTP multipart、`@json`/`@cfg` 属性、labeled break、TLS/HTTP2 服务器；未运行 soak 24h/fuzz 8h。详见：[`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md)。
 
 ---
 

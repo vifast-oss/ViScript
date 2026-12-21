@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 594`, `v0.15.0`은 35개 모듈 594개 함수; 역사 `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 595`, `main`은 `ST-1449` 후 35개 모듈 595개 함수; `v0.15.0`은 594/35; 역사 `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -519,7 +519,7 @@ ok 2 - add_negative
 | `std/testing` | `v0.13.0` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
 | `std/shell` | `v0.13.0` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
 
-> 릴리스 참고: **`v0.15.0`**(2026-12-21)은 **hardening & production readiness** 릴리스입니다(추가형, 호환성 파괴 없음, **`vis migrate` 없음**, `v0.15.0` 태그만, `1.0.0` 없음): 채널/태스크/타이머/else/guard `select:`, `Error.kind`/`code`/context, closure-scoped `std/sync` 26개 함수, trap 시 `defer` LIFO, 반복 Drop + `ref` `CycleTracker`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/graceful drain/적응 poll/OS 시그널 + 협력 취소, 플러그인 ABI v3 fuel/memory 런타임 강제 + 100개 악성 플러그인 stress, profile/REPL/bench/fmt/lint/test fixture, wasm gzip-9 1,369,143 B. 불변식: `API-STD = 594`개 함수 / **35개 모듈**(`594 = 259 Result + 64 Option + 271 비채널`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 새 외부 Cargo 의존성 없음(역사 `regex-lite`와 ADR-043 `signal-hook-registry` 예외); 역사 `v0.14.0 = 565/34`(일등 시각 타입) 유지. 비목표: bounded blocking pool, `select` 지연 Future, HTTP multipart, `@json`/`@cfg` 속성, labeled break, TLS/HTTP2 서버; soak 24h/fuzz 8h 미실행. 자세히: [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md).
+> 릴리스 참고: **`v0.15.0`**(2026-12-21)은 **hardening & production readiness** 릴리스입니다(추가형, 호환성 파괴 없음, **`vis migrate` 없음**, `v0.15.0` 태그만, `1.0.0` 없음): 채널/태스크/타이머/else/guard `select:`, `Error.kind`/`code`/context, closure-scoped `std/sync` 26개 함수, trap 시 `defer` LIFO, 반복 Drop + `ref` `CycleTracker`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/graceful drain/적응 poll/OS 시그널 + 협력 취소, 플러그인 ABI v3 fuel/memory 런타임 강제 + 100개 악성 플러그인 stress, profile/REPL/bench/fmt/lint/test fixture, wasm gzip-9 1,369,143 B. 불변식: `API-STD 594`개 함수 / **35개 모듈**(`594 = 259 Result + 64 Option + 271 비채널`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 새 외부 Cargo 의존성 없음(역사 `regex-lite`와 ADR-043 `signal-hook-registry` 예외); 역사 `v0.14.0 = 565/34`(일등 시각 타입) 유지. 비목표: bounded blocking pool, `select` 지연 Future, HTTP multipart, `@json`/`@cfg` 속성, labeled break, TLS/HTTP2 서버; soak 24h/fuzz 8h 미실행. 자세히: [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md).
 
 ---
 ## 6. 더 알아보기 및 문서

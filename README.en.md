@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 594`, 35 modules in `v0.15.0`; historical `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 595`, 35 modules on `main` after `ST-1449`; `v0.15.0`: `594/35`; historical `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -504,7 +504,7 @@ ok 2 - add_negative
 | `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); since `v0.13.0`: `blake3`/`blake3_bytes`, `blake3_keyed`/`blake3_keyed_bytes` (32-byte hex, pure Rust, 32-byte key; no derive/XOF/SIMD yet) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write (cap-gated); since `v0.13.0`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` and DNS `resolve` (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = block, non-UTF-8 ⇒ `Err`) |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json` |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart` (main, `ST-1449`) |
 | `std/sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
 | `std/base64` | standard + URL-safe; `encode_bytes`/`decode_bytes` |
@@ -529,7 +529,7 @@ ok 2 - add_negative
 | `std/testing` | since `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
 | `std/shell` | since `v0.13.0`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
 
-> Release note: **`v0.15.0`** (2026-12-21) is a **hardening & production readiness** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.15.0`, not `1.0.0`): `select:` over channels/tasks/timer/else/guards, `Error.kind`/`code`/context, 26 closure-scoped `std/sync` functions, `defer` LIFO on traps, iterative Drop + `CycleTracker` for `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/graceful drain/adaptive poll/OS signals + cooperative cancellation, plugin ABI v3 runtime fuel/memory enforcement + 100-adversarial-plugin stress, profile/REPL/bench/fmt/lint/test fixtures and wasm gzip-9 1,369,143 B. Invariants: `API-STD = 594` functions / **35 modules** (`594 = 259 Result + 64 Option + 271 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` via `tokio/signal` per ADR-043); historical `v0.14.0 = 565/34` (first-class time types) unchanged. Non-goals: bounded blocking pool, lazy `Future` arms in `select`, HTTP multipart, `@json`/`@cfg` attributes, labeled break, TLS/HTTP2 server; soak 24h/fuzz 8h not run. Details: [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md).
+> Release note: **`v0.15.0`** (2026-12-21) is a **hardening & production readiness** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.15.0`, not `1.0.0`): `select:` over channels/tasks/timer/else/guards, `Error.kind`/`code`/context, 26 closure-scoped `std/sync` functions, `defer` LIFO on traps, iterative Drop + `CycleTracker` for `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/graceful drain/adaptive poll/OS signals + cooperative cancellation, plugin ABI v3 runtime fuel/memory enforcement + 100-adversarial-plugin stress, profile/REPL/bench/fmt/lint/test fixtures and wasm gzip-9 1,369,143 B. Invariants: `API-STD 594` functions / **35 modules** (`594 = 259 Result + 64 Option + 271 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` via `tokio/signal` per ADR-043); historical `v0.14.0 = 565/34` (first-class time types) unchanged. Non-goals: bounded blocking pool, lazy `Future` arms in `select`, HTTP multipart, `@json`/`@cfg` attributes, labeled break, TLS/HTTP2 server; soak 24h/fuzz 8h not run. Details: [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md).
 
 ---
 

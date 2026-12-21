@@ -240,6 +240,8 @@ std_registry! {
     HttpRespBytes => "http.resp_bytes": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Bytes] -> Ty::HttpResp,
     // **ST-745a (VD-779)**: đáp JSON gọn cho handler — `json_strict` compact + Content-Type.
     HttpJson => "http.json": [Ty::Int, Ty::Var(0)] -> Ty::HttpResp,
+    // **ST-1449 (VD-1043)**: parse `multipart/form-data` (Content-Type + body) → list phần.
+    HttpParseMultipart => "http.parse_multipart": [Ty::Str, Ty::Str] -> Ty::ResultListMapStrStrErr,
     // ----- std.sqlite -----
     SqliteOpen => "sqlite.open": [Ty::PathLike] -> Ty::ResultStrStr,
     SqliteOpenWith => "sqlite.open_with": [Ty::PathLike, Ty::Bool, Ty::Int] -> Ty::ResultStrStr,

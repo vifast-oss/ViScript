@@ -86,8 +86,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1424 (0.15-2B/VD-1021): 588→591 (+3: semaphore_*; module 35).
         // ST-1429 (0.15-3C/VD-1026): 591→593 (+2: blake3_keyed*; module 35).
         // ST-1433 (0.15-3A/VD-1029): 593→594 (+1: http.sse; module 35).
-        594,
-        "bảng chữ ký phải đủ 594 hàm (ST-1433)"
+        // ST-1449 (0.16-2/VD-1043): 594→595 (+1: http.parse_multipart; module 35).
+        595,
+        "bảng chữ ký phải đủ 595 hàm (ST-1449)"
     );
 }
 
