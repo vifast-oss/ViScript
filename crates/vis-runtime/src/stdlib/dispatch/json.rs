@@ -24,7 +24,9 @@ fn json_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> (&'a str, &'a [Value]
     }
 }
 
-fn tra(cur: &Value, seg: &str) -> Option<Value> {
+/// **ST-1454 (0.16-4A/VD-1047)** — mượn node con theo đoạn (không clone trung gian, tra map
+/// bằng `get_str` không cấp chuỗi khoá), giữ nguyên ngữ nghĩa `get_path`.
+fn tra<'a>(cur: &'a Value, seg: &str) -> Option<&'a Value> {
     let (variant, a) = json_enum(cur)?;
     match variant {
         "Arr" => {
@@ -39,13 +41,13 @@ fn tra(cur: &Value, seg: &str) -> Option<Value> {
                 return None;
             }
             let idx: usize = seg.parse().ok()?;
-            xs.get(idx).cloned()
+            xs.get(idx)
         }
         "Obj" => {
             let Value::Map(kv) = a.first()? else {
                 return None;
             };
-            kv.get(&Value::Str(seg.to_string())).cloned()
+            kv.get_str(seg)
         }
         _ => None,
     }
@@ -57,17 +59,16 @@ fn lay_node(args: &[Value], name: &str) -> Option<Value> {
         Value::Str(s) => s,
         _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
     };
-    if path.is_empty() {
-        return Some(args[0].clone());
-    }
-    let mut cur = args[0].clone();
-    for seg in path.split('.') {
-        if seg.is_empty() {
-            return None;
+    let mut cur = &args[0];
+    if !path.is_empty() {
+        for seg in path.split('.') {
+            if seg.is_empty() {
+                return None;
+            }
+            cur = tra(cur, seg)?;
         }
-        cur = tra(&cur, seg)?;
     }
-    Some(cur)
+    Some(cur.clone())
 }
 
 /// **ST-580 (VD-652)** — phân giải RFC 6901 tới node; `None` nếu pointer hỏng/thiếu.
