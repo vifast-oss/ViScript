@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1037** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1038** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1051,3 +1051,4 @@
 | VD-1046 | Async reactor cho `http.get_bytes`/`http.get_bytes_timeout` — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14093 |
 | VD-1047 | Tối ưu `json.get_path*` bằng mượn node con — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14101 |
 | VD-1048 | `vis lint --fix` sửa `L003 unused-import` đơn dòng — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14109 |
+| VD-1049 | `http.get_bytes*` sync ≡ async thông điệp lỗi + test redirect/gzip/loop — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14116 |

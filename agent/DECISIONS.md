@@ -14111,3 +14111,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-3` (DX/REPL/LSP/tooling); `ST-1455`.
 - **Quyết định**: mở rộng `rule_unused_import` tạo `Sua` xoá trọn dòng khi (a) câu `UseDecl`/`FromUseDecl` chỉ có đúng một binding không dùng, (b) node nằm trên một dòng và chỉ có khoảng trắng trước/sau trên dòng đó (không chú thích/mã khác), (c) không phải `pub use`; `vis lint --fix` áp thêm `L003` ngoài `L001`/`L004`; `ap_dung_fix` chỉ chấp nhận thay rỗng khi vùng hiện tại là khoảng trắng (L004) hoặc đúng một dòng bắt đầu `use `/`from `. Import nhiều mục, câu trải nhiều dòng, hoặc có chú thích cùng dòng giữ nguyên (không sửa mù). Không đổi API/`API-STD` (`597/35`)/`API-CODES`/`MsgId`.
 - **Kiểm chứng**: `cli_it lint` 8/8 (`st1455_lint_fix_unused_import_don_dong`: xoá dòng `use std/io`, giữ dòng trống; `from std/str use upper, lower` giữ nguyên và còn L003; chú thích cùng dòng giữ nguyên); `vis document`/SPEC/cli docs 5 ngữ cập nhật; gate/vis-diff ghi journal.
+
+
+### VD-1049 — `http.get_bytes*` sync ≡ async thông điệp lỗi + test redirect/gzip/loop — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21
+
+- **Căn cứ**: `VD-1045`/`ADR-047` (lỗi HTTP/mạng/cap như `http.get`); `ST-1452`/`ST-1453`; phát hiện sync thêm tiền tố `` `http.get_bytes`: `` còn async trả thô (`HTTP 404`, `quá 5 lần chuyển hướng HTTP (tối đa 5)`).
+- **Quyết định**: bỏ tiền tố tên hàm ở nhánh sync `http_get_bytes_value` để thông điệp sync ≡ async ≡ `http.get`; `kind="network"`/`code=<tên hàm>` vẫn do `hop_nhat_fs_ten`/`err_std` gắn. Non-2xx `Ok(304)` của `vis_http::http_get_bytes` (dành cho registry) cũng thành `Err("HTTP 304")` thống nhất. Thêm test E2E `st1456_http_get_bytes_redirect_gzip_loop_va_thong_diep_dong_bo_async`: server loopback thêm `/redir` (Location tương đối `/bin`), `/gzip` (gzip tất định 28 byte), `/loop` (tự chuyển hướng), kiểm sync/async × interp/VM ra cùng chuỗi; không đổi API/`API-STD`/`API-CODES`/`MsgId`/`VBC1`/`Value` 32B.
+- **Kiểm chứng**: `net_pkg_it http_bytes` 3/3; gate/vis-diff/workspace ghi journal.
