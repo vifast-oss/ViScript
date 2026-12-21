@@ -101,10 +101,11 @@ fn st844c3_cancel_worker_await_trap() {
     }
 }
 
+// **ST-1467**: task `cham` cố ý không in side effect — W=2 có thể huỷ trước khi task kịp chạy,
+// làm `stdout` lệch interp ↔ VM một cách không tất định.
 const B4_ESCAPED: &str = r#"var ds: list[Task[int]] = []
 
 async fn cham() -> int:
-    print("cham")
     7
 
 fn f() -> int:
