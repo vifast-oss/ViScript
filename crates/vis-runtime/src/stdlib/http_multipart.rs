@@ -16,6 +16,9 @@ use super::*;
 
 /// Trần số phần trong một thân multipart (chặn khuếch đại bộ nhớ từ đầu vào ác ý).
 const MAX_PARTS: usize = 1024;
+/// Trần số tham số trong một header `Content-Type`/`Content-Disposition` (chống header
+/// nhiều tham số gây quét bậc hai; client hợp lệ hầu như dưới 10).
+const MAX_PARAMS: usize = 64;
 
 /// Một phần multipart đã parse (trường công khai cho test nội bộ + dispatch).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -139,6 +142,9 @@ fn tach_tham_so(s: &str) -> Result<(String, Vec<(String, String)>), String> {
         let key = s[kd..i].to_ascii_lowercase();
         if !la_token(&key) {
             return Err(format!("tên tham số không hợp lệ: `{key}`"));
+        }
+        if params.len() >= MAX_PARAMS {
+            return Err(format!("header có quá {MAX_PARAMS} tham số"));
         }
         if params.iter().any(|(k, _)| k == &key) {
             return Err(format!("tham số trùng: `{key}`"));
@@ -436,6 +442,40 @@ xin chao
         let body2 = "--b\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n--bX\r\n--b--";
         let parts2 = parse("multipart/form-data; boundary=b", body2).unwrap();
         assert_eq!(parts2[0].body, "--bX");
+    }
+
+    #[test]
+    fn gioi_han_tham_so_header_va_khong_panic_voi_rac() {
+        let nhieu = format!(
+            "multipart/form-data; boundary=b{}",
+            (0..200).map(|i| format!("; p{i}=x")).collect::<String>()
+        );
+        let e = parse(&nhieu, "--b--").expect_err("quá 64 tham số");
+        assert!(e.contains("quá 64 tham số"), "{e}");
+        // PRNG tất định: 400 thân rác ASCII (gồm CR/LF, dấu `--`, dấu `:`/`;`/`"`/`\\`) không panic.
+        let mut seed: u64 = 0x9e3779b97f4a7c15;
+        let mut next = || {
+            seed ^= seed << 7;
+            seed ^= seed >> 9;
+            seed ^= seed << 8;
+            seed
+        };
+        let alphabet: &[u8] = b"abcXYZ-_:;\"\\ \r\n09";
+        for _ in 0..400 {
+            let n = (next() % 160) as usize;
+            let mut bytes = Vec::with_capacity(n);
+            for _ in 0..n {
+                bytes.push(alphabet[(next() as usize) % alphabet.len()]);
+            }
+            let body = String::from_utf8_lossy(&bytes).into_owned();
+            let ct = if next() & 1 == 0 {
+                "multipart/form-data; boundary=a"
+            } else {
+                "multipart/form-data; boundary=\"a b\""
+            };
+            let _ = parse(ct, &body);
+            let _ = parse(&format!("multipart/form-data; boundary={body}"), &body);
+        }
     }
 
     #[test]
