@@ -528,46 +528,64 @@ fn client_cham_khong_chan_client_nhanh() {
     let c = spawn(&p, false);
     let addr = format!("127.0.0.1:{port}");
 
-    // Chờ server listen.
-    let han = Instant::now() + Duration::from_secs(5);
-    let mut a = loop {
-        match TcpStream::connect(&addr) {
-            Ok(s) => break s,
-            Err(_) => {
-                assert!(Instant::now() < han, "server chưa listen");
-                std::thread::sleep(Duration::from_millis(10));
+    // **ST-1473**: thử lại tối đa 3 lượt nếu A bị hạn header 5 s phía server cắt do luồng
+    // test bị treo/giãn lịch dưới tải nặng giữa B và lúc gửi nốt A (status 0/408); lỗi khi
+    // chưa sát hạn vẫn panic. Mỗi lượt dùng kết nối A mới trên cùng server.
+    for lan in 1..=3u8 {
+        let t_a = Instant::now();
+        // Chờ server listen.
+        let han = Instant::now() + Duration::from_secs(5);
+        let mut a = loop {
+            match TcpStream::connect(&addr) {
+                Ok(s) => break s,
+                Err(_) => {
+                    assert!(Instant::now() < han, "server chưa listen");
+                    std::thread::sleep(Duration::from_millis(10));
+                }
             }
-        }
-    };
-    // **ST-1227**: 30s (trước 5s) — gate chạy tải cao từng làm socket này hết hạn đọc
-    // (`read_to_end` rỗng ⇒ status 0) dù server không có read-timeout riêng.
-    a.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
-    // Nửa header: cố ý chưa có `\r\n\r\n`.
-    a.write_all(b"GET /a HTTP/1.1\r\nHost: 127.0.0.1\r\n")
-        .unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+        };
+        // **ST-1227**: 30s (trước 5s) — gate chạy tải cao từng làm socket này hết hạn đọc
+        // (`read_to_end` rỗng ⇒ status 0) dù server không có read-timeout riêng.
+        a.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+        // Nửa header: cố ý chưa có `\r\n\r\n`.
+        a.write_all(b"GET /a HTTP/1.1\r\nHost: 127.0.0.1\r\n")
+            .unwrap();
+        std::thread::sleep(Duration::from_millis(300));
 
-    // B phải xong trong < 300 ms dù A còn treo.
-    let t0 = Instant::now();
-    let b = gui(
-        &addr,
-        b"GET /b HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
-    );
-    let mat = t0.elapsed();
-    assert_eq!(
-        status(&b),
-        200,
-        "B phải 200: {}",
-        String::from_utf8_lossy(&b)
-    );
-    assert_eq!(than(&b), "ok");
-    // 5s thay 300ms: ý đồ là "B xong khi A chưa gửi nốt" (server tuần tự sẽ treo vô hạn),
-    // không phải mốc hiệu năng — tránh flaky khi máy tải cao.
-    assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
-    let _ = a.write_all(b"Connection: close\r\n\r\n");
-    let mut ra = Vec::new();
-    let _ = a.read_to_end(&mut ra);
-    assert_eq!(status(&ra), 200, "A phải 200 sau khi gửi nốt");
+        // B phải xong trong < 300 ms dù A còn treo.
+        let t0 = Instant::now();
+        let b = gui(
+            &addr,
+            b"GET /b HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+        );
+        let mat = t0.elapsed();
+        assert_eq!(
+            status(&b),
+            200,
+            "B phải 200: {}",
+            String::from_utf8_lossy(&b)
+        );
+        assert_eq!(than(&b), "ok");
+        // 5s thay 300ms: ý đồ là "B xong khi A chưa gửi nốt" (server tuần tự sẽ treo vô hạn),
+        // không phải mốc hiệu năng — tránh flaky khi máy tải cao.
+        assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
+        let _ = a.write_all(b"Connection: close\r\n\r\n");
+        let mut ra = Vec::new();
+        let _ = a.read_to_end(&mut ra);
+        if status(&ra) == 200 {
+            break;
+        }
+        let da = t_a.elapsed();
+        if da + Duration::from_millis(100) >= Duration::from_secs(5) && lan < 3 {
+            continue;
+        }
+        panic!(
+            "A phải 200 sau khi gửi nốt (lượt {lan}, da={:.3}s): status={} body={:?}",
+            da.as_secs_f64(),
+            status(&ra),
+            String::from_utf8_lossy(&ra)
+        );
+    }
     // `http.serve` chạy vô hạn: dừng ngay sau khi kiểm xong, không giữ cổng 5 s.
     let mut c = c;
     let _ = c.kill();
