@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1041** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1042** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1055,3 +1055,4 @@
 | VD-1050 | Tối ưu `toml.decode` bằng tiêu thụ cây `Node` + nội bộ hoá tên `Json` — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14123 |
 | VD-1051 | Fuzz decoder `json`/`toml`/`ini` + sửa lỗi INI NUL/quote — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-21 | đã chốt | 14131 |
 | VD-1052 | `http.parse_multipart` hỗ trợ `filename*` RFC 5987 UTF-8 + obs-fold — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-22 | đã chốt | 14139 |
+| VD-1053 | `vis-state-check` khoá máy các hằng đóng băng cho `1.0.0` — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-22 | đã chốt | 14146 |
