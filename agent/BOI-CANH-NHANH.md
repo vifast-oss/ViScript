@@ -21,9 +21,9 @@
 
 ## 1. Bằng chứng đã đo (0-LLM, log ngoài repo `/home/ps/vislogs/`)
 
-- **3-OS native full trên mã chốt tạm `0aebc67bb`**:
+- **3-OS native full trên mã chốt cuối `2fee2f7de` (sau `ST-1479`; runtime code trước `ST-1479` là `0aebc67bb`)**:
   - Linux: `gate --fast` PASS (`gate-st1471.log` `fd2eaae1…`), `vis-diff 100k lech=0` (`st1468-visdiff-100k.log` `2dfa9e56…`), `cargo test --workspace --no-fail-fast` PASS (`workspace-test-st1468.log` `e2005701…`), clippy workspace `-D warnings` PASS (`clippy-main-final-20261222.log` `395b06e7…`), `vis-targets --wasm` PASS (sem 390/390, suite 30/30, conformance 404×2; `targets-wasm-final-20261222.log` `d9a13080…`).
-  - macOS `vis-gate-macos --full` final6 PASS 507,7 s (`remote-gate-macos-016-final6.log` `7129844e…`, wasm-suite 30/30); Windows `vis-gate-windows --full` final7 PASS trên `2c77a782c` (`remote-gate-windows-016-final7.log` `d8baee87…`, core 49/49 + sqlite 48+1 EXPECTED_RED; `http_bytes` lặp 10/10 PASS trên `psvn`). Final workspace Linux `workspace-test-final.log` `7c6f2ac2…` PASS; gate `gate-st1478.log` `2b60bbeb…` PASS.
+  - macOS `vis-gate-macos --full` final8 PASS 560,4 s trên `2fee2f7de` (`remote-gate-macos-016-final8.log` `b3996f1c…`, wasm-suite 30/30); Windows `vis-gate-windows --full` final8 PASS trên `2fee2f7de` (`remote-gate-windows-016-final8.log` `5136a501…`, core 49/49 + sqlite 48+1 EXPECTED_RED). Linux final trên `2fee2f7de`: gate --fast PASS (`gate-st1479.log` `28cd3409…`), workspace PASS (`workspace-test-st1479.log` `3f5a5340…`), vis-diff 100k `lech=0` (`st1479-visdiff-100k.log` `0037f924…`); soak 10/10 OK 1059 s (`st1479-soak-lan6.log` `4f3a60cb…`).
   - Ghi trung thực: các lần chạy trước trên cùng chuỗi mã có flake đã sửa/ghi log (`st1113` SIGKILL trên macOS — cô lập 3/3 PASS; plugin stress quá hạn 500 ms → `ST-1471`; `http_bytes` RST 10053 Windows → `ST-1470`; `http_server::dung` kill 5 s → `ST-1469`; `http_signal` ConnectionReset → `ST-1462`; `st844c3` stdout race → `ST-1467`).
 - **Fuzz dài 0-LLM (tất cả 0 vi phạm, `rc=0`)**:
   - Parser 8h seed `20261222`: **2.301.640.705 ca / 52.008.450.289 token** (`peak-016-fuzz-parse-8h.log` `9c35546e…`); seed `20261224`: **2.268.394.294 ca / 51.258.303.218 token** (`peak-016-fuzz-parse-8h-seed24.log` `ecec1090…`); tổng ~4,57 tỷ ca / ~103,27 tỷ token, 0 vi phạm.
