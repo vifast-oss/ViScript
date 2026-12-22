@@ -14154,3 +14154,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 
 - **Căn cứ**: chủ dự án yêu cầu trực tiếp (2026-12-22 tối): "Nếu cần thì thêm 0.17.0, không dùng 1.0.0".
 - **Quyết định**: bỏ mốc/phiên bản `1.0.0` khỏi kế hoạch phát hành ViScript. Dòng phát hành tiếp tục `0.x`: bản kế tiếp sau `v0.15.0` là `v0.16.0` (khi đủ cổng); nếu cần thêm chu kỳ tính năng/ổn định nữa thì dùng `v0.17.0` (và các `0.x` tiếp theo), **không tag/không phát hành `v1.0.0`**. Mọi tài liệu/sổ đang nhắc mốc "1.0.0" đọc là mốc `0.x` kế tiếp (`0.17.0` khi cần) và các cổng vẫn giữ nguyên tinh thần (Pre-Freeze 3-OS, clippy, `vis-diff`, soak/fuzz dài). Không retag `v0.1.0..v0.15.0`; không đổi lịch sử.
+
+
+### VD-1055 — Tối ưu `toml.encode` ghi trực tiếp vào chuỗi đích — Agent 0/2 theo `VD-1042`/`VD-1014`, 2026-12-23
+
+- **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-4A`; `ST-1479`; tiếp hướng `ST-1458` (`toml.decode`).
+- **Quyết định**: viết lại `crates/vis-core/src/toml/encode.rs` để ghi trực tiếp vào `String` đích: `key_str` trả `&str` (không clone khoá), `pairs`/`scalars`/`nested` giữ `(&str, &Value)`, `path` là `Vec<&str>`, `write_key`/`write_quoted`/`write_scalar`/`write_float`/`write_inline_value` không cấp chuỗi trung gian; giữ nguyên byte đầu ra, thứ tự sắp xếp và thông điệp lỗi. Không đổi API/`API-STD` (`597/35`)/`API-CODES`/`MsgId`/`VBC1`/`Value` 32B.
+- **Đo**: encode-only 20.000 vòng (decode 1 lần rồi encode lặp; `taskset -c 8`, binary `/tmp/opencode/vis-{base,new}-tomlenc`, log `/home/ps/vislogs/st1479-ab-tomlenc-only.log`): VM median `51 → 38 ms` (~−25%, cả 5 cặp cải thiện), interp `89 → 76 ms` (~−15%). `tombbench` tổng 5 cặp (`/home/ps/vislogs/st1479-ab-tomlenc.log`): VM `11→11 ms`, interp `17→17 ms` (decode chiếm chính, không đo được thay đổi ở tổng).
+- **Kiểm chứng**: `vis-core toml` 15/15; gate/vis-diff/workspace ghi journal.
