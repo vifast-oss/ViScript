@@ -33,7 +33,7 @@
   - TZif + POSIX footer 2h: **2.456.815.474 ca** (`9f763b0e…`, 75,4M tzif_ok, 193,6M footer_ok).
   - HTTP parser 2h: seed `20261222` 225.923.681 ca (`dd5eeaee…`) + seed `20261223` 319.960.779 ca (`e4adb48c…`) = ~545,9M ca; misc base64/url/csv/semver/text/hex 2h: seed `20261222` 253.773.125 ca (`fbd3617d…`) + seed `20261223` 287.803.732 ca (`c77e3938…`) = ~541,6M ca / ~5,42 tỷ lời gọi.
   - VBC1 decoder/verifier 2.000.000 ca (`7a8c6e59…`) + VM đột biến 10 phút 1.610.547 ca (`d4f244b2…`) 0 vi phạm.
-- **Chưa chạy/đạt**: soak 24h; soak 10 vòng trên bản `0.16` dev chưa đạt trọn 10/10 (lan4 qua gate-1/2 + diff-1/2 rồi đỏ gate-3 `st972_serve_once_ep_dong_du_client_xin_keep_alive` ConnectionReset; test cô lập PASS 20/20; các flake trước đã sửa `ST-1472/1473/1474`; log đầy đủ trong journal); fuzz HTTP/2 server/TLS; chưa chốt Pre-Freeze 3-OS + wasm + ký phát hành trên commit phát hành (vì `v0.16.0` chưa phát hành).
+- **Chưa chạy**: soak 24h; fuzz HTTP/2 server/TLS; chưa chốt Pre-Freeze 3-OS + wasm + ký phát hành trên commit phát hành (vì `v0.16.0` chưa phát hành). **Soak 10 vòng bản `0.16` dev đã đạt 10/10 OK 1008 s** trên `2e11e5dd8` (log `st1479-soak-016-lan5.log` sha256 `3151c9b3…`; 4 lần đỏ flake trước được lưu trong journal).
 
 ## 2. Quyết định mới (`VD-1042..VD-1053`)
 
