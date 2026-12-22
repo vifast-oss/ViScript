@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **CẬP NHẬT PHẠM VI (`VD-1054`, 2026-12-22)**: chủ dự án chốt **không dùng `1.0.0`**; nếu phạm vi cần thêm chu kỳ nữa thì dùng **`0.17.0`** (và các `0.x` tiếp theo). Mọi nhắc tới `1.0.0` trong tệp này đọc là mốc `0.x` kế tiếp (`0.17.0` khi cần); **không tag/không phát hành `v1.0.0`**. Giữ nguyên tinh thần cổng kiểm (Pre-Freeze 3-OS, clippy, `vis-diff`, soak/fuzz dài).
 # KẾ HOẠCH `v0.16.0` → `1.0.0` — API/LANGUAGE FREEZE, BỀN DÀI VÀ CỔNG `1.0.0`
 
 > **Trạng thái**: **BẢN THẢO ĐỀ XUẤT** (2026-12-19, sau `v0.14.0`; tiếp nối [`KE-HOACH-0.15.0.md`](KE-HOACH-0.15.0.md) §5). Chưa có `VD` phê duyệt triển khai; mọi thay đổi ngôn ngữ/API/ABI/SPEC phải được chủ dự án/Agent 0 chốt bằng `VD` + ADR trước khi chạm mã. **Không tag `1.0.0`** cho tới khi đủ điều kiện ở §5 và có quyết định riêng.

@@ -40,3 +40,5 @@
 ## 4. `1.0.0` (tương lai)
 
 - Chỉ xét sau chu kỳ dùng thử thực tế của `0.13.0`/`0.14.0`, hoàn tất/xử lý non-goal còn lại (async Iterator/`select`/`std/sync` nếu chưa xong, async I/O/HTTP sản xuất, named args std, `@cfg`, DAP/coverage, ViShell job control…) và chạy đủ soak 24h + fuzz 8h + 3-OS/WASI trên đúng commit phát hành.
+
+- **Phiên bản (`VD-1054`, 2026-12-22)**: **không dùng `1.0.0`**; sau `v0.15.0` là `v0.16.0` khi đủ cổng, nếu cần thêm chu kỳ mới dùng `v0.17.0`.

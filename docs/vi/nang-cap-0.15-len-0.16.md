@@ -3,6 +3,8 @@
 
 > **Trạng thái:** **BẢN NHÁP** cho nhánh phát triển hướng `v0.16.0` (cập nhật tới `ST-1478`, mã chốt runtime `0aebc67bb`, các sửa test-only tới `2c77a782c`, 2026-12-22). **Chưa phát hành `v0.16.0`**: chưa tag, chưa build/ký phát hành, chưa deploy web. Bản công khai hiện hành vẫn là `v0.15.0` (2026-12-21, `VD-1040`/`VD-1041`); hướng dẫn này sẽ được chốt lại cùng commit phát hành.
 >
+> **Phiên bản (`VD-1054`, 2026-12-22):** không dùng `1.0.0`; nếu cần thêm chu kỳ mới dùng `0.17.0`.
+>
 > **Bất biến trên `main`:** `API-STD = 597` hàm / **35 module** (`597 = 262 Result + 64 Option/T? + 271 không kênh`; `v0.15.0`: `594/35`), `API-CODES = 59`, catalog `MsgId` **631** mẫu 5 ngữ, `VBC1 MAGIC = VBC1` + `VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (nhận V1/V2/V3), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới ngoài ngoại lệ lịch sử (`regex-lite`; `signal-hook-registry` bắc cầu bởi `tokio/signal` theo `ADR-043`/`VD-1032`). Không có `vis migrate`.
 >
 > Từ `ST-1466`/`VD-1053`, `bin/vis-state-check` khoá máy các hằng đóng băng trên (`VBC1`, plugin ABI v3, lock v4): trôi im lặng ⇒ checker đỏ; đổi có chủ đích phải có `VD`/ADR riêng.

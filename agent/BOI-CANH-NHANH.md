@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-22 (~06:05 JST) (`VD-945..VD-1053`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành vẫn là **`v0.15.0`** (2026-12-21, `VD-1040`/`VD-1041`; tag annotated `73dae300…` → `630257399`; Release Latest 14 asset ký Ed25519; web `build-20261221125458`; không tag `1.0.0`, không retag tag cũ). Trên `main` đang phát triển hướng **`v0.16.0`** tới mốc dừng **10:00 JST thứ Ba 2026-12-22** (`VD-1042`): **mã chốt runtime `0aebc67bb`** (sau đó chỉ sửa test/sổ/tài liệu tới `2c77a782c`); **chưa phát hành `v0.16.0`, chưa tag**.
+> **Cập nhật:** 2026-12-22 (~06:05 JST) (`VD-945..VD-1053`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành vẫn là **`v0.15.0`** (2026-12-21, `VD-1040`/`VD-1041`; tag annotated `73dae300…` → `630257399`; Release Latest 14 asset ký Ed25519; web `build-20261221125458`; không tag `1.0.0`, không retag tag cũ). Trên `main` đang phát triển hướng **`v0.16.0`** tới mốc dừng **10:00 JST thứ Ba 2026-12-22** (`VD-1042`): **mã chốt runtime `0aebc67bb`** (sau đó chỉ sửa test/sổ/tài liệu tới `2c77a782c`); **chưa phát hành `v0.16.0`, chưa tag**; theo **`VD-1054`** (2026-12-22): **không dùng phiên bản `1.0.0`**, nếu cần thêm chu kỳ mới dùng **`0.17.0`**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút

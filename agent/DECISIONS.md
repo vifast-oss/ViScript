@@ -14148,3 +14148,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1042`; `KE-HOACH-0.16.0-va-1.0.0.md` `0.16-3` ("API/Language Freeze … thêm kiểm tra máy chống trôi"); `ST-1466`.
 - **Quyết định**: thêm `check_freeze_constants(root, loi)` vào `bin/vis-state-check`, quét nguồn và yêu cầu đúng các hằng đóng băng: `crates/vis-bytecode/src/format.rs` `MAGIC = *b"VBC1"` + `VERSION = 2`; `crates/vis-plugin-abi/src/lib.rs` `VIS_PLUGIN_ABI_V3 = 3`; `crates/vis-loader/src/lock_meta.rs` `LOCK_PHIEN_BAN = 4`. Lệch/thiếu tệp ⇒ `vis-state-check` exit 1 với thông điệp `SỐ-LIỆU freeze`. Đổi hằng có chủ đích phải có `VD`/ADR riêng và cập nhật checker+test cùng lúc. Không đổi runtime/API/`API-STD`/`API-CODES`/`MsgId`/`Value` 32B.
 - **Kiểm chứng**: `bin/vis-state-check` OK; thử tiêm bản sao tạm `VERSION = 3` ⇒ `check_freeze_constants` báo đúng `VBC1 VERSION=2`; gate/vis-diff ghi journal (chỉ sửa script kiểm tra + sổ, không chạm mã thực thi).
+
+
+### VD-1054 — Không dùng phiên bản `1.0.0`; nếu cần thêm bản mới dùng `0.17.0` — chủ dự án, 2026-12-22
+
+- **Căn cứ**: chủ dự án yêu cầu trực tiếp (2026-12-22 tối): "Nếu cần thì thêm 0.17.0, không dùng 1.0.0".
+- **Quyết định**: bỏ mốc/phiên bản `1.0.0` khỏi kế hoạch phát hành ViScript. Dòng phát hành tiếp tục `0.x`: bản kế tiếp sau `v0.15.0` là `v0.16.0` (khi đủ cổng); nếu cần thêm chu kỳ tính năng/ổn định nữa thì dùng `v0.17.0` (và các `0.x` tiếp theo), **không tag/không phát hành `v1.0.0`**. Mọi tài liệu/sổ đang nhắc mốc "1.0.0" đọc là mốc `0.x` kế tiếp (`0.17.0` khi cần) và các cổng vẫn giữ nguyên tinh thần (Pre-Freeze 3-OS, clippy, `vis-diff`, soak/fuzz dài). Không retag `v0.1.0..v0.15.0`; không đổi lịch sử.
