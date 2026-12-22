@@ -111,11 +111,10 @@ fn server_bin(stop: Arc<AtomicBool>) -> (String, std::thread::JoinHandle<()>) {
                     };
                     let _ = s.write_all(&resp);
                     let _ = s.flush();
-                    // **ST-1470/ST-1476**: đóng nửa ghi rồi đọc nốt tới khi client đóng (chờ
-                    // tối đa 5 s thay 200 ms) — trên Windows đóng socket ngay sau ghi dễ phát
-                    // RST (os error 10053) cho client đang đọc đáp; 200 ms có thể hết hạn sớm
-                    // dưới tải làm server drop socket trước khi client đọc xong.
-                    let _ = s.shutdown(std::net::Shutdown::Write);
+                    // **ST-1477**: KHÔNG `shutdown(Write)` và không drop sớm — client đọc theo
+                    // `Content-Length` rồi tự đóng; server chờ tới khi client đóng (tối đa 5 s)
+                    // mới drop. Trên Windows, half-close/close sớm dễ phát RST 10053 cho async
+                    // client đang đọc (đã gặp ở final5/final6 dù chờ 200 ms/5 s).
                     let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
                     let mut rac = [0u8; 64];
                     loop {
