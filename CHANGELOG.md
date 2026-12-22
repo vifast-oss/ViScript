@@ -5,6 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành (hướng `v0.16.0`)
 
+- **`toml.encode` ghi trực tiếp vào chuỗi đích** (`ST-1479`, `VD-1055`): bỏ cấp phát `String` trung gian cho khoá/scalar/inline, không clone khoá, `path` mượn `&str` từ map gốc; giữ nguyên byte đầu ra/thông điệp lỗi. A/B encode-only 20.000 vòng (5 cặp xen kẽ `taskset -c 8`): VM `51 → 38 ms` (~−25%), interp `89 → 76 ms` (~−15%); `tombbench` tổng (decode chiếm chính) `11/17 → 11/17 ms` không đo được thay đổi. Không đổi API/`API-STD`/`VBC1`/`Value` 32B.
 - **`http.parse_multipart` từ chối ký tự điều khiển trong header** (`ST-1468`, tiếp `ADR-046`): header phần chứa C0 khác HTAB hoặc DEL (NUL, CR/LF trần…) ⇒ `Err(Error)` dữ liệu; thân phần vẫn giữ nguyên UTF-8 tự do (kể cả NUL/CTL). Không đổi API/`API-STD`.
 - **`vis-state-check` khoá máy các hằng đóng băng** (`ST-1466`, `VD-1053`, 0.16-3): thêm kiểm nguồn `VBC1 MAGIC=VBC1` + `VERSION=2`, `VIS_PLUGIN_ABI_V3=3`, `LOCK_PHIEN_BAN=4`; trôi im lặng ⇒ checker đỏ, đổi có chủ đích phải kèm `VD`/ADR và cập nhật checker.
 - **`http.parse_multipart` hỗ trợ `filename*` RFC 5987 và obs-fold** (`ST-1461`, tiếp `VD-1043`/`ADR-046`): `filename*` chỉ nhận charset UTF-8, percent-decode chuẩn attr-char, ưu tiên hơn `filename` (charset khác/percent hỏng/UTF-8 hỏng/CRLF mã hoá ⇒ `Err` dữ liệu); dòng header gấp (bắt đầu SP/HTAB) nối vào giá trị trước bằng một khoảng trắng; phần nhị phân vẫn là non-goal. Không đổi API/`API-STD`.
