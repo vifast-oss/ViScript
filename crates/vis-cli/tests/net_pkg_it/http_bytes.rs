@@ -58,6 +58,10 @@ fn server_bin(stop: Arc<AtomicBool>) -> (String, std::thread::JoinHandle<()>) {
         while !stop.load(Ordering::Relaxed) {
             match l.accept() {
                 Ok((mut s, _)) => {
+                    // **ST-1478**: trên Windows, socket nhận từ listener non-blocking có thể
+                    // thừa hưởng non-blocking; ép blocking trước khi đọc/ghi để `read` không
+                    // trả WouldBlock sớm (server đóng mà chưa gửi đáp ⇒ async client RST 10053).
+                    let _ = s.set_nonblocking(false);
                     let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
                     let mut buf = Vec::new();
                     let mut tmp = [0u8; 512];
