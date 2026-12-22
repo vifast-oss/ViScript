@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-22 (~06:05 JST) (`VD-945..VD-1053`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành vẫn là **`v0.15.0`** (2026-12-21, `VD-1040`/`VD-1041`; tag annotated `73dae300…` → `630257399`; Release Latest 14 asset ký Ed25519; web `build-20261221125458`; không tag `1.0.0`, không retag tag cũ). Trên `main` đang phát triển hướng **`v0.16.0`** tới mốc dừng **10:00 JST thứ Ba 2026-12-22** (`VD-1042`): **mã chốt runtime `0aebc67bb`** (sau đó chỉ sửa test/sổ/tài liệu tới `40edc7762`); **chưa phát hành `v0.16.0`, chưa tag**.
+> **Cập nhật:** 2026-12-22 (~06:05 JST) (`VD-945..VD-1053`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành vẫn là **`v0.15.0`** (2026-12-21, `VD-1040`/`VD-1041`; tag annotated `73dae300…` → `630257399`; Release Latest 14 asset ký Ed25519; web `build-20261221125458`; không tag `1.0.0`, không retag tag cũ). Trên `main` đang phát triển hướng **`v0.16.0`** tới mốc dừng **10:00 JST thứ Ba 2026-12-22** (`VD-1042`): **mã chốt runtime `0aebc67bb`** (sau đó chỉ sửa test/sổ/tài liệu tới `2c77a782c`); **chưa phát hành `v0.16.0`, chưa tag**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -23,7 +23,7 @@
 
 - **3-OS native full trên mã chốt tạm `0aebc67bb`**:
   - Linux: `gate --fast` PASS (`gate-st1471.log` `fd2eaae1…`), `vis-diff 100k lech=0` (`st1468-visdiff-100k.log` `2dfa9e56…`), `cargo test --workspace --no-fail-fast` PASS (`workspace-test-st1468.log` `e2005701…`), clippy workspace `-D warnings` PASS (`clippy-main-final-20261222.log` `395b06e7…`), `vis-targets --wasm` PASS (sem 390/390, suite 30/30, conformance 404×2; `targets-wasm-final-20261222.log` `d9a13080…`).
-  - macOS `vis-gate-macos --full` final4 PASS 523,2 s (`remote-gate-macos-016-final4.log` `7e094f2d…`, wasm-suite 30/30); Windows `vis-gate-windows --full` final3 PASS (`remote-gate-windows-016-final3.log` `d06ff7ad…`, core 49/49 + sqlite 48+1 EXPECTED_RED).
+  - macOS `vis-gate-macos --full` final6 PASS 507,7 s (`remote-gate-macos-016-final6.log` `7129844e…`, wasm-suite 30/30); Windows `vis-gate-windows --full` final7 PASS trên `2c77a782c` (`remote-gate-windows-016-final7.log` `d8baee87…`, core 49/49 + sqlite 48+1 EXPECTED_RED; `http_bytes` lặp 10/10 PASS trên `psvn`). Final workspace Linux `workspace-test-final.log` `7c6f2ac2…` PASS; gate `gate-st1478.log` `2b60bbeb…` PASS.
   - Ghi trung thực: các lần chạy trước trên cùng chuỗi mã có flake đã sửa/ghi log (`st1113` SIGKILL trên macOS — cô lập 3/3 PASS; plugin stress quá hạn 500 ms → `ST-1471`; `http_bytes` RST 10053 Windows → `ST-1470`; `http_server::dung` kill 5 s → `ST-1469`; `http_signal` ConnectionReset → `ST-1462`; `st844c3` stdout race → `ST-1467`).
 - **Fuzz dài 0-LLM (tất cả 0 vi phạm, `rc=0`)**:
   - Parser 8h seed `20261222`: **2.301.640.705 ca / 52.008.450.289 token** (`peak-016-fuzz-parse-8h.log` `9c35546e…`); seed `20261224`: **2.268.394.294 ca / 51.258.303.218 token** (`peak-016-fuzz-parse-8h-seed24.log` `ecec1090…`); tổng ~4,57 tỷ ca / ~103,27 tỷ token, 0 vi phạm.
