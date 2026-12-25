@@ -832,6 +832,8 @@ std_registry! {
     // ----- ST-1532 (0.33-1/VD-1090/ADR-064): bytes.find_ignore_ascii_case/contains_ignore_ascii_case (append cuối, giữ index cũ) -----
     BytesFindIgnoreAsciiCase => "bytes.find_ignore_ascii_case": [Ty::Bytes, Ty::Bytes] -> Ty::OptInt,
     BytesContainsIgnoreAsciiCase => "bytes.contains_ignore_ascii_case": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
+    // ----- ST-1535 (0.34-1/VD-1092/ADR-065): bytes.count_ignore_ascii_case (append cuối, giữ index cũ) -----
+    BytesCountIgnoreAsciiCase => "bytes.count_ignore_ascii_case": [Ty::Bytes, Ty::Bytes] -> Ty::Int,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

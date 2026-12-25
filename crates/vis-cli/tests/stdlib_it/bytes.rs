@@ -945,3 +945,48 @@ fn main():
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(i.1, "0\n3\nnone\ntrue\nfalse\ntrue\ntrue\n");
 }
+
+/// **ST-1535 (0.34-1/VD-1092/ADR-065)** — E2E `bytes.count_ignore_ascii_case`:
+/// đếm không chồng trái→phải theo ASCII ignore-case, rỗng/dài hơn/nhị phân, parity interp ≡ VM.
+#[test]
+fn st1535_bytes_count_ignore_case_parity() {
+    let d = super::TamDir::moi("vis-st1535-bytes-count-ignore-case");
+    let p: PathBuf = d.0.join("count_ignore_case.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.count_ignore_ascii_case(b"Banana", b"an"))
+    print(bytes.count_ignore_ascii_case(b"aaaa", b"AA"))
+    print(bytes.count_ignore_ascii_case(b"aaa", b"aa"))
+    print(bytes.count_ignore_ascii_case(b"abc", b""))
+    print(bytes.count_ignore_ascii_case(b"", b""))
+    print(bytes.count_ignore_ascii_case(b"abc", b"abcd"))
+    print(bytes.count_ignore_ascii_case(b"abc", b"z"))
+    print(bytes.count_ignore_ascii_case(b"\x00\xffAb\x00\xffaB", b"\xffAB"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "2\n2\n1\n4\n1\n0\n0\n2\n");
+}

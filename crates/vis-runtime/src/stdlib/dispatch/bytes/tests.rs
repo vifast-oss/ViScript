@@ -856,3 +856,30 @@ fn st1532_find_contains_ignore_case() {
     assert!(contains(b"\x80A", b"\x80a"));
     assert!(!contains(b"@A", b"`a"));
 }
+
+#[test]
+fn st1535_count_ignore_case() {
+    let count = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesCountIgnoreAsciiCase,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Int(i) => i,
+        other => panic!("cần int, được {other:?}"),
+    };
+    assert_eq!(count(b"Banana", b"an"), 2);
+    assert_eq!(count(b"BANANA", b"an"), 2);
+    assert_eq!(count(b"aaaa", b"AA"), 2);
+    assert_eq!(count(b"aaa", b"aa"), 1);
+    assert_eq!(count(b"abABab", b"ab"), 3);
+    assert_eq!(count(b"abc", b""), 4);
+    assert_eq!(count(b"", b""), 1);
+    assert_eq!(count(b"abc", b"abcd"), 0);
+    assert_eq!(count(b"abc", b"z"), 0);
+    assert_eq!(count(b"", b"a"), 0);
+    assert_eq!(count(b"\x00\xffAb\x00\xffaB", b"\xffAB"), 2);
+    assert_eq!(count(b"\x80A\x80a", b"\x80a"), 2);
+    assert_eq!(count(b"@A", b"`a"), 0);
+    assert_eq!(count(b"A[", b"a{"), 0);
+    assert_eq!(count(b"\x7fA", b"\x7fa"), 1);
+}

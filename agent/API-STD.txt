@@ -35,6 +35,7 @@ bytes.concat	(bytes, bytes) -> bytes
 bytes.contains	(bytes, bytes) -> bool
 bytes.contains_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.count	(bytes, bytes) -> int
+bytes.count_ignore_ascii_case	(bytes, bytes) -> int
 bytes.ends_with	(bytes, bytes) -> bool
 bytes.ends_with_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.eq_ignore_ascii_case	(bytes, bytes) -> bool

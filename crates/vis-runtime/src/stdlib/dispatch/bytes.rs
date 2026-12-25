@@ -785,6 +785,30 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .any(|w| w.eq_ignore_ascii_case(needle)));
             Ok(Value::Bool(ok))
         }
+        // ST-1535 (0.34-1/VD-1092/ADR-065): đếm lần khớp không chồng trái→phải theo
+        // eq_ignore_ascii_case; needle rỗng ⇒ len(data)+1 (b"" ⇒ 1); không cấp phát.
+        StdId::BytesCountIgnoreAsciiCase => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let count = if needle.is_empty() {
+                data.len().saturating_add(1)
+            } else if needle.len() > data.len() {
+                0
+            } else {
+                let mut count = 0usize;
+                let mut i = 0usize;
+                while i + needle.len() <= data.len() {
+                    if data[i..i + needle.len()].eq_ignore_ascii_case(needle) {
+                        count += 1;
+                        i += needle.len();
+                    } else {
+                        i += 1;
+                    }
+                }
+                count
+            };
+            Ok(Value::Int(count as i64))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le
