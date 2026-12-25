@@ -18,12 +18,14 @@ pub(crate) fn hex_lower(bytes: &[u8]) -> String {
             .expect("hex ASCII luôn là UTF-8 hợp lệ")
             .to_string();
     }
-    let mut s = String::with_capacity(bytes.len() * 2);
+    // **ST-1490 (0.19-2/VD-1062)**: ghi ASCII vào `Vec<u8>` sức chứa chính xác rồi `from_utf8`
+    // một lần (thay `String::push` từng ký tự); giữ nguyên đầu ra chữ thường.
+    let mut out = Vec::with_capacity(bytes.len() * 2);
     for &b in bytes {
-        s.push(HEX[(b >> 4) as usize] as char);
-        s.push(HEX[(b & 0x0f) as usize] as char);
+        out.push(HEX[(b >> 4) as usize]);
+        out.push(HEX[(b & 0x0f) as usize]);
     }
-    s
+    String::from_utf8(out).expect("hex ASCII luôn là UTF-8 hợp lệ")
 }
 
 fn err_res(ten: &str, msg: String) -> R<Value> {
@@ -187,6 +189,27 @@ fn ct_eq_bytes(a: &[u8], b: &[u8]) -> bool {
 
 /// **VD-619 (ST-525a)** — parser hex dùng chung cho `crypto.hex_decode` và `bytes.from_hex`.
 /// Lỗi trả `(vị trí byte 0-based, lý do)`; độ dài lẻ báo vị trí cuối chuỗi.
+/// Bảng tra hex 256 byte: `0..=15` cho `0-9a-fA-F`, `0xFF` cho ký tự khác.
+const fn bang_hex() -> [u8; 256] {
+    let mut t = [0xFFu8; 256];
+    let mut i = 0u8;
+    while i < 10 {
+        t[(b'0' + i) as usize] = i;
+        i += 1;
+    }
+    let mut i = 0u8;
+    while i < 6 {
+        t[(b'a' + i) as usize] = 10 + i;
+        t[(b'A' + i) as usize] = 10 + i;
+        i += 1;
+    }
+    t
+}
+
+const BANG_HEX: [u8; 256] = bang_hex();
+
+/// **ST-1490 (0.19-2/VD-1062)**: tra bảng 256 byte thay `match` từng ký tự; giữ nguyên thứ tự
+/// kiểm (độ dài lẻ trước) và vị trí byte 0-based trong lỗi.
 pub(crate) fn hex_parse(s: &str) -> Result<Vec<u8>, (usize, String)> {
     let bytes = s.as_bytes();
     if !bytes.len().is_multiple_of(2) {
@@ -195,9 +218,14 @@ pub(crate) fn hex_parse(s: &str) -> Result<Vec<u8>, (usize, String)> {
     let mut out = Vec::with_capacity(bytes.len() / 2);
     let mut i = 0usize;
     while i < bytes.len() {
-        let hi = hex_val(bytes[i]).ok_or_else(|| (i, "ký tự hex không hợp lệ".to_string()))?;
-        let lo =
-            hex_val(bytes[i + 1]).ok_or_else(|| (i + 1, "ký tự hex không hợp lệ".to_string()))?;
+        let hi = BANG_HEX[bytes[i] as usize];
+        if hi == 0xFF {
+            return Err((i, "ký tự hex không hợp lệ".to_string()));
+        }
+        let lo = BANG_HEX[bytes[i + 1] as usize];
+        if lo == 0xFF {
+            return Err((i + 1, "ký tự hex không hợp lệ".to_string()));
+        }
         out.push((hi << 4) | lo);
         i += 2;
     }
@@ -206,15 +234,6 @@ pub(crate) fn hex_parse(s: &str) -> Result<Vec<u8>, (usize, String)> {
 
 fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     hex_parse(s).map_err(|(pos, e)| format!("{e} tại vị trí byte {pos}"))
-}
-
-fn hex_val(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
-    }
 }
 
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
@@ -519,5 +538,54 @@ mod tests {
         };
         assert_eq!(id.len(), 36);
         assert_eq!(&id[14..15], "4");
+    }
+}
+
+#[cfg(test)]
+mod tests_st1490 {
+    use super::*;
+
+    #[test]
+    fn st1490_hex_bang_tra_khop_parity_va_loi() {
+        let goc: Vec<u8> = (0u8..=255).collect();
+        let h = hex_lower(&goc);
+        assert_eq!(h.len(), 512);
+        assert_eq!(&h[..8], "00010203");
+        assert_eq!(&h[508..], "feff");
+        assert_eq!(hex_parse(&h).unwrap(), goc);
+        assert_eq!(hex_parse(&h.to_uppercase()).unwrap(), goc);
+        assert_eq!(hex_lower(&[]), "");
+        assert_eq!(hex_parse("").unwrap(), Vec::<u8>::new());
+        assert_eq!(
+            hex_parse("0").unwrap_err(),
+            (1, "chuỗi hex có độ dài lẻ".to_string())
+        );
+        assert_eq!(
+            hex_parse("0g").unwrap_err(),
+            (1, "ký tự hex không hợp lệ".to_string())
+        );
+        assert_eq!(
+            hex_parse("g0").unwrap_err(),
+            (0, "ký tự hex không hợp lệ".to_string())
+        );
+        assert_eq!(
+            hex_decode("abc").unwrap_err(),
+            "chuỗi hex có độ dài lẻ tại vị trí byte 3"
+        );
+        assert_eq!(
+            hex_decode("00zz").unwrap_err(),
+            "ký tự hex không hợp lệ tại vị trí byte 2"
+        );
+        // Bảng tra: 22 ký tự hợp lệ (10 số + 12 chữ), còn lại 0xFF.
+        let mut hop_le = 0usize;
+        for b in 0u8..=255 {
+            let v = BANG_HEX[b as usize];
+            if v != 0xFF {
+                hop_le += 1;
+                assert!(v < 16);
+                assert_eq!(BANG_HEX[b.to_ascii_uppercase() as usize], v);
+            }
+        }
+        assert_eq!(hop_le, 22);
     }
 }

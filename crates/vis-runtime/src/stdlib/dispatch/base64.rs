@@ -10,27 +10,36 @@ use super::super::*;
 const STD: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const URL: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
+/// **ST-1490 (0.19-2/VD-1062)**: ghi trực tiếp `Vec<u8>` (ASCII) rồi `from_utf8` một lần thay
+/// `String::push` từng ký tự; xử lý khối 3 byte chính + phần dư 1/2 byte, giữ nguyên byte đầu ra.
 fn enc(bytes: &[u8], alphabet: &[u8; 64], pad: bool) -> String {
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = chunk[0] as u32;
-        let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
-        let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
-        let n = (b0 << 16) | (b1 << 8) | b2;
-        out.push(alphabet[(n >> 18) as usize & 63] as char);
-        out.push(alphabet[(n >> 12) as usize & 63] as char);
-        if chunk.len() > 1 {
-            out.push(alphabet[(n >> 6) as usize & 63] as char);
-        } else if pad {
-            out.push('=');
+    let mut out = Vec::with_capacity(bytes.len().div_ceil(3) * 4);
+    let (chunks, rem) = bytes.as_chunks::<3>();
+    for chunk in chunks {
+        let n = ((chunk[0] as u32) << 16) | ((chunk[1] as u32) << 8) | (chunk[2] as u32);
+        out.push(alphabet[(n >> 18) as usize & 63]);
+        out.push(alphabet[(n >> 12) as usize & 63]);
+        out.push(alphabet[(n >> 6) as usize & 63]);
+        out.push(alphabet[n as usize & 63]);
+    }
+    if rem.len() == 1 {
+        let n = (rem[0] as u32) << 16;
+        out.push(alphabet[(n >> 18) as usize & 63]);
+        out.push(alphabet[(n >> 12) as usize & 63]);
+        if pad {
+            out.push(b'=');
+            out.push(b'=');
         }
-        if chunk.len() > 2 {
-            out.push(alphabet[n as usize & 63] as char);
-        } else if pad {
-            out.push('=');
+    } else if rem.len() == 2 {
+        let n = ((rem[0] as u32) << 16) | ((rem[1] as u32) << 8);
+        out.push(alphabet[(n >> 18) as usize & 63]);
+        out.push(alphabet[(n >> 12) as usize & 63]);
+        out.push(alphabet[(n >> 6) as usize & 63]);
+        if pad {
+            out.push(b'=');
         }
     }
-    out
+    String::from_utf8(out).expect("base64 ASCII luôn là UTF-8 hợp lệ")
 }
 
 /// Bảng tra 256 byte: `0..=63` = giá trị 6 bit, `0xFF` = ký tự không thuộc bảng.
@@ -485,5 +494,75 @@ mod tests {
             },
             ""
         );
+    }
+
+    #[test]
+    fn st1490_enc_khop_tham_chieu_va_moi_bien() {
+        fn tham_chieu(bytes: &[u8], alphabet: &[u8; 64], pad: bool) -> String {
+            let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+            for chunk in bytes.chunks(3) {
+                let b0 = chunk[0] as u32;
+                let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
+                let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
+                let n = (b0 << 16) | (b1 << 8) | b2;
+                out.push(alphabet[(n >> 18) as usize & 63] as char);
+                out.push(alphabet[(n >> 12) as usize & 63] as char);
+                if chunk.len() > 1 {
+                    out.push(alphabet[(n >> 6) as usize & 63] as char);
+                } else if pad {
+                    out.push('=');
+                }
+                if chunk.len() > 2 {
+                    out.push(alphabet[n as usize & 63] as char);
+                } else if pad {
+                    out.push('=');
+                }
+            }
+            out
+        }
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        for len in 0..=64usize {
+            let mut raw = Vec::with_capacity(len);
+            for _ in 0..len {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                raw.push((x & 0xFF) as u8);
+            }
+            assert_eq!(
+                enc(&raw, STD, true),
+                tham_chieu(&raw, STD, true),
+                "std len={len}"
+            );
+            assert_eq!(
+                enc(&raw, URL, false),
+                tham_chieu(&raw, URL, false),
+                "url len={len}"
+            );
+        }
+        // Các độ dài dư 1/2 byte với padding và không padding.
+        for s in [
+            "",
+            "f",
+            "fo",
+            "foo",
+            "foob",
+            "fooba",
+            "foobar",
+            "xin chào 😀",
+        ] {
+            assert_eq!(
+                enc(s.as_bytes(), STD, true),
+                tham_chieu(s.as_bytes(), STD, true)
+            );
+            assert_eq!(
+                dec(&enc(s.as_bytes(), STD, true), &BANG_STD).unwrap(),
+                s.as_bytes()
+            );
+            assert_eq!(
+                dec(&enc(s.as_bytes(), URL, false), &BANG_URL).unwrap(),
+                s.as_bytes()
+            );
+        }
     }
 }
