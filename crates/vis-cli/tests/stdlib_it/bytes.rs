@@ -990,3 +990,93 @@ fn main():
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(i.1, "2\n2\n1\n4\n1\n0\n0\n2\n");
 }
+
+/// **ST-1538 (0.35-1/VD-1094/ADR-066)** — E2E `bytes.rsplitn`:
+/// tách phải→trái tối đa `n` phần, trả thứ tự phải→trái (bảng Rust `str::rsplitn` trên byte),
+/// `sep` rỗng, nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1538_bytes_rsplitn_parity() {
+    let d = super::TamDir::moi("vis-st1538-bytes-rsplitn");
+    let p: PathBuf = d.0.join("rsplitn.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn in_hex(parts: list[bytes]):
+    var out = ""
+    var i = 0
+    for x in parts:
+        if i > 0:
+            out = out + "|"
+        out = out + bytes.hex(x)
+        i = i + 1
+    print(out)
+
+fn main():
+    in_hex(bytes.rsplitn(b"a--b--", b"--", 1))
+    in_hex(bytes.rsplitn(b"a--b--", b"--", 2))
+    in_hex(bytes.rsplitn(b"a--b--", b"--", 3))
+    in_hex(bytes.rsplitn(b"a--b--", b"--", 4))
+    in_hex(bytes.rsplitn(b"a--b--", b"--", 0))
+    in_hex(bytes.rsplitn(b"a::b::c", b"::", 2))
+    in_hex(bytes.rsplitn(b"abc", b",", 2))
+    in_hex(bytes.rsplitn(b"abc", b"", 1))
+    in_hex(bytes.rsplitn(b"abc", b"", 2))
+    in_hex(bytes.rsplitn(b"abc", b"", 3))
+    in_hex(bytes.rsplitn(b"abc", b"", 4))
+    in_hex(bytes.rsplitn(b"abc", b"", 5))
+    in_hex(bytes.rsplitn(b"", b"", 2))
+    in_hex(bytes.rsplitn(b"\x00\xff\x00", b"\x00", 3))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "612d2d622d2d\n|612d2d62\n|62|61\n|62|61\n\n63|613a3a62\n616263\n616263\n|616263\n|63|6162\n|63|62|61\n|63|62|61|\n|\n|ff|\n"
+    );
+}
+
+/// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
+#[test]
+fn st1538_bytes_rsplitn_trap() {
+    let d = super::TamDir::moi("vis-st1538-bytes-rsplitn-trap");
+    let p: PathBuf = d.0.join("rsplitn_trap.vis");
+    std::fs::write(
+        &p,
+        "use std/bytes\nfn main():\n    print(bytes.rsplitn(b\"a,b\", b\",\", -1).len())\n",
+    )
+    .expect("ghi tệp");
+    for engine in ["--interp", "--vm"] {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        assert_eq!(o.status.code(), Some(101), "{engine}");
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert!(err.contains("VS0501"), "{engine}: {err}");
+        assert!(err.contains("bytes.rsplitn"), "{engine}: {err}");
+    }
+}

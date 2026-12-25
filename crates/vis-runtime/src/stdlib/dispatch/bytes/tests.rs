@@ -883,3 +883,60 @@ fn st1535_count_ignore_case() {
     assert_eq!(count(b"A[", b"a{"), 0);
     assert_eq!(count(b"\x7fA", b"\x7fa"), 1);
 }
+
+#[test]
+fn st1538_rsplitn() {
+    let hex_b = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let rsplitn = |data: &[u8], sep: &[u8], n: i64| -> Vec<String> {
+        match goi(
+            StdId::BytesRsplitn,
+            &[
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+                Value::Int(n),
+            ],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::List(xs) => xs.iter().map(|x| hex_b(x.clone())).collect(),
+            other => panic!("cần list, được {other:?}"),
+        }
+    };
+    assert_eq!(rsplitn(b"a--b--", b"--", 1), vec!["612d2d622d2d"]);
+    assert_eq!(rsplitn(b"a--b--", b"--", 2), vec!["", "612d2d62"]);
+    assert_eq!(rsplitn(b"a--b--", b"--", 3), vec!["", "62", "61"]);
+    assert_eq!(rsplitn(b"a--b--", b"--", 4), vec!["", "62", "61"]);
+    assert_eq!(rsplitn(b"a--b--", b"--", 0), Vec::<String>::new());
+    assert_eq!(rsplitn(b"a--b--", b"--", 99), vec!["", "62", "61"]);
+    assert_eq!(rsplitn(b"a--b--", b"--", i64::MAX), vec!["", "62", "61"]);
+    assert_eq!(rsplitn(b"a::b::c", b"::", 2), vec!["63", "613a3a62"]);
+    assert_eq!(rsplitn(b"abc", b",", 2), vec!["616263"]);
+    assert_eq!(rsplitn(b"", b",", 2), vec![""]);
+    assert_eq!(rsplitn(b"abc", b"", 1), vec!["616263"]);
+    assert_eq!(rsplitn(b"abc", b"", 2), vec!["", "616263"]);
+    assert_eq!(rsplitn(b"abc", b"", 3), vec!["", "63", "6162"]);
+    assert_eq!(rsplitn(b"abc", b"", 4), vec!["", "63", "62", "61"]);
+    assert_eq!(rsplitn(b"abc", b"", 5), vec!["", "63", "62", "61", ""]);
+    assert_eq!(rsplitn(b"abc", b"", 9), vec!["", "63", "62", "61", ""]);
+    assert_eq!(rsplitn(b"", b"", 2), vec!["", ""]);
+    assert_eq!(rsplitn(b"", b"", 1), vec![""]);
+    assert_eq!(rsplitn(b"a", b"", 3), vec!["", "61", ""]);
+    assert_eq!(rsplitn(b"\x00\xff\x00", b"\x00", 2), vec!["", "00ff"]);
+    assert_eq!(rsplitn(b"\x00\xff\x00", b"\x00", 3), vec!["", "ff", ""]);
+    assert_eq!(rsplitn(b"\x00\xff\x00", b"\x00", 4), vec!["", "ff", ""]);
+    // n < 0 ⇒ trap VS0501 (Err) nêu tên hàm.
+    assert!(goi(
+        StdId::BytesRsplitn,
+        &[
+            Value::Bytes(b"a,b".to_vec()),
+            Value::Bytes(b",".to_vec()),
+            Value::Int(-1),
+        ],
+        Span::new(0, 0),
+    )
+    .is_err());
+}

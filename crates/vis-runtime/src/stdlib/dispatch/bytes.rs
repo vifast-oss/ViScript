@@ -638,6 +638,72 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[start..].to_vec()));
             Ok(Value::list(out))
         }
+        // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần,
+        // trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`;
+        // `n == 0` ⇒ `[]`; `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::rsplitn`.
+        StdId::BytesRsplitn => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            let Value::Int(n) = &args[2] else {
+                unreachable!("`{name}`: đối số 3 đã được kiểm là int")
+            };
+            let n = *n;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số phần `n` phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            if n == 0 {
+                return Ok(Value::list(Vec::new()));
+            }
+            if n == 1 {
+                return Ok(Value::list(vec![Value::Bytes(data.to_vec())]));
+            }
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
+            let max_parts = if sep.is_empty() {
+                n.min(data.len().saturating_add(2))
+            } else {
+                n.min(data.len().saturating_add(1))
+            };
+            if max_parts > MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({max_parts} phần tử > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out: Vec<Value> = Vec::with_capacity(max_parts);
+            if sep.is_empty() {
+                let splits = (n - 1).min(data.len().saturating_add(1));
+                let len = data.len();
+                for k in 0..splits {
+                    let part = if k == 0 {
+                        Vec::new()
+                    } else {
+                        data[len - k..len - k + 1].to_vec()
+                    };
+                    out.push(Value::Bytes(part));
+                }
+                let rest_end = (len + 1).saturating_sub(splits);
+                out.push(Value::Bytes(data[..rest_end].to_vec()));
+                return Ok(Value::list(out));
+            }
+            let mut end = data.len();
+            let mut i = data.len();
+            let mut splits = 0usize;
+            while splits + 1 < n && i >= sep.len() {
+                if &data[i - sep.len()..i] == sep {
+                    out.push(Value::Bytes(data[i..end].to_vec()));
+                    splits += 1;
+                    end = i - sep.len();
+                    i = end;
+                } else {
+                    i -= 1;
+                }
+            }
+            out.push(Value::Bytes(data[..end].to_vec()));
+            Ok(Value::list(out))
+        }
         // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không
         // chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo
         // bảng Rust `replacen` trên đơn vị byte; trần `MAX_BYTES` như `bytes.replace`.

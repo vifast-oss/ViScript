@@ -62,6 +62,7 @@ bytes.replace_last	(bytes, bytes, bytes) -> bytes
 bytes.replace_n	(bytes, bytes, bytes, int) -> bytes
 bytes.rsplit	(bytes, bytes) -> list[bytes]
 bytes.rsplit_once	(bytes, bytes) -> list[bytes]?
+bytes.rsplitn	(bytes, bytes, int) -> list[bytes]
 bytes.slice	(bytes, int, int) -> bytes
 bytes.split	(bytes, bytes) -> list[bytes]
 bytes.split_once	(bytes, bytes) -> list[bytes]?
