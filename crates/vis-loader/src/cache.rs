@@ -154,9 +154,11 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1507/VD-1072 (2026-12-25)**: bump `0.24.0` + nhãn bytes-join-split-once ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1510/VD-1074 (2026-12-25)**: bump `0.25.0` + nhãn bytes-rsplit-replace-ends ⇒ cache cũ
+// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v024-2026-12-25-0.24-bytes-join-split-once"
+    "+v025-2026-12-25-0.25-bytes-rsplit-replace-ends"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -576,8 +578,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.24.0+"),
-            "PHIEN_BAN phải bắt đầu 0.24.0+"
+            PHIEN_BAN.starts_with("0.25.0+"),
+            "PHIEN_BAN phải bắt đầu 0.25.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -604,8 +606,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v024-2026-12-25-0.24-bytes-join-split-once"),
-            "cache phải mang nhãn v0.24.0 + bytes-join-split-once"
+            PHIEN_BAN.contains("v025-2026-12-25-0.25-bytes-rsplit-replace-ends"),
+            "cache phải mang nhãn v0.25.0 + bytes-rsplit-replace-ends"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -701,6 +703,8 @@ mod tests {
         // `v023-2026-12-25-0.23-bytes-split-replace` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1507/VD-1072, 2026-12-25)**: bump `0.24.0` + nhãn
         // `v024-2026-12-25-0.24-bytes-join-split-once` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1510/VD-1074, 2026-12-25)**: bump `0.25.0` + nhãn
+        // `v025-2026-12-25-0.25-bytes-rsplit-replace-ends` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -741,8 +745,12 @@ mod tests {
             k, "c720663a5642d4b9154ebbf9a06c0572e393970d8f56845ffed924ffcc72913c",
             "v0.23.0: cache sinh trước bump v0.24.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "e66dec802eebcf36d0efd121753fbc8c9b4a3d1ab226abccc53c8bc50ae16a16",
+            "v0.24.0: cache sinh trước bump v0.25.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "49bce95274c05b24311c5e36cc299f22bcf9745a157614e8d0f766f33a3a27b2",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

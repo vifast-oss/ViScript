@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này cung cấp một khung ánh xạ có hệ thống cho người đã quen Java khi tiếp cận ViScript v0.24.0. Trọng tâm là đối chiếu các khái niệm, cú pháp và thói quen lập trình phổ biến trong Java với các cấu trúc tương đương trong ViScript, đồng thời làm rõ những khác biệt ngữ nghĩa có thể dẫn đến sai lệch khi chuyển mã nguồn.
+Tài liệu này cung cấp một khung ánh xạ có hệ thống cho người đã quen Java khi tiếp cận ViScript v0.25.0. Trọng tâm là đối chiếu các khái niệm, cú pháp và thói quen lập trình phổ biến trong Java với các cấu trúc tương đương trong ViScript, đồng thời làm rõ những khác biệt ngữ nghĩa có thể dẫn đến sai lệch khi chuyển mã nguồn.
 
 ## Phạm vi
 
@@ -11,7 +11,7 @@ Tài liệu bao gồm các chủ đề cốt lõi: điểm vào chương trình,
 
 Tài liệu không nhằm thay thế tài liệu tham chiếu chi tiết của từng mô-đun chuẩn hay đặc tả ngôn ngữ. Các chủ đề chuyên sâu được dẫn chiếu ở mục [Tham chiếu](#tham-chiếu).
 
-Các mô tả và ví dụ trong tài liệu phù hợp với ViScript v0.24.0.
+Các mô tả và ví dụ trong tài liệu phù hợp với ViScript v0.25.0.
 
 ## Ánh xạ khái niệm Java -> ViScript
 

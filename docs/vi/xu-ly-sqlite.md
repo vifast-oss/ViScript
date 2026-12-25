@@ -12,7 +12,7 @@ Tài liệu này trình bày cách sử dụng `std/sqlite` để thao tác cơ 
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.24.0`, module `std/sqlite`.
+- ViScript `v0.25.0`, module `std/sqlite`.
 - Hiểu mô hình `Result[T, Error]` và cách truyền tham số SQL bằng `SqlValue`.
 
 ## 1. Mở, tạo bảng, ghi

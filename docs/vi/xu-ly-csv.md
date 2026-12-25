@@ -7,7 +7,7 @@ Tài liệu này trình bày cách sử dụng mô-đun `std/csv` trong ViScript
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.24.0 và các API CSV trong `std/csv`:
+Tài liệu áp dụng cho ViScript v0.25.0 và các API CSV trong `std/csv`:
 
 - `csv.parse` và `csv.encode` cho dấu phân cách mặc định (dấu phẩy).
 - `csv.parse_with` và `csv.encode_with` cho dấu phân cách một ký tự do người dùng chỉ định.

@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống các cơ chế sinh số ngẫu nhiên, băm mật mã, mã xác thực thông điệp (HMAC) và mã hoá biểu diễn dữ liệu trong ViScript v0.24.0. Mục tiêu chính gồm:
+Tài liệu này trình bày một cách có hệ thống các cơ chế sinh số ngẫu nhiên, băm mật mã, mã xác thực thông điệp (HMAC) và mã hoá biểu diễn dữ liệu trong ViScript v0.25.0. Mục tiêu chính gồm:
 
 - Phân biệt rõ ràng hai lớp nguồn ngẫu nhiên: bộ sinh giả ngẫu nhiên có thể tái lập (PRNG) và bộ sinh ngẫu nhiên mật mã học dựa trên hệ điều hành (CSPRNG).
 - Làm rõ mô hình kiểu dữ liệu (`str`, `bytes`, `list[int]`) và các phép chuyển đổi giữa chúng.
@@ -11,7 +11,7 @@ Tài liệu này trình bày một cách có hệ thống các cơ chế sinh s�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.24.0 với các mô-đun sau:
+Tài liệu áp dụng cho ViScript v0.25.0 với các mô-đun sau:
 
 - `std/rand`: PRNG Xoshiro256\*\* cho mô phỏng, kiểm thử và minh hoạ có thể tái lập.
 - `std/crypto`: CSPRNG của hệ điều hành, hàm băm SHA-256/SHA-512, HMAC-SHA-256/SHA-512, so sánh hằng thời gian và tiện ích mã hoá/giải mã hex.

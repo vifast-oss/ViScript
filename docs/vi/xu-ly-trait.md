@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cơ chế trait, khai báo `impl`, ràng buộc kiểu generic và đa hình thời gian chạy bằng `dyn Trait` trong ViScript v0.24.0. Mục tiêu là giúp người đọc hiểu mô hình ngữ nghĩa của trait, cách hệ thống kiểm tra phương thức tại điểm khai báo và điểm gọi, cũng như cách sử dụng các thuộc tính dẫn xuất (`derives`) một cách nhất quán.
+Tài liệu này trình bày cơ chế trait, khai báo `impl`, ràng buộc kiểu generic và đa hình thời gian chạy bằng `dyn Trait` trong ViScript v0.25.0. Mục tiêu là giúp người đọc hiểu mô hình ngữ nghĩa của trait, cách hệ thống kiểm tra phương thức tại điểm khai báo và điểm gọi, cũng như cách sử dụng các thuộc tính dẫn xuất (`derives`) một cách nhất quán.
 
 ## Phạm vi
 

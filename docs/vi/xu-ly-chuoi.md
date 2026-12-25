@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác chuỗi trong ViScript phiên bản 0.24.0 một cách có hệ thống: mô hình biểu diễn ký tự, các phép cắt/tìm/thay thế/tách, chuyển đổi kiểu, định dạng, cùng các trường hợp biên cần lưu ý khi viết chương trình.
+Tài liệu này trình bày cách thao tác chuỗi trong ViScript phiên bản 0.25.0 một cách có hệ thống: mô hình biểu diễn ký tự, các phép cắt/tìm/thay thế/tách, chuyển đổi kiểu, định dạng, cùng các trường hợp biên cần lưu ý khi viết chương trình.
 
 ## Phạm vi
 
