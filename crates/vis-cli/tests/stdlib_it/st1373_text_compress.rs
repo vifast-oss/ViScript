@@ -203,6 +203,121 @@ err-cross-df
 }
 
 #[test]
+fn st1496_compress_encode_level_roundtrip_va_loi_parity() {
+    let d = super::TamDir::moi("vis-st1496-level");
+    let src = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+use std/compress
+
+fn main():
+    let goc = "ViScript encode_level tiếng Việt 🇻🇳 — 0123456789"
+    let b = bytes.from_str(goc)
+    kiem_tra(b, goc)
+    match compress.gzip_encode(b):
+        Ok(mac):
+            match compress.gzip_encode_level(b, 6):
+                Ok(lv): print(mac == lv)
+                Err(e): print("err-gz-eq")
+        Err(e): print("err-gz-mac")
+    match compress.zlib_encode(b):
+        Ok(mac):
+            match compress.zlib_encode_level(b, 6):
+                Ok(lv): print(mac == lv)
+                Err(e): print("err-zl-eq")
+        Err(e): print("err-zl-mac")
+    match compress.deflate_encode(b):
+        Ok(mac):
+            match compress.deflate_encode_level(b, 6):
+                Ok(lv): print(mac == lv)
+                Err(e): print("err-df-eq")
+        Err(e): print("err-df-mac")
+    match compress.gzip_encode_level(b, -1):
+        Ok(x): print("bad")
+        Err(e): print("err-gz-neg")
+    match compress.gzip_encode_level(b, 10):
+        Ok(x): print("bad")
+        Err(e): print("err-gz-10")
+    match compress.zlib_encode_level(b, -1):
+        Ok(x): print("bad")
+        Err(e): print("err-zl-neg")
+    match compress.zlib_encode_level(b, 10):
+        Ok(x): print("bad")
+        Err(e): print("err-zl-10")
+    match compress.deflate_encode_level(b, -1):
+        Ok(x): print("bad")
+        Err(e): print("err-df-neg")
+    match compress.deflate_encode_level(b, 10):
+        Ok(x): print("bad")
+        Err(e): print("err-df-10")
+
+fn kiem_tra(b: bytes, goc: str):
+    match compress.gzip_encode_level(b, 0):
+        Ok(nen0):
+            match compress.gzip_decode(nen0):
+                Ok(g):
+                    match bytes.to_str(g):
+                        Ok(s): print(s == goc)
+                        Err(e): print("err-gz-0")
+                Err(e): print("err-gz-0-dec")
+            match compress.gzip_encode_level(b, 9):
+                Ok(nen9):
+                    match compress.gzip_decode(nen9):
+                        Ok(g):
+                            match bytes.to_str(g):
+                                Ok(s): print(s == goc)
+                                Err(e): print("err-gz-9")
+                        Err(e): print("err-gz-9-dec")
+                Err(e): print("err-gz-9-enc")
+        Err(e): print("err-gz-0-enc")
+    match compress.zlib_encode_level(b, 0):
+        Ok(nen0):
+            match compress.zlib_decode(nen0):
+                Ok(g):
+                    match bytes.to_str(g):
+                        Ok(s): print(s == goc)
+                        Err(e): print("err-zl-0")
+                Err(e): print("err-zl-0-dec")
+            match compress.zlib_encode_level(b, 9):
+                Ok(nen9):
+                    match compress.zlib_decode(nen9):
+                        Ok(g):
+                            match bytes.to_str(g):
+                                Ok(s): print(s == goc)
+                                Err(e): print("err-zl-9")
+                        Err(e): print("err-zl-9-dec")
+                Err(e): print("err-zl-9-enc")
+        Err(e): print("err-zl-0-enc")
+    match compress.deflate_encode_level(b, 0):
+        Ok(nen0):
+            match compress.deflate_decode(nen0):
+                Ok(g):
+                    match bytes.to_str(g):
+                        Ok(s): print(s == goc)
+                        Err(e): print("err-df-0")
+                Err(e): print("err-df-0-dec")
+            match compress.deflate_encode_level(b, 9):
+                Ok(nen9):
+                    match compress.deflate_decode(nen9):
+                        Ok(g):
+                            match bytes.to_str(g):
+                                Ok(s): print(s == goc)
+                                Err(e): print("err-df-9")
+                        Err(e): print("err-df-9-dec")
+                Err(e): print("err-df-9-enc")
+        Err(e): print("err-df-0-enc")
+"#;
+    let (ci, oi, ei) = chay(&d.0, src, "--interp", "level");
+    assert_eq!(ci, 0, "interp: {ei}");
+    let (cv, ov, ev) = chay(&d.0, src, "--vm", "level");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, ov, "interp ≢ vm");
+    assert_eq!(
+        oi, "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nerr-gz-neg\nerr-gz-10\nerr-zl-neg\nerr-zl-10\nerr-df-neg\nerr-df-10\n",
+        "stdout: {oi:?}"
+    );
+}
+
+#[test]
 fn st1373_chan_sai_kieu_kieu_tinh() {
     let d = super::TamDir::moi("vis-st1373-type");
     for (tag, src, can) in [

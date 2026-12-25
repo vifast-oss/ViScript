@@ -7,6 +7,9 @@
 //! - `compress.zlib_encode`/`zlib_decode`: định dạng zlib (RFC 1950).
 //! - `compress.deflate_encode`/`deflate_decode` (**ST-1493/VD-1064/ADR-051**): luồng DEFLATE thô
 //!   RFC 1951 (không header zlib/gzip, không checksum).
+//! - `compress.{gzip,zlib,deflate}_encode_level(bytes, level)` (**ST-1496/VD-1066/ADR-052**):
+//!   như các hàm `*_encode` nhưng chọn mức nén `level` trong `0..=9`; ngoài khoảng ⇒ `Err(Error)`
+//!   dữ liệu (không panic/trap).
 //! - Giải mã giới hạn đầu ra [`COMPRESS_MAX_OUTPUT_BYTES`] (64 MiB) để chống zip-bomb; vượt
 //!   trần hoặc dữ liệu hỏng ⇒ `Err(Error)` dữ liệu (không panic, không trap). Đọc từng khối 8 KiB
 //!   nên RAM tạm không phụ thuộc kích thước khai báo trong luồng nén.
@@ -28,28 +31,49 @@ fn bytes_arg<'a>(args: &'a [Value], ten: &str) -> &'a [u8] {
     }
 }
 
-fn nen_gzip(data: &[u8]) -> Result<Vec<u8>, String> {
-    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+fn level_arg(args: &[Value], ten: &str) -> Result<u32, String> {
+    match args.get(1) {
+        Some(Value::Int(n)) if (0..=9).contains(n) => Ok(*n as u32),
+        Some(Value::Int(_)) => Err(format!("`{ten}`: mức nén phải trong 0..=9")),
+        Some(other) => unreachable!(
+            "`{ten}`: đối số 2 đã được kiểm là int, được `{}`",
+            other.show()
+        ),
+        None => unreachable!("`{ten}`: thiếu đối số 2 int"),
+    }
+}
+
+fn nen_gzip_voi(data: &[u8], comp: Compression, ten: &str) -> Result<Vec<u8>, String> {
+    let mut enc = GzEncoder::new(Vec::new(), comp);
     enc.write_all(data)
-        .map_err(|e| format!("`compress.gzip_encode`: lỗi nén: {e}"))?;
-    enc.finish()
-        .map_err(|e| format!("`compress.gzip_encode`: lỗi nén: {e}"))
+        .map_err(|e| format!("`{ten}`: lỗi nén: {e}"))?;
+    enc.finish().map_err(|e| format!("`{ten}`: lỗi nén: {e}"))
+}
+
+fn nen_zlib_voi(data: &[u8], comp: Compression, ten: &str) -> Result<Vec<u8>, String> {
+    let mut enc = ZlibEncoder::new(Vec::new(), comp);
+    enc.write_all(data)
+        .map_err(|e| format!("`{ten}`: lỗi nén: {e}"))?;
+    enc.finish().map_err(|e| format!("`{ten}`: lỗi nén: {e}"))
+}
+
+fn nen_deflate_voi(data: &[u8], comp: Compression, ten: &str) -> Result<Vec<u8>, String> {
+    let mut enc = DeflateEncoder::new(Vec::new(), comp);
+    enc.write_all(data)
+        .map_err(|e| format!("`{ten}`: lỗi nén: {e}"))?;
+    enc.finish().map_err(|e| format!("`{ten}`: lỗi nén: {e}"))
+}
+
+fn nen_gzip(data: &[u8]) -> Result<Vec<u8>, String> {
+    nen_gzip_voi(data, Compression::default(), "compress.gzip_encode")
 }
 
 fn nen_zlib(data: &[u8]) -> Result<Vec<u8>, String> {
-    let mut enc = ZlibEncoder::new(Vec::new(), Compression::default());
-    enc.write_all(data)
-        .map_err(|e| format!("`compress.zlib_encode`: lỗi nén: {e}"))?;
-    enc.finish()
-        .map_err(|e| format!("`compress.zlib_encode`: lỗi nén: {e}"))
+    nen_zlib_voi(data, Compression::default(), "compress.zlib_encode")
 }
 
 fn nen_deflate(data: &[u8]) -> Result<Vec<u8>, String> {
-    let mut enc = DeflateEncoder::new(Vec::new(), Compression::default());
-    enc.write_all(data)
-        .map_err(|e| format!("`compress.deflate_encode`: lỗi nén: {e}"))?;
-    enc.finish()
-        .map_err(|e| format!("`compress.deflate_encode`: lỗi nén: {e}"))
+    nen_deflate_voi(data, Compression::default(), "compress.deflate_encode")
 }
 
 /// Đọc đầu ra giải nén theo khối, dừng ngay khi vượt trần (chống zip-bomb).
@@ -84,6 +108,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
         StdId::CompressZlibDecode => giai_nen(ZlibDecoder::new(data), name),
         StdId::CompressDeflateEncode => nen_deflate(data),
         StdId::CompressDeflateDecode => giai_nen(DeflateDecoder::new(data), name),
+        StdId::CompressGzipEncodeLevel => {
+            level_arg(args, name).and_then(|lv| nen_gzip_voi(data, Compression::new(lv), name))
+        }
+        StdId::CompressZlibEncodeLevel => {
+            level_arg(args, name).and_then(|lv| nen_zlib_voi(data, Compression::new(lv), name))
+        }
+        StdId::CompressDeflateEncodeLevel => {
+            level_arg(args, name).and_then(|lv| nen_deflate_voi(data, Compression::new(lv), name))
+        }
         _ => unreachable!("dispatch::compress::goi nhận nhầm `{name}`"),
     };
     match kq {
@@ -240,5 +273,97 @@ mod tests {
             .expect("member đầu");
         assert_eq!(doc, b"mot ");
         assert!(!mot.is_empty());
+    }
+
+    fn goi_ok_level(id: StdId, data: &[u8], level: i64) -> Vec<u8> {
+        match goi(
+            id,
+            &[Value::Bytes(data.to_vec()), Value::Int(level)],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+                Value::Bytes(b) => b.clone(),
+                other => panic!("Ok phải chứa bytes, được {other:?}"),
+            },
+            other => panic!("phải Ok(bytes), được {other:?}"),
+        }
+    }
+
+    fn goi_err_level(id: StdId, data: &[u8], level: i64) -> String {
+        match goi(
+            id,
+            &[Value::Bytes(data.to_vec()), Value::Int(level)],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Enum(e) if e.variant == "Err" => match &e.args[0] {
+                Value::Record(r) => r.fields[0].1.show(),
+                other => panic!("Err phải chứa Error, được {other:?}"),
+            },
+            other => panic!("phải Err(Error), được {other:?}"),
+        }
+    }
+
+    #[test]
+    fn encode_level_roundtrip_muc_0_1_6_9_va_mac_dinh() {
+        let data = b"ViScript encode_level tieng Viet --- 0123456789 ".repeat(8);
+        for (enc, dec, mac_dinh) in [
+            (
+                StdId::CompressGzipEncodeLevel,
+                StdId::CompressGzipDecode,
+                StdId::CompressGzipEncode,
+            ),
+            (
+                StdId::CompressZlibEncodeLevel,
+                StdId::CompressZlibDecode,
+                StdId::CompressZlibEncode,
+            ),
+            (
+                StdId::CompressDeflateEncodeLevel,
+                StdId::CompressDeflateDecode,
+                StdId::CompressDeflateEncode,
+            ),
+        ] {
+            let mac = goi_ok(mac_dinh, &data);
+            for level in [0i64, 1, 6, 9] {
+                let nen = goi_ok_level(enc, &data, level);
+                assert_eq!(goi_ok(dec, &nen), data, "roundtrip {enc:?} mức {level}");
+                if level == 6 {
+                    assert_eq!(nen, mac, "mức 6 phải khớp *_encode mặc định cho {enc:?}");
+                }
+            }
+            // Mức 0 (stored) không nhỏ hơn mức 9 trên dữ liệu lặp.
+            let l0 = goi_ok_level(enc, &data, 0);
+            let l9 = goi_ok_level(enc, &data, 9);
+            assert!(
+                l9.len() < l0.len(),
+                "{enc:?}: mức 9 phải nhỏ hơn mức 0 ({} vs {})",
+                l9.len(),
+                l0.len()
+            );
+        }
+    }
+
+    #[test]
+    fn encode_level_ngoai_khoang_tra_err_khong_panic() {
+        for id in [
+            StdId::CompressGzipEncodeLevel,
+            StdId::CompressZlibEncodeLevel,
+            StdId::CompressDeflateEncodeLevel,
+        ] {
+            for bad in [-1i64, 10, 100, i64::MAX, i64::MIN] {
+                let msg = goi_err_level(id, b"abc", bad);
+                assert!(
+                    msg.contains("mức nén phải trong 0..=9"),
+                    "{id:?} mức {bad}: {msg}"
+                );
+            }
+            for ok in [0i64, 9] {
+                let _ = goi_ok_level(id, b"abc", ok);
+            }
+        }
     }
 }

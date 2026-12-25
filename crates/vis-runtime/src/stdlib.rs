@@ -403,7 +403,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CompressZlibEncode
         | StdId::CompressZlibDecode
         | StdId::CompressDeflateEncode
-        | StdId::CompressDeflateDecode) => dispatch::compress::goi(id, args, span),
+        | StdId::CompressDeflateDecode
+        | StdId::CompressGzipEncodeLevel
+        | StdId::CompressZlibEncodeLevel
+        | StdId::CompressDeflateEncodeLevel) => dispatch::compress::goi(id, args, span),
         id @ (StdId::ShellQuotePosix
         | StdId::ShellQuoteWindows
         | StdId::ShellJoinPosix

@@ -785,6 +785,10 @@ std_registry! {
     // ----- ST-1493 (0.20-1/VD-1064/ADR-051): std/compress deflate thô RFC 1951 (append cuối bảng, giữ index cũ) -----
     CompressDeflateEncode => "compress.deflate_encode": [Ty::Bytes] -> Ty::ResultBytesErr,
     CompressDeflateDecode => "compress.deflate_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    // ----- ST-1496 (0.21-1/VD-1066/ADR-052): std/compress encode_level 0..=9 (append cuối, giữ index cũ) -----
+    CompressGzipEncodeLevel => "compress.gzip_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
+    CompressZlibEncodeLevel => "compress.zlib_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
+    CompressDeflateEncodeLevel => "compress.deflate_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
