@@ -115,6 +115,7 @@ Với Base64:
 - `base64.decode(s)` và `base64.decode_url(s)` giải mã thành `Result[list[int], Error]`.
 - `base64.decode_str(s)` và `base64.decode_bytes(s)` lần lượt giải mã thành `Result[str, Error]` và `Result[bytes, Error]`.
 - `base64.encode_url_bytes(b)` và `base64.decode_url_bytes(s)` là biến thể URL-safe không padding cho `bytes` (từ `ST-1489`, `VD-1062`/`ADR-050`), cùng bảng `A-Za-z0-9-_` và quy tắc lỗi với `encode_url`/`decode_url`; `ST-1490` tối ưu mã hoá `base64`/`hex` (giữ nguyên output/lỗi, A/B ~−35% base64 encode, ~−20% hex interp).
+- `base64.encode_url_str(s)` và `base64.decode_url_str(s)` là biến thể URL-safe không padding cho `str` (từ `ST-1499`, `VD-1068`/`ADR-053`), dùng UTF-8 bytes của `str`; `decode_url_str` cùng quy tắc/lỗi với `decode_url`/`decode_url_bytes` rồi kiểm UTF-8 nghiêm ngặt (byte không phải UTF-8 ⇒ `Err(Error)` dữ liệu `"base64: byte giải mã không phải UTF-8"`).
 
 Có hai biến thể cần phân biệt:
 
@@ -241,6 +242,8 @@ fn main():
 - `base64.decode_bytes(s: str) -> Result[bytes, Error]`
 - `base64.encode_url_bytes(b: bytes) -> str`
 - `base64.decode_url_bytes(s: str) -> Result[bytes, Error]`
+- `base64.encode_url_str(s: str) -> str`
+- `base64.decode_url_str(s: str) -> Result[str, Error]`
 
 ### `std/crypto` (phần liên quan)
 

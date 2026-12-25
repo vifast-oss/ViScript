@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 608`，`v0.21.0` 为 35 个模块、608 个函数；历史 `v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 610`，`main` 面向 `v0.22.0` 为 35 个模块、610 个函数；历史 `v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -501,7 +501,7 @@ ok 2 - cong_so_am
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`；`parse_multipart`、`get_bytes`/`get_bytes_timeout`（自 `v0.16.0`）、`request_bytes`/`request_bytes_timeout`（自 `v0.17.0`）、`get_resp_bytes`/`get_resp_bytes_timeout`（自 `v0.19.0`） |
 | `std/sqlite` | 参数化查询，`row_maps`/`row_map`/`as_*`，`transaction` |
 | `std/math` | f64/i64，`gcd/lcm/is_prime`，`signum`/`clamp_int`/`min_int`/`max_int`，三角/双曲函数 |
-| `std/base64` | 标准 + URL-safe；`encode_bytes`/`decode_bytes`；`encode_url_bytes`/`decode_url_bytes`（自 `v0.19.0`） |
+| `std/base64` | 标准 + URL-safe；`encode_bytes`/`decode_bytes`；`encode_url_bytes`/`decode_url_bytes`（自 `v0.19.0`）；`encode_url_str`/`decode_url_str`（自 `v0.22.0`） |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | 带种子的 PRNG（确定性，非 CSPRNG）：`int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -535,7 +535,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.21.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) —— 0.20 → 0.21.0 升级指南（2026-12-25；当前发布；`compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 级别 0..=9、`API-STD = 608/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) —— 0.21 → 0.22.0 升级指南（2026-12-25；准备发布；`base64.encode_url_str`/`decode_url_str` 面向 `str` 的 URL-safe 无填充、严格 UTF-8、`API-STD = 610/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) —— 0.20 → 0.21.0 升级指南（上一版，2026-12-25；`compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 级别 0..=9、`API-STD 608/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) —— 0.19 → 0.20.0 升级指南（上一版，2026-12-25；`compress.deflate_encode`/`deflate_decode` 原始 DEFLATE RFC 1951、`API-STD 605/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) —— 0.18 → 0.19.0 升级指南（上一版，2026-12-25；`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex 编码优化、`API-STD 603/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) —— 0.17 → 0.18.0 升级指南（上一版，2026-12-25；越南语；`http.get_resp_bytes`/`get_resp_bytes_timeout` 二进制 GET status+headers+body、`base64` 解码 −76%、`601/35`；增量版本，无兼容性破坏）。

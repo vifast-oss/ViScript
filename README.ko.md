@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 608`, `v0.21.0`은 35개 모듈 608개 함수; 역사 `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 610`, `main`은 `v0.22.0` 지향 35개 모듈 610개 함수; 역사 `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -497,7 +497,7 @@ ok 2 - add_negative
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 클라이언트, TLS, `gzip`; `request/get_json/...`; 서버 `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart`, `get_bytes`/`get_bytes_timeout`(`v0.16.0`부터), `request_bytes`/`request_bytes_timeout`(`v0.17.0`부터), `get_resp_bytes`/`get_resp_bytes_timeout`(`v0.19.0`부터) |
 | `std/sqlite` | 매개변수화 질의, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
-| `std/base64` | 표준 + URL-safe; `encode_bytes`/`decode_bytes`; `encode_url_bytes`/`decode_url_bytes`(`v0.19.0`부터) |
+| `std/base64` | 표준 + URL-safe; `encode_bytes`/`decode_bytes`; `encode_url_bytes`/`decode_url_bytes`(`v0.19.0`부터); `encode_url_str`/`decode_url_str`(`v0.22.0`부터) |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | 시드 기반 PRNG(결정적, CSPRNG 아님): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -530,7 +530,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.21.0` 공개 안정성 계약(2026-12-25 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) — 0.20 → 0.21.0 업그레이드 안내(2026-12-25; 현재 릴리스; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 레벨 0..=9, `API-STD = 608/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) — 0.21 → 0.22.0 업그레이드 안내(2026-12-25; 릴리스 준비 중; `base64.encode_url_str`/`decode_url_str` `str`용 URL-safe 무패딩, 엄격 UTF-8, `API-STD = 610/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) — 0.20 → 0.21.0 업그레이드 안내(이전, 2026-12-25; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 레벨 0..=9, `API-STD 608/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 업그레이드 안내(이전, 2026-12-25; `compress.deflate_encode`/`deflate_decode` 원시 DEFLATE RFC 1951, `API-STD 605/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 업그레이드 안내(이전, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex 인코딩 최적화, `API-STD 603/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.get_resp_bytes`/`get_resp_bytes_timeout` 바이너리 GET status+headers+body, `base64` 디코드 −76%, `601/35`; 추가형, 호환성 파괴 없음).

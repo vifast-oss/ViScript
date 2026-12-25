@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.22.0)
+
+- **`base64.encode_url_str`/`decode_url_str`** (`ST-1499`/`VD-1068`, `ADR-053`): biến thể URL-safe RFC 4648 §5 không padding cho `str` (UTF-8 bytes), khớp `encode_url_bytes(bytes.from_str(s))`; `decode_url_str(str) -> Result[str, Error]` cùng quy tắc/lỗi `decode_url` rồi kiểm UTF-8 nghiêm ngặt (byte không phải UTF-8 ⇒ `Err(Error)` dữ liệu `"base64: byte giải mã không phải UTF-8"`); `API-STD = 610/35` (`610 = 273 Result + 64 Option + 273 không kênh`).
+
 ## v0.21.0 — 2026-12-25
 
 Phát hành 0.21.0 (dòng `0.x`, **chỉ tag `v0.21.0`, không phải `1.0.0`**; bản **Mức nén `std/compress`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1066`). Bất biến: `API-STD = 608` hàm / **35 module** (`608 = 272 Result + 64 Option/T? + 272 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.21.0+v021-2026-12-25-0.21-compress-encode-level`, khoá cache ghim `b80358500ddaf9ede9c7e4e1c014ced6704a0b0dc19ebc5e3dbf04f943ecc189`.

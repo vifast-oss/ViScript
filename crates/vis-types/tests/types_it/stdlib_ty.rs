@@ -80,10 +80,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1373/VD-1007 + ST-1375 + ST-1376 + ST-1379 + ST-1380 + ST-1382: 461→500 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +shell 6, +blake3 2; module 34).
         // ST-1385 (0.13-4a/ADR-037): 500→502 (+time.zone_offset, time.format_rfc3339_zone; module 34).
         // ST-1393 (0.14-1/VD-1010): 502→565 (+63 hàm kiểu thời gian hạng nhất; module 34).
-        // ST-1418 (0.15-2B/VD-1017): 565→579 (+14 hàm std/sync; module 35).
-        // ST-1420 (0.15-2B/VD-1018): 579→584 (+5: rwlock_* + once_*; module 35).
-        // ST-1421 (0.15-2B/VD-1019): 584→588 (+4: waitgroup_*; module 35).
-        // ST-1424 (0.15-2B/VD-1021): 588→591 (+3: semaphore_*; module 35).
+        // ST-1418/1420/1421/1424 (0.15-2B/VD-1017..1021): 565→591 (+26 hàm std/sync; module 35).
         // ST-1429 (0.15-3C/VD-1026): 591→593 (+2: blake3_keyed*; module 35).
         // ST-1433 (0.15-3A/VD-1029): 593→594 (+1: http.sse; module 35).
         // ST-1449 (0.16-2/VD-1043): 594→595 (+1: http.parse_multipart; module 35).

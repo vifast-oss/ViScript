@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quick reference &amp; standard library - ViScript 0.21.0</title>
-<meta name="description" content="Quick ViScript syntax reference and the standard library: 608 functions across 35 modules.">
+<meta name="description" content="Quick ViScript syntax reference and the standard library: 610 functions across 35 modules.">
 <link rel="canonical" href="https://viscript.vifast.org/en/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -21,14 +21,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/en/guide/reference">
 <meta property="og:title" content="ViScript reference">
-<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 608 functions across 35 modules.">
+<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 610 functions across 35 modules.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript reference">
-<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 608 functions across 35 modules.">
+<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 610 functions across 35 modules.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -58,8 +58,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Quick reference &amp; standard library</h1>
-<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.21.0</strong> (released 2026-12-25): <strong>608 functions across 35 modules</strong> (<code>API-STD = 608</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">608 functions / 35 modules</span></div>
+<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.21.0</strong> (released 2026-12-25): <strong>610 functions across 35 modules</strong> (<code>API-STD = 610</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">610 functions / 35 modules</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Syntax summary</h2>
 <p class="note">The snippets below illustrate common syntax and can be run directly in the Playground.</p>
 <h3>Printing and variables</h3>
@@ -137,8 +137,8 @@ fn main():
 vis explain VS0412   # explains an error code
 vis run x.vis        # runs on the VM</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (35 modules, 608 functions)</h2>
-<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.21.0</code> (<code>API-STD = 608</code> functions / 35 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (35 modules, 610 functions)</h2>
+<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.21.0</code> (<code>API-STD = 610</code> functions / 35 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 functions</small></summary>
@@ -147,18 +147,20 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="args.parse (list[str], list[str]) -&gt; result[json, error]"><code>args.parse</code><span class="api-sig">(list[str], list[str]) -&gt; Result[Json, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/base64" id="std-base64">
-<summary><span>std/base64</span><small>10 functions</small></summary>
+<summary><span>std/base64</span><small>12 functions</small></summary>
 <ul class="api-list">
 <li data-search="base64.decode (str) -&gt; result[list[int], error]"><code>base64.decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
 <li data-search="base64.decode_bytes (str) -&gt; result[bytes, error]"><code>base64.decode_bytes</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
 <li data-search="base64.decode_str (str) -&gt; result[str, error]"><code>base64.decode_str</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="base64.decode_url (str) -&gt; result[list[int], error]"><code>base64.decode_url</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
 <li data-search="base64.decode_url_bytes (str) -&gt; result[bytes, error]"><code>base64.decode_url_bytes</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
+<li data-search="base64.decode_url_str (str) -&gt; result[str, error]"><code>base64.decode_url_str</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="base64.encode (list[int]) -&gt; result[str, error]"><code>base64.encode</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 <li data-search="base64.encode_bytes (bytes) -&gt; str"><code>base64.encode_bytes</code><span class="api-sig">(bytes) -&gt; str</span></li>
 <li data-search="base64.encode_str (str) -&gt; str"><code>base64.encode_str</code><span class="api-sig">(str) -&gt; str</span></li>
 <li data-search="base64.encode_url (list[int]) -&gt; result[str, error]"><code>base64.encode_url</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 <li data-search="base64.encode_url_bytes (bytes) -&gt; str"><code>base64.encode_url_bytes</code><span class="api-sig">(bytes) -&gt; str</span></li>
+<li data-search="base64.encode_url_str (str) -&gt; str"><code>base64.encode_url_str</code><span class="api-sig">(str) -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bit" id="std-bit">
 <summary><span>std/bit</span><small>7 functions</small></summary>
