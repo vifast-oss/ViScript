@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.22.0)
+## v0.22.0 — 2026-12-25
 
-- **`base64.encode_url_str`/`decode_url_str`** (`ST-1499`/`VD-1068`, `ADR-053`): biến thể URL-safe RFC 4648 §5 không padding cho `str` (UTF-8 bytes), khớp `encode_url_bytes(bytes.from_str(s))`; `decode_url_str(str) -> Result[str, Error]` cùng quy tắc/lỗi `decode_url` rồi kiểm UTF-8 nghiêm ngặt (byte không phải UTF-8 ⇒ `Err(Error)` dữ liệu `"base64: byte giải mã không phải UTF-8"`); `API-STD = 610/35` (`610 = 273 Result + 64 Option + 273 không kênh`).
+Phát hành 0.22.0 (dòng `0.x`, **chỉ tag `v0.22.0`, không phải `1.0.0`**; bản **Base64 URL-safe cho `str`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1068`). Bất biến: `API-STD = 610` hàm / **35 module** (`610 = 273 Result + 64 Option/T? + 273 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.22.0+v022-2026-12-25-0.22-base64-url-str`, khoá cache ghim `1b2d13c08779b472b93f141b281094a7c001d649f658cfdaa0e4efd04b8c354b`.
+
+**Thay đổi chính so với v0.21.0**
+
+- **`base64.encode_url_str`/`decode_url_str`** (`ST-1499`/`ST-1500`, `VD-1068`, `ADR-053`): biến thể URL-safe RFC 4648 §5 không padding cho `str` (UTF-8 bytes), khớp `encode_url_bytes(bytes.from_str(s))`; `decode_url_str(str) -> Result[str, Error]` cùng quy tắc/lỗi `decode_url` rồi kiểm UTF-8 nghiêm ngặt (byte không phải UTF-8 ⇒ `Err(Error)` dữ liệu `"base64: byte giải mã không phải UTF-8"`); `API-STD = 610/35` (`610 = 273 Result + 64 Option + 273 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.21-len-0.22.md`.
+
+**Giới hạn / non-goal trung thực của v0.22.0**
+
+`std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.21.0` giữ nguyên (`get_resp_bytes*`/`request_bytes*` chưa redirect/streaming thân, multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md).
 
 ## v0.21.0 — 2026-12-25
 

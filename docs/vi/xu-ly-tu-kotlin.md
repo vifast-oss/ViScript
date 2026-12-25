@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn người lập trình đã quen với Kotlin ti�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript phiên bản 0.21.0 và bao gồm các chủ đề cốt lõi của ngôn ngữ:
+Tài liệu áp dụng cho ViScript phiên bản 0.22.0 và bao gồm các chủ đề cốt lõi của ngôn ngữ:
 
 - Khai báo biến, hàm, vòng lặp và biểu thức lambda.
 - Kiểu dữ liệu do người dùng định nghĩa (`type`, `enum`), phương thức (`impl`) và giao diện (`trait`).

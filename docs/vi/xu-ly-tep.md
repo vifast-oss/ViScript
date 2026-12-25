@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.21.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.22.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.21.0:
+Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.22.0:
 
 - xử lý đường dẫn thuần (không chạm hệ thống tệp);
 - đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
@@ -251,7 +251,7 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 
 Từ `v0.13.0`, `use std/compress` cung cấp 4 hàm trên `bytes`
 (`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); từ `v0.20.0` thêm 2 hàm
-DEFLATE thô RFC 1951 (`compress.deflate_encode`/`deflate_decode`, `ST-1493/VD-1064`); từ `v0.21.0` thêm 3 hàm
+DEFLATE thô RFC 1951 (`compress.deflate_encode`/`deflate_decode`, `ST-1493/VD-1064`); từ v0.21.0 thêm 3 hàm
 chọn mức nén `0..=9` (`compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level`, `ST-1496/VD-1066`;
 mức 6 khớp `*_encode`, ngoài `0..=9` ⇒ `Err(Error)` dữ liệu); gzip decode dùng
 `MultiGzDecoder` (nhận nhiều member nối tiếp), trần giải nén **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt

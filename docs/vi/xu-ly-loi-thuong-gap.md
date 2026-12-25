@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý lỗi thường gặp trong ViScript
 
-Tài liệu này tổng hợp các lỗi thường gặp khi biên dịch và chạy chương trình ViScript, đồng thời đề xuất cách nhận diện và khắc phục theo từng nhóm. Nội dung được viết cho ViScript `v0.21.0` và bám theo thông điệp chẩn đoán, mã lỗi, lệnh dòng lệnh hiện có.
+Tài liệu này tổng hợp các lỗi thường gặp khi biên dịch và chạy chương trình ViScript, đồng thời đề xuất cách nhận diện và khắc phục theo từng nhóm. Nội dung được viết cho ViScript `v0.22.0` và bám theo thông điệp chẩn đoán, mã lỗi, lệnh dòng lệnh hiện có.
 
 ## Mục tiêu
 
