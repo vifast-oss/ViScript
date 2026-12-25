@@ -819,6 +819,9 @@ std_registry! {
     BytesTrimAscii => "bytes.trim_ascii": [Ty::Bytes] -> Ty::Bytes,
     BytesTrimAsciiStart => "bytes.trim_ascii_start": [Ty::Bytes] -> Ty::Bytes,
     BytesTrimAsciiEnd => "bytes.trim_ascii_end": [Ty::Bytes] -> Ty::Bytes,
+    // ----- ST-1523 (0.30-1/VD-1084/ADR-061): bytes.splitn/replace_n (append cuối, giữ index cũ) -----
+    BytesSplitn => "bytes.splitn": [Ty::Bytes, Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    BytesReplaceN => "bytes.replace_n": [Ty::Bytes, Ty::Bytes, Ty::Bytes, Ty::Int] -> Ty::Bytes,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

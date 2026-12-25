@@ -606,3 +606,122 @@ fn st1520_trim_ascii_start_end() {
     assert_eq!(both(b"\x85\xa0x\x85\xa0"), "85a07885a0");
     assert_eq!(both(b"\x0bx\x0b"), "0b780b");
 }
+
+#[test]
+fn st1523_splitn_replace_n() {
+    let hex_b = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let splitn = |data: &[u8], sep: &[u8], n: i64| -> Vec<String> {
+        match goi(
+            StdId::BytesSplitn,
+            &[
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+                Value::Int(n),
+            ],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::List(xs) => xs.iter().map(|x| hex_b(x.clone())).collect(),
+            other => panic!("cần list, được {other:?}"),
+        }
+    };
+    let rep = |data: &[u8], old: &[u8], new: &[u8], n: i64| -> String {
+        hex_b(
+            goi(
+                StdId::BytesReplaceN,
+                &[
+                    Value::Bytes(data.to_vec()),
+                    Value::Bytes(old.to_vec()),
+                    Value::Bytes(new.to_vec()),
+                    Value::Int(n),
+                ],
+                Span::new(0, 0),
+            )
+            .unwrap(),
+        )
+    };
+    assert_eq!(splitn(b"a,b,c", b",", 2), vec!["61", "622c63"]);
+    assert_eq!(splitn(b"a,b,c", b",", 1), vec!["612c622c63"]);
+    assert_eq!(splitn(b"a,b,c", b",", 3), vec!["61", "62", "63"]);
+    assert_eq!(splitn(b"a,b,c", b",", 0), Vec::<String>::new());
+    assert_eq!(splitn(b"a,b,c", b",", 99), vec!["61", "62", "63"]);
+    assert_eq!(splitn(b"a,b,c", b",", i64::MAX), vec!["61", "62", "63"]);
+    assert_eq!(splitn(b"abc", b",", 2), vec!["616263"]);
+    assert_eq!(splitn(b"", b",", 2), vec![""]);
+    assert_eq!(splitn(b"a,b,", b",", 2), vec!["61", "622c"]);
+    assert_eq!(splitn(b"a,b,", b",", 3), vec!["61", "62", ""]);
+    assert_eq!(splitn(b",", b",", 2), vec!["", ""]);
+    assert_eq!(splitn(b"a::b::c", b"::", 2), vec!["61", "623a3a63"]);
+    assert_eq!(splitn(b"abc", b"", 2), vec!["", "616263"]);
+    assert_eq!(splitn(b"abc", b"", 1), vec!["616263"]);
+    assert_eq!(splitn(b"abc", b"", 3), vec!["", "61", "6263"]);
+    assert_eq!(splitn(b"abc", b"", 9), vec!["", "61", "62", "63", ""]);
+    assert_eq!(splitn(b"", b"", 2), vec!["", ""]);
+    assert_eq!(splitn(b"", b"", 1), vec![""]);
+    assert_eq!(splitn(b"a", b"", 3), vec!["", "61", ""]);
+    assert_eq!(splitn(b"\x00\xff\x00", b"\x00", 2), vec!["", "ff00"]);
+    assert_eq!(splitn(b"\x00\xff\x00", b"\x00", 3), vec!["", "ff", ""]);
+    assert_eq!(rep(b"aaaa", b"a", b"b", 0), "61616161");
+    assert_eq!(rep(b"aaaa", b"a", b"b", 1), "62616161");
+    assert_eq!(rep(b"aaaa", b"a", b"b", 2), "62626161");
+    assert_eq!(rep(b"aaaa", b"a", b"b", 4), "62626262");
+    assert_eq!(rep(b"aaaa", b"a", b"b", 99), "62626262");
+    assert_eq!(rep(b"aaaa", b"a", b"b", i64::MAX), "62626262");
+    assert_eq!(rep(b"banana", b"na", b"X", 1), "6261586e61");
+    assert_eq!(rep(b"banana", b"na", b"X", 2), "62615858");
+    assert_eq!(rep(b"ababab", b"ab", b"X", 2), "58586162");
+    assert_eq!(rep(b"aaaa", b"aa", b"b", 2), "6262");
+    assert_eq!(rep(b"abc", b"z", b"X", 2), "616263");
+    assert_eq!(rep(b"abc", b"abcd", b"X", 5), "616263");
+    assert_eq!(rep(b"", b"a", b"b", 3), "");
+    assert_eq!(rep(b"abc", b"", b"-", 0), "616263");
+    assert_eq!(rep(b"abc", b"", b"-", 1), "2d616263");
+    assert_eq!(rep(b"abc", b"", b"-", 2), "2d612d6263");
+    assert_eq!(rep(b"abc", b"", b"-", 3), "2d612d622d63");
+    assert_eq!(rep(b"abc", b"", b"-", 4), "2d612d622d632d");
+    assert_eq!(rep(b"abc", b"", b"-", 9), "2d612d622d632d");
+    assert_eq!(rep(b"", b"", b"-", 1), "2d");
+    assert_eq!(rep(b"", b"", b"-", 9), "2d");
+    assert_eq!(rep(b"banana", b"na", b"", 2), "6261");
+    assert_eq!(rep(b"\x00\xff\x00\xff", b"\x00\xff", b"\xfe", 1), "fe00ff");
+    assert_eq!(rep(b"\x00\xff\x00\xff", b"\x00\xff", b"\xfe", 2), "fefe");
+    // n < 0 ⇒ trap VS0501 (Err) cho cả hai hàm.
+    assert!(goi(
+        StdId::BytesSplitn,
+        &[
+            Value::Bytes(b"a,b".to_vec()),
+            Value::Bytes(b",".to_vec()),
+            Value::Int(-1)
+        ],
+        Span::new(0, 0),
+    )
+    .is_err());
+    assert!(goi(
+        StdId::BytesReplaceN,
+        &[
+            Value::Bytes(b"a".to_vec()),
+            Value::Bytes(b"a".to_vec()),
+            Value::Bytes(b"b".to_vec()),
+            Value::Int(-1)
+        ],
+        Span::new(0, 0),
+    )
+    .is_err());
+    // Trần MAX_BYTES khi old rỗng: chèn 1 lần `new` 5.000.001 byte vào `data` 5.000.001 byte.
+    let big = vec![b'a'; 5_000_001];
+    assert!(goi(
+        StdId::BytesReplaceN,
+        &[
+            Value::Bytes(big.clone()),
+            Value::Bytes(Vec::new()),
+            Value::Bytes(big),
+            Value::Int(1)
+        ],
+        Span::new(0, 0),
+    )
+    .is_err());
+}

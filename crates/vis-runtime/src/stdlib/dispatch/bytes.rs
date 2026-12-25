@@ -574,6 +574,150 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.splitn` — tối đa `n` phần, phần cuối giữ nguyên
+        // phần còn lại kể cả sep chưa dùng; `n < 0` trap `VS0501`; `n == 0` ⇒ `[]`; `n == 1`
+        // ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::splitn` trên đơn vị byte (khớp `str.splitn`).
+        StdId::BytesSplitn => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            let Value::Int(n) = &args[2] else {
+                unreachable!("`{name}`: đối số 3 đã được kiểm là int")
+            };
+            let n = *n;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số phần `n` phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            if n == 0 {
+                return Ok(Value::list(Vec::new()));
+            }
+            if n == 1 {
+                return Ok(Value::list(vec![Value::Bytes(data.to_vec())]));
+            }
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
+            let max_parts = if sep.is_empty() {
+                n.min(data.len().saturating_add(2))
+            } else {
+                n.min(data.len().saturating_add(1))
+            };
+            if max_parts > MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({max_parts} phần tử > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out: Vec<Value> = Vec::with_capacity(max_parts);
+            if sep.is_empty() {
+                let splits = (n - 1).min(data.len().saturating_add(1));
+                for k in 0..splits {
+                    let part = if k == 0 {
+                        Vec::new()
+                    } else {
+                        data[k - 1..k].to_vec()
+                    };
+                    out.push(Value::Bytes(part));
+                }
+                out.push(Value::Bytes(data[(splits - 1).min(data.len())..].to_vec()));
+                return Ok(Value::list(out));
+            }
+            let mut start = 0usize;
+            let mut i = 0usize;
+            let mut splits = 0usize;
+            while splits + 1 < n && i + sep.len() <= data.len() {
+                if &data[i..i + sep.len()] == sep {
+                    out.push(Value::Bytes(data[start..i].to_vec()));
+                    splits += 1;
+                    i += sep.len();
+                    start = i;
+                } else {
+                    i += 1;
+                }
+            }
+            out.push(Value::Bytes(data[start..].to_vec()));
+            Ok(Value::list(out))
+        }
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không
+        // chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo
+        // bảng Rust `replacen` trên đơn vị byte; trần `MAX_BYTES` như `bytes.replace`.
+        StdId::BytesReplaceN => {
+            let data = bytes_arg(args, 0, name);
+            let old = bytes_arg(args, 1, name);
+            let new = bytes_arg(args, 2, name);
+            let Value::Int(n) = &args[3] else {
+                unreachable!("`{name}`: đối số 4 đã được kiểm là int")
+            };
+            let n = *n;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số lần `n` phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            if n == 0 {
+                return Ok(Value::Bytes(data.to_vec()));
+            }
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
+            let too_big = |tong: usize| {
+                Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
+                    span,
+                ))
+            };
+            if old.is_empty() {
+                let ins = n.min(data.len().saturating_add(1));
+                let tong = data.len().saturating_add(ins.saturating_mul(new.len()));
+                if tong > MAX_BYTES {
+                    return too_big(tong);
+                }
+                let mut out = Vec::with_capacity(tong);
+                let mut inserted = 0usize;
+                for i in 0..=data.len() {
+                    if inserted < ins {
+                        out.extend_from_slice(new);
+                        inserted += 1;
+                    }
+                    if i < data.len() {
+                        out.push(data[i]);
+                    }
+                }
+                return Ok(Value::Bytes(out));
+            }
+            let mut lan = 0usize;
+            let mut i = 0usize;
+            while i + old.len() <= data.len() && lan < n {
+                if &data[i..i + old.len()] == old {
+                    lan += 1;
+                    i += old.len();
+                } else {
+                    i += 1;
+                }
+            }
+            let giam = lan.saturating_mul(old.len());
+            let tang = lan.saturating_mul(new.len());
+            let tong = data.len().saturating_sub(giam).saturating_add(tang);
+            if tong > MAX_BYTES {
+                return too_big(tong);
+            }
+            let mut out = Vec::with_capacity(tong);
+            let mut start = 0usize;
+            let mut i = 0usize;
+            let mut done = 0usize;
+            while i + old.len() <= data.len() && done < lan {
+                if &data[i..i + old.len()] == old {
+                    out.extend_from_slice(&data[start..i]);
+                    out.extend_from_slice(new);
+                    i += old.len();
+                    start = i;
+                    done += 1;
+                } else {
+                    i += 1;
+                }
+            }
+            out.extend_from_slice(&data[start..]);
+            Ok(Value::Bytes(out))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

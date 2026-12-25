@@ -701,3 +701,107 @@ fn main():
         "6162ff\n6162ff20090a0c0d\n20090a0c0d6162ff\n\n0b6162000b\n85a07885a0\n\n"
     );
 }
+
+/// **ST-1523 (0.30-1/VD-1084/ADR-061)** — E2E `bytes.splitn`/`bytes.replace_n`:
+/// tách tối đa `n` phần (phần cuối giữ nguyên), `sep` rỗng theo bảng Rust `str::splitn` trên byte,
+/// thay tối đa `n` lần khớp không chồng, `old` rỗng theo bảng Rust `replacen`, nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1523_bytes_splitn_replace_n_parity() {
+    let d = super::TamDir::moi("vis-st1523-bytes-splitn");
+    let p: PathBuf = d.0.join("splitn.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn in_hex(parts: list[bytes]):
+    var out = ""
+    var i = 0
+    for x in parts:
+        if i > 0:
+            out = out + "|"
+        out = out + bytes.hex(x)
+        i = i + 1
+    print(out)
+
+fn main():
+    in_hex(bytes.splitn(b"a,b,c", b",", 2))
+    in_hex(bytes.splitn(b"a,b,c", b",", 1))
+    in_hex(bytes.splitn(b"a,b,c", b",", 4))
+    in_hex(bytes.splitn(b"a,b,c", b",", 0))
+    in_hex(bytes.splitn(b"a,b,", b",", 3))
+    in_hex(bytes.splitn(b"a::b::c", b"::", 2))
+    in_hex(bytes.splitn(b"abc", b"", 2))
+    in_hex(bytes.splitn(b"abc", b"", 3))
+    in_hex(bytes.splitn(b"abc", b"", 1))
+    in_hex(bytes.splitn(b"", b"", 2))
+    in_hex(bytes.splitn(b"\x00\xff\x00", b"\x00", 3))
+    print(bytes.hex(bytes.replace_n(b"aaaa", b"a", b"b", 0)))
+    print(bytes.hex(bytes.replace_n(b"aaaa", b"a", b"b", 2)))
+    print(bytes.hex(bytes.replace_n(b"banana", b"na", b"X", 1)))
+    print(bytes.hex(bytes.replace_n(b"aaaa", b"aa", b"b", 2)))
+    print(bytes.hex(bytes.replace_n(b"abc", b"", b"-", 1)))
+    print(bytes.hex(bytes.replace_n(b"abc", b"", b"-", 2)))
+    print(bytes.hex(bytes.replace_n(b"abc", b"", b"-", 9)))
+    print(bytes.hex(bytes.replace_n(b"\x00\xff\x00\xff", b"\x00\xff", b"\xfe", 2)))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "61|622c63\n612c622c63\n61|62|63\n\n61|62|\n61|623a3a63\n|616263\n|61|6263\n616263\n|\n|ff|\n61616161\n62626161\n6261586e61\n6262\n2d616263\n2d612d6263\n2d612d622d632d\nfefe\n"
+    );
+}
+
+/// **ST-1523** — `n < 0` là trap `VS0501` nêu `bytes.splitn`/`bytes.replace_n`, exit 101 ở cả hai engine.
+#[test]
+fn st1523_bytes_splitn_replace_n_trap() {
+    let d = super::TamDir::moi("vis-st1523-bytes-splitn-trap");
+    for (ten, src, needle) in [
+        (
+            "splitn.vis",
+            "use std/bytes\nfn main():\n    print(bytes.splitn(b\"a,b\", b\",\", -1).len())\n",
+            "bytes.splitn",
+        ),
+        (
+            "replace_n.vis",
+            "use std/bytes\nfn main():\n    print(bytes.hex(bytes.replace_n(b\"a\", b\"a\", b\"b\", -1)))\n",
+            "bytes.replace_n",
+        ),
+    ] {
+        let p: PathBuf = d.0.join(ten);
+        std::fs::write(&p, src).expect("ghi tệp");
+        for engine in ["--interp", "--vm"] {
+            let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+                .arg("run")
+                .arg("--no-cache")
+                .args(if engine == "--vm" { None } else { Some(engine) })
+                .arg(&p)
+                .output()
+                .expect("chạy vis");
+            assert_eq!(o.status.code(), Some(101), "{ten} {engine}");
+            let err = String::from_utf8_lossy(&o.stderr);
+            assert!(err.contains("VS0501"), "{ten} {engine}: {err}");
+            assert!(err.contains(needle), "{ten} {engine}: {err}");
+        }
+    }
+}
