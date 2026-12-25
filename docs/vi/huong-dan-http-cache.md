@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách triển khai cơ chế xác thực lại (revalidation) cho tài nguyên HTTP trong ViScript v0.33.0 bằng `ETag` mạnh và mã trạng thái `304 Not Modified`. Mục tiêu kỹ thuật gồm:
+Tài liệu này trình bày cách triển khai cơ chế xác thực lại (revalidation) cho tài nguyên HTTP trong ViScript v0.34.0 bằng `ETag` mạnh và mã trạng thái `304 Not Modified`. Mục tiêu kỹ thuật gồm:
 
 - Giảm dung lượng phản hồi và chi phí xử lý phía máy khách khi nội dung không thay đổi.
 - Sinh định danh phiên bản nội dung (`ETag`) ổn định từ chính nội dung được trả về.
@@ -11,7 +11,7 @@ Tài liệu này trình bày cách triển khai cơ chế xác thực lại (rev
 
 ## Phạm vi
 
-Tài liệu áp dụng cho máy chủ HTTP dựng bằng `std/http` (`http.serve`, `http.resp`) trong ViScript v0.33.0, với các đặc điểm sau:
+Tài liệu áp dụng cho máy chủ HTTP dựng bằng `std/http` (`http.serve`, `http.resp`) trong ViScript v0.34.0, với các đặc điểm sau:
 
 - Áp dụng cho phản hồi có thân nội dung xác định được trước khi gửi (ví dụ chuỗi/bytes đã dựng xong).
 - Minh họa cơ chế `ETag` mạnh (strong ETag) dựa trên hàm băm SHA-256 từ `std/crypto`.
@@ -27,7 +27,7 @@ Ngoài phạm vi:
 
 Người đọc cần chuẩn bị:
 
-- Môi trường ViScript v0.33.0 có thể chạy chương trình bằng `vis run`.
+- Môi trường ViScript v0.34.0 có thể chạy chương trình bằng `vis run`.
 - Kiến thức cơ bản về mô hình xử lý yêu cầu/phản hồi của `std/http` (hàm xử lý nhận `req`, trả về `http.resp(...)`).
 - Công cụ `curl` để quan sát tiêu đề và mã trạng thái HTTP.
 - Các mô-đun thư viện chuẩn được sử dụng trong ví dụ: `std/crypto`, `std/http`, `std/map`, `std/str`.

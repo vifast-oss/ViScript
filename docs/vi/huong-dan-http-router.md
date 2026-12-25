@@ -13,7 +13,7 @@ Tài liệu này trình bày một cách tiếp cận tối thiểu để xây d
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.33.0`.
+- ViScript `v0.34.0`.
 - Các module thư viện chuẩn: `std/http`, `std/map`, `std/str`, `std/list`, `std/time` (và `std/json`, `std/io` trong các ví dụ tương ứng).
 
 ## Thiết kế định tuyến/quy trình

@@ -3,14 +3,14 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.33.0` 后 · 面向 `v0.34.0` 未发布：**35 个模块、640 个函数**；历史 `v0.33.0` 为 639 函数/35 模块、`v0.32.0` 为 637 函数/35 模块、`v0.31.0` 为 635 函数/35 模块、`v0.30.0` 为 632 函数/35 模块、`v0.29.0` 为 630 函数/35 模块、`v0.28.0` 为 627 函数/35 模块、`v0.27.0` 为 624 函数/35 模块、`v0.26.0` 为 621 函数/35 模块、`v0.25.0` 为 618 函数/35 模块、`v0.24.0` 为 615 函数/35 模块、`v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、640 个函数**（`640 = 273 Result + 68 Option + 299 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.34.0`，2026-12-25：**35 个模块、640 个函数**；历史 `v0.33.0` 为 639 函数/35 模块、`v0.32.0` 为 637 函数/35 模块、`v0.31.0` 为 635 函数/35 模块、`v0.30.0` 为 632 函数/35 模块、`v0.29.0` 为 630 函数/35 模块、`v0.28.0` 为 627 函数/35 模块、`v0.27.0` 为 624 函数/35 模块、`v0.26.0` 为 621 函数/35 模块、`v0.25.0` 为 618 函数/35 模块、`v0.24.0` 为 615 函数/35 模块、`v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、640 个函数**（`640 = 273 Result + 68 Option + 299 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
-## `main` 未发布（`ST-1535` 后 · 面向 `v0.34.0`）
+## `v0.34.0` 新增内容（2026-12-25 发布）
 
-进行中的增量变更（`VD-1092`、`ADR-065`、无 `vis migrate`）：`bytes.count_ignore_ascii_case(data, needle) -> int` 按 `eq_ignore_ascii_case` 统计从左到右不重叠的出现次数（折叠 ASCII `A-Z`/`a-z`；其余字节含 `0x00`/`0x80..=0xFF` 必须完全相同；空 `needle` ⇒ `data.len() + 1`，`b""` ⇒ `1`；不匹配/更长 ⇒ `0`）；无分配、非通道、无新增上限、二进制安全 ⇒ `API-STD = 640/35`（`640 = 273 Result + 68 Option + 299 非通道`）。详见 [`../vi/nang-cap-0.33-len-0.34.md`](../vi/nang-cap-0.33-len-0.34.md)。
+`v0.34.0` 是**增量**版本（`ST-1535`..`ST-1537`、`VD-1092`、`ADR-065`，无 `vis migrate`）：`bytes.count_ignore_ascii_case(data, needle) -> int` 按 `eq_ignore_ascii_case` 统计从左到右不重叠的出现次数（折叠 ASCII `A-Z`/`a-z`；其余字节含 `0x00`/`0x80..=0xFF` 必须完全相同；空 `needle` ⇒ `data.len() + 1`，`b""` ⇒ `1`；不匹配/更长 ⇒ `0`）；无分配、非通道、无新增上限、二进制安全 ⇒ `API-STD = 640/35`（`640 = 273 Result + 68 Option + 299 非通道`）。详见 [`../vi/nang-cap-0.33-len-0.34.md`](../vi/nang-cap-0.33-len-0.34.md)。
 
-## `v0.33.0` 新增内容（2026-12-25 发布）
+## 历史：`v0.33.0`（2026-12-25 发布）
 
 `v0.33.0` 是**增量**版本（`ST-1532`..`ST-1534`、`VD-1090`、`ADR-064`，无 `vis migrate`）：`bytes.find_ignore_ascii_case(data, needle) -> int?` 返回首个 ASCII 忽略大小写匹配的字节偏移（空 needle ⇒ `Some(0)`，更长/不匹配 ⇒ `None`），`bytes.contains_ignore_ascii_case(data, needle) -> bool` 检查是否存在匹配（空 needle ⇒ `true`）；无分配、二进制安全含 `0x00`/`0x80..=0xFF`、无新增上限 ⇒ `API-STD = 639/35`（`639 = 273 Result + 68 Option + 298 非通道`）。详见 [`../vi/nang-cap-0.32-len-0.33.md`](../vi/nang-cap-0.32-len-0.33.md)。
 
