@@ -3,10 +3,14 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.22.0`, 2026-12-25: **35개 모듈 610개 함수**; 역사 `v0.21.0`은 608개 함수/35개 모듈, `v0.20.0`은 605개 함수/35개 모듈, `v0.19.0`은 603개 함수/35개 모듈, `v0.18.0`은 601개 함수/35개 모듈, `v0.17.0`은 599개 함수/35개 모듈, `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 610개 함수**(`610 = 273 Result + 64 Option + 273 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+`main`(`v0.22.0` 이후, `v0.23.0` 지향: **35개 모듈 612개 함수**; 역사 `v0.22.0`은 610개 함수/35개 모듈, `v0.21.0`은 608개 함수/35개 모듈, `v0.20.0`은 605개 함수/35개 모듈, `v0.19.0`은 603개 함수/35개 모듈, `v0.18.0`은 601개 함수/35개 모듈, `v0.17.0`은 599개 함수/35개 모듈, `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 612개 함수**(`612 = 273 Result + 64 Option + 275 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 
-## `v0.22.0`의 새 기능(2026-12-25 릴리스)
+## `main` 미릴리스 추가(`ST-1502` 후, `v0.23.0` 지향)
+
+진행 중인 추가형 작업(`VD-1070`, `ADR-054`, `vis migrate` 없음): `bytes.split(bytes, bytes) -> list[bytes]`, `bytes.replace(bytes, bytes, bytes) -> bytes`가 `bytes`에 직접 바이너리 분할/치환을 추가(왼쪽에서 오른쪽으로 비겹침, 빈 조각 유지; 빈 구분자는 바이트별 분할; 빈 old는 각 바이트 경계에 new 삽입; `MAX_LIST_ELEMS`/`MAX_BYTES` 초과는 `concat`처럼 트랩) ⇒ `API-STD = 612/35`(`612 = 273 Result + 64 Option + 275 비채널`). 자세히: [`../vi/nang-cap-0.22-len-0.23.md`](../vi/nang-cap-0.22-len-0.23.md).
+
+## 역사: `v0.22.0`(2026-12-25 릴리스)
 
 `v0.22.0`은 **추가형** 릴리스(`ST-1499`..`ST-1501`, `VD-1068`, `ADR-053`, `vis migrate` 없음)입니다: `base64.encode_url_str(str) -> str`, `base64.decode_url_str(str) -> Result[str, Error]`가 `str`용 URL-safe RFC 4648 §5(패딩 없음, UTF-8 bytes)를 직접 추가; 디코딩은 `decode_url` 규칙/오류 후 엄격 UTF-8 검증(잘못된 UTF-8은 데이터 `Err(Error)`) ⇒ `API-STD = 610/35`(`610 = 273 Result + 64 Option + 273 비채널`). 자세히: [`../vi/nang-cap-0.21-len-0.22.md`](../vi/nang-cap-0.21-len-0.22.md).
 

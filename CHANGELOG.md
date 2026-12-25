@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.23.0)
+
+- **`bytes.split`/`bytes.replace`** (`ST-1502`/`VD-1070`, `ADR-054`): `bytes.split(data, sep) -> list[bytes]` tách tại mọi lần xuất hiện không chồng trái→phải, giữ phần rỗng (`sep` rỗng ⇒ từng byte một như `str.split`; không khớp ⇒ `[data]`; vượt `MAX_LIST_ELEMS` ⇒ trap tài nguyên); `bytes.replace(data, old, new) -> bytes` thay mọi lần xuất hiện không chồng (`old` rỗng ⇒ chèn `new` tại mọi biên byte kể cả đầu/cuối như `str.replace`; không khớp ⇒ nguyên `data`; vượt `MAX_BYTES` ⇒ trap tài nguyên); `API-STD = 612/35` (`612 = 273 Result + 64 Option + 275 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.22-len-0.23.md`.
+
 ## v0.22.0 — 2026-12-25
 
 Phát hành 0.22.0 (dòng `0.x`, **chỉ tag `v0.22.0`, không phải `1.0.0`**; bản **Base64 URL-safe cho `str`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1068`). Bất biến: `API-STD = 610` hàm / **35 module** (`610 = 273 Result + 64 Option/T? + 273 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.22.0+v022-2026-12-25-0.22-base64-url-str`, khoá cache ghim `1b2d13c08779b472b93f141b281094a7c001d649f658cfdaa0e4efd04b8c354b`.

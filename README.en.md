@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 610`, 35 modules in `v0.22.0`; historical `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 612`, 35 modules on `main` towards `v0.23.0`; historical `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -515,7 +515,7 @@ ok 2 - add_negative
 | `std/csv` | RFC 4180 parse/encode, `column`/`records`/`encode_records`, custom delimiter, `stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
-| `std/bytes` | real `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
+| `std/bytes` | real `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace` (from `v0.23.0`) |
 | `std/toml` | decode/encode subset (tables, dotted keys, array-of-tables, inline tables); since `v0.13.0`: RFC 3339 offset date-time as a normalized string; since `v0.14.0`: local date/time/local date-time as canonical strings (`1979-05-27`, `07:32:00`, `1979-05-27T07:32:00.123`) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, supports `--`/`--k=v`/combined flags |
 | `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
@@ -541,7 +541,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.22.0` (released 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - upgrade guide for 0.16 → 0.17.0 (previous, 2026-12-25; Vietnamese; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35` (historical); additive, no breaking changes).
-- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) - upgrade guide for 0.21 → 0.22.0 (2026-12-25; current release; `base64.encode_url_str`/`decode_url_str` URL-safe no-padding for `str`, strict UTF-8, `API-STD = 610/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) - upgrade guide for 0.22 → 0.23.0 (2026-12-25; release prep; `bytes.split`/`bytes.replace` binary, `API-STD = 612/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) - upgrade guide for 0.21 → 0.22.0 (previous, 2026-12-25; `base64.encode_url_str`/`decode_url_str` URL-safe no-padding for `str`, strict UTF-8, `API-STD 610/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) - upgrade guide for 0.20 → 0.21.0 (previous, 2026-12-25; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` level 0..=9, `API-STD 608/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - upgrade guide for 0.19 → 0.20.0 (previous, 2026-12-25; `compress.deflate_encode`/`deflate_decode` raw DEFLATE RFC 1951, `API-STD 605/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) - upgrade guide for 0.18 → 0.19.0 (previous, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex encode optimizations, `API-STD 603/35`; additive, no breaking changes).

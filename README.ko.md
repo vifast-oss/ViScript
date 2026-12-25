@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 610`, `v0.22.0`은 35개 모듈 610개 함수; 역사 `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 612`, `main`은 `v0.23.0` 지향 35개 모듈 612개 함수; 역사 `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -505,7 +505,7 @@ ok 2 - add_negative
 | `std/csv` | RFC 4180 parse/encode, `column`/`records`/`encode_records`, 사용자 지정 delimiter, `stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`(`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`(`ProcOut`), `spawn`/`spawn_with`(timeout/idle/stderr/process-group), `pid`/`exit` |
-| `std/bytes` | 실제 `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
+| `std/bytes` | 실제 `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace`(`v0.23.0`부터) |
 | `std/toml` | decode/encode 부분 집합(테이블, dotted key, 테이블 배열, inline table); `v0.13.0` 추가: RFC 3339 offset date-time을 정규화 문자열로 decode/encode; `v0.15.0` 추가: local date/time/local date-time을 정규화 문자열로 decode/encode(`1979-05-27`, `07:32:00`, `1979-05-27T07:32:00.123`) |
 | `std/args` | CLI spec `long|short:kind=default`를 `Json`으로 파싱, `--`/`--k=v`/결합 플래그 지원 |
 | `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL` 필터링, `VIS_LOG_FORMAT=text|json` |
@@ -530,7 +530,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.22.0` 공개 안정성 계약(2026-12-25 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) — 0.21 → 0.22.0 업그레이드 안내(2026-12-25; 현재 릴리스; `base64.encode_url_str`/`decode_url_str` `str`용 URL-safe 무패딩, 엄격 UTF-8, `API-STD = 610/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) — 0.22 → 0.23.0 업그레이드 안내(2026-12-25; 릴리스 준비 중; `bytes.split`/`bytes.replace` 바이너리, `API-STD = 612/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) — 0.21 → 0.22.0 업그레이드 안내(이전, 2026-12-25; `base64.encode_url_str`/`decode_url_str` `str`용 URL-safe 무패딩, 엄격 UTF-8, `API-STD 610/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) — 0.20 → 0.21.0 업그레이드 안내(이전, 2026-12-25; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 레벨 0..=9, `API-STD 608/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 업그레이드 안내(이전, 2026-12-25; `compress.deflate_encode`/`deflate_decode` 원시 DEFLATE RFC 1951, `API-STD 605/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 업그레이드 안내(이전, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex 인코딩 최적화, `API-STD 603/35`; 추가형, 호환성 파괴 없음).

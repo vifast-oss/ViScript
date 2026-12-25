@@ -68,6 +68,8 @@ Các hàm quan sát dữ liệu thường dùng:
 
 `bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std/crypto` hoặc `std/base64`.
 
+Tách/thay nhị phân trực tiếp trên `bytes` (không qua `str`/UTF-8): `bytes.split(data, sep)` và `bytes.replace(data, cũ, mới)` (từ `v0.23.0`, `ST-1502`/`VD-1070`/`ADR-054`) — xem mục `std/bytes` dưới đây.
+
 ```python
 use std/bytes
 
@@ -226,6 +228,8 @@ fn main():
 - `bytes.starts_with(b: bytes, tiền_tố: bytes) -> bool`
 - `bytes.ends_with(b: bytes, hậu_tố: bytes) -> bool`
 - `bytes.index_of(b: bytes, mẫu: bytes) -> Option[int]`
+- `bytes.split(b: bytes, sep: bytes) -> list[bytes]` — tách tại mọi lần xuất hiện **không chồng** trái → phải, **giữ phần rỗng** (`b"a,,b"` với `b","` ⇒ `[b"a", b"", b"b"]`; không khớp ⇒ `[b]`; `b""` với `b","` ⇒ `[b""]`); `sep` rỗng ⇒ tách từng byte một (`b"abc"` ⇒ `[b"a", b"b", b"c"]`, `b""` ⇒ `[]`); kết quả vượt `MAX_LIST_ELEMS` (10^7 phần tử) ⇒ trap tài nguyên như `bytes.concat` (không panic).
+- `bytes.replace(b: bytes, cũ: bytes, mới: bytes) -> bytes` — thay mọi lần xuất hiện **không chồng** trái → phải; không khớp ⇒ trả nguyên `b`; `cũ` rỗng ⇒ chèn `mới` tại mọi biên byte kể cả đầu/cuối (`len(b)+1` lần, như `str.replace`); kết quả vượt `MAX_BYTES` (10^7 byte) ⇒ trap tài nguyên (không panic). Từ `v0.23.0` (`ST-1502`/`VD-1070`/`ADR-054`), xử lý nhị phân thật (kể cả `0x00`/`0xFF`), không cần UTF-8.
 - `bytes.get(b: bytes, i: int) -> Option[int]`
 - `bytes.read_u16_le`, `read_u16_be`, `read_u32_le`, `read_u32_be`, `read_u64_le`, `read_u64_be`
 - `bytes.write_u16_le`, `write_u16_be`, `write_u32_le`, `write_u32_be`, `write_u64_le`, `write_u64_be`

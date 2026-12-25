@@ -14,7 +14,7 @@
 | 1 | [快速开始](guide/getting-started.md) | 安装、运行第一个程序、CLI 退出码约定。 |
 | 2 | [语法导览](tour.md) | 类型、`Option`/`Result`、`enum`/`match`、trait、并发等核心概念。 |
 | 3 | [CLI 参考](cli.md) | 命令体系与常用参数。 |
-| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`v0.22.0` 为 610 个函数 / 35 个模块；历史 `v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35，`v0.15.0` 为 594/35，`v0.14.0` 为 565/34，`v0.13.0` 为 502/34，`v0.12.0` 为 461/29）。 |
+| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`main` 面向 `v0.23.0` 为 612 个函数 / 35 个模块；历史 `v0.22.0` 为 610/35，`v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35，`v0.15.0` 为 594/35，`v0.14.0` 为 565/34，`v0.13.0` 为 502/34，`v0.12.0` 为 461/29）。 |
 | 5 | [Web 导览](guide/tour.md) | 23 节即点即跑课程（与网页共用原稿）。 |
 | 6 | [常见错误](guide/common-errors.md) | 退出码与常见修复（与网页共用原稿）。 |
 
@@ -27,6 +27,6 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.22.0`（2026-12-25；面向 `str` 的 Base64 URL-safe、增量、无兼容性破坏；`base64.encode_url_str`/`decode_url_str` 面向 `str` 的 URL-safe 无填充、严格 UTF-8，`API-STD = 610/35`；历史 `v0.21.0 = 608/35` `compress.*_encode_level` 级别、`v0.20.0 = 605/35` 原始 DEFLATE RFC 1951、`v0.19.0 = 603/35` base64 URL-safe bytes + 编码优化、`v0.18.0 = 601/35` HTTP 响应字节 + base64 解码查表、`v0.17.0 = 599/35` 二进制 HTTP 请求体、`v0.16.0 = 597/35` 二进制 HTTP/多部分表单、`v0.15.0 = 594/35`、`v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。详见 [`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。
-- `0.21` → `v0.22.0` 升级指南（2026-12-25，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.21-len-0.22.md`](../vi/nang-cap-0.21-len-0.22.md)。上一版 `0.20` → `v0.21.0`：[`../vi/nang-cap-0.20-len-0.21.md`](../vi/nang-cap-0.20-len-0.21.md)。`0.19` → `v0.20.0`：[`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。`0.18` → `v0.19.0`：[`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md)。`0.17` → `v0.18.0`：[`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md)。历史 `0.16` → `v0.17.0`：[`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md)。历史 `0.15` → `v0.16.0`：[`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md)。历史 `0.14` → `v0.15.0`：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
+- `0.22` → `v0.23.0` 升级指南（2026-12-25，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.22-len-0.23.md`](../vi/nang-cap-0.22-len-0.23.md)。上一版 `0.21` → `v0.22.0`：[`../vi/nang-cap-0.21-len-0.22.md`](../vi/nang-cap-0.21-len-0.22.md)。`0.20` → `v0.21.0`：[`../vi/nang-cap-0.20-len-0.21.md`](../vi/nang-cap-0.20-len-0.21.md)。`0.19` → `v0.20.0`：[`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。`0.18` → `v0.19.0`：[`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md)。`0.17` → `v0.18.0`：[`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md)。历史 `0.16` → `v0.17.0`：[`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md)。历史 `0.15` → `v0.16.0`：[`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md)。历史 `0.14` → `v0.15.0`：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
 - 完整文档目录（以越南语为正本）见 [`../README.md`](../README.md)。
