@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.39.0)
+## v0.39.0 — 2026-12-25
 
-- **`bytes.is_ascii_*` lớp phân loại** (`ST-1550`/`VD-1102`, `ADR-070`): thêm 6 vị từ ASCII vào `std/bytes` — `bytes.is_ascii_hexdigit`, `is_ascii_lowercase`, `is_ascii_uppercase`, `is_ascii_control`, `is_ascii_graphic`, `is_ascii_punctuation` (không rỗng, mọi byte thuộc nhóm; Rust `u8::is_ascii_*`); nhị phân thật kể cả `0x80..=0xFF`, không kênh lỗi, không trần mới; `API-STD = 654/35` (`654 = 273 Result + 68 Option + 313 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.38-len-0.39.md`.
+Phát hành 0.39.0 (dòng `0.x`, **chỉ tag `v0.39.0`, không phải `1.0.0`**; bản **`bytes.is_ascii_*` lớp phân loại**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1102`). Bất biến: `API-STD = 654` hàm / **35 module** (`654 = 273 Result + 68 Option/T? + 313 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.39.0+v039-2026-12-25-0.39-bytes-is-ascii-class`, khoá cache ghim `5b02aec7a810743d6aaa898dfa3ea552c57ad9a57470b244c1676588bb1b03eb`.
+
+**Thay đổi chính so với v0.38.0**
+
+- **`bytes.is_ascii_*` lớp phân loại** (`ST-1550`/`ST-1551`, `VD-1102`, `ADR-070`): thêm 6 vị từ ASCII vào `std/bytes` — `bytes.is_ascii_hexdigit` (`0-9A-Fa-f`), `is_ascii_lowercase` (`a-z`), `is_ascii_uppercase` (`A-Z`), `is_ascii_control` (`0x00..=0x1F`, `0x7F`), `is_ascii_graphic` (`0x21..=0x7E`), `is_ascii_punctuation` (graphic không chữ/số); không rỗng, mọi byte thuộc nhóm, Rust `u8::is_ascii_*`; nhị phân thật kể cả `0x80..=0xFF`, không kênh lỗi, không trần mới; `API-STD = 654/35` (`654 = 273 Result + 68 Option + 313 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.38-len-0.39.md`.
+
+**Giới hạn / non-goal trung thực của v0.39.0**
+
+`std/bytes` không thêm charset/chuẩn hoá Unicode; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.38.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.38-len-0.39.md`](docs/vi/nang-cap-0.38-len-0.39.md).
 
 ## v0.38.0 — 2026-12-25
 
