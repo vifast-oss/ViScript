@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.37.0` lên `v0.38.0` (bản chuẩn bị phát hành 2026-12-25)
+# Nâng cấp từ `v0.37.0` lên `v0.38.0` (bản phát hành 2026-12-25)
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.38.0`** (2026-12-25, `VD-1100`, `ST-1547`..`ST-1549`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **additive**, không phá vỡ tương thích, **không có `vis migrate`**; chỉ tag `v0.38.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.37.0`. Bản phát hành công khai trước là `v0.37.0` (2026-12-25, `VD-1056`/`VD-1098`/`VD-1099`).
+> **Trạng thái**: **bản phát hành `v0.38.0`** (2026-12-25, `VD-1100`, `ST-1547`..`ST-1549`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **additive**, không phá vỡ tương thích, **không có `vis migrate`**; chỉ tag `v0.38.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.37.0`. Bản phát hành công khai trước là `v0.37.0` (2026-12-25, `VD-1056`/`VD-1098`/`VD-1099`).
 
 ## 1. Tóm tắt thay đổi
 

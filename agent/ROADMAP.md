@@ -136,7 +136,7 @@
 
 - `bytes.split_terminator` (`ADR-068`), `API-STD = 643/35`; tag `0432814b…` → `b12bde440`. Chi tiết `reports/R227-viscript.md`, `JOURNAL/2026-12-25-v0.37.0-release.md`.
 
-## 3.25. `v0.38.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1100`, chỉ tag `0.38.0`)
+## 3.25. `v0.38.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1100`, chỉ tag `0.38.0`)
 
 - **Phạm vi (`ADR-069`)**: additive `bytes.is_ascii*` 5 vị từ; `API-STD = 648/35`; `ST-1547` DONE, `ST-1548` tài liệu/guide đang làm, `ST-1549` phát hành.
 
