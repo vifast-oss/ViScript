@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23개 레슨 투어 배우기</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>641개 함수</dt><dd>표준 라이브러리</dd></div>
+        <div><dt>642개 함수</dt><dd>표준 라이브러리</dd></div>
         <div><dt>35개 모듈</dt><dd>공개 API</dd></div>
         <div><dt>0 unsafe</dt><dd>코어 내</dd></div>
         <div><dt>v0.35.0</dt><dd>3개 운영체제</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>타입 속 단위 + 방대한 표준 라이브러리</h3>
-        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 641개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
+        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 642개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
       </article>
       <article>
         <h3>가벼운 동시성 + 로컬 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.35.0의 새로운 점</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.rsplitn`</h3>
-        <p>`sep`로 오른쪽→왼쪽으로 최대 `n`부분으로 나눠 오른쪽→왼쪽 순서로 반환(Rust `str::rsplitn` 바이트 표; 빈 `sep`는 Rust 표대로 최대 `len(data)+2`부분); `n < 0`은 함수명 포함 `VS0501` trap, `n == 0` ⇒ `[]`, `n == 1` ⇒ `[data]`, `MAX_LIST_ELEMS` 초과 trap; `0x00`/`0x80..=0xFF` 포함 바이너리 안전, 비채널, 새 상한 없음.</p>
+        <h3>`bytes.split_inclusive`</h3>
+        <p>왼쪽→오른쪽 겹치지 않는 일치로 나누고 각 부분 끝에 `sep` 유지(마지막 나머지 제외; Rust `str::split_inclusive` 바이트 표; 빈 `sep` `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`, `b""` ⇒ `[b""]`); 빈 `data` + 비어있지 않은 `sep` ⇒ `[]`; `MAX_LIST_ELEMS` 초과 trap; `0x00`/`0x80..=0xFF` 포함 바이너리 안전, 비채널, 새 상한 없음.</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>새 상한 없음, 새 Cargo 의존성 없음; 음수 `n`은 함수명 포함 `VS0501` trap; 결과는 `MAX_LIST_ELEMS` 상한; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 오른쪽→왼쪽 스캔으로 불필요한 할당 없음.</p>
+        <p>새 상한 없음, 새 Cargo 의존성 없음; 결과는 `MAX_LIST_ELEMS` 상한; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 비중첩 분할로 불필요한 할당 없음.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 641/35`(+1개 함수, `273 Result + 68 Option + 300 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.34→0.35`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 642/35`(+1개 함수, `273 Result + 68 Option + 301 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.35→0.36`; 추가형, `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>rsplitn 단위 테스트(`n=1/2/3/4/0`, 불일치, 빈 `sep` `b"abc"`/`b""`, 바이너리 `0x00`/`0xFF`, `n < 0` ⇒ Err) + E2E parity/trap interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>split_inclusive 단위 테스트(일반/앞/끝/연속, 불일치, 빈 `data`, 빈 `sep` `b"abc"`/`b""`, 다중 바이트, 바이너리 `0x00`/`0xFF`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

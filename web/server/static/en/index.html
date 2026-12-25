@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Learn the 23-lesson tour</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>641 functions</dt><dd>standard library</dd></div>
+        <div><dt>642 functions</dt><dd>standard library</dd></div>
         <div><dt>35 modules</dt><dd>public API</dd></div>
         <div><dt>0 unsafe</dt><dd>in the core</dd></div>
         <div><dt>v0.35.0</dt><dd>3 operating systems</dd></div>
@@ -160,7 +160,7 @@ fn main():
       </article>
       <article>
         <h3>Units in types + a large standard library</h3>
-        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>641 functions across 35 modules</strong>, part of the public API.</p>
+        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>642 functions across 35 modules</strong>, part of the public API.</p>
       </article>
       <article>
         <h3>Lightweight concurrency + local WASM</h3>
@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.35.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.rsplitn`</h3>
-        <p>Split right-to-left into at most `n` parts by `sep`, returned right-to-left (Rust `str::rsplitn` byte table; empty `sep` follows the Rust table, max `len(data)+2` parts); `n < 0` ⇒ `VS0501` trap naming the function, `n == 0` ⇒ `[]`, `n == 1` ⇒ `[data]`; `MAX_LIST_ELEMS` cap traps; binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
+        <h3>`bytes.split_inclusive`</h3>
+        <p>Split left-to-right on non-overlapping matches, keeping `sep` at the end of each part (except the final remainder; Rust `str::split_inclusive` byte table; empty `sep` `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`, `b""` ⇒ `[b""]`); empty `data` with non-empty `sep` ⇒ `[]`; `MAX_LIST_ELEMS` cap traps; binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>No new cap, no new Cargo dependency; negative `n` traps `VS0501` naming the function; result bounded by `MAX_LIST_ELEMS`; bytes ≥ `0x80` are never Unicode-normalized; right-to-left scan without extra allocation.</p>
+        <p>No new cap, no new Cargo dependency; result bounded by `MAX_LIST_ELEMS`; bytes ≥ `0x80` are never Unicode-normalized; non-overlapping split without extra allocation.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 641/35` (+1 function, `273 Result + 68 Option + 300 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.34→0.35`; additive, no `vis migrate`.</p>
+        <p>`API-STD = 642/35` (+1 function, `273 Result + 68 Option + 301 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.35→0.36`; additive, no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit rsplitn (`n=1/2/3/4/0`, no match, empty `sep` `b"abc"`/`b""`, binary `0x00`/`0xFF`, `n < 0` ⇒ Err) + E2E interp≡VM parity/trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit split_inclusive (normal/start/end/consecutive, no match, empty `data`, empty `sep` `b"abc"`/`b""`, multi-byte, binary `0x00`/`0xFF`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
