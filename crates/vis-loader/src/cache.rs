@@ -148,7 +148,7 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v035-2026-12-25-0.35-bytes-rsplitn"
+    "+v036-2026-12-25-0.36-bytes-split-inclusive"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -568,8 +568,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.35.0+"),
-            "PHIEN_BAN phải bắt đầu 0.35.0+"
+            PHIEN_BAN.starts_with("0.36.0+"),
+            "PHIEN_BAN phải bắt đầu 0.36.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -596,8 +596,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v035-2026-12-25-0.35-bytes-rsplitn"),
-            "cache phải mang nhãn v0.35.0 + bytes-rsplitn"
+            PHIEN_BAN.contains("v036-2026-12-25-0.36-bytes-split-inclusive"),
+            "cache phải mang nhãn v0.36.0 + bytes-split-inclusive"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -715,6 +715,8 @@ mod tests {
         // `v034-2026-12-25-0.34-bytes-count-ignore-case` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1540/VD-1094, 2026-12-25)**: bump `0.35.0` + nhãn
         // `v035-2026-12-25-0.35-bytes-rsplitn` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1543/VD-1096, 2026-12-25)**: bump `0.36.0` + nhãn
+        // `v036-2026-12-25-0.36-bytes-split-inclusive` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -799,8 +801,12 @@ mod tests {
             k, "8904bc366922562a1b64a79263ffeaff1dae8b5c758c3f96b87630d742f2a649",
             "v0.34.0: cache sinh trước bump v0.35.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "330cfb9ae8d745ef79e06da732999d80191d9d8dd07dabc629695c3f6cdd5b9a",
+            "v0.35.0: cache sinh trước bump v0.36.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "27f0c1365b639827b443024e4956a7a54d1f115bb96748e6dd71309e1ded583f",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

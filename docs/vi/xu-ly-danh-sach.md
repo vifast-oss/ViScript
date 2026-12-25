@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý danh sách, ánh xạ và tập hợp
 
-Tài liệu này trình bày một cách có hệ thống các thao tác xử lý `list`, `map` và `set` trong ViScript phiên bản 0.35.0. Nội dung tập trung vào mô hình ngữ nghĩa của kiểu dữ liệu, các phép biến đổi phổ biến, cũng như các trường hợp biên cần lưu ý khi lập trình.
+Tài liệu này trình bày một cách có hệ thống các thao tác xử lý `list`, `map` và `set` trong ViScript phiên bản 0.36.0. Nội dung tập trung vào mô hình ngữ nghĩa của kiểu dữ liệu, các phép biến đổi phổ biến, cũng như các trường hợp biên cần lưu ý khi lập trình.
 
 ## Mục tiêu
 
@@ -13,7 +13,7 @@ Tài liệu hướng đến ba mục tiêu chính:
 
 ## Phạm vi
 
-Tài liệu bao gồm các API thuộc `std/list`, `std/map` và các phương thức (method) của `set` có trong ngôn ngữ ở phiên bản 0.35.0. Các ví dụ sử dụng cú pháp ViScript và mô-đun chuẩn `std/*`.
+Tài liệu bao gồm các API thuộc `std/list`, `std/map` và các phương thức (method) của `set` có trong ngôn ngữ ở phiên bản 0.36.0. Các ví dụ sử dụng cú pháp ViScript và mô-đun chuẩn `std/*`.
 
 Các chủ đề sau không được triển khai chi tiết tại đây và được dẫn chiếu đến tài liệu chuyên biệt:
 

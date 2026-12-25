@@ -133,9 +133,9 @@
 
 
 
-## 3.23. `v0.36.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1096`, chỉ tag `0.36.0`)
+## 3.23. `v0.36.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1096`, chỉ tag `0.36.0`)
 
-- **Phạm vi (`ADR-067`)**: additive `bytes.split_inclusive(bytes, bytes) -> list[bytes]`; tách trái→phải theo khớp không chồng, giữ `sep` cuối mỗi phần (Rust `str::split_inclusive` trên byte); `MAX_LIST_ELEMS` trap; `API-STD = 642/35`; `ST-1541` DONE, `ST-1542` tài liệu/upgrade guide đang làm, `ST-1543` phát hành.
+- **Phạm vi (`ADR-067`)**: additive `bytes.split_inclusive(bytes, bytes) -> list[bytes]`; tách trái→phải theo khớp không chồng, giữ `sep` cuối mỗi phần (Rust `str::split_inclusive` trên byte); `MAX_LIST_ELEMS` trap; `API-STD = 642/35`; `ST-1541` DONE, `ST-1542` tài liệu DONE, `ST-1543` chuẩn bị.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
