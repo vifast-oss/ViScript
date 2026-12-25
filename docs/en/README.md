@@ -14,7 +14,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 | 1 | [Getting started](guide/getting-started.md) | Installation, first program, CLI exit codes and limitations. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
-| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`main` after `ST-1485`: `601` functions / `35` modules; `v0.17.0`: `599/35`; historical `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`). |
+| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`v0.18.0`: `601` functions / `35` modules; historical `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`). |
 | 5 | [Web guide tour](guide/tour.md) | 23 runnable lessons (shared web page source). |
 | 6 | [Common errors](guide/common-errors.md) | Exit codes and frequent fixes (shared web page source). |
 
@@ -27,7 +27,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.17.0` (2026-12-25; HTTP request bytes, additive, no breaking changes; `http.request_bytes`/`http.request_bytes_timeout` binary request body, `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` for every status, no redirect, H1/H2 sync + async reactor, `API-STD = 599/35`; historical `v0.16.0 = 597/35` binary HTTP/multipart, `v0.15.0 = 594/35` hardening & production readiness, `v0.14.0 = 565/34` time types, `v0.13.0 = 502/34`, `v0.12.0 = 461/29`). See [`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md).
-- Upgrade guide `0.16` → `v0.17.0` (2026-12-25; Vietnamese; no `vis migrate`): [`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md). Previous `0.15` → `v0.16.0`: [`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md). Historical `0.14` → `v0.15.0`: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md). Historical `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md).
+- Current documented release: `v0.18.0` (2026-12-25; HTTP response bytes + base64 lookup, additive, no breaking changes; `http.get_resp_bytes`/`http.get_resp_bytes_timeout` binary GET returning `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` for every status, no redirect, H1/H2 sync + async reactor, `API-STD = 601/35`; `base64` decoding uses a 256-byte lookup table, A/B ~−76%; historical `v0.17.0 = 599/35` HTTP request bytes, `v0.16.0 = 597/35` binary HTTP/multipart, `v0.15.0 = 594/35` hardening & production readiness, `v0.14.0 = 565/34` time types, `v0.13.0 = 502/34`, `v0.12.0 = 461/29`). See [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md).
+- Upgrade guide `0.17` → `v0.18.0` (2026-12-25; Vietnamese; no `vis migrate`): [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md). Previous `0.16` → `v0.17.0`: [`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md). Historical `0.15` → `v0.16.0`: [`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md). Historical `0.14` → `v0.15.0`: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md). Historical `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md).
 - The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
 - Japanese, Chinese, and Korean mirrors live in `../ja/`, `../zh/`, and `../ko/`.

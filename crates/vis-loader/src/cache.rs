@@ -137,11 +137,14 @@ use std::path::{Path, PathBuf};
 // HIR/bytecode đổi từ `std.list.reduce` sang `std/list.reduce` ⇒ cache cũ chứa hằng tên cũ
 // không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 // **ST-1480/VD-1056 (2026-12-25)**: bump `0.16.0` + nhãn http-bytes/multipart/perf ⇒ cache cũ
+// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1484/VD-1058 (2026-12-25)**: bump `0.17.0` + nhãn http-request-bytes/perf ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1488/VD-1060 (2026-12-25)**: bump `0.18.0` + nhãn http-get-resp-bytes/base64-lookup ⇒
+// cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v017-2026-12-25-0.17-http-request-bytes"
+    "+v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -561,8 +564,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.17.0+"),
-            "PHIEN_BAN phải bắt đầu 0.17.0+"
+            PHIEN_BAN.starts_with("0.18.0+"),
+            "PHIEN_BAN phải bắt đầu 0.18.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -589,8 +592,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v017-2026-12-25-0.17-http-request-bytes"),
-            "cache phải mang nhãn v0.17.0 + http-request-bytes"
+            PHIEN_BAN.contains("v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup"),
+            "cache phải mang nhãn v0.18.0 + http-get-resp-bytes/base64-lookup"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -672,6 +675,8 @@ mod tests {
         // `v016-2026-12-25-0.16-http-bytes-multipart-perf` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1484/VD-1058, 2026-12-25)**: bump `0.17.0` + nhãn
         // `v017-2026-12-25-0.17-http-request-bytes` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1488/VD-1060, 2026-12-25)**: bump `0.18.0` + nhãn
+        // `v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -684,8 +689,12 @@ mod tests {
             k, "2a09768d561d6d01c887626fead04a8e1f685cd204f9e95450c8682e0a2209ee",
             "v0.16.0: cache sinh trước bump v0.17.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "19c2e0293d02abe2eaa43687d123105dd3db958dff4db49a6398383b7a707612",
+            "v0.17.0: cache sinh trước bump v0.18.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "916870d50ca90ff41e6d56a68dee2bf664790e0622d44d417e225becb4b7d4f7",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>迷路ミニゲーム - コードによるエージェント制御 - Web上のViScript</title>
-<meta name="description" content="ViScript 0.17.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
+<meta name="description" content="ViScript 0.18.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/mini-game">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/mini-game">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/mini-game">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/ja/guide/mini-game">
 <meta property="og:title" content="ViScript 迷路ミニゲーム">
-<meta property="og:description" content="ViScript 0.17.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
+<meta property="og:description" content="ViScript 0.18.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ブラウザでコードを実行">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 迷路ミニゲーム">
-<meta name="twitter:description" content="ViScript 0.17.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
+<meta name="twitter:description" content="ViScript 0.18.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,7 +59,7 @@
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
   <h1>迷路ミニゲーム：ViScriptによるプログラム的制御</h1>
-  <p class="mg-lede">本教材は、ViScript 0.17.0 のプログラムによって迷路内のエージェント（キャラクター）を制御する方法を示す演習課題です。キャラクターは、ソースコード内で定義されたステップ列 <code>steps</code> に従って移動します。画面上の矢印ボタン（またはゲーム枠を選択した状態での矢印キー／WASD）でステップを挿入し、コードを直接編集したうえで <strong>実際に実行</strong> を選択できます。プログラムはブラウザ内で WebAssembly（WASM）として実行され、その結果がフレームごとに再生されます。勝敗は、プログラムが出力する <code>end:</code> 行によって判定されます。</p>
+  <p class="mg-lede">本教材は、ViScript 0.18.0 のプログラムによって迷路内のエージェント（キャラクター）を制御する方法を示す演習課題です。キャラクターは、ソースコード内で定義されたステップ列 <code>steps</code> に従って移動します。画面上の矢印ボタン（またはゲーム枠を選択した状態での矢印キー／WASD）でステップを挿入し、コードを直接編集したうえで <strong>実際に実行</strong> を選択できます。プログラムはブラウザ内で WebAssembly（WASM）として実行され、その結果がフレームごとに再生されます。勝敗は、プログラムが出力する <code>end:</code> 行によって判定されます。</p>
 
   <section class="mg-how" aria-labelledby="mg-objectives">
     <h2 id="mg-objectives">学習目標</h2>

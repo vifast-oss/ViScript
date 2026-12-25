@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống các cấu trúc điều khiển lặp trong ViScript phiên bản 0.17.0. Nội dung tập trung vào cú pháp, ngữ nghĩa thực thi, phạm vi ràng buộc của biến vòng, cũng như các mẫu lập trình thường gặp khi xử lý duyệt tuần tự.
+Tài liệu này trình bày một cách có hệ thống các cấu trúc điều khiển lặp trong ViScript phiên bản 0.18.0. Nội dung tập trung vào cú pháp, ngữ nghĩa thực thi, phạm vi ràng buộc của biến vòng, cũng như các mẫu lập trình thường gặp khi xử lý duyệt tuần tự.
 
 ## Phạm vi
 

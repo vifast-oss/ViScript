@@ -3,8 +3,8 @@
 
 **Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-- Phiên bản tài liệu hiện hành: `v0.17.0` (2026-12-25).
-- **Chiến lược ngôn ngữ (0.17.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
+- Phiên bản tài liệu hiện hành: `v0.18.0` (2026-12-25).
+- **Chiến lược ngôn ngữ (0.18.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
 ## 1. Phạm vi
 
@@ -28,10 +28,10 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.17.0` (2026-12-25; SemVer `0.x`). |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.18.0` (2026-12-25; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.17-len-0.18.md`](vi/nang-cap-0.17-len-0.18.md) | Hướng dẫn nâng cấp 0.17 → `v0.18.0` (2026-12-25, `VD-1060`; bản kế tiếp đang phát triển): `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); tối ưu giải mã `base64` bằng bảng tra 256 byte; `API-STD = 601/35`; additive, không breaking. |
-| [`nang-cap-0.16-len-0.17.md`](vi/nang-cap-0.16-len-0.17.md) | Hướng dẫn nâng cấp 0.16 → `v0.17.0` (2026-12-25, `VD-1058`; bản phát hành): `http.request_bytes`/`http.request_bytes_timeout` (thân request `bytes`, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); `API-STD = 599/35`; additive, không breaking. |
+| [`nang-cap-0.17-len-0.18.md`](vi/nang-cap-0.17-len-0.18.md) | Hướng dẫn nâng cấp 0.17 → `v0.18.0` (2026-12-25, `VD-1060`; bản phát hành): `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); tối ưu giải mã `base64` bằng bảng tra 256 byte; `API-STD = 601/35`; additive, không breaking. |
+| [`nang-cap-0.16-len-0.17.md`](vi/nang-cap-0.16-len-0.17.md) | Hướng dẫn nâng cấp 0.16 → `v0.17.0` (2026-12-25, `VD-1058`; bản trước): `http.request_bytes`/`http.request_bytes_timeout` (thân request `bytes`, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); `API-STD = 599/35`; additive, không breaking. |
 | [`nang-cap-0.15-len-0.16.md`](vi/nang-cap-0.15-len-0.16.md) | Hướng dẫn nâng cấp 0.15 → `v0.16.0` (bản trước, 2026-12-25): `http.get_bytes*` sync+async reactor, `http.parse_multipart` (`filename*` RFC 5987 + obs-fold + chặn CTL), tối ưu `json.get_path*`/`toml.decode`/`toml.encode`/`stream.fold`, sửa lỗi `std/ini`, `vis lint --fix` L003, ổn định test, fuzz dài 0-LLM, khoá hằng đóng băng trong `vis-state-check`, non-goal còn lại. |
 | [`nang-cap-0.14-len-0.15.md`](vi/nang-cap-0.14-len-0.15.md) | Hướng dẫn nâng cấp 0.14 → `v0.15.0` (bản trước, 2026-12-21): `select:` kênh/task/timer/else/guard, `Error.kind`/`code`/context, `std/sync` 26 hàm, `defer` trap, Drop lặp/CycleTracker `ref`, stream `zip`/`try_*`/`flat_map`, SSRF guard, HTTP SSE/drain/poll thích nghi/tín hiệu, plugin fuel/memory + stress, tooling/REPL/wasm giảm dung lượng, non-goal trung thực. |
 | [`nang-cap-0.13-len-0.14.md`](vi/nang-cap-0.13-len-0.14.md) | Hướng dẫn nâng cấp từ 0.13 lên `v0.14.0` (phát hành 2026-12-19; bổ sung, không breaking, không `vis migrate`; 7 kiểu thời gian hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 hàm `std/time` mới (`API-STD = 565/34`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, provider tzdb IANA + fallback 33 múi giờ native (WASM không nhúng), method sugar `time_method_alias`, `std/toml` local date/time/local date-time; bản tiếng Việt). |
@@ -52,7 +52,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 601 hàm / 35 module trên `main` (hướng `v0.18.0`; `v0.17.0` 2026-12-25: 599/35; lịch sử v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 601 hàm / 35 module tại `v0.18.0` (2026-12-25; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |

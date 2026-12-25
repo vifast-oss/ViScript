@@ -3,14 +3,14 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（2026-12-25 发布的 `v0.17.0` 为 599 函数/35 模块；`ST-1485` 后、面向 `v0.18.0` 的未发布更改为 **35 个模块、601 个函数**；历史 `v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、601 个函数**（`601 = 266 Result + 64 Option + 271 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.18.0`，2026-12-25：**35 个模块、601 个函数**；历史 `v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、601 个函数**（`601 = 266 Result + 64 Option + 271 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
-## `main` 上尚未发布的改动（`ST-1485`/`ST-1486` 后，面向 `v0.18.0`）
+## `v0.18.0` 新增内容（2026-12-25 发布）
 
-进行中的增量工作（`VD-1060`、`ADR-049`、无 `vis migrate`）：`http.get_resp_bytes`/`http.get_resp_bytes_timeout` 为二进制 GET，对所有 HTTP 状态返回 `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}`（不跟随重定向、2xx gzip、cookie jar、H1/H2 sync + async reactor、cap fail-closed）⇒ `API-STD = 601/35`（`601 = 266 Result + 64 Option + 271 非通道`）。`base64` 解码改用 256 字节查表（padding/尾位规则与错误消息不变；16 KB × 1000 A/B：interp 89→21 ms，VM 85→20 ms，约 −76%）。详见 [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md)。
+`v0.18.0` 是**增量**版本（`ST-1485`..`ST-1488`、`VD-1060`、`ADR-049`，无 `vis migrate`）：`http.get_resp_bytes`/`http.get_resp_bytes_timeout` 为二进制 GET，对所有 HTTP 状态返回 `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}`（不跟随重定向、2xx gzip、cookie jar、H1/H2 sync + async reactor、cap fail-closed）⇒ `API-STD = 601/35`（`601 = 266 Result + 64 Option + 271 非通道`）。`base64` 解码改用 256 字节查表（padding/尾位规则与错误消息不变；16 KB × 1000 A/B：interp 89→21 ms，VM 85→20 ms，约 −76%）。详见 [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md)。
 
-## `v0.17.0` 新增内容（2026-12-25 发布）
+## 历史：`v0.17.0`（2026-12-25 发布）
 
 `v0.17.0` 是**增量**版本（`ST-1482`..`ST-1484`、`VD-1058`，无 `vis migrate`）：`http.request_bytes`/`http.request_bytes_timeout` 接收二进制 `bytes` 请求体（8 MiB 上限），对所有 HTTP 状态返回 `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}`（不跟随重定向，H1/H2 sync + async reactor `DayDuBytes`，cap fail-closed）；`API-STD = 599/35`（`599 = 264 Result + 64 Option + 271 非通道`）。非目标：`request_bytes` 重定向/流式请求体、二进制 multipart、`get_bytes*` 仅 GET、TLS/HTTP2 服务器、`Future`/`Iterator`/`Decimal`/`@json`/`@cfg`、labeled break、std named/default 参数、coherence/orphan、插件 bytes streaming、DAP/coverage、ViShell job control；未运行 soak 24h。详见 [`../vi/nang-cap-0.16-len-0.17.md`](../vi/nang-cap-0.16-len-0.17.md)。
 

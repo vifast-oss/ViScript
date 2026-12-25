@@ -3,10 +3,18 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.18.0)
+## v0.18.0 — 2026-12-25
 
-- **`http.get_resp_bytes`/`http.get_resp_bytes_timeout`** (`ST-1485`/`VD-1060`, `ADR-049`): GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect, gzip 2xx, cookie jar; H1 + H2 sync + frame async reactor `HinhDang::DayDuBytes` (cap fail-closed); tương đương `http.request_bytes("GET", url, b"", {})`; `API-STD = 601/35` (`601 = 266 Result + 64 Option + 271 không kênh`).
+Phát hành 0.18.0 (dòng `0.x`, **chỉ tag `v0.18.0`, không phải `1.0.0`**; bản **HTTP response bytes & tối ưu base64**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1060`). Bất biến: `API-STD = 601` hàm / **35 module** (`601 = 266 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.18.0+v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup`, khoá cache ghim `916870d50ca90ff41e6d56a68dee2bf664790e0622d44d417e225becb4b7d4f7`.
+
+**Thay đổi chính so với v0.17.0**
+
+- **`http.get_resp_bytes`/`http.get_resp_bytes_timeout`** (`ST-1485`/`ST-1487`, `VD-1060`, `ADR-049`): GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect, gzip 2xx, cookie jar; H1 + H2 sync + frame async reactor `HinhDang::DayDuBytes` (cap fail-closed); tương đương `http.request_bytes("GET", url, b"", {})`; `API-STD = 601/35` (`601 = 266 Result + 64 Option + 271 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.17-len-0.18.md`.
 - **Tối ưu `std/base64` decode** (`ST-1486`): bảng tra 256 byte thay quét tuyến tính, giữ nguyên quy tắc padding/bit đệm/thông điệp lỗi; A/B benchmark release 16 KB × 1000: interp 89→21 ms, VM 85→20 ms (~−76%).
+
+**Giới hạn / non-goal trung thực của v0.18.0**
+
+`http.get_resp_bytes*` không tự theo redirect (3xx trả `Ok` kèm `Location`), chưa streaming thân response; các non-goal của `v0.17.0` giữ nguyên (multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md).
 
 ## v0.17.0 — 2026-12-25
 
