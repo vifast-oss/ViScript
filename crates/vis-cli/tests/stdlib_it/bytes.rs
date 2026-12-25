@@ -219,3 +219,63 @@ fn st984_list_get_or_sai_kieu_mac_dinh_vs0412() {
         }
     }
 }
+
+/// **ST-1489 (0.19-1/VD-1062/ADR-050)** — E2E `base64.encode_url_bytes`/`decode_url_bytes`:
+/// URL-safe không padding cho `bytes`, khớp `encode_url`/`decode_url` (list[int]), lỗi giữ
+/// thông điệp; parity interp ≡ VM.
+#[test]
+fn st1489_base64_url_bytes_parity() {
+    let d = super::TamDir::moi("vis-st1489-b64url");
+    let p: PathBuf = d.0.join("b64url.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/base64
+use std/bytes
+
+fn main():
+    match bytes.from_list([251, 255, 0, 1, 254]):
+        Ok(b):
+            let s = base64.encode_url_bytes(b)
+            print(s)
+            match base64.decode_url_bytes(s):
+                Ok(r): print(bytes.hex(r))
+                Err(e): print("err " + e.message)
+            match base64.encode_url([251, 255, 0, 1, 254]):
+                Ok(t): print("khop=" + str(s == t))
+                Err(e): print("enc-url-err " + e.message)
+            match base64.decode_url("-_8") :
+                Ok(xs): print("list=" + str(xs.len()))
+                Err(e): print("dec-url-err " + e.message)
+            match base64.decode_url_bytes("!!"):
+                Ok(_): print("bad")
+                Err(e): print("err:" + e.message)
+            print("empty=" + str(base64.encode_url_bytes(b"").len()))
+        Err(e): print("bytes-err " + e.message)
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "-_8AAf4\nfbff0001fe\nkhop=true\nlist=2\nerr:base64: ký tự không hợp lệ `!`\nempty=0\n"
+    );
+}

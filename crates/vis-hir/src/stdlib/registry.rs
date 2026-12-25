@@ -642,6 +642,9 @@ std_registry! {
     ListGetOr => "list.get_or": [Ty::List(&Ty::Var(0)), Ty::Int, Ty::Var(0)] -> Ty::Var(0),
     Base64EncodeBytes => "base64.encode_bytes": [Ty::Bytes] -> Ty::Str,
     Base64DecodeBytes => "base64.decode_bytes": [Ty::Str] -> Ty::ResultBytesErr,
+    // **ST-1489 (0.19-1/VD-1062/ADR-050)**: biến thể URL-safe RFC 4648 §5 (không padding) cho `bytes`.
+    Base64EncodeUrlBytes => "base64.encode_url_bytes": [Ty::Bytes] -> Ty::Str,
+    Base64DecodeUrlBytes => "base64.decode_url_bytes": [Ty::Str] -> Ty::ResultBytesErr,
     // ----- ST-950b (VD-927): proc.spawn_with (append cuối bảng, index cũ giữ nguyên) -----
     ProcSpawnWith => "proc.spawn_with": [Ty::PathLike, Ty::List(&Ty::Str), Ty::Str, Ty::Int, Ty::Int, Ty::Str] -> Ty::ResultStreamStrErr,
     // ----- ST-1373 (VD-1007/ADR-039): std/text + std/compress (append cuối, index cũ giữ nguyên) -----

@@ -90,8 +90,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1452 (0.16-2/VD-1045): 595→597 (+2: http.get_bytes/get_bytes_timeout; module 35).
         // ST-1482 (0.17-1/VD-1058): 597→599 (+2: http.request_bytes/request_bytes_timeout; module 35).
         // ST-1485 (0.18-1/VD-1060): 599→601 (+2: http.get_resp_bytes/get_resp_bytes_timeout; module 35).
-        601,
-        "bảng chữ ký phải đủ 601 hàm (ST-1485)"
+        // ST-1489 (0.19-1/VD-1062): 601→603 (+2: base64.encode_url_bytes/decode_url_bytes; module 35).
+        603,
+        "bảng chữ ký phải đủ 603 hàm (ST-1489)"
     );
 }
 

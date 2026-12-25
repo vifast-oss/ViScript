@@ -180,6 +180,22 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 Err(m) => Ok(err_std(name, m)),
             }
         }
+        // **ST-1489 (0.19-1/VD-1062/ADR-050)**: URL-safe không padding cho `bytes`.
+        StdId::Base64EncodeUrlBytes => {
+            let Value::Bytes(b) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm bytes")
+            };
+            Ok(Value::Str(enc(b, URL, false)))
+        }
+        StdId::Base64DecodeUrlBytes => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, &BANG_URL) {
+                Ok(b) => Ok(Value::ok(Value::Bytes(b))),
+                Err(m) => Ok(err_std(name, m)),
+            }
+        }
         _ => unreachable!("dispatch::base64::goi chỉ nhận StdId::Base64*"),
     }
 }
@@ -362,5 +378,112 @@ mod tests {
             let u = enc(&goc, URL, false);
             assert_eq!(dec(&u, &BANG_URL).unwrap(), goc, "url len={len}");
         }
+    }
+
+    #[test]
+    fn st1489_url_bytes_khop_bien_the_list_va_loi() {
+        let goc: Vec<u8> = (0u8..=255).collect();
+        let enc_b = match goi(
+            StdId::Base64EncodeUrlBytes,
+            &[Value::Bytes(goc.clone())],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Str(s) => s,
+            other => panic!("encode_url_bytes phải trả str: {other:?}"),
+        };
+        let enc_l = match goi(
+            StdId::Base64EncodeUrl,
+            &[Value::list(
+                goc.iter().map(|&b| Value::Int(b as i64)).collect(),
+            )],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+                Value::Str(s) => s.clone(),
+                other => panic!("encode_url Ok phải chứa str: {other:?}"),
+            },
+            other => panic!("encode_url phải Ok: {other:?}"),
+        };
+        assert_eq!(enc_b, enc_l, "encode_url_bytes ≡ encode_url");
+        assert!(!enc_b.contains('='), "URL-safe không padding");
+        assert_eq!(
+            enc_b.len(),
+            goc.len().div_ceil(3) * 4 - (3 - (goc.len() % 3)) % 3
+        );
+        // decode_url_bytes ≡ decode_url trên cùng chuỗi.
+        let dec_b = match goi(
+            StdId::Base64DecodeUrlBytes,
+            &[Value::Str(enc_b.clone())],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+                Value::Bytes(b) => b.clone(),
+                other => panic!("decode_url_bytes Ok phải chứa bytes: {other:?}"),
+            },
+            other => panic!("decode_url_bytes phải Ok: {other:?}"),
+        };
+        assert_eq!(dec_b, goc);
+        let dec_l = goi(
+            StdId::Base64DecodeUrl,
+            &[Value::Str(enc_b.clone())],
+            Span::new(0, 0),
+        )
+        .unwrap();
+        assert!(matches!(&dec_l, Value::Enum(e) if e.variant == "Ok"));
+        for (s, mong) in [
+            ("!!", "base64: ký tự không hợp lệ `!`"),
+            ("A", "base64: độ dài dữ liệu không hợp lệ"),
+            ("Zg===", "base64: quá 2 dấu `=`"),
+            ("Zh", "base64: bit đệm khác 0"),
+        ] {
+            let out = goi(
+                StdId::Base64DecodeUrlBytes,
+                &[Value::Str(s.into())],
+                Span::new(0, 0),
+            )
+            .unwrap();
+            match out {
+                Value::Enum(e) if e.variant == "Err" => match &e.args[0] {
+                    Value::Record(rec) => {
+                        let msg = rec
+                            .fields
+                            .iter()
+                            .find_map(|(k, v)| {
+                                if k == "message" {
+                                    match v {
+                                        Value::Str(m) => Some(m.clone()),
+                                        _ => None,
+                                    }
+                                } else {
+                                    None
+                                }
+                            })
+                            .unwrap_or_default();
+                        assert_eq!(msg, mong, "lỗi decode_url_bytes {s:?}");
+                    }
+                    other => panic!("Err phải là Error record: {other:?}"),
+                },
+                other => panic!("phải Err cho {s:?}: {other:?}"),
+            }
+        }
+        assert_eq!(
+            match goi(
+                StdId::Base64EncodeUrlBytes,
+                &[Value::Bytes(vec![])],
+                Span::new(0, 0)
+            )
+            .unwrap()
+            {
+                Value::Str(s) => s,
+                other => panic!("phải str: {other:?}"),
+            },
+            ""
+        );
     }
 }

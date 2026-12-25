@@ -119,13 +119,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // ST-1452 (0.16-2/VD-1045): 595→597 (+2 hàm http.get_bytes/get_bytes_timeout; vẫn 35 module).
     // ST-1482 (0.17-1/VD-1058): 597→599 (+2 hàm http.request_bytes/request_bytes_timeout; vẫn 35 module).
     // ST-1485 (0.18-1/VD-1060): 599→601 (+2 hàm http.get_resp_bytes/get_resp_bytes_timeout; vẫn 35 module).
+    // ST-1489 (0.19-1/VD-1062): 601→603 (+2 hàm base64.encode_url_bytes/decode_url_bytes; vẫn 35 module).
     assert_eq!(
         StdId::COUNT,
-        601,
-        "StdId::COUNT (số hàm std.*: 601 sau ST-1485; ST-1482: 599; ST-1452: 597; ST-1449: 595; ST-1433: 594; ST-1429: 593; ST-1424: 591; ST-1421: 588; ST-1420: 584; ST-1418: 579; ST-1393: 565; ST-1385: 502; ST-1214: 461)"
+        603,
+        "StdId::COUNT (số hàm std.*: 603 sau ST-1489; ST-1485: 601; ST-1482: 599; ST-1452: 597; ST-1449: 595; ST-1433: 594; ST-1429: 593; ST-1424: 591; ST-1421: 588; ST-1420: 584; ST-1418: 579; ST-1393: 565; ST-1385: 502; ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 601, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 601, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 603, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 603, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -148,7 +149,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 601 = 266 Result[_, Error] + 64 Option/T? + 271 không kênh lỗi` sau ST-1485).
+/// (`API-STD = 603 = 267 Result[_, Error] + 64 Option/T? + 272 không kênh lỗi` sau ST-1489).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -171,8 +172,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (601, 266, 64, 271),
-        "mô hình lỗi stdlib sau ST-1485 (ST-1482: 599/264/64/271; ST-1452: 597/262/64/271; ST-1449: 595/260/64/271; ST-1433: 594/259/64/271; ST-1429: 593/259/64/270; ST-1424: 591/257/64/270; ST-1421: 588/255/64/269; ST-1420: 584/252/64/268; ST-1418: 579/249/64/266; ST-1393: 565/248/64/253; v0.9.0: 461/181/64/216): Result/Option/không kênh"
+        (603, 267, 64, 272),
+        "mô hình lỗi stdlib sau ST-1489 (ST-1485: 601/266/64/271; ST-1482: 599/264/64/271; ST-1452: 597/262/64/271; ST-1449: 595/260/64/271; ST-1433: 594/259/64/271; ST-1429: 593/259/64/270; ST-1424: 591/257/64/270; ST-1421: 588/255/64/269; ST-1420: 584/252/64/268; ST-1418: 579/249/64/266; ST-1393: 565/248/64/253; v0.9.0: 461/181/64/216): Result/Option/không kênh"
     );
 }
 
