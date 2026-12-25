@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 621`、`v0.26.0` は 35 モジュール 621 関数。履歴 `v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 624`、`main` は `v0.27.0` へ向けて 35 モジュール 624 関数。履歴 `v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -519,7 +519,7 @@ ok 2 - cong_so_am
 | `std/csv` | RFC 4180 parse/encode、`column`/`records`/`encode_records`、区切り文字指定、`stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`）、`spawn`/`spawn_with`（timeout/idle/stderr）、`pid`/`exit` |
-| `std/bytes` | 真の `bytes`：`len/slice/concat/from_*`/`to_str`/`hex`/`list`、エンディアン `read/write_u16/32/64_le/be`、`get`、`split`/`replace`（`v0.23.0` から）、`join`/`split_once`/`rsplit_once`（`v0.24.0` から）、`rsplit`/`replace_first`/`replace_last`（`v0.25.0` から）、`trim`/`trim_start`/`trim_end`（`v0.26.0` から） |
+| `std/bytes` | 真の `bytes`：`len/slice/concat/from_*`/`to_str`/`hex`/`list`、エンディアン `read/write_u16/32/64_le/be`、`get`、`split`/`replace`（`v0.23.0` から）、`join`/`split_once`/`rsplit_once`（`v0.24.0` から）、`rsplit`/`replace_first`/`replace_last`（`v0.25.0` から）、`trim`/`trim_start`/`trim_end`（`v0.26.0` から）、`last_index_of`/`contains`/`count`（`v0.27.0` から） |
 | `std/toml` | decode/encode サブセット（テーブル、dotted key、テーブル配列、inline table）。`v0.13.0` 追加：RFC 3339 offset date-time を正規化文字列として decode/encode。`v0.15.0` 追加：local date/time/local date-time を正規化文字列として decode/encode（`1979-05-27`、`07:32:00`、`1979-05-27T07:32:00.123`） |
 | `std/args` | CLI spec `long|short:kind=default` を `Json` に解析。`--`/`--k=v`/結合フラグをサポート |
 | `std/log` | `debug/info/warn/error/with_fields`、`VIS_LOG_LEVEL` によるフィルタ、`VIS_LOG_FORMAT=text|json` |
@@ -545,7 +545,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.26.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.25-len-0.26.md`](docs/vi/nang-cap-0.25-len-0.26.md) — 0.25 → 0.26.0 アップグレードガイド（2026-12-25、リリース。`bytes.trim`/`trim_start`/`trim_end` バイナリ、`API-STD = 621/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.26-len-0.27.md`](docs/vi/nang-cap-0.26-len-0.27.md) — 0.26 → 0.27.0 アップグレードガイド（2026-12-25、リリース候補。`bytes.last_index_of`/`contains`/`count` バイナリ、`API-STD = 624/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.25-len-0.26.md`](docs/vi/nang-cap-0.25-len-0.26.md) — 0.25 → 0.26.0 アップグレードガイド（前版、2026-12-25。`bytes.trim`/`trim_start`/`trim_end` バイナリ、`API-STD 621/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.24-len-0.25.md`](docs/vi/nang-cap-0.24-len-0.25.md) — 0.24 → 0.25.0 アップグレードガイド（前版、2026-12-25。`bytes.rsplit`/`replace_first`/`replace_last` バイナリ、`API-STD 618/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.23-len-0.24.md`](docs/vi/nang-cap-0.23-len-0.24.md) — 0.23 → 0.24.0 アップグレードガイド（前版、2026-12-25。`bytes.join`/`split_once`/`rsplit_once` バイナリ、`API-STD 615/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) — 0.22 → 0.23.0 アップグレードガイド（前版、2026-12-25。`bytes.split`/`bytes.replace` バイナリ、`API-STD 612/35`。追加型で互換性破壊なし）。

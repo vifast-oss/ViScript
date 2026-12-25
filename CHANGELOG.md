@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.27.0)
+
+- **`bytes.last_index_of`/`bytes.contains`/`bytes.count`** (`ST-1514`/`VD-1078`, `ADR-058`): `bytes.last_index_of(bytes, bytes) -> int?` vị trí byte cuối cùng (`needle` rỗng ⇒ `Some(len)`, chồng lấn cho phép, không khớp/needle dài hơn ⇒ `None`); `bytes.contains(bytes, bytes) -> bool` dãy con (`needle` rỗng ⇒ `true`); `bytes.count(bytes, bytes) -> int` đếm không chồng trái→phải (`needle` rỗng ⇒ `len+1`, `b""` ⇒ `1`); không cấp phát, nhị phân thật kể cả `0x00`/`0xFF`; `API-STD = 624/35` (`624 = 273 Result + 67 Option + 284 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.26-len-0.27.md`.
+
 ## v0.26.0 — 2026-12-25
 
 Phát hành 0.26.0 (dòng `0.x`, **chỉ tag `v0.26.0`, không phải `1.0.0`**; bản **`bytes.trim`/`trim_start`/`trim_end`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1076`). Bất biến: `API-STD = 621` hàm / **35 module** (`621 = 273 Result + 66 Option/T? + 282 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.26.0+v026-2026-12-25-0.26-bytes-trim-start-end`, khoá cache ghim `05a9808f7b12409852b5aee53787d9a8a253470984e044315abe0704744138b8`.
