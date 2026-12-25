@@ -1,6 +1,6 @@
 > **Cập nhật cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH (chi tiết lịch sử: `reports/R201..`); xem các mục dưới.
 
-> **Cập nhật**: 2026-12-25 (`VD-1056`/`VD-1100`/`VD-1101`). **`v0.38.0` ĐÃ PHÁT HÀNH** (2026-12-25, `VD-1056`/`VD-1100`/`VD-1101`, chỉ tag `v0.38.0`, không `1.0.0`; tag object `977c5b4b…` → `27601903e`, Release `Latest` 14 asset ký Ed25519 `SHA256SUMS 83635d58…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226073446`, live check PASS): additive (`API-STD = 648/35`) thêm `bytes.is_ascii*` 5 vị từ (`ADR-069`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.37.0`** (`0432814b…` → `b12bde440`, 643/35), `v0.36.0` (`63049d6c…` → `84b1be0a5`, 642/35), `v0.35.0` (`ee9630e3…` → `297065264`, 641/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần (`v0.39.0`, ...) tới **10:00 JST thứ Hai 2026-12-28** thì dừng; không tag `1.0.0` (`VD-1054`). Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`reports/R228-viscript.md`](reports/R228-viscript.md), [`JOURNAL/2026-12-25-v0.38.0-release.md`](JOURNAL/2026-12-25-v0.38.0-release.md).
+> **Cập nhật**: 2026-12-25 (`VD-1056`/`VD-1100`/`VD-1101`). **`v0.38.0` ĐÃ PHÁT HÀNH** (2026-12-25, `VD-1056`/`VD-1100`/`VD-1101`, chỉ tag `v0.38.0`, không `1.0.0`; tag object `977c5b4b…` → `27601903e`, Release `Latest` 14 asset ký Ed25519 `SHA256SUMS 83635d58…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226073446`, live check PASS): additive (`API-STD = 648/35`) thêm `bytes.is_ascii*` 5 vị từ (`ADR-069`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.37.0`** (`0432814b…` → `b12bde440`, 643/35), `v0.36.0` (`63049d6c…` → `84b1be0a5`, 642/35), `v0.35.0` (`ee9630e3…` → `297065264`, 641/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần (`v0.39.0`, ...) tới **10:00 JST thứ Hai 2026-12-28** thì dừng; không tag `1.0.0` (`VD-1054`). Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`reports/R228-viscript.md`](reports/R228-viscript.md), [`JOURNAL/2026-12-25-v0.38.0-release.md`](JOURNAL/2026-12-25-v0.38.0-release.md). **Đang phát triển `v0.39.0`** (`VD-1102`/`ADR-070`): `bytes.is_ascii_*` lớp phân loại 6 vị từ (`API-STD` dự kiến `654/35`; `ST-1550..ST-1552`).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -27,7 +27,7 @@
 - **Phát hành (xong `VD-1012`)**: tag annotated `v0.14.0` object `d93a2e5230cf5a0987342336d15277966181f980` trỏ `0e41f7486`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `f78ba320…`, `channel-stable.json` `d9ad466d…`, `.sig` `b34c724a…`, archive Linux `115e4106…`/mac arm `54b8f5f3…`/mac x64 `dac6628d…`/win `afef1a21…`, VSIX `c19ae246…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219183136` + live check 5 ngữ/reference 565/`std/time` 85/wasm `9df92b95…`/`/healthz` PASS. Chi tiết `reports/R204-viscript.md`, `JOURNAL/2026-12-19-v0.14.0-release.md`.
 - **Non-goal/giới hạn trung thực**: không phải toàn bộ Temporal (chỉ 7 kiểu, mili-giây, năm `0000..=9999`, chỉ lịch Gregorian, chưa format tuỳ biến); `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset; bảng nhúng 33 múi giờ native-only, WASM không nhúng; `sleep_ms` vẫn đồng bộ; các hạng mục hardening/đồng thời/HTTP/plugin runtime của `KE-HOACH-0.14.0.md` chuyển sang `v0.15.0`; chưa chạy soak 24h/fuzz 8h.
 
-## 3.2. `v0.15.0` — ĐÃ PHÁT HÀNH (2026-12-21, `VD-1040`/`VD-1041`/`VD-1042`, chỉ tag `0.15.0`)
+## 3.2. `v0.15.0` — ĐÃ PHÁT HÀNH
 
 - **Đang triển khai** kế hoạch [`KE-HOACH-0.15.0.md`](KE-HOACH-0.15.0.md) (`VD-1013`/`VD-1014`, 2026-12-19; Agent 0/Agent 2 được quyền quyết định + refactor không cần tương thích cũ, ưu tiên hiệu năng/ổn định/công thái học/bảo mật): hardening & production readiness hướng `1.0.0` — `Error.kind/code/context`, iterative `Drop`/`defer` trap-pending, stream seam/`try_*`, `select`/`std/sync`/blocking pool/signal, `cap[Net]` fail-closed/TLS-SSRF, HTTP server sản xuất + graceful/SSE, plugin runtime fuel/memory, wasm ≤1,90 MiB, REPL/LSP/tooling, tài liệu 5 ngữ; phát hành `v0.15.0` khi đạt cổng (không tag `1.0.0`).
 - **Đã làm `0.15` prep/lát đầu**: hardening & production readiness (Error kind/code, iterative Drop, `defer` trap LIFO, `std/sync` + `stream` adapter, ABI v3, SSRF guard, HTTP graceful/signal/SSE, wasm gzip-9 1.335.798 B, REPL history, `vis fmt --line-width`, bench mở rộng); soak 10/10 965 s + fuzz parser 300 s/lex 60 s 0 vi phạm. Chi tiết `reports/R205-viscript.md` và các báo cáo R192..R204.
@@ -36,87 +36,87 @@
 - **Phát hành (xong `VD-1041`)**: tag annotated `v0.15.0` object `73dae300fa4a24936292a51c42259a207d767a2e` trỏ `630257399`; build 4 host + VSIX `4efa1cf6…`; ký Ed25519 14 asset (`SHA256SUMS` `2931f1fa…`, `channel-stable.json` `f9dfffaf…`, `.sig` `a460ecdf…`); GitHub Release `Latest` 14 asset; tải lại verify 13/13 + E2E live PASS; deploy web `build-20261221125458` + live check PASS. Chi tiết `JOURNAL/2026-12-21-v0.15.0-release.md`. Sau `v0.15.0` là sóng `0.16` (`ST-1449..ST-1479`, `VD-1043..VD-1055`): `http.parse_multipart`/`get_bytes*`/`request_bytes*` dần, tối ưu stream/json/toml, fuzz decoder/runtime/HTTP/TZif, hardening; soak 10/10 + fuzz 8h seed `20261225` 0 vi phạm (xem `reports/R206-viscript.md`).
 - **Giai đoạn tiếp theo (`VD-1042`, tới 10:00 JST thứ Ba 2026-12-22)**: tiếp tục cải tiến hướng `0.16.0`/`1.0.0` (ưu tiên giờ thấp điểm cần LLM, giờ cao điểm việc nặng 0-LLM); chưa chạy soak 24h/fuzz 8h — không tuyên bố hoàn tất đóng băng dài hạn.
 
-## 3.3. `v0.16.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1057`, chỉ tag `0.16.0`)
+## 3.3. `v0.16.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1449..ST-1479`)**: `http.parse_multipart` văn bản (`ADR-046`; `filename*` RFC 5987 + obs-fold + chặn CTL header), `http.get_bytes`/`http.get_bytes_timeout` (`ADR-047`; GET nhị phân, redirect ≤5, cookie jar, gzip, trần 8 MiB, async reactor `ThanBytes`, cap fail-closed), tối ưu `json.get_path*`, `toml.decode`, `toml.encode`, `stream.fold` VM, `vis lint --fix` L001/L003, fuzz tất định decoder/runtime/TZif/HTTP/misc, `vis-state-check` khoá hằng đóng băng, ổn định test đa nền. `API-STD = 597/35`.
 - **Phát hành**: tag annotated `v0.16.0` object `751e366f7d2f991fb2cbbfcae5684b29938fe2ec` trỏ `e9cd19a348a0400b231e07637685ddba66ea9932`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 29c0b78c…`); verify 13/13 + E2E live PASS; web `build-20261225095419` + live check PASS; Pre-Freeze 3-OS full + soak 10/10 + fuzz dài 0-LLM 0 vi phạm. Chi tiết `reports/R206-viscript.md`, `JOURNAL/2026-12-25-v0.16.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; chưa fuzz HTTP/2/TLS server; multipart nhị phân, `get_bytes*` status/headers, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal. **Chuỗi `0.x` tiếp tục** với `v0.17.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.4. `v0.17.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1058`/`VD-1059`, chỉ tag `0.17.0`)
+## 3.4. `v0.17.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1482..ST-1484`)**: `http.request_bytes`/`http.request_bytes_timeout` (`ADR-048`) — gửi thân nhị phân `bytes` trần 8 MiB, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã HTTP (3xx/4xx/5xx `Ok`, không tự redirect), validate method/header, cookie jar, gzip 2xx; sync H1 + H2 `NetHost::http2_request`, async reactor `HinhDang::DayDuBytes` cap fail-closed; E2E parity interp≡VM sync/async + cap audit; `API-STD = 599/35`. Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/upgrade guide `docs/vi/nang-cap-0.16-len-0.17.md`; cache `0.17.0+v017-2026-12-25-0.17-http-request-bytes` khoá ghim `19c2e029…`.
 - **Phát hành**: tag annotated `v0.17.0` object `f5e98c2b98ad1415ff1e774d241d118038af7f8a` trỏ `4ed620b2f9c5de06afc1f29f526c035328003ab3`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS b1fc0a50…`); verify 13/13 + E2E live PASS; web `build-20261225110800` + live check PASS; Pre-Freeze 3-OS full (macOS 557,9 s, Windows PASS, Linux local) + soak 10/10 1008 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R207-viscript.md`, `JOURNAL/2026-12-25-v0.17.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.17 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `request_bytes*` chưa streaming/redirect; multipart nhị phân, `get_bytes*` status/headers, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal. **Chuỗi `0.x` tiếp tục** với `v0.18.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.5. `v0.18.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1060`/`VD-1061`, chỉ tag `0.18.0`)
+## 3.5. `v0.18.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1485..ST-1488`)**: `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (`ADR-049`) — GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã HTTP (3xx/4xx/5xx `Ok`, không tự redirect), gzip 2xx, cookie jar; sync H1/H2 + async reactor `HinhDang::DayDuBytes` cap fail-closed; tối ưu giải mã `std/base64` bằng bảng tra 256 byte (giữ nguyên padding/bit đệm/lỗi; A/B 16 KB × 1000 interp 89→21 ms, VM 85→20 ms ~−76%); `API-STD = 601/35`. Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.17-len-0.18.md`; cache `0.18.0+v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup` khoá ghim `916870d5…`.
 - **Phát hành**: tag annotated `v0.18.0` object `0d39318fec3c21ce7ca2c5e6c220a353e223c19b` trỏ `f970083b87eda7dd9118e8e3115441fa8208beb2`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 0c26a169…`); verify 13/13 + E2E live PASS; web `build-20261225122254` + live check PASS; Pre-Freeze 3-OS full (macOS 575,9 s, Windows PASS, Linux local) + soak 10/10 1012 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R208-viscript.md`, `JOURNAL/2026-12-25-v0.18.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.18 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `get_resp_bytes*` chưa streaming/redirect; multipart nhị phân, `get_bytes*` chỉ GET, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal; ghi nhận flake `st972…` một lần dưới tải (retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.19.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.6. `v0.19.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1062`/`VD-1063`, chỉ tag `0.19.0`)
+## 3.6. `v0.19.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1489..ST-1492`)**: `base64.encode_url_bytes`/`base64.decode_url_bytes` (`ADR-050`) — bảng URL-safe RFC 4648 §5 không padding cho `bytes`, `decode_url_bytes(str) -> Result[bytes, Error]` cùng lỗi `decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`). Tối ưu mã hoá `base64.encode*` (Vec<u8>/from_utf8 khối 3 byte) + `hex_lower`/`hex_parse` bảng tra 256 byte, giữ nguyên output/lỗi/vị trí: A/B 12 KB × 1000 base64 encode interp 20→13 ms, VM 18→11 ms (~−35%/−39%); hex encode+decode interp 44→35 ms, VM 33→30 ms (~−20%/−9%). Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.18-len-0.19.md`; cache `0.19.0+v019-2026-12-25-0.19-base64-url-bytes-hex-perf` khoá ghim `1cd4a40a…`.
 - **Phát hành**: tag annotated `v0.19.0` object `b995957102223aea3a695ab361228765c5e7ede2` trỏ `684438f4ec6d9db8146ba221e02747897b749f2d`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 4f148302…`); verify 13/13 + E2E live PASS; web `build-20261225131919` + live check PASS; Pre-Freeze 3-OS full (macOS 574,2 s, Windows PASS, Linux local) + soak 10/10 1018 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R209-viscript.md`, `JOURNAL/2026-12-25-v0.19.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.19 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `base64` không thêm streaming; các non-goal của 0.18 giữ nguyên; ghi nhận lần đầu macOS gate đỏ do đầy đĩa `mps` (log fail lưu kèm, dọn target rồi chạy lại PASS trên đúng commit). **Chuỗi `0.x` tiếp tục** với `v0.20.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.7. `v0.20.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1064`/`VD-1065`, chỉ tag `0.20.0`)
+## 3.7. `v0.20.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1493..ST-1495`)**: `compress.deflate_encode`/`deflate_decode` (`ADR-051`) — luồng DEFLATE thô RFC 1951 (không header zlib/gzip, không checksum) trên `bytes`, `flate2` `DeflateEncoder`/`DeflateDecoder` (`Compression::default`); giải nén khối 8 KiB, trần 64 MiB chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` dữ liệu, không panic/trap; ba định dạng gzip/zlib/deflate phân biệt; thêm mẫu deflate vào fuzz decoder runtime. `API-STD = 605/35` (`605 = 269 Result + 64 Option + 272 không kênh`). Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.19-len-0.20.md`; cache `0.20.0+v020-2026-12-25-0.20-compress-deflate` khoá ghim `02ce0aef…`.
 - **Phát hành**: tag annotated `v0.20.0` object `1e44ef60d94a3ac4a25acf9e170195bff986bf44` trỏ `8924af15bd0b23314f629209e762dc69f0853763`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS a2d76588…`); verify 13/13 + E2E live PASS; web `build-20261225142125` + live check PASS; Pre-Freeze 3-OS full (macOS 561,2 s, Windows PASS, Linux local) + soak 10/10 1014 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R210-viscript.md`, `JOURNAL/2026-12-25-v0.20.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server; `std/compress` không streaming/zip archive/mức ngoài 0..=9; non-goal 0.19 giữ nguyên; flake `st1434` dưới tải (log lưu, isolated 3/3, retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.21.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.8. `v0.21.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1066`/`VD-1067`, chỉ tag `0.21.0`)
+## 3.8. `v0.21.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1496..ST-1498`)**: `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` (`ADR-052`) — 3 hàm nén chọn mức `0..=9` (`flate2::Compression::new`; `0` stored, `9` tối đa, `6` khớp `*_encode` mặc định; ngoài `0..=9` ⇒ `Err(Error)` dữ liệu `"mức nén phải trong 0..=9"`, không panic/trap); decode/trần 64 MiB/chéo định dạng giữ nguyên. `API-STD = 608/35` (`608 = 272 Result + 64 Option + 272 không kênh`). Tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.20-len-0.21.md`; cache `0.21.0+v021-2026-12-25-0.21-compress-encode-level` khoá `b8035850…`.
 - **Phát hành**: tag annotated `v0.21.0` object `ad6c3dc71903b738f6c16b92bbe550bd862d7ff2` trỏ `22943785d17a515e7ea64f1b3403eb0324fef473`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 5735d1b1…`); verify 13/13 + E2E live PASS; web `build-20261225152025` + live check PASS; Pre-Freeze 3-OS full (macOS 557,9 s, Windows PASS, Linux local) + soak 10/10 retry 1012 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R211-viscript.md`, `JOURNAL/2026-12-25-v0.21.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server; `std/compress` không streaming/zip archive/mức ngoài 0..=9; non-goal 0.20 giữ nguyên; flake st1296 một lần dưới tải (log fail lưu kèm, isolated 3/3 PASS, soak retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.22.0` tới 10:00 JST 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
-## 3.9. `v0.22.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1068`/`VD-1069`, chỉ tag `0.22.0`)
+## 3.9. `v0.22.0` — ĐÃ PHÁT HÀNH
 
 - `base64.encode_url_str`/`decode_url_str` (URL-safe không padding cho `str`, UTF-8 nghiêm ngặt), `API-STD = 610/35`; tag `c68d9776…` → `302e3e5b3`; Release 14 asset; web `build-20261225163229`. Chi tiết `reports/R212-viscript.md`.
 
-## 3.10. `v0.23.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1070`/`VD-1071`, chỉ tag `0.23.0`)
+## 3.10. `v0.23.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.split`/`bytes.replace` (nhị phân không chồng, giữ phần rỗng), `API-STD = 612/35`; tag `145954f4…` → `5b9b6c429`; Release 14 asset; web `build-20261225173949`. Chi tiết `reports/R213-viscript.md`.
 
-## 3.11. `v0.24.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1072`/`VD-1073`, chỉ tag `0.24.0`)
+## 3.11. `v0.24.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.join`/`split_once`/`rsplit_once` (nối list[bytes], tách một lần đầu/cuối), `API-STD = 615/35`; tag `112973a7…` → `352fd8f48`; Release 14 asset; web `build-20261225183746`. Chi tiết `reports/R214-viscript.md`.
 
-## 3.12. `v0.25.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1074`/`VD-1075`, chỉ tag `0.25.0`)
+## 3.12. `v0.25.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.rsplit`/`replace_first`/`replace_last` (`ADR-056`), `API-STD = 618/35`; tag `6226de8b…` → `d00b07c4f`; Release 14 asset; web `build-20261225194504`. Chi tiết `reports/R215-viscript.md`.
 
-## 3.13. `v0.26.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1076`/`VD-1077`, chỉ tag `0.26.0`)
+## 3.13. `v0.26.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.trim`/`trim_start`/`trim_end` (`ADR-057`), `API-STD = 621/35`; tag `6caa5f62…` → `0138af6b0`; Release 14 asset (`SHA256SUMS d874fabb…`); web `build-20261225204428`. Chi tiết `reports/R216-viscript.md`.
 
-## 3.14. `v0.27.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1078`/`VD-1079`, chỉ tag `0.27.0`)
+## 3.14. `v0.27.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.last_index_of`/`contains`/`count` (`ADR-058`), `API-STD = 624/35`; tag `370413bc…` → `82514f84e`; Release 14 asset (`SHA256SUMS df27974c…`); web `build-20261225213631`. Chi tiết `reports/R217-viscript.md`.
 
-## 3.15. `v0.28.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1080`/`VD-1081`, chỉ tag `0.28.0`)
+## 3.15. `v0.28.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` (`ADR-059`), `API-STD = 627/35`; tag `1e484712…` → `198f3603e`; Release 14 asset (`SHA256SUMS 7cbfdce3…`); web `build-20261225223206`. Chi tiết `reports/R218-viscript.md`.
 
-## 3.16. `v0.29.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1082`/`VD-1083`, chỉ tag `0.29.0`)
+## 3.16. `v0.29.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (`ADR-060`), `API-STD = 630/35`; tag `bb2bb96d…` → `b2d10d427`; Release 14 asset (`SHA256SUMS e63727df…`); web `build-20261225232123`. Chi tiết `reports/R219-viscript.md`.
 
-## 3.17. `v0.30.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1084`/`VD-1085`, chỉ tag `0.30.0`)
+## 3.17. `v0.30.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.splitn`/`bytes.replace_n` (`ADR-061`), `API-STD = 632/35`; tag `d24d9367…` → `6621cf2cd`; Release 14 asset (`SHA256SUMS 5098a42a…`); web `build-20261226001856`. Chi tiết `reports/R220-viscript.md`.
 
-## 3.18. `v0.31.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1086`/`VD-1087`, chỉ tag `0.31.0`)
+## 3.18. `v0.31.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` (`ADR-062`), `API-STD = 635/35`; tag `33a7b745…` → `66885099f`; Release 14 asset (`SHA256SUMS 958f8711…`); web `build-20261226010835`. Chi tiết `reports/R221-viscript.md`.
 
-## 3.19. `v0.32.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1088`/`VD-1089`, chỉ tag `0.32.0`)
+## 3.19. `v0.32.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case` (`ADR-063`), `API-STD = 637/35`; tag `32a806f5…` → `b2cbda149`. Chi tiết `reports/R222-viscript.md`.
 
-## 3.20. `v0.33.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1090`/`VD-1091`, chỉ tag `0.33.0`)
+## 3.20. `v0.33.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case` (`ADR-064`), `API-STD = 639/35`; tag `bfdedc69…` → `21fc3592e`. Chi tiết `reports/R223-viscript.md`.
 
@@ -139,6 +139,10 @@
 ## 3.25. `v0.38.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1100`/`VD-1101`, chỉ tag `0.38.0`)
 
 - `bytes.is_ascii*` (`ADR-069`), `API-STD = 648/35`; tag `977c5b4b…` → `27601903e`; Release 14 asset (`SHA256SUMS 83635d58…`); web `build-20261226073446`. Chi tiết `reports/R228-viscript.md`, `JOURNAL/2026-12-25-v0.38.0-release.md`.
+
+## 3.26. `v0.39.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1102`, chỉ tag `0.39.0`)
+
+- **Phạm vi (`ADR-070`)**: additive thêm 6 vị từ phân loại ASCII cho `bytes`; `API-STD = 654/35`; `ST-1550` code/test, `ST-1551` tài liệu/guide `0.38→0.39`, `ST-1552` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
