@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.37.0)
+## v0.37.0 — 2026-12-25
 
-- **`bytes.split_terminator`** (`ST-1544`/`VD-1098`, `ADR-068`): thêm `bytes.split_terminator(bytes, bytes) -> list[bytes]` — tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte; `sep` rỗng theo bảng Rust; vượt `MAX_LIST_ELEMS` trap); nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 643/35` (`643 = 273 Result + 68 Option + 302 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.36-len-0.37.md`.
+Phát hành 0.37.0 (dòng `0.x`, **chỉ tag `v0.37.0`, không phải `1.0.0`**; bản **`bytes.split_terminator`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1098`). Bất biến: `API-STD = 643` hàm / **35 module** (`643 = 273 Result + 68 Option/T? + 302 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`); `MsgId` catalog **631**. Nhãn cache `0.37.0+v037-2026-12-25-0.37-bytes-split-terminator`, khoá cache ghim `ad5eb1ce50f59bfd50c1ada8f2baa8b2a3bb7ab9204796a0b3925922d58c99d6`.
+
+**Thay đổi chính so với v0.36.0**
+
+- **`bytes.split_terminator`** (`ST-1544`/`ST-1545`, `VD-1098`, `ADR-068`): thêm `bytes.split_terminator(bytes, bytes) -> list[bytes]` — tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte; `sep` rỗng theo bảng Rust; vượt `MAX_LIST_ELEMS` trap); nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 643/35` (`643 = 273 Result + 68 Option + 302 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.36-len-0.37.md`.
+
+**Giới hạn / non-goal trung thực của v0.37.0**
+
+`std/bytes` không thêm charset/chuẩn hoá Unicode; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.36.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.36-len-0.37.md`](docs/vi/nang-cap-0.36-len-0.37.md).
 
 ## v0.36.0 — 2026-12-25
 

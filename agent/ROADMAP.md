@@ -135,7 +135,7 @@
 
 - `bytes.split_inclusive` (`ADR-067`), `API-STD = 642/35`; tag `63049d6c…` → `84b1be0a5`. Chi tiết `reports/R226-viscript.md`, `JOURNAL/2026-12-25-v0.36.0-release.md`.
 
-## 3.24. `v0.37.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1098`, chỉ tag `0.37.0`)
+## 3.24. `v0.37.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1098`, chỉ tag `0.37.0`)
 
 - **Phạm vi (`ADR-068`)**: additive `bytes.split_terminator(bytes, bytes) -> list[bytes]`; tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep`; `MAX_LIST_ELEMS` trap; `API-STD = 643/35`; `ST-1544` DONE, `ST-1545` tài liệu/upgrade guide đang làm, `ST-1546` phát hành.
 

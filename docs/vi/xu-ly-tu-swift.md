@@ -7,7 +7,7 @@ Tài liệu này nhằm hỗ trợ người lập trình đã quen với Swift (
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.36.0 và các đặc điểm ngôn ngữ, thư viện chuẩn được mô tả trong bộ tài liệu đi kèm phiên bản này.
+Tài liệu áp dụng cho ViScript v0.37.0 và các đặc điểm ngôn ngữ, thư viện chuẩn được mô tả trong bộ tài liệu đi kèm phiên bản này.
 
 - Trọng tâm là ánh xạ từ các cấu trúc Swift phổ biến sang cấu trúc tương đương trong ViScript: biến, hàm, kiểu dữ liệu, điều khiển luồng, bộ sưu tập, xử lý lỗi và bất đồng bộ.
 - Tài liệu không trình bày chi tiết về triển khai nội bộ của trình biên dịch hay máy ảo; các chủ đề chuyên sâu được dẫn chiếu đến tài liệu chuyên đề tương ứng.

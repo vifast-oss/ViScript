@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.36.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.37.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.36.0:
+Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.37.0:
 
 - xử lý đường dẫn thuần (không chạm hệ thống tệp);
 - đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
