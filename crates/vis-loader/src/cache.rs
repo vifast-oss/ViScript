@@ -138,45 +138,17 @@ use std::path::{Path, PathBuf};
 // không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 // **ST-1480/VD-1056 (2026-12-25)**: bump `0.16.0` + nhãn http-bytes/multipart/perf ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1484/VD-1058 (2026-12-25)**: bump `0.17.0` + nhãn http-request-bytes/perf ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1488/VD-1060 (2026-12-25)**: bump `0.18.0` + nhãn http-get-resp-bytes/base64-lookup ⇒
-// cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1492/VD-1062 (2026-12-25)**: bump `0.19.0` + nhãn base64-url-bytes/hex-perf ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1495/VD-1064 (2026-12-25)**: bump `0.20.0` + nhãn compress-deflate ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1498/VD-1066 (2026-12-25)**: bump `0.21.0` + nhãn compress-encode-level ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1501/VD-1068 (2026-12-25)**: bump `0.22.0` + nhãn base64-url-str ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1504/VD-1070 (2026-12-25)**: bump `0.23.0` + nhãn bytes-split-replace ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1507/VD-1072 (2026-12-25)**: bump `0.24.0` + nhãn bytes-join-split-once ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1510/VD-1074 (2026-12-25)**: bump `0.25.0` + nhãn bytes-rsplit-replace-ends ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1513/VD-1076 (2026-12-25)**: bump `0.26.0` + nhãn bytes-trim-start-end ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1516/VD-1078 (2026-12-25)**: bump `0.27.0` + nhãn bytes-find-count ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1519/VD-1080 (2026-12-25)**: bump `0.28.0` + nhãn bytes-trim-matches ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1522/VD-1082 (2026-12-25)**: bump `0.29.0` + nhãn bytes-trim-ascii ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1525/VD-1084 (2026-12-25)**: bump `0.30.0` + nhãn bytes-splitn-replace-n ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1528/VD-1086 (2026-12-25)**: bump `0.31.0` + nhãn bytes-ascii-case ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1531/VD-1088 (2026-12-25)**: bump `0.32.0` + nhãn bytes-ignore-case-ends ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1534/VD-1090 (2026-12-25)**: bump `0.33.0` + nhãn bytes-find-ignore-case ⇒ cache cũ
-// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1537/VD-1092 (2026-12-25)**: bump `0.34.0` + nhãn bytes-count-ignore-case ⇒ cache cũ
+// **Bản 0.17.0..0.34.0 (ST-1484..ST-1537/VD-1058..VD-1092, 2026-12-25)**: bump `0.17.0` → `0.34.0`
+// lần lượt theo nhãn http-request-bytes/perf → http-get-resp-bytes/base64-lookup → base64-url-bytes/hex-perf
+// → compress-deflate → compress-encode-level → base64-url-str → bytes-split-replace → bytes-join-split-once
+// → bytes-rsplit-replace-ends → bytes-trim-start-end → bytes-find-count → bytes-trim-matches → bytes-trim-ascii
+// → bytes-splitn-replace-n → bytes-ascii-case → bytes-ignore-case-ends → bytes-find-ignore-case
+// → bytes-count-ignore-case ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1540/VD-1094 (2026-12-25)**: bump `0.35.0` + nhãn bytes-rsplitn ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v034-2026-12-25-0.34-bytes-count-ignore-case"
+    "+v035-2026-12-25-0.35-bytes-rsplitn"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -596,8 +568,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.34.0+"),
-            "PHIEN_BAN phải bắt đầu 0.34.0+"
+            PHIEN_BAN.starts_with("0.35.0+"),
+            "PHIEN_BAN phải bắt đầu 0.35.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -624,8 +596,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v034-2026-12-25-0.34-bytes-count-ignore-case"),
-            "cache phải mang nhãn v0.34.0 + bytes-count-ignore-case"
+            PHIEN_BAN.contains("v035-2026-12-25-0.35-bytes-rsplitn"),
+            "cache phải mang nhãn v0.35.0 + bytes-rsplitn"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -741,6 +713,8 @@ mod tests {
         // `v033-2026-12-25-0.33-bytes-find-ignore-case` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1537/VD-1092, 2026-12-25)**: bump `0.34.0` + nhãn
         // `v034-2026-12-25-0.34-bytes-count-ignore-case` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1540/VD-1094, 2026-12-25)**: bump `0.35.0` + nhãn
+        // `v035-2026-12-25-0.35-bytes-rsplitn` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -821,8 +795,12 @@ mod tests {
             k, "0ff89bd02074b3fcdfbd0f04b3f8cc046803f9ef969d0f747e9f1320b2e99d49",
             "v0.33.0: cache sinh trước bump v0.34.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "8904bc366922562a1b64a79263ffeaff1dae8b5c758c3f96b87630d742f2a649",
+            "v0.34.0: cache sinh trước bump v0.35.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "330cfb9ae8d745ef79e06da732999d80191d9d8dd07dabc629695c3f6cdd5b9a",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một quy trình nâng cấp lược đồ cơ sở dữ liệu SQLite (schema migration) trong ViScript v0.34.0, nhằm đáp ứng các yêu cầu sau:
+Tài liệu này trình bày một quy trình nâng cấp lược đồ cơ sở dữ liệu SQLite (schema migration) trong ViScript v0.35.0, nhằm đáp ứng các yêu cầu sau:
 
 - **Bảo toàn dữ liệu**: dữ liệu hiện hữu không bị mất khi lược đồ thay đổi.
 - **Tính lũy đẳng (idempotent)**: mỗi bước migration chỉ được áp dụng một lần; khi chương trình khởi động lại, các bước đã hoàn tất không được thực thi lặp.
@@ -30,7 +30,7 @@ Tài liệu không bao hàm:
 
 Người đọc cần chuẩn bị và nắm được các nội dung sau:
 
-- Bộ công cụ ViScript v0.34.0 (`vis`), có thể chạy chương trình bằng `vis run`.
+- Bộ công cụ ViScript v0.35.0 (`vis`), có thể chạy chương trình bằng `vis run`.
 - Kiến thức cơ bản về `std/sqlite`: mở/đóng kết nối (`open`, `close`), thực thi câu lệnh (`execute`, `execute_batch`), truy vấn (`query`), và điều khiển giao dịch (`begin`, `commit`, `rollback`).
 - Hiểu cách biểu diễn giá trị tham số hoá bằng `std/sqlite.SqlValue` và cách đọc kết quả bằng `sqlite.as_int`.
 - Quyền ghi tệp trong thư mục làm việc (để tạo/cập nhật tệp `.db`).
