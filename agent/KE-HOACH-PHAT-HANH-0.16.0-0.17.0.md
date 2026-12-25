@@ -28,8 +28,8 @@
 
 | Bản | Mốc dự kiến | Phạm vi chính | Trạng thái |
 |---|---|---|---|
-| `v0.16.0` | 2026-12-25 | `main` hiện tại (`ST-1449`..`ST-1479`): `http.get_bytes*` sync+async reactor, `http.parse_multipart` (filename*/obs-fold/CTL), tối ưu `stream.fold`/`json.get_path*`/`toml.decode`/`toml.encode`, sửa INI, `vis lint --fix` L003, khoá hằng đóng băng, fuzz/soak/3-OS bằng chứng; `API-STD = 597/35` | **ĐANG LÀM** (`ST-1480` prep, `ST-1481` release) |
-| `v0.17.0` | 2026-12-26..28 | Chốt sau khi `v0.16.0` lên sóng: ưu tiên thay đổi có giá trị sử dụng/độ bền, phạm vi nhỏ kiểm chứng được; `VD`/ADR riêng; đủ cổng Pre-Freeze + phát hành đầy đủ | DỰ KIẾN |
+| `v0.16.0` | 2026-12-25 | `main` hiện tại (`ST-1449`..`ST-1479`): `http.get_bytes*` sync+async reactor, `http.parse_multipart` (filename*/obs-fold/CTL), tối ưu `stream.fold`/`json.get_path*`/`toml.decode`/`toml.encode`, sửa INI, `vis lint --fix` L003, khoá hằng đóng băng, fuzz/soak/3-OS bằng chứng; `API-STD = 597/35` | **ĐÃ PHÁT HÀNH** 2026-12-25 (`e9cd19a34`, tag `751e366f…`, Release Latest 14 asset, web `build-20261225095419`) |
+| `v0.17.0` | 2026-12-25..28 | `http.request_bytes`/`http.request_bytes_timeout` (request thân nhị phân, `Result[HttpRespBytes, Error]` `{status, headers, body: bytes}`, mọi mã HTTP, không redirect, H1/H2 sync + async reactor, cap fail-closed); `API-STD = 599/35`; `VD-1058`, `ADR-048`, `ST-1482`..`ST-1484`; đủ cổng Pre-Freeze + phát hành đầy đủ | **ĐANG LÀM** |
 | `v0.18.0`+ | chỉ khi còn thời gian trước 10:00 JST 2026-12-28 | Bản `0.x` nhỏ, an toàn; không mở rộng quá khả năng kiểm chứng | TUỲ THỜI GIAN |
 
 ## 4. Ứng viên `v0.17.0` (chọn sau khi `v0.16.0` phát hành)
