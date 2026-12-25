@@ -1056,6 +1056,67 @@ fn main():
     );
 }
 
+/// **ST-1541 (0.36-1/VD-1096/ADR-067)** — E2E `bytes.split_inclusive`:
+/// tách trái→phải theo khớp không chồng, giữ `sep` cuối mỗi phần (trừ phần cuối), `sep` rỗng
+/// theo bảng Rust `str::split_inclusive`, nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1541_bytes_split_inclusive_parity() {
+    let d = super::TamDir::moi("vis-st1541-bytes-split-inclusive");
+    let p: PathBuf = d.0.join("split_inclusive.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn in_hex(parts: list[bytes]):
+    var out = ""
+    var i = 0
+    for x in parts:
+        if i > 0:
+            out = out + "|"
+        out = out + bytes.hex(x)
+        i = i + 1
+    print(out)
+
+fn main():
+    in_hex(bytes.split_inclusive(b"a,b,c", b","))
+    in_hex(bytes.split_inclusive(b"a,b,", b","))
+    in_hex(bytes.split_inclusive(b",", b","))
+    in_hex(bytes.split_inclusive(b"a--b--", b"--"))
+    in_hex(bytes.split_inclusive(b"abc", b","))
+    in_hex(bytes.split_inclusive(b"", b","))
+    in_hex(bytes.split_inclusive(b"abc", b""))
+    in_hex(bytes.split_inclusive(b"", b""))
+    in_hex(bytes.split_inclusive(b"abc", b"abcd"))
+    in_hex(bytes.split_inclusive(b"\x00\xff\x00", b"\xff"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "612c|622c|63\n612c|622c\n2c\n612d2d|622d2d\n616263\n\n|61|62|63\n\n616263\n00ff|00\n"
+    );
+}
+
 /// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
 #[test]
 fn st1538_bytes_rsplitn_trap() {

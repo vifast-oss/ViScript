@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật
-//! (`Value::Bytes(Vec<u8>)`), không phải `list[int]`.
-//!
-//! `slice` theo quy ước Python: nửa mở `[start, end)`, chỉ số âm tính từ cuối,
-//! clamp vào `0..=len`; `start >= end` ⇒ rỗng. `to_str` giải mã UTF-8 **nghiêm ngặt**
-//! (lỗi dữ liệu ⇒ `Err`, không lossy). `hex` chữ thường, không lỗi vì `bytes` luôn
-//! chứa byte hợp lệ. `index_of` tìm **dãy con**; không thấy ⇒ `None`; mẫu rỗng ⇒ `Some(0)`.
+//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`),
+//! không phải `list[int]`. `slice` kiểu Python nửa mở `[start, end)`, chỉ số âm tính từ cuối,
+//! clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt (`Err` nếu lỗi, không lossy); `hex` chữ thường;
+//! `index_of` tìm **dãy con**, không thấy ⇒ `None`, mẫu rỗng ⇒ `Some(0)`.
 
 use super::super::*;
 
@@ -638,6 +635,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[start..].to_vec()));
             Ok(Value::list(out))
         }
+        // ST-1541 (0.36-1/VD-1096/ADR-067): `bytes.split_inclusive` — giữ `sep` cuối mỗi phần
+        // (trừ phần cuối); `sep` rỗng theo bảng Rust `str::split_inclusive`; trần `MAX_LIST_ELEMS`.
+        StdId::BytesSplitInclusive => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            split_inclusive::goi(name, data, sep, span)
+        }
         // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần,
         // trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`;
         // `n == 0` ⇒ `[]`; `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::rsplitn`.
@@ -986,6 +990,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         _ => unreachable!("dispatch::bytes::goi chỉ nhận StdId::Bytes*"),
     }
 }
+
+mod split_inclusive;
 
 #[cfg(test)]
 mod tests;

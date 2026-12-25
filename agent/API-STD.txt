@@ -65,6 +65,7 @@ bytes.rsplit_once	(bytes, bytes) -> list[bytes]?
 bytes.rsplitn	(bytes, bytes, int) -> list[bytes]
 bytes.slice	(bytes, int, int) -> bytes
 bytes.split	(bytes, bytes) -> list[bytes]
+bytes.split_inclusive	(bytes, bytes) -> list[bytes]
 bytes.split_once	(bytes, bytes) -> list[bytes]?
 bytes.splitn	(bytes, bytes, int) -> list[bytes]
 bytes.starts_with	(bytes, bytes) -> bool

@@ -940,3 +940,34 @@ fn st1538_rsplitn() {
     )
     .is_err());
 }
+
+#[test]
+fn st1541_split_inclusive() {
+    let hex_b = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let split = |data: &[u8], sep: &[u8]| -> Vec<String> {
+        match goi2(
+            StdId::BytesSplitInclusive,
+            Value::Bytes(data.to_vec()),
+            Value::Bytes(sep.to_vec()),
+        ) {
+            Value::List(xs) => xs.iter().map(|x| hex_b(x.clone())).collect(),
+            other => panic!("cần list, được {other:?}"),
+        }
+    };
+    assert_eq!(split(b"a,b,c", b","), vec!["612c", "622c", "63"]);
+    assert_eq!(split(b"a,b,", b","), vec!["612c", "622c"]);
+    assert_eq!(split(b",", b","), vec!["2c"]);
+    assert_eq!(split(b"a--b--", b"--"), vec!["612d2d", "622d2d"]);
+    assert_eq!(split(b"abc", b","), vec!["616263"]);
+    assert_eq!(split(b"", b","), Vec::<String>::new());
+    assert_eq!(split(b"abc", b""), vec!["", "61", "62", "63"]);
+    assert_eq!(split(b"", b""), vec![""]);
+    assert_eq!(split(b",", b""), vec!["", "2c"]);
+    assert_eq!(split(b"abc", b"abcd"), vec!["616263"]);
+    assert_eq!(split(b"aaaa", b"aa"), vec!["6161", "6161"]);
+    assert_eq!(split(b"\x00\xff\x00", b"\x00"), vec!["00", "ff00"]);
+    assert_eq!(split(b"\x00\xff\x00", b"\xff"), vec!["00ff", "00"]);
+}

@@ -387,7 +387,7 @@ fn doc_std_md_json_html_va_out() {
 }
 
 /// **ST-1245** — `vis doc --std` là generator một nguồn (`FUNCS`/`API-STD`) xuất 5 ngôn ngữ:
-/// tiêu đề md/html theo `--lang`/`VIS_LANG`, đủ 641 chữ ký mọi ngôn ngữ, JSON trung lập và
+/// tiêu đề md/html theo `--lang`/`VIS_LANG`, đủ 642 chữ ký mọi ngôn ngữ, JSON trung lập và
 /// giống nhau qua 5 ngôn ngữ (chỉ đổi nhãn trình bày, không đổi dữ liệu ký).
 #[test]
 fn st1245_doc_std_generator_5_ngu_mot_nguon() {
@@ -404,25 +404,25 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
             format!("{name}{sig}")
         })
         .collect();
-    assert_eq!(sigs.len(), 641, "API-STD phải có 641 hàm (ST-1538)");
+    assert_eq!(sigs.len(), 642, "API-STD phải có 642 hàm (ST-1541)");
 
     let nhan = [
-        ("vi", "API std ViScript", "Tổng: 641 hàm / 35 module"),
+        ("vi", "API std ViScript", "Tổng: 642 hàm / 35 module"),
         (
             "en",
             "ViScript std API",
-            "Total: 641 functions / 35 modules",
+            "Total: 642 functions / 35 modules",
         ),
         (
             "ja",
             "ViScript 標準ライブラリ API",
-            "合計: 641 関数 / 35 モジュール",
+            "合計: 642 関数 / 35 モジュール",
         ),
-        ("zh", "ViScript 标准库 API", "共 641 个函数 / 35 个模块"),
+        ("zh", "ViScript 标准库 API", "共 642 个函数 / 35 个模块"),
         (
             "ko",
             "ViScript 표준 라이브러리 API",
-            "총 641개 함수 / 35개 모듈",
+            "총 642개 함수 / 35개 모듈",
         ),
     ];
     let mut json_chuan: Option<String> = None;
@@ -434,7 +434,7 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
             "{lang} thiếu tiêu đề: {o}"
         );
         assert!(o.contains(mo_ta), "{lang} thiếu mô tả `{mo_ta}`: {o}");
-        assert_eq!(o.matches("\n### ").count(), 641, "{lang} thiếu chữ ký md");
+        assert_eq!(o.matches("\n### ").count(), 642, "{lang} thiếu chữ ký md");
         for sig in &sigs {
             assert!(
                 o.contains(&format!("### {sig}\n")),
@@ -454,13 +454,13 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
         );
         assert_eq!(
             o.matches("<h3><code>").count(),
-            641,
+            642,
             "{lang} thiếu chữ ký HTML"
         );
 
         let (c, o, e) = vis(&d, &["doc", "--std", "--lang", lang, "--format", "json"]);
         assert_eq!(c, 0, "{lang} json stderr: {e}");
-        assert!(o.contains("\"total\":641"), "{lang} json thiếu total: {o}");
+        assert!(o.contains("\"total\":642"), "{lang} json thiếu total: {o}");
         assert!(
             o.contains("\"module_count\":35"),
             "{lang} json thiếu module_count: {o}"

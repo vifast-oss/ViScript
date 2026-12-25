@@ -836,6 +836,8 @@ std_registry! {
     BytesCountIgnoreAsciiCase => "bytes.count_ignore_ascii_case": [Ty::Bytes, Ty::Bytes] -> Ty::Int,
     // ----- ST-1538 (0.35-1/VD-1094/ADR-066): bytes.rsplitn (append cuối, giữ index cũ) -----
     BytesRsplitn => "bytes.rsplitn": [Ty::Bytes, Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    // ----- ST-1541 (0.36-1/VD-1096/ADR-067): bytes.split_inclusive (append cuối, giữ index cũ) -----
+    BytesSplitInclusive => "bytes.split_inclusive": [Ty::Bytes, Ty::Bytes] -> Ty::List(&Ty::Bytes),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
