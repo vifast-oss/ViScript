@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 627`, 35 module tại `v0.28.0`; lịch sử `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 630`, 35 module trên `main` hướng `v0.29.0`; lịch sử `v0.28.0`: `627/35`, `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -516,7 +516,7 @@ ok 2 - cong_so_am
 | `std/csv` | parse/encode RFC 4180, `column`/`records`/`encode_records`, delimiter tuỳ chỉnh, `stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
-| `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace` (từ `v0.23.0`), `join`/`split_once`/`rsplit_once` (từ `v0.24.0`), `rsplit`/`replace_first`/`replace_last` (từ `v0.25.0`), `trim`/`trim_start`/`trim_end` (từ `v0.26.0`), `last_index_of`/`contains`/`count` (từ `v0.27.0`), `trim_matches`/`trim_start_matches`/`trim_end_matches` (từ `v0.28.0`) |
+| `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace` (từ `v0.23.0`), `join`/`split_once`/`rsplit_once` (từ `v0.24.0`), `rsplit`/`replace_first`/`replace_last` (từ `v0.25.0`), `trim`/`trim_start`/`trim_end` (từ `v0.26.0`), `last_index_of`/`contains`/`count` (từ `v0.27.0`), `trim_matches`/`trim_start_matches`/`trim_end_matches` (từ `v0.28.0`), `trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (từ `v0.29.0`) |
 | `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table); từ `v0.13.0`: offset date-time RFC 3339 dạng chuỗi chuẩn hoá; từ `v0.14.0`: local date/time/local date-time dạng chuỗi canonical (`1979-05-27`, `07:32:00`, `1979-05-27T07:32:00.123`) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, hỗ trợ `--`/`--k=v`/gộp cờ |
 | `std/log` | `debug/info/warn/error/with_fields`, lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
@@ -542,7 +542,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.28.0` (phát hành 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.27-len-0.28.md`](docs/vi/nang-cap-0.27-len-0.28.md) - hướng dẫn nâng cấp 0.27 → 0.28.0 (2026-12-25; bản phát hành; `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` nhị phân, `API-STD = 627/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.28-len-0.29.md`](docs/vi/nang-cap-0.28-len-0.29.md) - hướng dẫn nâng cấp 0.28 → 0.29.0 (2026-12-25; bản chuẩn bị phát hành; `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` nhị phân, `API-STD = 630/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.27-len-0.28.md`](docs/vi/nang-cap-0.27-len-0.28.md) - hướng dẫn nâng cấp 0.27 → 0.28.0 (bản trước, 2026-12-25; `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` nhị phân, `API-STD 627/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.26-len-0.27.md`](docs/vi/nang-cap-0.26-len-0.27.md) - hướng dẫn nâng cấp 0.26 → 0.27.0 (bản trước, 2026-12-25; `bytes.last_index_of`/`contains`/`count` nhị phân, `API-STD 624/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.25-len-0.26.md`](docs/vi/nang-cap-0.25-len-0.26.md) - hướng dẫn nâng cấp 0.25 → 0.26.0 (bản trước, 2026-12-25; `bytes.trim`/`trim_start`/`trim_end` nhị phân, `API-STD 621/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.24-len-0.25.md`](docs/vi/nang-cap-0.24-len-0.25.md) - hướng dẫn nâng cấp 0.24 → 0.25.0 (bản trước, 2026-12-25; `bytes.rsplit`/`replace_first`/`replace_last` nhị phân, `API-STD 618/35`; additive, không breaking).

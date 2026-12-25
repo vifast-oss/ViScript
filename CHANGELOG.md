@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.29.0)
+
+- **`bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end`** (`ST-1520`/`VD-1082`, `ADR-060`): bỏ khoảng trắng ASCII đúng tập Rust `u8::is_ascii_whitespace` (space/0x09/0x0A/0x0C/0x0D; không gồm 0x0B/0x00/0x85/0xA0/≥0x80) ở đầu+cuối/đầu/cuối; tuyến tính, nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 630/35` (`630 = 273 Result + 67 Option + 290 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.28-len-0.29.md`.
+
 ## v0.28.0 — 2026-12-25
 
 Phát hành 0.28.0 (dòng `0.x`, **chỉ tag `v0.28.0`, không phải `1.0.0`**; bản **`bytes.trim_matches`/`trim_start_matches`/`trim_end_matches`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1080`). Bất biến: `API-STD = 627` hàm / **35 module** (`627 = 273 Result + 67 Option/T? + 287 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.28.0+v028-2026-12-25-0.28-bytes-trim-matches`, khoá cache ghim `aaa3379c996acf91b0834685ff66926c165ef64f986a9d7ff0bce50f85889e42`.
