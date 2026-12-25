@@ -3,8 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.30.0`，2026-12-25：**35 个模块、632 个函数**；历史 `v0.29.0` 为 630 函数/35 模块、`v0.28.0` 为 627 函数/35 模块、`v0.27.0` 为 624 函数/35 模块、`v0.26.0` 为 621 函数/35 模块、`v0.25.0` 为 618 函数/35 模块、`v0.24.0` 为 615 函数/35 模块、`v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、632 个函数**（`632 = 273 Result + 67 Option + 292 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.30.0` 之后、面向 `v0.31.0`：**35 个模块、635 个函数**；历史 `v0.30.0` 为 632 函数/35 模块、`v0.29.0` 为 630 函数/35 模块、`v0.28.0` 为 627 函数/35 模块、`v0.27.0` 为 624 函数/35 模块、`v0.26.0` 为 621 函数/35 模块、`v0.25.0` 为 618 函数/35 模块、`v0.24.0` 为 615 函数/35 模块、`v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、635 个函数**（`635 = 273 Result + 67 Option + 295 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+
+## `main` 上未发布的变更（`ST-1526` 之后、面向 `v0.31.0`）
+
+正在进行的增量工作（`VD-1086`、`ADR-062`、无 `vis migrate`）：`bytes.eq_ignore_ascii_case(a, b) -> bool` 按 ASCII 忽略大小写比较（同长度，折叠 A-Z/a-z，其余字节含 `0x00`/`0x80..=0xFF` 必须完全相同）、`bytes.to_ascii_lowercase(data) -> bytes`（`A-Z`→`a-z`）、`bytes.to_ascii_uppercase(data) -> bytes`（`a-z`→`A-Z`）；仅改变 ASCII 字母，线性、无错误通道、无新增上限 ⇒ `API-STD = 635/35`（`635 = 273 Result + 67 Option + 295 非通道`）。详见 [`../vi/nang-cap-0.30-len-0.31.md`](../vi/nang-cap-0.30-len-0.31.md)。
 
 ## `v0.30.0` 新增内容（2026-12-25 发布）
 
