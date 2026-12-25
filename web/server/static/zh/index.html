@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">学习 23 课导览</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>640 个函数</dt><dd>标准库</dd></div>
+        <div><dt>641 个函数</dt><dd>标准库</dd></div>
         <div><dt>35 个模块</dt><dd>公开 API</dd></div>
         <div><dt>0 unsafe</dt><dd>核心之内</dd></div>
         <div><dt>v0.34.0</dt><dd>3 个操作系统</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>类型中的单位 + 庞大的标准库</h3>
-        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、640 个函数</strong>，属于公开 API。</p>
+        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、641 个函数</strong>，属于公开 API。</p>
       </article>
       <article>
         <h3>轻量并发 + 本地 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.34.0 的新功能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.count_ignore_ascii_case`</h3>
-        <p>按 ASCII 忽略大小写从左到右统计子串不重叠出现次数（`eq_ignore_ascii_case`，折叠 `A-Z`/`a-z`；其余字节含 `0x00`/`0x80..=0xFF` 必须完全相同；空 needle ⇒ `len(data)+1`，`b""` ⇒ `1`；不匹配/更长 ⇒ `0`）；无分配、无错误通道、二进制安全。</p>
+        <h3>`bytes.rsplitn`</h3>
+        <p>按 `sep` 从右向左拆成最多 `n` 部分，按右→左顺序返回（Rust `str::rsplitn` 字节表；空 `sep` 遵循 Rust 表，最多 `len(data)+2` 部分）；`n < 0` ⇒ 含函数名的 `VS0501` trap，`n == 0` ⇒ `[]`，`n == 1` ⇒ `[data]`，超过 `MAX_LIST_ELEMS` 触发 trap；含 `0x00`/`0x80..=0xFF` 的二进制安全、非通道、无新增上限。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>无新增上限、无新增 Cargo 依赖；每次匹配后从其后继续扫描（不重叠）；≥`0x80` 字节不做 Unicode 规范化；滑动窗口扫描、无中间分配。</p>
+        <p>无新增上限、无新增 Cargo 依赖；负数 `n` 触发含函数名的 `VS0501` trap；结果受 `MAX_LIST_ELEMS` 上限；≥`0x80` 字节不做 Unicode 规范化；右→左扫描、无多余分配。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 640/35`（+1 个函数、`273 Result + 68 Option + 299 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.33→0.34`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 641/35`（+1 个函数、`273 Result + 68 Option + 300 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.34→0.35`；增量，无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>count_ignore_ascii_case unit（不重叠 `aaaa`/`aa`、`aaa`/`aa`、大小写混合、空、更长、边界字节 `@`/`[`/0x00/0x7F/0x80/0xFF）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>rsplitn unit（`n=1/2/3/4/0`、不匹配、空 `sep` `b"abc"`/`b""`、二进制 `0x00`/`0xFF`、`n < 0` ⇒ Err）+ E2E parity/trap interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>
