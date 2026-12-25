@@ -177,7 +177,7 @@ fn main():
       </article>
       <article>
         <h3>엄격 UTF-8 디코딩</h3>
-        <p>`decode_url_str`는 `decode_url`/`decode_url_bytes` 패딩/비트/오류 규칙 후 UTF-8 검증; 잘못된 바이트는 데이터 `Err(Error)` `"base64: byte giải mã không phải UTF-8"`, panic 없음.</p>
+        <p>`decode_url_str`는 `decode_url`/`decode_url_bytes` 패딩/비트/오류 규칙 후 UTF-8 검증; 잘못된 UTF-8 바이트는 데이터 `Err(Error)`, panic 없음.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>

@@ -177,7 +177,7 @@ fn main():
       </article>
       <article>
         <h3>严格 UTF-8 解码</h3>
-        <p>`decode_url_str` 遵循 `decode_url`/`decode_url_bytes` 的 padding/位/错误规则并校验 UTF-8；非法字节返回数据 `Err(Error)` `"base64: byte giải mã không phải UTF-8"`，不 panic/trap。</p>
+        <p>`decode_url_str` 遵循 `decode_url`/`decode_url_bytes` 的 padding/位/错误规则并校验 UTF-8；非法 UTF-8 字节返回数据 `Err(Error)`，不 panic/trap。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>

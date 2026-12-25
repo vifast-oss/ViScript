@@ -178,7 +178,7 @@ fn main():
       </article>
       <article>
         <h3>厳密 UTF-8 デコード</h3>
-        <p>`decode_url_str` は `decode_url`/`decode_url_bytes` と同じ padding/ビット/エラー規則の後に UTF-8 検証。不正バイトはデータ `Err(Error)` `"base64: byte giải mã không phải UTF-8"`、panic なし。</p>
+        <p>`decode_url_str` は `decode_url`/`decode_url_bytes` と同じ padding/ビット/エラー規則の後に UTF-8 検証。不正な UTF-8 バイトはデータ `Err(Error)`、panic なし。</p>
       </article>
       <article>
         <h3>API &amp; 5 言語ドキュメント</h3>

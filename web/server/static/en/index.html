@@ -178,7 +178,7 @@ fn main():
       </article>
       <article>
         <h3>Strict UTF-8 decoding</h3>
-        <p>`decode_url_str` follows `decode_url`/`decode_url_bytes` padding/bit/error rules then validates UTF-8; invalid bytes ⇒ data `Err(Error)` `"base64: byte giải mã không phải UTF-8"`, no panic/trap.</p>
+        <p>`decode_url_str` follows `decode_url`/`decode_url_bytes` padding/bit/error rules then validates UTF-8; invalid UTF-8 bytes ⇒ data `Err(Error)` without panic/trap.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
