@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23レッスンのツアーで学ぶ</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>639関数</dt><dd>標準ライブラリ</dd></div>
+        <div><dt>640関数</dt><dd>標準ライブラリ</dd></div>
         <div><dt>35モジュール</dt><dd>公開API</dd></div>
         <div><dt>0 unsafe</dt><dd>コア内に</dd></div>
         <div><dt>v0.33.0</dt><dd>3つのOS</dd></div>
@@ -160,7 +160,7 @@ fn main():
       </article>
       <article>
         <h3>型の中の単位 + 大規模な標準ライブラリ</h3>
-        <p>容量と時間は型の一部です：<code>1kb + 1kib</code> は <code>2.02kb</code> になります。標準ライブラリは <strong>35モジュール639関数</strong>で、公開APIに含まれています。</p>
+        <p>容量と時間は型の一部です：<code>1kb + 1kib</code> は <code>2.02kb</code> になります。標準ライブラリは <strong>35モジュール640関数</strong>で、公開APIに含まれています。</p>
       </article>
       <article>
         <h3>軽量な並行処理 + ローカルWASM</h3>
@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.33.0 の新機能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`</h3>
-        <p>ASCII 大文字小文字を無視して部分列の最初のバイト位置を返し/含むか判定（`eq_ignore_ascii_case`、`A-Z`/`a-z` を折りたたみ、その他は `0x00`/`0x80..=0xFF` を含め完全一致、空 needle ⇒ `Some(0)`/`true`）；割り当てなし、非チャネル、真のバイナリ対応。</p>
+        <h3>`bytes.count_ignore_ascii_case`</h3>
+        <p>ASCII 大文字小文字を無視して部分列の重複しない出現回数を左→右に数える（`eq_ignore_ascii_case`、`A-Z`/`a-z` を折りたたみ、その他は `0x00`/`0x80..=0xFF` を含め完全一致、空 needle ⇒ `len(data)+1`、`b""` ⇒ `1`、不一致/長すぎ ⇒ `0`）；割り当てなし、非チャネル、真のバイナリ対応。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>新しい上限なし、新しい Cargo 依存なし；長すぎ/不一致 needle ⇒ `None`/`false`；`0x80` 以上のバイトは Unicode 正規化しない；スライディングウィンドウ走査、中間割り当てなし。</p>
+        <p>新しい上限なし、新しい Cargo 依存なし；一致した部分の直後から走査（重複なし）；`0x80` 以上のバイトは Unicode 正規化しない；スライディングウィンドウ走査、中間割り当てなし。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 639/35`（+2 関数、`273 Result + 68 Option + 298 非チャネル`）、5 言語 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、アップグレードガイド `0.32→0.33`；追加型、`vis migrate` なし。</p>
+        <p>`API-STD = 640/35`（+1 関数、`273 Result + 68 Option + 299 非チャネル`）、5 言語 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、アップグレードガイド `0.33→0.34`；追加型、`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>find/contains_ignore_ascii_case の unit（先頭/中間/末尾一致、不一致、空、長すぎ、境界バイト `@`/`[`/0x00/0x7F/0x80/0xFF）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>count_ignore_ascii_case の unit（重複なし `aaaa`/`aa`、`aaa`/`aa`、大文字小文字混在、空、長すぎ、境界バイト `@`/`[`/0x00/0x7F/0x80/0xFF）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>

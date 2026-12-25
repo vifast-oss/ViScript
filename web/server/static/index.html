@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Học theo từng bài</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>639 hàm</dt><dd>thư viện chuẩn</dd></div>
+        <div><dt>640 hàm</dt><dd>thư viện chuẩn</dd></div>
         <div><dt>35 module</dt><dd>API công khai</dd></div>
         <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
         <div><dt>v0.33.0</dt><dd>3 hệ điều hành</dd></div>
@@ -163,7 +163,7 @@ fn main():
       <article>
         <h3>Số có đơn vị đo + thư viện chuẩn lớn</h3>
         <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
-           <code>2.02kb</code>. Thư viện chuẩn <strong>639 hàm trên 35 module</strong> thuộc API công khai.</p>
+           <code>2.02kb</code>. Thư viện chuẩn <strong>640 hàm trên 35 module</strong> thuộc API công khai.</p>
       </article>
       <article>
         <h3>Đồng thời gọn + chạy WASM cục bộ</h3>
@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.33.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`</h3>
-        <p>Tìm vị trí byte đầu tiên của dãy con không phân biệt hoa-thường ASCII (`eq_ignore_ascii_case`, hạ `A-Z`/`a-z`; byte khác giống hệt kể cả `0x00`/`0x80..=0xFF`; `needle` rỗng ⇒ `Some(0)`/`true`) và kiểm có chứa; không cấp phát, không kênh lỗi, nhị phân thật.</p>
+        <h3>`bytes.count_ignore_ascii_case`</h3>
+        <p>Đếm số lần xuất hiện không chồng trái→phải của dãy con không phân biệt hoa-thường ASCII (`eq_ignore_ascii_case`, hạ `A-Z`/`a-z`; byte khác giống hệt kể cả `0x00`/`0x80..=0xFF`; `needle` rỗng ⇒ `len(data)+1`, `b""` ⇒ `1`; không khớp/dài hơn ⇒ `0`); không cấp phát, không kênh lỗi, nhị phân thật.</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>Không trần mới, không thêm dependency Cargo; `needle` dài hơn/không khớp ⇒ `None`/`false`; byte ≥ `0x80` không chuẩn hoá Unicode; duyệt cửa sổ trượt, không cấp phát trung gian.</p>
+        <p>Không trần mới, không thêm dependency Cargo; quét tiếp sau phần vừa khớp (không đếm chồng); byte ≥ `0x80` không chuẩn hoá Unicode; duyệt cửa sổ trượt, không cấp phát trung gian.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 639/35` (+2 hàm, `273 Result + 68 Option + 298 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.32→0.33`; additive, không `vis migrate`.</p>
+        <p>`API-STD = 640/35` (+1 hàm, `273 Result + 68 Option + 299 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.33→0.34`; additive, không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit find/contains_ignore_ascii_case (khớp đầu/giữa/cuối, không khớp, rỗng, dài hơn, byte biên `@`/`[`/0x00/0x7F/0x80/0xFF) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit count_ignore_ascii_case (không chồng `aaaa`/`aa`, `aaa`/`aa`, hỗn hợp hoa-thường, rỗng, dài hơn, byte biên `@`/`[`/0x00/0x7F/0x80/0xFF) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23개 레슨 투어 배우기</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>639개 함수</dt><dd>표준 라이브러리</dd></div>
+        <div><dt>640개 함수</dt><dd>표준 라이브러리</dd></div>
         <div><dt>35개 모듈</dt><dd>공개 API</dd></div>
         <div><dt>0 unsafe</dt><dd>코어 내</dd></div>
         <div><dt>v0.33.0</dt><dd>3개 운영체제</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>타입 속 단위 + 방대한 표준 라이브러리</h3>
-        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 639개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
+        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 640개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
       </article>
       <article>
         <h3>가벼운 동시성 + 로컬 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.33.0의 새로운 점</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`</h3>
-        <p>ASCII 대소문자 무시로 부분 문자열의 첫 바이트 위치 반환/포함 여부 검사(`eq_ignore_ascii_case`, `A-Z`/`a-z` 접기; 기타 바이트는 `0x00`/`0x80..=0xFF` 포함 정확히 일치; 빈 needle ⇒ `Some(0)`/`true`); 할당 없음, 비채널, 실제 바이너리.</p>
+        <h3>`bytes.count_ignore_ascii_case`</h3>
+        <p>ASCII 대소문자 무시로 부분 문자열의 겹치지 않는 출현 횟수를 좌→우로 셈(`eq_ignore_ascii_case`, `A-Z`/`a-z` 접기; 기타 바이트는 `0x00`/`0x80..=0xFF` 포함 정확히 일치; 빈 needle ⇒ `len(data)+1`, `b""` ⇒ `1`; 불일치/더 김 ⇒ `0`); 할당 없음, 비채널, 실제 바이너리.</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>새 상한 없음, 새 Cargo 의존성 없음; 더 길거나 불일치 needle ⇒ `None`/`false`; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 슬라이딩 윈도 스캔, 중간 할당 없음.</p>
+        <p>새 상한 없음, 새 Cargo 의존성 없음; 일치한 부분 바로 뒤부터 스캔(중첩 없음); `0x80` 이상 바이트는 Unicode 정규화하지 않음; 슬라이딩 윈도 스캔, 중간 할당 없음.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 639/35`(+2개 함수, `273 Result + 68 Option + 298 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.32→0.33`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 640/35`(+1개 함수, `273 Result + 68 Option + 299 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.33→0.34`; 추가형, `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>find/contains_ignore_ascii_case 단위 테스트(앞/중간/끝 일치, 불일치, 빈 값, 더 김, 경계 바이트 `@`/`[`/0x00/0x7F/0x80/0xFF) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>count_ignore_ascii_case 단위 테스트(겹치지 않음 `aaaa`/`aa`, `aaa`/`aa`, 대소문자 혼합, 빈 값, 더 김, 경계 바이트 `@`/`[`/0x00/0x7F/0x80/0xFF) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>
