@@ -5,13 +5,15 @@
 //! - `compress.gzip_encode`/`gzip_decode`: định dạng gzip (RFC 1952); giải mã dùng
 //!   `MultiGzDecoder` để nhận cả nhiều member nối tiếp.
 //! - `compress.zlib_encode`/`zlib_decode`: định dạng zlib (RFC 1950).
+//! - `compress.deflate_encode`/`deflate_decode` (**ST-1493/VD-1064/ADR-051**): luồng DEFLATE thô
+//!   RFC 1951 (không header zlib/gzip, không checksum).
 //! - Giải mã giới hạn đầu ra [`COMPRESS_MAX_OUTPUT_BYTES`] (64 MiB) để chống zip-bomb; vượt
 //!   trần hoặc dữ liệu hỏng ⇒ `Err(Error)` dữ liệu (không panic, không trap). Đọc từng khối 8 KiB
 //!   nên RAM tạm không phụ thuộc kích thước khai báo trong luồng nén.
 
 use super::super::*;
-use flate2::read::{MultiGzDecoder, ZlibDecoder};
-use flate2::write::{GzEncoder, ZlibEncoder};
+use flate2::read::{DeflateDecoder, MultiGzDecoder, ZlibDecoder};
+use flate2::write::{DeflateEncoder, GzEncoder, ZlibEncoder};
 use flate2::Compression;
 use std::io::{Read, Write};
 use vis_core::limits::COMPRESS_MAX_OUTPUT_BYTES;
@@ -40,6 +42,14 @@ fn nen_zlib(data: &[u8]) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("`compress.zlib_encode`: lỗi nén: {e}"))?;
     enc.finish()
         .map_err(|e| format!("`compress.zlib_encode`: lỗi nén: {e}"))
+}
+
+fn nen_deflate(data: &[u8]) -> Result<Vec<u8>, String> {
+    let mut enc = DeflateEncoder::new(Vec::new(), Compression::default());
+    enc.write_all(data)
+        .map_err(|e| format!("`compress.deflate_encode`: lỗi nén: {e}"))?;
+    enc.finish()
+        .map_err(|e| format!("`compress.deflate_encode`: lỗi nén: {e}"))
 }
 
 /// Đọc đầu ra giải nén theo khối, dừng ngay khi vượt trần (chống zip-bomb).
@@ -72,6 +82,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
         StdId::CompressGzipDecode => giai_nen(MultiGzDecoder::new(data), name),
         StdId::CompressZlibEncode => nen_zlib(data),
         StdId::CompressZlibDecode => giai_nen(ZlibDecoder::new(data), name),
+        StdId::CompressDeflateEncode => nen_deflate(data),
+        StdId::CompressDeflateDecode => giai_nen(DeflateDecoder::new(data), name),
         _ => unreachable!("dispatch::compress::goi nhận nhầm `{name}`"),
     };
     match kq {
@@ -166,6 +178,53 @@ mod tests {
         let nen_vua = nen_gzip(&vua).expect("nén được");
         let giai = goi_ok(StdId::CompressGzipDecode, &nen_vua);
         assert_eq!(giai.len(), COMPRESS_MAX_OUTPUT_BYTES);
+    }
+
+    #[test]
+    fn deflate_roundtrip_rong_tieng_viet_emoji_va_loi() {
+        for data in [
+            b"".as_slice(),
+            b"hello world".as_slice(),
+            "ViScript deflate tiếng Việt — 🇻🇳".as_bytes(),
+            &[0u8, 255, 128, 1, 2, 3],
+        ] {
+            let nen = goi_ok(StdId::CompressDeflateEncode, data);
+            // Không header gzip (1f 8b) hay zlib (78 ...): DEFLATE thô.
+            assert!(
+                !nen.starts_with(&[0x1f, 0x8b]),
+                "deflate không được có magic gzip"
+            );
+            let giai = goi_ok(StdId::CompressDeflateDecode, &nen);
+            assert_eq!(giai, data);
+        }
+        for bad in [
+            b"".as_slice(),
+            b"khong phai deflate".as_slice(),
+            &[0xff, 0xff, 0xff],
+        ] {
+            let msg = goi_err(StdId::CompressDeflateDecode, bad);
+            assert!(
+                msg.contains("dữ liệu nén hỏng"),
+                "deflate hỏng phải nêu lỗi dữ liệu nén: {msg}"
+            );
+        }
+    }
+
+    #[test]
+    fn deflate_vuot_tran_va_khong_nhan_cheo_dinh_dang() {
+        let goc = vec![0u8; COMPRESS_MAX_OUTPUT_BYTES + 1];
+        let nen = nen_deflate(&goc).expect("nén được");
+        assert!(nen.len() < 1024 * 1024, "deflate phải nhỏ: {}", nen.len());
+        let msg = goi_err(StdId::CompressDeflateDecode, &nen);
+        assert!(msg.contains("vượt trần"), "phải báo vượt trần: {msg}");
+        // gzip/zlib không phải DEFLATE thô: decode deflate phải Err, không panic.
+        let gz = nen_gzip(b"abc").unwrap();
+        let zl = nen_zlib(b"abc").unwrap();
+        assert!(goi_err(StdId::CompressDeflateDecode, &gz).contains("dữ liệu nén hỏng"));
+        assert!(goi_err(StdId::CompressDeflateDecode, &zl).contains("dữ liệu nén hỏng"));
+        let df = nen_deflate(b"abc").unwrap();
+        assert!(goi_err(StdId::CompressGzipDecode, &df).contains("dữ liệu nén hỏng"));
+        assert!(goi_err(StdId::CompressZlibDecode, &df).contains("dữ liệu nén hỏng"));
     }
 
     #[test]

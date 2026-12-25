@@ -132,6 +132,77 @@ fn main():
 }
 
 #[test]
+fn st1493_compress_deflate_roundtrip_va_loi_parity() {
+    let d = super::TamDir::moi("vis-st1493-deflate");
+    let src = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+use std/compress
+
+fn main():
+    let goc = "ViScript deflate thô RFC 1951 — tiếng Việt 🇻🇳"
+    let b = bytes.from_str(goc)
+    match compress.deflate_encode(b):
+        Ok(nen):
+            print(bytes.len(nen) > 0)
+            match bytes.to_str(nen):
+                Ok(_): print("bad-as-text")
+                Err(e): print("raw-bytes")
+            match compress.deflate_decode(nen):
+                Ok(giai):
+                    match bytes.to_str(giai):
+                        Ok(s): print(s == goc)
+                        Err(e): print("err-utf8")
+                Err(e): print("err-deflate-decode")
+        Err(e): print("err-deflate-encode")
+    match compress.deflate_encode(b""):
+        Ok(nen):
+            match compress.deflate_decode(nen):
+                Ok(giai): print(bytes.len(giai))
+                Err(e): print("err-empty-dec")
+        Err(e): print("err-empty-enc")
+    match compress.deflate_decode(bytes.from_str("khong phai deflate")):
+        Ok(x): print("bad")
+        Err(e): print("err-deflate-hong")
+    match compress.gzip_encode(b"abc"):
+        Ok(gz):
+            match compress.deflate_decode(gz):
+                Ok(x): print("bad-cross-gz")
+                Err(e): print("err-cross-gz")
+        Err(e): print("err-gz-enc")
+    match compress.zlib_encode(b"abc"):
+        Ok(zl):
+            match compress.deflate_decode(zl):
+                Ok(x): print("bad-cross-zl")
+                Err(e): print("err-cross-zl")
+        Err(e): print("err-zl-enc")
+    match compress.deflate_encode(b"abc"):
+        Ok(df):
+            match compress.gzip_decode(df):
+                Ok(x): print("bad-cross-df")
+                Err(e): print("err-cross-df")
+        Err(e): print("err-df-enc")
+"#;
+    let (ci, oi, ei) = chay(&d.0, src, "--interp", "deflate");
+    assert_eq!(ci, 0, "interp: {ei}");
+    let (cv, ov, ev) = chay(&d.0, src, "--vm", "deflate");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, ov, "interp ≢ vm");
+    assert_eq!(
+        oi,
+        "true
+raw-bytes
+true
+0
+err-deflate-hong
+err-cross-gz
+err-cross-zl
+err-cross-df
+",
+        "stdout: {oi:?}"
+    );
+}
+
+#[test]
 fn st1373_chan_sai_kieu_kieu_tinh() {
     let d = super::TamDir::moi("vis-st1373-type");
     for (tag, src, can) in [

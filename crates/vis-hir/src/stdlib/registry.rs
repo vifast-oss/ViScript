@@ -782,6 +782,9 @@ std_registry! {
     // ----- ST-1429 (0.15-3C/VD-1026): BLAKE3 keyed_hash (khóa 32 byte) -----
     CryptoBlake3Keyed => "crypto.blake3_keyed": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     CryptoBlake3KeyedBytes => "crypto.blake3_keyed_bytes": [Ty::Str, Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
+    // ----- ST-1493 (0.20-1/VD-1064/ADR-051): std/compress deflate thô RFC 1951 (append cuối bảng, giữ index cũ) -----
+    CompressDeflateEncode => "compress.deflate_encode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    CompressDeflateDecode => "compress.deflate_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

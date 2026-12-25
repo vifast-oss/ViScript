@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-1460 (0.16-4)** — fuzz tất định cho các decoder/parser thuần runtime:
-//! `compress.gzip_decode`/`zlib_decode`, `shell` quote/join/split POSIX & Windows, và
+//! `compress.gzip_decode`/`zlib_decode`/`deflate_decode`, `shell` quote/join/split POSIX & Windows, và
 //! `http.parse_multipart`. Không panic trên dữ liệu hỏng/đột biến; giữ bất biến roundtrip
 //! của shell và trần phần multipart. Chạy dài bằng biến môi trường:
 //! `VIS_RUNTIME_FUZZ_CA=2000000` hoặc `VIS_RUNTIME_FUZZ_SECONDS=7200 cargo test -p vis-runtime
@@ -142,7 +142,7 @@ fn fuzz_decode_compress_shell_multipart() {
     };
     let zl = match compress::goi(
         StdId::CompressZlibEncode,
-        &[Value::Bytes(mau)],
+        &[Value::Bytes(mau.clone())],
         Span::new(0, 0),
     )
     .ok()
@@ -156,9 +156,26 @@ fn fuzz_decode_compress_shell_multipart() {
         Some(b) => b,
         None => panic!("không tạo được mẫu zlib"),
     };
+    let df = match compress::goi(
+        StdId::CompressDeflateEncode,
+        &[Value::Bytes(mau.clone())],
+        Span::new(0, 0),
+    )
+    .ok()
+    .and_then(|v| match v {
+        Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+            Value::Bytes(b) => Some(b.clone()),
+            _ => None,
+        },
+        _ => None,
+    }) {
+        Some(b) => b,
+        None => panic!("không tạo được mẫu deflate"),
+    };
     let ct_mau = "multipart/form-data; boundary=vifuzz";
     let body_mau = "--vifuzz\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nxin chào\r\n--vifuzz\r\nContent-Disposition: form-data; name=\"f\"; filename=\"x.txt\"\r\nContent-Type: text/plain\r\n\r\nnoi dung\r\n--vifuzz--\r\n";
-    let (mut tong, mut gz_ok, mut zl_ok, mut mp_ok, mut sh_ok) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut tong, mut gz_ok, mut zl_ok, mut df_ok, mut mp_ok, mut sh_ok) =
+        (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     let mut vi_pham: Vec<String> = Vec::new();
     loop {
         if giay > 0.0 {
@@ -169,10 +186,11 @@ fn fuzz_decode_compress_shell_multipart() {
             break;
         }
         tong += 1;
-        // 1) Compress gzip/zlib: decode dữ liệu đột biến/ngẫu nhiên không panic, trả Value.
+        // 1) Compress gzip/zlib/deflate: decode dữ liệu đột biến/ngẫu nhiên không panic, trả Value.
         for (id, goc, dem) in [
             (StdId::CompressGzipDecode, &gz, &mut gz_ok),
             (StdId::CompressZlibDecode, &zl, &mut zl_ok),
+            (StdId::CompressDeflateDecode, &df, &mut df_ok),
         ] {
             let data = if rng.duoi(2) == 0 {
                 dot_bien_bytes(&mut rng, goc)
@@ -304,7 +322,7 @@ fn fuzz_decode_compress_shell_multipart() {
     }
     let giay = bat_dau.elapsed().as_secs_f64();
     println!(
-        "RUNTIME-FUZZ seed={seed} ca={tong} gz_dec_ok={gz_ok} zl_dec_ok={zl_ok} sh_ok={sh_ok} mp_ok={mp_ok} vi_pham={} giay={:.2} ca_giay={:.0}",
+        "RUNTIME-FUZZ seed={seed} ca={tong} gz_dec_ok={gz_ok} zl_dec_ok={zl_ok} df_dec_ok={df_ok} sh_ok={sh_ok} mp_ok={mp_ok} vi_pham={} giay={:.2} ca_giay={:.0}",
         vi_pham.len(),
         giay,
         if giay > 0.0 { tong as f64 / giay } else { 0.0 }
