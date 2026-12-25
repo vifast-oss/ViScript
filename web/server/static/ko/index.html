@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23개 레슨 투어 배우기</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>654개 함수</dt><dd>표준 라이브러리</dd></div>
+        <div><dt>657개 함수</dt><dd>표준 라이브러리</dd></div>
         <div><dt>35개 모듈</dt><dd>공개 API</dd></div>
         <div><dt>0 unsafe</dt><dd>코어 내</dd></div>
         <div><dt>v0.39.0</dt><dd>3개 운영체제</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>타입 속 단위 + 방대한 표준 라이브러리</h3>
-        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 654개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
+        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 657개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
       </article>
       <article>
         <h3>가벼운 동시성 + 로컬 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.39.0의 새로운 점</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.is_ascii_hexdigit`</h3>
-        <p>ASCII 11개 술어: `v0.39.0` 5개 + `is_ascii_hexdigit`/`is_ascii_lowercase`/`is_ascii_uppercase`/`is_ascii_control`/`is_ascii_graphic`/`is_ascii_punctuation`(비어 있지 않고 모든 바이트가 해당 그룹; Rust `u8::is_ascii_*`); `0x00`/`0x80..=0xFF` 포함 바이너리 안전, 비채널, 새 상한 없음.</p>
+        <h3>`bytes.is_empty`</h3>
+        <p>`is_empty`(빈 ⇒ true), `repeat(data, n)`(`n < 0` trap `VS0501`; 빈 데이터 ⇒ 임의 `n >= 0`에 `b""`; 합계 > `MAX_BYTES` 10^7 trap; `str.repeat` 규약), `reverse(data)`(바이트 순서 반전, 바이너리 안전); 비채널, 새 상한 없음.</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>새 상한 없음, 새 Cargo 의존성 없음; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 할당 없음, 첫 불일치 바이트에서 중단; 5개 술어 모두 비채널.</p>
+        <p>새 상한 없음, 새 Cargo 의존성 없음; `repeat`는 `u128`로 합계 계산, 할당 전 `MAX_BYTES` 10^7 검사, 빈 데이터+거대 `n` 즉시 반환; `n < 0`은 `VS0501` trap; 바이너리 안전.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 654/35`(0.37 대비 +11개, 이번 +6개, `273 Result + 68 Option + 313 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.38→0.39`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 657/35`(이번 +3개 함수, `273 Result + 68 Option + 316 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.39→0.40`; 추가형, `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>분류 술어 단위 테스트(새 6개 술어 256개 바이트 전체 Rust 대조, 빈 값, `0x20`/`0x21`/`0x7E`/`0x7F`/`0x80` 경계) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>is_empty/repeat/reverse 단위 테스트(빈 값, 0/다수/빈×`i64::MAX` 반복, `n < 0` Err, `MAX_BYTES` 초과 Err, 일반/바이너리/대합 반전) + E2E parity + `VS0501` trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>快速参考与标准库 - ViScript 0.39.0</title>
-<meta name="description" content="ViScript 快速语法参考与标准库：35 个模块共 654 个函数。">
+<meta name="description" content="ViScript 快速语法参考与标准库：35 个模块共 657 个函数。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/reference">
 <meta property="og:title" content="ViScript 参考">
-<meta property="og:description" content="ViScript 快速语法参考与标准库：35 个模块共 654 个函数。">
+<meta property="og:description" content="ViScript 快速语法参考与标准库：35 个模块共 657 个函数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 参考">
-<meta name="twitter:description" content="ViScript 快速语法参考与标准库：35 个模块共 654 个函数。">
+<meta name="twitter:description" content="ViScript 快速语法参考与标准库：35 个模块共 657 个函数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,8 +59,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>快速参考与标准库</h1>
-<p class="lede">本文档概述 <strong>ViScript 0.39.0</strong>（2026-12-25 发布）的核心语法，并列出标准库全部 <strong>35 个模块、654 个函数</strong>（<code>API-STD = 654</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">654 个函数 / 35 个模块</span></div>
+<p class="lede">本文档概述 <strong>ViScript 0.39.0</strong>（2026-12-25 发布）的核心语法，并列出标准库全部 <strong>35 个模块、657 个函数</strong>（<code>API-STD = 657</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">657 个函数 / 35 个模块</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 语法摘要</h2>
 <p class="note">以下片段展示常用语法，可直接在 Playground 中运行。</p>
 <h3>打印与变量</h3>
@@ -138,8 +138,8 @@ fn main():
 vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（35 个模块，654 个函数）</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.39.0</code> 生成（<code>API-STD = 654</code> 个函数 / 35 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（35 个模块，657 个函数）</h2>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.39.0</code> 生成（<code>API-STD = 657</code> 个函数 / 35 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 个函数</small></summary>
@@ -175,7 +175,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bytes" id="std-bytes">
-<summary><span>std/bytes</span><small>69 个函数</small></summary>
+<summary><span>std/bytes</span><small>72 个函数</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.contains (bytes, bytes) -&gt; bool"><code>bytes.contains</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -203,6 +203,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="bytes.is_ascii_punctuation (bytes) -&gt; bool"><code>bytes.is_ascii_punctuation</code><span class="api-sig">(bytes) -&gt; bool</span></li>
 <li data-search="bytes.is_ascii_uppercase (bytes) -&gt; bool"><code>bytes.is_ascii_uppercase</code><span class="api-sig">(bytes) -&gt; bool</span></li>
 <li data-search="bytes.is_ascii_whitespace (bytes) -&gt; bool"><code>bytes.is_ascii_whitespace</code><span class="api-sig">(bytes) -&gt; bool</span></li>
+<li data-search="bytes.is_empty (bytes) -&gt; bool"><code>bytes.is_empty</code><span class="api-sig">(bytes) -&gt; bool</span></li>
 <li data-search="bytes.join (list[bytes], bytes) -&gt; bytes"><code>bytes.join</code><span class="api-sig">(list[bytes], bytes) -&gt; bytes</span></li>
 <li data-search="bytes.last_index_of (bytes, bytes) -&gt; int?"><code>bytes.last_index_of</code><span class="api-sig">(bytes, bytes) -&gt; int?</span></li>
 <li data-search="bytes.len (bytes) -&gt; int"><code>bytes.len</code><span class="api-sig">(bytes) -&gt; int</span></li>
@@ -213,10 +214,12 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="bytes.read_u32_le (bytes, int) -&gt; int?"><code>bytes.read_u32_le</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
 <li data-search="bytes.read_u64_be (bytes, int) -&gt; int?"><code>bytes.read_u64_be</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
 <li data-search="bytes.read_u64_le (bytes, int) -&gt; int?"><code>bytes.read_u64_le</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
+<li data-search="bytes.repeat (bytes, int) -&gt; bytes"><code>bytes.repeat</code><span class="api-sig">(bytes, int) -&gt; bytes</span></li>
 <li data-search="bytes.replace (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.replace_first (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace_first</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.replace_last (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace_last</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.replace_n (bytes, bytes, bytes, int) -&gt; bytes"><code>bytes.replace_n</code><span class="api-sig">(bytes, bytes, bytes, int) -&gt; bytes</span></li>
+<li data-search="bytes.reverse (bytes) -&gt; bytes"><code>bytes.reverse</code><span class="api-sig">(bytes) -&gt; bytes</span></li>
 <li data-search="bytes.rsplit_once (bytes, bytes) -&gt; list[bytes]?"><code>bytes.rsplit_once</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]?</span></li>
 <li data-search="bytes.rsplit (bytes, bytes) -&gt; list[bytes]"><code>bytes.rsplit</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]</span></li>
 <li data-search="bytes.rsplitn (bytes, bytes, int) -&gt; list[bytes]"><code>bytes.rsplitn</code><span class="api-sig">(bytes, bytes, int) -&gt; list[bytes]</span></li>

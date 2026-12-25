@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Học theo từng bài</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>654 hàm</dt><dd>thư viện chuẩn</dd></div>
+        <div><dt>657 hàm</dt><dd>thư viện chuẩn</dd></div>
         <div><dt>35 module</dt><dd>API công khai</dd></div>
         <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
         <div><dt>v0.39.0</dt><dd>3 hệ điều hành</dd></div>
@@ -163,7 +163,7 @@ fn main():
       <article>
         <h3>Số có đơn vị đo + thư viện chuẩn lớn</h3>
         <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
-           <code>2.02kb</code>. Thư viện chuẩn <strong>654 hàm trên 35 module</strong> thuộc API công khai.</p>
+           <code>2.02kb</code>. Thư viện chuẩn <strong>657 hàm trên 35 module</strong> thuộc API công khai.</p>
       </article>
       <article>
         <h3>Đồng thời gọn + chạy WASM cục bộ</h3>
@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.39.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.is_ascii_hexdigit`</h3>
-        <p>11 vị từ ASCII: 5 vị từ `v0.39.0` + `is_ascii_hexdigit`/`is_ascii_lowercase`/`is_ascii_uppercase`/`is_ascii_control`/`is_ascii_graphic`/`is_ascii_punctuation` (không rỗng, mọi byte thuộc nhóm, bảng Rust `u8::is_ascii_*`); nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới.</p>
+        <h3>`bytes.is_empty`</h3>
+        <p>`is_empty` (rỗng ⇔ true), `repeat(data, n)` (`n < 0` trap `VS0501`; rỗng ⇒ `b""` mọi `n >= 0`; vượt `MAX_BYTES` 10^7 trap; quy ước `str.repeat`), `reverse(data)` (đảo thứ tự byte, nhị phân thật); không kênh lỗi, không trần mới.</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>Không trần mới, không thêm dependency Cargo; byte ≥ `0x80` không chuẩn hoá Unicode; không cấp phát, dừng ở byte sai đầu tiên; 5 vị từ đều không kênh lỗi.</p>
+        <p>Không trần mới, không thêm dependency Cargo; `repeat` tính tổng bằng `u128`, chặn `MAX_BYTES` 10^7 trước khi cấp phát, rỗng với `n` lớn trả ngay không treo; `n < 0` trap `VS0501`; nhị phân thật.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 654/35` (+11 hàm so với 0.37, +6 đợt này, `273 Result + 68 Option + 313 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.38→0.39`; additive, không `vis migrate`.</p>
+        <p>`API-STD = 657/35` (+3 hàm đợt này, `273 Result + 68 Option + 316 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.39→0.40`; additive, không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit lớp phân loại (đối chiếu toàn bộ 256 byte cho 6 vị từ mới, rỗng, biên `0x20`/`0x21`/`0x7E`/`0x7F`/`0x80`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit is_empty/repeat/reverse (rỗng, lặp 0/nhiều/rỗng `i64::MAX`, `n < 0` Err, vượt `MAX_BYTES` Err, đảo thường/nhị phân/đối xứng) + E2E parity + trap `VS0501`; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
