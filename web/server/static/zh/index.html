@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">学习 23 课导览</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>643 个函数</dt><dd>标准库</dd></div>
+        <div><dt>648 个函数</dt><dd>标准库</dd></div>
         <div><dt>35 个模块</dt><dd>公开 API</dd></div>
         <div><dt>0 unsafe</dt><dd>核心之内</dd></div>
         <div><dt>v0.37.0</dt><dd>3 个操作系统</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>类型中的单位 + 庞大的标准库</h3>
-        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、643 个函数</strong>，属于公开 API。</p>
+        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、648 个函数</strong>，属于公开 API。</p>
       </article>
       <article>
         <h3>轻量并发 + 本地 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.37.0 的新功能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_terminator`</h3>
-        <p>按不重叠匹配从左到右拆分，当 `data` 以 `sep` 结尾时去掉末尾空部分（Rust `str::split_terminator` 字节表；`b"a,b,"`/b","` ⇒ `[b"a", b"b"]`；空 `sep` 遵循 Rust 表）；超过 `MAX_LIST_ELEMS` 触发 trap；含 `0x00`/`0x80..=0xFF` 的二进制安全、非通道、无新增上限。</p>
+        <h3>`bytes.is_ascii`</h3>
+        <p>5 个 ASCII 谓词：`is_ascii`（所有字节 < 0x80，空 ⇒ true）、`is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace`（非空且所有字节属于对应组；遵循 Rust `u8::is_ascii_*` 表，whitespace 不含 VT，与 `str.is_ascii*` 约定一致）；含 `0x00`/`0x80..=0xFF` 的二进制安全、非通道、无新增上限。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>无新增上限、无新增 Cargo 依赖；结果受 `MAX_LIST_ELEMS` 上限；≥`0x80` 字节不做 Unicode 规范化；去掉末尾分隔匹配；无多余分配。</p>
+        <p>无新增上限、无新增 Cargo 依赖；≥`0x80` 字节不做 Unicode 规范化；不分配，在首个不匹配字节停止；5 个谓词均为非通道。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 643/35`（+1 个函数、`273 Result + 68 Option + 302 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.36→0.37`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 648/35`（+5 个函数、`273 Result + 68 Option + 307 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.37→0.38`；增量，无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>split_terminator unit（常规/开头/结尾/连续、不匹配、空 `data`、空 `sep` `b"abc"`/`b""`、多字节、二进制 `0x00`/`0xFF`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>is_ascii* unit（全部 256 字节与 Rust 对照、空、混合、`0x7F`/`0x80`/`0xFF` 边界、whitespace 不含 `0x0B`/`0x00`/`0xA0`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Learn the 23-lesson tour</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>643 functions</dt><dd>standard library</dd></div>
+        <div><dt>648 functions</dt><dd>standard library</dd></div>
         <div><dt>35 modules</dt><dd>public API</dd></div>
         <div><dt>0 unsafe</dt><dd>in the core</dd></div>
         <div><dt>v0.37.0</dt><dd>3 operating systems</dd></div>
@@ -160,7 +160,7 @@ fn main():
       </article>
       <article>
         <h3>Units in types + a large standard library</h3>
-        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>643 functions across 35 modules</strong>, part of the public API.</p>
+        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>648 functions across 35 modules</strong>, part of the public API.</p>
       </article>
       <article>
         <h3>Lightweight concurrency + local WASM</h3>
@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.37.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_terminator`</h3>
-        <p>Split left-to-right on non-overlapping matches and drop the trailing empty part when `data` ends with `sep` (Rust `str::split_terminator` byte table; `b"a,b,"`/b","` ⇒ `[b"a", b"b"]`; empty `sep` per Rust table); `MAX_LIST_ELEMS` cap traps; binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
+        <h3>`bytes.is_ascii`</h3>
+        <p>5 ASCII predicates: `is_ascii` (every byte < 0x80; empty ⇒ true), `is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace` (non-empty, every byte in the group; Rust `u8::is_ascii_*` table, whitespace excludes VT; same as `str.is_ascii*`); binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>No new cap, no new Cargo dependency; result bounded by `MAX_LIST_ELEMS`; bytes ≥ `0x80` are never Unicode-normalized; drops the trailing separator match; no extra allocation.</p>
+        <p>No new cap, no new Cargo dependency; bytes ≥ `0x80` are never Unicode-normalized; no allocation, stops at the first failing byte; all 5 predicates are non-channel.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 643/35` (+1 function, `273 Result + 68 Option + 302 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.36→0.37`; additive, no `vis migrate`.</p>
+        <p>`API-STD = 648/35` (+5 functions, `273 Result + 68 Option + 307 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.37→0.38`; additive, no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit split_terminator (normal/start/end/consecutive, no match, empty `data`, empty `sep` `b"abc"`/`b""`, multi-byte, binary `0x00`/`0xFF`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit is_ascii* (matches Rust across all 256 bytes, empty, mixed strings, `0x7F`/`0x80`/`0xFF` boundaries, whitespace excludes `0x0B`/`0x00`/`0xA0`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
