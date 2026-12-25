@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách tiếp cận xử lý dữ liệu có kích thước lớn trong ViScript phiên bản 0.30.0 theo hướng tiết kiệm bộ nhớ và giữ được tính đúng đắn của kết quả. Trọng tâm là phân biệt rõ các thao tác nạp toàn bộ dữ liệu vào bộ nhớ với các thao tác đọc theo luồng, từ đó lựa chọn kỹ thuật phù hợp cho từng dạng tệp và từng yêu cầu xử lý.
+Tài liệu này trình bày cách tiếp cận xử lý dữ liệu có kích thước lớn trong ViScript phiên bản 0.31.0 theo hướng tiết kiệm bộ nhớ và giữ được tính đúng đắn của kết quả. Trọng tâm là phân biệt rõ các thao tác nạp toàn bộ dữ liệu vào bộ nhớ với các thao tác đọc theo luồng, từ đó lựa chọn kỹ thuật phù hợp cho từng dạng tệp và từng yêu cầu xử lý.
 
 ## Phạm vi
 
@@ -20,7 +20,7 @@ Tài liệu không đi sâu vào thiết kế nội bộ của trình thực thi
 
 ### Phân loại thao tác eager và streaming
 
-Trong ViScript 0.30.0, một số API đọc và gom toàn bộ dữ liệu trước khi trả kết quả (eager), trong khi một số API khác cho phép tiêu thụ dữ liệu tuần tự theo dòng/bản ghi (streaming). Sự khác biệt này quyết định trực tiếp mức sử dụng RAM.
+Trong ViScript 0.31.0, một số API đọc và gom toàn bộ dữ liệu trước khi trả kết quả (eager), trong khi một số API khác cho phép tiêu thụ dữ liệu tuần tự theo dòng/bản ghi (streaming). Sự khác biệt này quyết định trực tiếp mức sử dụng RAM.
 
 | API | Đặc tính bộ nhớ/I/O |
 |---|---|

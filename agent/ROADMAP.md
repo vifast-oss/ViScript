@@ -112,7 +112,7 @@
 
 - **Đã triển khai (`ST-1523..ST-1525`)**: additive `bytes.splitn(bytes, bytes, int) -> list[bytes]` + `bytes.replace_n(bytes, bytes, bytes, int) -> bytes`; `n < 0` trap `VS0501` nêu tên hàm; `sep` rỗng theo bảng Rust `str::splitn` trên byte; `old` rỗng theo bảng Rust `replacen` trên byte; nhị phân thật, tuyến tính, trần `MAX_LIST_ELEMS`/`MAX_BYTES`; `API-STD = 632/35` (`273 Result + 67 Option + 292 không kênh`); tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.29-len-0.30.md`; cache `0.30.0+v030-2026-12-25-0.30-bytes-splitn-replace-n`. **Phát hành**: tag `v0.30.0` object `d24d9367…` → `6621cf2cd`, Release 14 asset (`SHA256SUMS 5098a42a…`), verify 13/13 + E2E live PASS, web `build-20261226001856` + live check PASS; 3-OS full + soak 10/10 1012 s PASS ngay lần đầu. Chi tiết `reports/R220-viscript.md`, `JOURNAL/2026-12-25-v0.30.0-release.md`.
 
-## 3.18. `v0.31.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1086`, chỉ tag `0.31.0`)
+## 3.18. `v0.31.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1086`, chỉ tag `0.31.0`)
 
 - **Phạm vi (`ADR-062`)**: additive `bytes.eq_ignore_ascii_case(bytes, bytes) -> bool` + `bytes.to_ascii_lowercase(bytes) -> bytes` + `bytes.to_ascii_uppercase(bytes) -> bytes`; chỉ tác động chữ cái ASCII `A-Z`/`a-z`, giữ nguyên mọi byte khác kể cả `0x00`/`0x80..=0xFF`; tuyến tính, không kênh lỗi, không trần mới; `API-STD = 632 → 635/35` (`273 Result + 67 Option + 295 không kênh`); `ST-1526` code/test DONE, `ST-1527` tài liệu 5 ngữ/reference 635 + upgrade guide `0.30→0.31` DONE, `ST-1528` chuẩn bị + phát hành.
 
