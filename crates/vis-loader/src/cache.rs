@@ -158,9 +158,11 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1513/VD-1076 (2026-12-25)**: bump `0.26.0` + nhãn bytes-trim-start-end ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1516/VD-1078 (2026-12-25)**: bump `0.27.0` + nhãn bytes-find-count ⇒ cache cũ
+// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v026-2026-12-25-0.26-bytes-trim-start-end"
+    "+v027-2026-12-25-0.27-bytes-find-count"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -580,8 +582,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.26.0+"),
-            "PHIEN_BAN phải bắt đầu 0.26.0+"
+            PHIEN_BAN.starts_with("0.27.0+"),
+            "PHIEN_BAN phải bắt đầu 0.27.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -608,8 +610,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v026-2026-12-25-0.26-bytes-trim-start-end"),
-            "cache phải mang nhãn v0.26.0 + bytes-trim-start-end"
+            PHIEN_BAN.contains("v027-2026-12-25-0.27-bytes-find-count"),
+            "cache phải mang nhãn v0.27.0 + bytes-find-count"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -709,6 +711,8 @@ mod tests {
         // `v025-2026-12-25-0.25-bytes-rsplit-replace-ends` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1513/VD-1076, 2026-12-25)**: bump `0.26.0` + nhãn
         // `v026-2026-12-25-0.26-bytes-trim-start-end` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1516/VD-1078, 2026-12-25)**: bump `0.27.0` + nhãn
+        // `v027-2026-12-25-0.27-bytes-find-count` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -757,8 +761,12 @@ mod tests {
             k, "49bce95274c05b24311c5e36cc299f22bcf9745a157614e8d0f766f33a3a27b2",
             "v0.25.0: cache sinh trước bump v0.26.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "05a9808f7b12409852b5aee53787d9a8a253470984e044315abe0704744138b8",
+            "v0.26.0: cache sinh trước bump v0.27.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "04ad1d2052c493afceecfb147c4dedc92b91b7dbe2cd3dcdff4654501833151b",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

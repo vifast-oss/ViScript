@@ -3,13 +3,13 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.26.0` の後、`v0.27.0` へ向けて：**35 モジュール 624 関数**；履歴 `v0.26.0` は 621 関数/35 モジュール、`v0.25.0` は 618 関数/35 モジュール、`v0.24.0` は 615 関数/35 モジュール、`v0.23.0` は 612 関数/35 モジュール、`v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 624 関数**（`624 = 273 Result + 67 Option + 284 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.27.0`、2026-12-25：**35 モジュール 624 関数**；履歴 `v0.26.0` は 621 関数/35 モジュール、`v0.25.0` は 618 関数/35 モジュール、`v0.24.0` は 615 関数/35 モジュール、`v0.23.0` は 612 関数/35 モジュール、`v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 624 関数**（`624 = 273 Result + 67 Option + 284 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
-## `main` の未リリース変更（`ST-1514` 後、`v0.27.0` へ向けて）
+## `v0.27.0` の新規追加（2026-12-25 リリース）
 
-追加型の進行中作業（`VD-1078`、`ADR-058`、`vis migrate` なし）：`bytes.last_index_of(bytes, bytes) -> int?` は `needle` の最後のバイトオフセット（空の needle ⇒ `Some(data.len())`；重複可 `b"aaaa"`/`b"aa"` ⇒ `Some(2)`；不一致/長すぎる needle ⇒ `None`）、`bytes.contains(bytes, bytes) -> bool` は部分バイト列の包含判定（空の needle ⇒ `true`）、`bytes.count(bytes, bytes) -> int` は左→右の非重複一致数を返す（空の needle ⇒ `data.len() + 1`、`b""`/`b""` ⇒ `1`）；3 関数とも割り当てなし・線形・`0x00`/`0xFF` を含むバイナリ安全 ⇒ `API-STD = 624/35`（`624 = 273 Result + 67 Option + 284 非チャネル`）。詳細は [`../vi/nang-cap-0.26-len-0.27.md`](../vi/nang-cap-0.26-len-0.27.md)。
+`v0.27.0` は **追加型**リリース（`ST-1514`..`ST-1516`、`VD-1078`、`ADR-058`、`vis migrate` なし）：`bytes.last_index_of(bytes, bytes) -> int?` は `needle` の最後のバイトオフセット（空の needle ⇒ `Some(data.len())`；重複可 `b"aaaa"`/`b"aa"` ⇒ `Some(2)`；不一致/長すぎる needle ⇒ `None`）、`bytes.contains(bytes, bytes) -> bool` は部分バイト列の包含判定（空の needle ⇒ `true`）、`bytes.count(bytes, bytes) -> int` は左→右の非重複一致数を返す（空の needle ⇒ `data.len() + 1`、`b""`/`b""` ⇒ `1`）；3 関数とも割り当てなし・線形・`0x00`/`0xFF` を含むバイナリ安全 ⇒ `API-STD = 624/35`（`624 = 273 Result + 67 Option + 284 非チャネル`）。詳細は [`../vi/nang-cap-0.26-len-0.27.md`](../vi/nang-cap-0.26-len-0.27.md)。
 
-## `v0.26.0` の新規追加（2026-12-25 リリース）
+## 履歴: `v0.26.0`（2026-12-25 リリース）
 
 `v0.26.0` は **追加型**リリース（`ST-1511`..`ST-1513`、`VD-1076`、`ADR-057`、`vis migrate` なし）：`bytes.trim(bytes, bytes) -> bytes` は `data` の両端から `cutset` のバイト集合に含まれるバイトをすべて除去（空の cutset ⇒ 元の `data`、全バイトが集合に含まれる ⇒ `b""`、`0x00`/`0xFF` を含むバイナリ対応）；`bytes.trim_start`/`bytes.trim_end` は先頭/末尾のみ除去；3 関数とも非チャネル、256 エントリ表による線形時間、新しいリソース上限なし ⇒ `API-STD = 621/35`（`621 = 273 Result + 66 Option + 282 非チャネル`）。詳細は [`../vi/nang-cap-0.25-len-0.26.md`](../vi/nang-cap-0.25-len-0.26.md)。
 
