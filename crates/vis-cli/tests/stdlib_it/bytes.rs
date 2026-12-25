@@ -500,3 +500,50 @@ fn main():
         "63\n62ff\n6100\n|63\n6261586e61\n62616e6158\n2d6162\n61622d\n"
     );
 }
+
+/// **ST-1511 (0.26-1/VD-1076/ADR-057)** — E2E `bytes.trim`/`trim_start`/`trim_end`: cắt đầu/cuối theo tập byte
+/// (kể cả 0x00/0xFF), cutset rỗng giữ nguyên, mọi byte thuộc tập ⇒ rỗng, parity interp ≡ VM.
+#[test]
+fn st1511_bytes_trim_parity() {
+    let d = super::TamDir::moi("vis-st1511-bytes-trim");
+    let p: PathBuf = d.0.join("trim.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    let cut = b"\x20\x09\x0d\x0a\x00\xff"
+    print(bytes.hex(bytes.trim(b"\x20\x09\x00ab\xff\x0d\x0a ", cut)))
+    print(bytes.hex(bytes.trim_start(b"\x20\x09\x00ab\xff\x0d\x0a ", cut)))
+    print(bytes.hex(bytes.trim_end(b"\x20\x09\x00ab\xff\x0d\x0a ", cut)))
+    print(bytes.hex(bytes.trim(b"abc", b"")))
+    print(bytes.hex(bytes.trim(b"\xff\x00", b"\xff\x00")))
+    print(bytes.hex(bytes.trim_start(b"xbanana", b"na")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "6162\n6162ff0d0a20\n2009006162\n616263\n\n7862616e616e61\n"
+    );
+}

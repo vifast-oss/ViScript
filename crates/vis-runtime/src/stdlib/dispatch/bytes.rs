@@ -464,6 +464,29 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[pos + old.len()..]);
             Ok(Value::Bytes(out))
         }
+        // ST-1511 (0.26-1/VD-1076/ADR-057): cắt đầu/cuối theo tập byte `cutset` (bảng tra 256 byte,
+        // tuyến tính; cutset rỗng ⇒ nguyên data; mọi byte thuộc tập ⇒ b"").
+        StdId::BytesTrim | StdId::BytesTrimStart | StdId::BytesTrimEnd => {
+            let data = bytes_arg(args, 0, name);
+            let cutset = bytes_arg(args, 1, name);
+            let mut trong = [false; 256];
+            for &b in cutset {
+                trong[b as usize] = true;
+            }
+            let mut start = 0usize;
+            let mut end = data.len();
+            if matches!(id, StdId::BytesTrim | StdId::BytesTrimStart) {
+                while start < data.len() && trong[data[start] as usize] {
+                    start += 1;
+                }
+            }
+            if matches!(id, StdId::BytesTrim | StdId::BytesTrimEnd) {
+                while end > start && trong[data[end - 1] as usize] {
+                    end -= 1;
+                }
+            }
+            Ok(Value::Bytes(data[start..end].to_vec()))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

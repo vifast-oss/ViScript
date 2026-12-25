@@ -58,6 +58,9 @@ bytes.split	(bytes, bytes) -> list[bytes]
 bytes.split_once	(bytes, bytes) -> list[bytes]?
 bytes.starts_with	(bytes, bytes) -> bool
 bytes.to_str	(bytes) -> Result[str, Error]
+bytes.trim	(bytes, bytes) -> bytes
+bytes.trim_end	(bytes, bytes) -> bytes
+bytes.trim_start	(bytes, bytes) -> bytes
 bytes.write_u16_be	(bytes, int, int) -> Result[bytes, Error]
 bytes.write_u16_le	(bytes, int, int) -> Result[bytes, Error]
 bytes.write_u32_be	(bytes, int, int) -> Result[bytes, Error]

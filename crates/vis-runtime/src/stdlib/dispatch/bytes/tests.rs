@@ -439,3 +439,50 @@ fn st1508_rsplit_replace_first_last() {
     assert!(over(StdId::BytesReplaceFirst));
     assert!(over(StdId::BytesReplaceLast));
 }
+
+#[test]
+fn st1511_trim_start_end() {
+    let hex = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let trim = |id: StdId, data: &[u8], cut: &[u8]| {
+        hex(goi2(
+            id,
+            Value::Bytes(data.to_vec()),
+            Value::Bytes(cut.to_vec()),
+        ))
+    };
+    let cut = b" \t\r\n\x00";
+    assert_eq!(trim(StdId::BytesTrim, b" \t\x00ab\r\n ", cut), "6162");
+    assert_eq!(
+        trim(StdId::BytesTrimStart, b" \t\x00ab\r\n ", cut),
+        "61620d0a20"
+    );
+    assert_eq!(
+        trim(StdId::BytesTrimEnd, b" \t\x00ab\r\n ", cut),
+        "2009006162"
+    );
+    assert_eq!(trim(StdId::BytesTrim, b"   ", cut), "");
+    assert_eq!(trim(StdId::BytesTrimStart, b"   ", cut), "");
+    assert_eq!(trim(StdId::BytesTrimEnd, b"   ", cut), "");
+    assert_eq!(trim(StdId::BytesTrim, b"abc", b""), "616263");
+    assert_eq!(trim(StdId::BytesTrim, b"", cut), "");
+    assert_eq!(
+        trim(StdId::BytesTrim, b"\x00\xffab\xff\x00", b"\x00\xff"),
+        "6162"
+    );
+    assert_eq!(
+        trim(StdId::BytesTrimStart, b"\xffab\xff", b"\xfe\xff"),
+        "6162ff"
+    );
+    assert_eq!(
+        trim(StdId::BytesTrimEnd, b"\xffab\xff", b"\xfe\xff"),
+        "ff6162"
+    );
+    assert_eq!(trim(StdId::BytesTrim, b"xyz", b"xyz"), "");
+    assert_eq!(trim(StdId::BytesTrimStart, b"banana", b"ban"), "");
+    assert_eq!(trim(StdId::BytesTrimStart, b"bananax", b"ban"), "78");
+    assert_eq!(trim(StdId::BytesTrimEnd, b"xbanana", b"na"), "7862");
+    assert_eq!(trim(StdId::BytesTrimEnd, b"banana", b"na"), "62");
+}
