@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.26.0)
+
+- **`bytes.trim`/`bytes.trim_start`/`bytes.trim_end`** (`ST-1511`/`VD-1076`, `ADR-057`): `bytes.trim(bytes, bytes) -> bytes` bỏ mọi byte ở đầu và cuối `data` có trong tập byte `cutset` (`cutset` rỗng ⇒ nguyên `data`; mọi byte thuộc tập ⇒ `b""`; bảng tra 256 byte, tuyến tính, nhị phân thật kể cả `0x00`/`0xFF`); `bytes.trim_start` chỉ đầu; `bytes.trim_end` chỉ cuối; ba hàm không kênh lỗi, không cần trần tài nguyên mới; `API-STD = 621/35` (`621 = 273 Result + 66 Option + 282 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.25-len-0.26.md`.
+
 ## v0.25.0 — 2026-12-25
 
 Phát hành 0.25.0 (dòng `0.x`, **chỉ tag `v0.25.0`, không phải `1.0.0`**; bản **`bytes.rsplit`/`replace_first`/`replace_last`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1074`). Bất biến: `API-STD = 618` hàm / **35 module** (`618 = 273 Result + 66 Option/T? + 279 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.25.0+v025-2026-12-25-0.25-bytes-rsplit-replace-ends`, khoá cache ghim `49bce95274c05b24311c5e36cc299f22bcf9745a157614e8d0f766f33a3a27b2`.
