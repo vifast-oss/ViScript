@@ -17098,8 +17098,8 @@
       "gates": [
         "fast"
       ],
-      "queue": "—",
-      "note": "DONE 01d7530ae: compress.{gzip,zlib,deflate}_encode_level (ADR-052), API-STD 608/35 (272 Result + 64 Option + 272 không kênh); dispatch::compress 9/9, E2E stdlib_it st1373_text_compress 5/5 gồm st1496 parity interp≡VM, stdid_tests 5/5, types_it 233/233, fmt_doc_v13 23/23, fuzz_decode 2/2."
+      "note": "DONE 01d7530ae: compress.{gzip,zlib,deflate}_encode_level (ADR-052), API-STD 608/35 (272 Result + 64 Option + 272 không kênh); dispatch::compress 9/9, E2E stdlib_it st1373_text_compress 5/5 gồm st1496 parity interp≡VM, stdid_tests 5/5, types_it 233/233, fmt_doc_v13 23/23, fuzz_decode 2/2.",
+      "queue": "—"
     },
     {
       "id": "ST-1497",
@@ -17110,8 +17110,8 @@
       "gates": [
         "fast"
       ],
-      "queue": "—",
-      "note": "DONE 06fb49725: README/docs overview 5 ngữ, thu-vien-chuan/xu-ly-tep/xu-ly-bao-mat, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide docs/vi/nang-cap-0.20-len-0.21.md, reference 5 ngữ + static web 608/35; vis-dev check PASS."
+      "note": "DONE 06fb49725: README/docs overview 5 ngữ, thu-vien-chuan/xu-ly-tep/xu-ly-bao-mat, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide docs/vi/nang-cap-0.20-len-0.21.md, reference 5 ngữ + static web 608/35; vis-dev check PASS.",
+      "queue": "—"
     },
     {
       "id": "ST-1498",
@@ -17123,8 +17123,8 @@
       "gates": [
         "fast"
       ],
-      "queue": "—",
-      "note": "DONE 22943785d / tag v0.21.0 object ad6c3dc7…: Pre-Freeze 3-OS full PASS (Linux gate --fast lần đầu 61dadb88…, clippy 4ba3bde1…, vis-diff 100k 1b617d8c…, workspace 1e628089…, targets-wasm d9a13080…; macOS full 557,9 s 9ae8e36f…; Windows full 7b80d46e…), web-build wasm fb436bf8… gzip-9 1.378.382 B 3656f70b…, soak 10/10 retry 1012 s 7f3e839b… (lần 1 flake st1296 fail1 2c9df271…, chạy riêng 3/3 7cb50fc0…), fuzz ngắn parser/lex/HTTP 0 vi phạm; 14 asset ký Ed25519 (SHA256SUMS 5735d1b1…, release-assets dc808d0d…), Release Latest 14 asset, dl verify 13/13 + E2E live c6b2d7ea…, deploy build-20261225152025 + live check 49757b98…."
+      "note": "DONE 22943785d / tag v0.21.0 object ad6c3dc7…: Pre-Freeze 3-OS full PASS (Linux gate --fast lần đầu 61dadb88…, clippy 4ba3bde1…, vis-diff 100k 1b617d8c…, workspace 1e628089…, targets-wasm d9a13080…; macOS full 557,9 s 9ae8e36f…; Windows full 7b80d46e…), web-build wasm fb436bf8… gzip-9 1.378.382 B 3656f70b…, soak 10/10 retry 1012 s 7f3e839b… (lần 1 flake st1296 fail1 2c9df271…, chạy riêng 3/3 7cb50fc0…), fuzz ngắn parser/lex/HTTP 0 vi phạm; 14 asset ký Ed25519 (SHA256SUMS 5735d1b1…, release-assets dc808d0d…), Release Latest 14 asset, dl verify 13/13 + E2E live c6b2d7ea…, deploy build-20261225152025 + live check 49757b98….",
+      "queue": "—"
     }
   ],
   "gates": {
@@ -17156,7 +17156,7 @@
     "cache_phien_ban": "0.21.0+v021-2026-12-25-0.21-compress-encode-level",
     "verification": "Pre-Freeze @22943785d: gate --fast PASS 61dadb88…, clippy PASS 4ba3bde1…, vis-diff 100k lech=0 90,4 s 1b617d8c…, workspace PASS 1e628089…, targets --wasm PASS d9a13080…, macOS full PASS 9ae8e36f… 557,9 s (target 96063eef…), Windows full PASS 7b80d46e… (target c9b161e3…), web-build wasm fb436bf8… gzip-9 1.378.382 B 3656f70b…, soak 10/10 retry 1012 s 7f3e839b… (lần 1 flake st1296 fail1 2c9df271…, chạy riêng 3/3 7cb50fc0…); 14 asset signed release-assets.log dc808d0d…, SHA256SUMS 5735d1b1…; dl verify 13/13 e3bceece…; E2E live c6b2d7ea…; deploy 590fdae1… + live check 49757b98….",
     "fuzz": "parser 60 s seed 20261225 7.033.312 ca/158.862.093 token; lex 30 s 3.012.864 ca/54.235.529 token 25/25 kind; HTTP parser 60 s 3.965.270 ca: 0 vi phạm; chưa soak 24h, fuzz dài 2–8h tham chiếu trên mã 0.16 (xem R206)",
-    "ghi_chu": "R211 phủ đủ 1896 hàng QUEUE@22943785d; ST-1496..1498 DONE (queue@head READY ghi ở trường queue); 0 thay đổi VBC1/ABI/LOCK_PHIEN_BAN/Value 32B; flake st1296 một lần dưới tải (log fail lưu kèm, isolated 3/3, soak retry PASS)."
+    "ghi_chu": "R211 phủ đủ 1896 hàng QUEUE@22943785d; ST-1496..1498 DONE (queue@head raw '—' do hàng tag thiếu cột ước lượng; ghi queue '—' + DONE, sổ chuẩn hoá cột sau phát hành); 0 thay đổi VBC1/ABI/LOCK_PHIEN_BAN/Value 32B; flake st1296 một lần dưới tải (log fail lưu kèm, isolated 3/3, soak retry PASS)."
   },
   "blocked": [
     {
