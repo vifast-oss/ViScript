@@ -88,6 +88,18 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
             "use std/http\nfn main():\n    match http.get_resp(\"http://127.0.0.1:1/\"):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
         ),
         (
+            "http-get-resp-bytes",
+            "use std/http\nfn main():\n    match http.get_resp_bytes(\"http://127.0.0.1:1/\"):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-get-resp-bytes-timeout",
+            "use std/http\nfn main():\n    match http.get_resp_bytes_timeout(\"http://127.0.0.1:1/\", 50):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-get-resp-bytes-async",
+            "use std/http\nasync fn lay() -> str:\n    match http.get_resp_bytes_timeout(\"http://127.0.0.1:1/\", 50):\n        Ok(_): \"ok\"\n        Err(_): \"err\"\nfn main():\n    print(await spawn lay())\n",
+        ),
+        (
             "http-request-timeout",
             "use std/http\nfn main():\n    match http.request_timeout(\"POST\", \"http://127.0.0.1:1/\", \"x\", {}, 50):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
         ),
@@ -139,6 +151,7 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
             let ma_mong = if ten == "async-http"
                 || ten == "http-get-bytes-async"
                 || ten == "http-request-bytes-async"
+                || ten == "http-get-resp-bytes-async"
             {
                 101
             } else {
@@ -154,7 +167,10 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
                 "ca={ten} vm={vm}: thiếu VS0604/cap[Net]: {e}"
             );
             // Async bọc thêm VS0506 (exit 101) nhưng vẫn giữ mã gốc VS0604 + cap[Net].
-            if ten == "async-http" || ten == "http-request-bytes-async" {
+            if ten == "async-http"
+                || ten == "http-request-bytes-async"
+                || ten == "http-get-resp-bytes-async"
+            {
                 assert!(e.contains("VS0506"), "ca={ten} vm={vm}: thiếu VS0506: {e}");
             }
         }

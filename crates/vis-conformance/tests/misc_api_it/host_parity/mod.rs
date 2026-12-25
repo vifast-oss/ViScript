@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 197 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 197] = [
+/// 199 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 199] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -64,6 +64,8 @@ pub const HOST_69: [&str; 197] = [
     // http v2 (9 — Sóng 119, VD-516)
     "http.delete",
     "http.get_resp",
+    "http.get_resp_bytes",
+    "http.get_resp_bytes_timeout",
     "http.get_resp_timeout",
     "http.patch",
     "http.post",
@@ -462,8 +464,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        197,
-        "StdId host phải đúng 197 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*, ST-1482 +2 http.request_bytes*): {tu_all:?}"
+        199,
+        "StdId host phải đúng 199 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*, ST-1482 +2 http.request_bytes*, ST-1485 +2 http.get_resp_bytes*): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }

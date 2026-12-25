@@ -537,6 +537,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::HttpGetBytes | StdId::HttpGetBytesTimeout => {
             http_get_bytes_value(host, args, span, name)
         }
+        StdId::HttpGetRespBytes | StdId::HttpGetRespBytesTimeout => {
+            http_get_resp_bytes_value(host, args, span, name)
+        }
         StdId::HttpRequestBytes | StdId::HttpRequestBytesTimeout => {
             http_request_bytes_value(host, args, span, name)
         }
@@ -779,6 +782,47 @@ fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &
         Ok(r) => Err(format!("HTTP {}", r.status)),
         Err(e) => Err(e),
     };
+    hop_nhat_fs_ten(name, kq, span)
+}
+
+/// **ST-1485 (0.18-1/VD-1060/ADR-049)** — thân `http.get_resp_bytes`/`http.get_resp_bytes_timeout`:
+/// GET nhị phân, trả `Ok(map {status, headers, body: bytes})` cho **mọi mã HTTP**, không tự theo
+/// redirect, gzip 2xx, cookie jar; sync H1/H2 + frame async `DayDuBytes` cap fail-closed. Dùng
+/// chung đường `http_request_bytes("GET", url, &[], &[])` để ngữ nghĩa đồng nhất với
+/// `http.request_bytes` (và `http.get_resp` cho bản `str`).
+fn http_get_resp_bytes_value(
+    host: &mut dyn Host,
+    args: &[Value],
+    span: Span,
+    name: &str,
+) -> R<Value> {
+    let url = chuoi(name, &args[0], 0, span)?;
+    let timeout = if args.len() == 2 {
+        so(name, &args[1], 1, span)?
+    } else {
+        5_000
+    };
+    if host.sched().borrow().frame.enabled {
+        if host.sched().borrow().frame.backend.is_some() {
+            return crate::net::http_request_bytes_async(
+                host,
+                "GET",
+                url,
+                &[],
+                &[],
+                timeout.max(0) as u64,
+                span,
+            )
+            .map(|v| wrap_bytes_error(name, v));
+        }
+        return Ok(err_std(
+            name,
+            "async HTTP cần reactor backend thật (không fallback blocking)",
+        ));
+    }
+    let net = host.net().ok_or_else(|| khong_host(name, span))?;
+    let kq = vis_http::http_request_bytes(net, "GET", url, &[], &[], timeout.max(0) as u64)
+        .map(phan_hoi_bytes_value);
     hop_nhat_fs_ten(name, kq, span)
 }
 

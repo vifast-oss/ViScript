@@ -359,6 +359,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::NetUdpBind | StdId::NetUdpLocalAddr | StdId::NetUdpSendTo
         | StdId::NetUdpRecvFrom | StdId::NetUdpClose | StdId::NetResolve
         | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpGetBytes | StdId::HttpGetBytesTimeout
+        | StdId::HttpGetRespBytes | StdId::HttpGetRespBytesTimeout
         | StdId::HttpGetJson | StdId::HttpGetJsonTimeout | StdId::HttpHead
         | StdId::HttpHeadTimeout | StdId::HttpGetResp | StdId::HttpGetRespTimeout
         | StdId::HttpRequest | StdId::HttpRequestTimeout

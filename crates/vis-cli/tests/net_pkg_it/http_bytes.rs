@@ -599,3 +599,138 @@ fn main():
     assert!(c.2.contains("VS0604"), "{}", c.2);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1485 (0.18-1/VD-1060/ADR-049)** — E2E `http.get_resp_bytes`/`http.get_resp_bytes_timeout`
+/// đồng bộ: GET nhị phân trả `Ok(map {status, headers, body: bytes})` cho mọi mã HTTP, không tự
+/// theo redirect (302 `Ok`), gzip 2xx, cookie jar, lỗi mạng `Err(Error)` `kind=network`/
+/// `code=<tên hàm>`; parity interp ≡ VM.
+#[test]
+fn st1485_http_get_resp_bytes_nhi_phan_moi_ma_va_parity() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (addr, h) = server_req_bytes(Arc::clone(&stop), "gr-sync");
+    let d = tam("gr-sync");
+    let src = format!(
+        r#"use std/http
+use std/bytes
+
+fn main():
+    match http.get_resp_bytes("http://{addr}/bin"):
+        Ok(r): print("bin " + str(r["status"]) + " " + r["headers"]["content-type"] + " " + bytes.hex(r["body"]))
+        Err(e): print("bin-err " + e.kind + ":" + e.code + " " + e.message)
+    match http.get_resp_bytes_timeout("http://{addr}/redir", 2000):
+        Ok(r): print("redir " + str(r["status"]) + " " + r["headers"]["location"] + " " + bytes.hex(r["body"]))
+        Err(e): print("redir-err " + e.message)
+    match http.get_resp_bytes("http://{addr}/gzip"):
+        Ok(r): print("gzip " + bytes.hex(r["body"]))
+        Err(e): print("gzip-err " + e.message)
+    match http.get_resp_bytes("http://{addr}/missing"):
+        Ok(r): print("missing " + str(r["status"]) + " " + bytes.hex(r["body"]))
+        Err(e): print("missing-err " + e.message)
+    match http.get_resp_bytes_timeout("http://127.0.0.1:1/", 50):
+        Ok(_): print("closed:KHONG-DUOC-PHEP")
+        Err(e): print("closed " + e.kind + ":" + e.code)
+"#
+    );
+    let p = ghi(&d, "gr-sync", &src);
+    let a = chay(&p, false, false);
+    let b = chay(&p, true, false);
+    stop.store(true, Ordering::Relaxed);
+    let nhat = h.join().expect("join server gr sync");
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(a.0, 0, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 0, "vm stderr: {}", b.2);
+    assert_eq!(a.1, b.1, "parity interp ≡ VM");
+    let mong = "bin 200 application/octet-stream 000102fffe7f800a\n\
+redir 302 /bin 090807\n\
+gzip 000102fffe7f800a\n\
+missing 404 ff0001\n\
+closed network:http.get_resp_bytes_timeout\n";
+    assert_eq!(a.1, mong, "stdout sync get_resp_bytes");
+    let mot = [
+        "GET /bin HTTP/1.1",
+        "GET /redir HTTP/1.1",
+        "GET /gzip HTTP/1.1",
+        "GET /missing HTTP/1.1",
+    ];
+    let mong_dong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
+    let dong: Vec<&str> = nhat.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(dong, mong_dong, "server request lines");
+    for (_, body) in &nhat {
+        assert!(body.is_empty(), "GET không gửi thân: {body:?}");
+    }
+}
+
+/// **ST-1485 (0.18-1/VD-1060/ADR-049)** — E2E frame async `http.get_resp_bytes*` trên reactor
+/// (`DayDuBytes`, H1/H2, không fallback blocking): kết quả sync ≡ async, lỗi `network:code`,
+/// thiếu `cap[Net]` ⇒ trap `VS0604` (exit 101) cả interp lẫn VM.
+#[test]
+fn st1485_http_get_resp_bytes_frame_async_va_cap_fail_closed() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (addr, h) = server_req_bytes(Arc::clone(&stop), "gr-async");
+    let d = tam("gr-async");
+    let src = format!(
+        r#"use std/http
+use std/bytes
+
+async fn lay() -> str:
+    var out = ""
+    match http.get_resp_bytes_timeout("http://{addr}/bin", 2000):
+        Ok(r): out = out + str(r["status"]) + ":" + bytes.hex(r["body"])
+        Err(e): out = out + "err:" + e.kind + ":" + e.code
+    match http.get_resp_bytes_timeout("http://{addr}/redir", 2000):
+        Ok(r): out = out + "|" + str(r["status"]) + ":" + r["headers"]["location"] + ":" + bytes.hex(r["body"])
+        Err(e): out = out + "|err:" + e.message
+    match http.get_resp_bytes_timeout("http://{addr}/missing", 2000):
+        Ok(r): out = out + "|" + str(r["status"]) + ":" + bytes.hex(r["body"])
+        Err(e): out = out + "|err:" + e.message
+    match http.get_resp_bytes_timeout("http://127.0.0.1:1/", 50):
+        Ok(_): out = out + "|closed:BAD"
+        Err(e): out = out + "|closed:" + e.kind + ":" + e.code
+    out
+
+fn main():
+    print(await spawn lay())
+"#
+    );
+    let p = ghi(&d, "gr-async", &src);
+    let a = chay(&p, false, false);
+    let b = chay(&p, true, false);
+    stop.store(true, Ordering::Relaxed);
+    let nhat = h.join().expect("join server gr async");
+    assert_eq!(a.0, 0, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 0, "vm stderr: {}", b.2);
+    assert_eq!(a.1, b.1, "parity async");
+    assert_eq!(
+        a.1.trim(),
+        "200:000102fffe7f800a|302:/bin:090807|404:ff0001|closed:network:http.get_resp_bytes_timeout"
+    );
+    let mot = [
+        "GET /bin HTTP/1.1",
+        "GET /redir HTTP/1.1",
+        "GET /missing HTTP/1.1",
+    ];
+    let mong_dong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
+    let dong: Vec<&str> = nhat.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(dong, mong_dong, "async request lines");
+    let cap_script = ghi(
+        &d,
+        "gr-async-cap",
+        r#"use std/http
+async fn lay() -> str:
+    match http.get_resp_bytes_timeout("http://127.0.0.1:1/", 50):
+        Ok(_): "BAD"
+        Err(e): e.kind + ":" + e.code
+fn main():
+    print(await spawn lay())
+"#,
+    );
+    for vm in [false, true] {
+        let c = chay(&cap_script, vm, true);
+        assert_eq!(
+            c.0, 101,
+            "async get_resp_bytes thiếu cap[Net] ⇒ exit 101: {c:?}"
+        );
+        assert!(c.2.contains("VS0604"), "thiếu VS0604: {}", c.2);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

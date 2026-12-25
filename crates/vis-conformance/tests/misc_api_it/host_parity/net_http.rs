@@ -490,6 +490,12 @@ fn main():
     match http.get_resp_timeout("__OK__", 2000):
         Ok(r): print("get_resp_timeout={r["status"]}")
         Err(e): print("get_resp_timeout loi {e.message}")
+    match http.get_resp_bytes("__OK__"):
+        Ok(r): print("get_resp_bytes=" + str(r["status"]) + " " + str(bytes.len(r["body"])))
+        Err(e): print("get_resp_bytes loi {e.message}")
+    match http.get_resp_bytes_timeout("__OK__", 2000):
+        Ok(r): print("get_resp_bytes_timeout=" + str(r["status"]))
+        Err(e): print("get_resp_bytes_timeout loi {e.message}")
     match http.request("POST", "__OK__", "x", {}):
         Ok(r): print("request={r["status"]} {r["body"]}")
         Err(e): print("request loi {e.message}")
@@ -601,8 +607,10 @@ fn http_bon_ham_parity() {
         .replace("__JSON__", &format!("http://{addr}/json"));
     let (out, err) = hai_duong_chuan_hoa(&d, "http", &src, || {}, chuan_hoa_ms);
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 20, "http: {out}\nstderr: {err}");
-    assert_eq!(dong[19], "resp_bytes=ok", "http: {out}");
+    assert_eq!(dong.len(), 22, "http: {out}\nstderr: {err}");
+    assert_eq!(dong[9], "get_resp_bytes=200 9", "http: {out}");
+    assert_eq!(dong[10], "get_resp_bytes_timeout=200", "http: {out}");
+    assert_eq!(dong[21], "resp_bytes=ok", "http: {out}");
     assert_eq!(
         &dong[..4],
         &[
@@ -635,6 +643,8 @@ fn http_bon_ham_parity() {
     let ky_vong = [
         "get_resp=200",
         "get_resp_timeout=200",
+        "get_resp_bytes=200 9",
+        "get_resp_bytes_timeout=200",
         "request=200",
         "request_timeout=200",
         "post=200",
@@ -654,11 +664,11 @@ fn http_bon_ham_parity() {
         );
     }
     assert!(
-        dong[18].starts_with("get_json_slow=")
-            && dong[18].contains("quá thời gian")
-            && dong[18].ends_with(" sau <N> ms"),
+        dong[20].starts_with("get_json_slow=")
+            && dong[20].contains("quá thời gian")
+            && dong[20].ends_with(" sau <N> ms"),
         "get_json_timeout phải hết giờ: {}",
-        dong[18]
+        dong[20]
     );
     stop.store(true, Ordering::Relaxed);
     let thay = h.join().expect("join server HTTP");
@@ -669,6 +679,8 @@ fn http_bon_ham_parity() {
         "HEAD /head-nhanh HTTP/1.1",
         "GET /cham HTTP/1.1",
         "HEAD /cham-head HTTP/1.1",
+        "GET /ok HTTP/1.1",
+        "GET /ok HTTP/1.1",
         "GET /ok HTTP/1.1",
         "GET /ok HTTP/1.1",
         "POST /ok HTTP/1.1",

@@ -222,6 +222,10 @@ std_registry! {
     // **ST-1452 (0.16-2/VD-1045)**: GET nhị phân (`bytes`, không lossy) + timeout.
     HttpGetBytes => "http.get_bytes": [Ty::Str] -> Ty::ResultBytesErr,
     HttpGetBytesTimeout => "http.get_bytes_timeout": [Ty::Str, Ty::Int] -> Ty::ResultBytesErr,
+    // **ST-1485 (0.18-1/VD-1060/ADR-049)**: GET nhị phân trả map `{status, headers, body: bytes}`
+    // cho mọi mã HTTP, không tự theo redirect (đối xứng `http.get_resp` + `http.get_bytes`).
+    HttpGetRespBytes => "http.get_resp_bytes": [Ty::Str] -> Ty::ResultHttpRespBytesErr,
+    HttpGetRespBytesTimeout => "http.get_resp_bytes_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHttpRespBytesErr,
     HttpHead => "http.head": [Ty::Str] -> Ty::ResultHead,
     HttpHeadTimeout => "http.head_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHead,
     // ----- std.http v2 (Sóng 119, VD-516) -----
