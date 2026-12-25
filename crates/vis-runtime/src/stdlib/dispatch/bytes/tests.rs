@@ -542,3 +542,38 @@ fn st1514_last_index_of_contains_count() {
     assert_eq!(count(b"", b"a"), 0);
     assert_eq!(count(b"\x00\xff\x00\xff\x00", b"\x00\xff"), 2);
 }
+
+#[test]
+fn st1517_trim_matches_start_end() {
+    let hex = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let go = |id: StdId, data: &[u8], pat: &[u8]| {
+        hex(goi2(
+            id,
+            Value::Bytes(data.to_vec()),
+            Value::Bytes(pat.to_vec()),
+        ))
+    };
+    let both = |data: &[u8], pat: &[u8]| go(StdId::BytesTrimMatches, data, pat);
+    let start = |data: &[u8], pat: &[u8]| go(StdId::BytesTrimStartMatches, data, pat);
+    let end = |data: &[u8], pat: &[u8]| go(StdId::BytesTrimEndMatches, data, pat);
+    assert_eq!(both(b"ababhelloabab", b"ab"), "68656c6c6f");
+    assert_eq!(start(b"ababx", b"ab"), "78");
+    assert_eq!(end(b"xabab", b"ab"), "78");
+    assert_eq!(both(b"abab", b"ab"), "");
+    assert_eq!(both(b"abc", b""), "616263");
+    assert_eq!(start(b"abc", b"abcd"), "616263");
+    assert_eq!(end(b"abc", b"abcd"), "616263");
+    assert_eq!(both(b"aaa", b"aa"), "61");
+    assert_eq!(start(b"aaa", b"aa"), "61");
+    assert_eq!(end(b"aaa", b"aa"), "61");
+    assert_eq!(both(b"ababa", b"aba"), "6261");
+    assert_eq!(start(b"ababa", b"aba"), "6261");
+    assert_eq!(end(b"ababa", b"aba"), "6162");
+    assert_eq!(both(b"\x00\xff\x00\xffz\x00\xff", b"\x00\xff"), "7a");
+    assert_eq!(start(b"\x00\xffz\x00\xff", b"\x00\xff"), "7a00ff");
+    assert_eq!(end(b"\x00\xffz\x00\xff", b"\x00\xff"), "00ff7a");
+    assert_eq!(both(b"", b"ab"), "");
+}

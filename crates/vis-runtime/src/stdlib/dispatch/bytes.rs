@@ -532,6 +532,29 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::Int(count))
         }
+        // ST-1517 (0.28-1/VD-1080/ADR-059): cắt lặp mẫu dãy byte; pattern rỗng ⇒ nguyên data;
+        // trim_matches bỏ đầu trước rồi cuối phần còn lại, không cắt chồng; tuyến tính.
+        StdId::BytesTrimMatches | StdId::BytesTrimStartMatches | StdId::BytesTrimEndMatches => {
+            let data = bytes_arg(args, 0, name);
+            let pattern = bytes_arg(args, 1, name);
+            if pattern.is_empty() {
+                return Ok(Value::Bytes(data.to_vec()));
+            }
+            let mut start = 0usize;
+            let mut end = data.len();
+            if matches!(id, StdId::BytesTrimMatches | StdId::BytesTrimStartMatches) {
+                while end - start >= pattern.len() && &data[start..start + pattern.len()] == pattern
+                {
+                    start += pattern.len();
+                }
+            }
+            if matches!(id, StdId::BytesTrimMatches | StdId::BytesTrimEndMatches) {
+                while end - start >= pattern.len() && &data[end - pattern.len()..end] == pattern {
+                    end -= pattern.len();
+                }
+            }
+            Ok(Value::Bytes(data[start..end].to_vec()))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

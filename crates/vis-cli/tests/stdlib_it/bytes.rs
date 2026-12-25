@@ -608,3 +608,49 @@ fn main():
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(i.1, "4\n2\n4\n3\n-1\ntrue\ntrue\nfalse\n2\n1\n2\n4\n1\n0\n");
 }
+
+/// **ST-1517 (0.28-1/VD-1080/ADR-059)** — E2E `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches`: cắt lặp mẫu
+/// dãy byte ở đầu/cuối, pattern rỗng giữ nguyên, chồng lấn không cắt chéo, nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1517_bytes_trim_matches_parity() {
+    let d = super::TamDir::moi("vis-st1517-bytes-trim-matches");
+    let p: PathBuf = d.0.join("trim_matches.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.hex(bytes.trim_matches(b"ababhelloabab", b"ab")))
+    print(bytes.hex(bytes.trim_start_matches(b"ababx", b"ab")))
+    print(bytes.hex(bytes.trim_end_matches(b"xabab", b"ab")))
+    print(bytes.hex(bytes.trim_matches(b"aaa", b"aa")))
+    print(bytes.hex(bytes.trim_matches(b"ababa", b"aba")))
+    print(bytes.hex(bytes.trim_matches(b"\x00\xff\x00\xffz\x00\xff", b"\x00\xff")))
+    print(bytes.hex(bytes.trim_matches(b"abc", b"")))
+    print(bytes.hex(bytes.trim_start_matches(b"abc", b"abcd")))
+    print(bytes.hex(bytes.trim_matches(b"abab", b"ab")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "68656c6c6f\n78\n78\n61\n6261\n7a\n616263\n616263\n\n");
+}
