@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một mẫu triển khai tối thiểu để tiếp nhận webhook theo hướng **idempotent** (chống xử lý trùng) trong ViScript v0.25.0. Mục tiêu cụ thể là xây dựng điểm cuối `POST /hook` sử dụng header `Idempotency-Key` để nhận diện sự kiện:
+Tài liệu này trình bày một mẫu triển khai tối thiểu để tiếp nhận webhook theo hướng **idempotent** (chống xử lý trùng) trong ViScript v0.26.0. Mục tiêu cụ thể là xây dựng điểm cuối `POST /hook` sử dụng header `Idempotency-Key` để nhận diện sự kiện:
 
 - Lần tiếp nhận đầu tiên đối với một khoá: ghi nhận sự kiện vào cơ sở dữ liệu và trả về `201 Created`.
 - Các lần tiếp nhận tiếp theo với cùng khoá: không xử lý lại nghiệp vụ, trả về `200 OK`.
@@ -23,7 +23,7 @@ Tài liệu không bao gồm: xác thực chữ ký/HMAC của nhà cung cấp, 
 
 ## Điều kiện tiên quyết
 
-- ViScript v0.25.0 (lệnh `vis` có sẵn).
+- ViScript v0.26.0 (lệnh `vis` có sẵn).
 - Công cụ dòng lệnh `curl` để gửi yêu cầu thử nghiệm.
 - Công cụ `sqlite3` (tuỳ chọn) để đối soát dữ liệu trong tệp `webhook.db`.
 - Kiến thức nền tảng về các mô-đun chuẩn được sử dụng: `std/http`, `std/json`, `std/map`, `std/sqlite`, `std/time`.

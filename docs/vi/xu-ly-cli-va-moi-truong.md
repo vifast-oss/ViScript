@@ -7,7 +7,7 @@ Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.25.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
+Tài liệu áp dụng cho ViScript v0.26.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
 
 Một số quy ước chung cần nắm trước:
 
