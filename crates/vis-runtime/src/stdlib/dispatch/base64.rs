@@ -205,6 +205,25 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 Err(m) => Ok(err_std(name, m)),
             }
         }
+        // **ST-1499 (0.22-1/VD-1068/ADR-053)**: URL-safe không padding cho `str`.
+        StdId::Base64EncodeUrlStr => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            Ok(Value::Str(enc(s.as_bytes(), URL, false)))
+        }
+        StdId::Base64DecodeUrlStr => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, &BANG_URL).and_then(|b| {
+                String::from_utf8(b)
+                    .map_err(|_| "base64: byte giải mã không phải UTF-8".to_string())
+            }) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(m) => Ok(err_std(name, m)),
+            }
+        }
         _ => unreachable!("dispatch::base64::goi chỉ nhận StdId::Base64*"),
     }
 }
@@ -564,5 +583,75 @@ mod tests {
                 s.as_bytes()
             );
         }
+    }
+
+    #[test]
+    fn st1499_url_str_roundtrip_khop_bytes_va_loi() {
+        let enc = |s: &str| match goi(
+            StdId::Base64EncodeUrlStr,
+            &[Value::Str(s.into())],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Str(x) => x,
+            other => panic!("encode_url_str phải trả str: {other:?}"),
+        };
+        let dec = |s: &str| {
+            goi(
+                StdId::Base64DecodeUrlStr,
+                &[Value::Str(s.into())],
+                Span::new(0, 0),
+            )
+            .unwrap()
+        };
+        for s in [
+            "",
+            "f",
+            "fo",
+            "foo",
+            "xin chào 😀",
+            "ăâđêôơư",
+            "\u{fb}\u{ff}?",
+        ] {
+            let u = enc(s);
+            assert!(
+                !u.contains('+') && !u.contains('/') && !u.contains('='),
+                "{s:?} -> {u:?}"
+            );
+            // Khớp encode_url_bytes(bytes.from_str) / decode_url_bytes.
+            let bytes = Value::Bytes(s.as_bytes().to_vec());
+            let Value::Str(ub) =
+                goi(StdId::Base64EncodeUrlBytes, &[bytes], Span::new(0, 0)).unwrap()
+            else {
+                panic!()
+            };
+            assert_eq!(u, ub);
+            let out = dec(&u);
+            assert!(
+                matches!(&out, Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(x) if x == s)),
+                "{s:?} -> {out:?}"
+            );
+        }
+        // Cùng quy tắc padding/bit đệm với decode_url: "Zg==" -> "f".
+        assert!(
+            matches!(dec("Zg=="), Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(x) if x == "f"))
+        );
+        // Ký tự invalid / bit đệm khác 0 / UTF-8 invalid đều Err(Error) dữ liệu, không panic.
+        for bad in ["!!", "a", "Zh", "-_8=", "_w"] {
+            let out = dec(bad);
+            assert!(
+                matches!(&out, Value::Enum(e) if e.variant == "Err"),
+                "{bad:?} phải Err"
+            );
+        }
+        let msg = match dec("_w") {
+            Value::Enum(e) if e.variant == "Err" => match &e.args[0] {
+                Value::Record(r) => r.fields[0].1.show(),
+                _ => panic!(),
+            },
+            _ => panic!(),
+        };
+        assert!(msg.contains("UTF-8"), "{msg}");
     }
 }

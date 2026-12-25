@@ -279,3 +279,62 @@ fn main():
         "-_8AAf4\nfbff0001fe\nkhop=true\nlist=2\nerr:base64: ký tự không hợp lệ `!`\nempty=0\n"
     );
 }
+
+/// **ST-1499 (0.22-1/VD-1068/ADR-053)** — E2E `base64.encode_url_str`/`decode_url_str`:
+/// URL-safe không padding cho `str`, khớp `encode_url_bytes(bytes.from_str(s))`, lỗi
+/// ký tự/padding/UTF-8 ⇒ `Err(Error)`, parity interp ≡ VM.
+#[test]
+fn st1499_base64_url_str_parity() {
+    let d = super::TamDir::moi("vis-st1499-b64url-str");
+    let p: PathBuf = d.0.join("b64url-str.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/base64
+use std/bytes
+
+fn main():
+    let goc = "ViScript URL-safe tiếng Việt 🇻🇳"
+    let enc = base64.encode_url_str(goc)
+    print(enc)
+    match base64.decode_url_str(enc):
+        Ok(s): print(str(s == goc))
+        Err(e): print("err-dec " + e.message)
+    print(str(enc == base64.encode_url_bytes(bytes.from_str(goc))))
+    match base64.decode_url_str("!!"):
+        Ok(_): print("bad")
+        Err(e): print("err-char")
+    match base64.decode_url_str("_w"):
+        Ok(_): print("bad")
+        Err(e): print("err-utf8")
+    match base64.decode_url_str("Zg=="):
+        Ok(x): print(x)
+        Err(e): print("err-pad")
+    print(base64.encode_url_str(""))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "VmlTY3JpcHQgVVJMLXNhZmUgdGnhur9uZyBWaeG7h3Qg8J-Hu_Cfh7M\ntrue\ntrue\nerr-char\nerr-utf8\nf\n\n"
+    );
+}

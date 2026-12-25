@@ -17,11 +17,13 @@ base64.decode_bytes	(str) -> Result[bytes, Error]
 base64.decode_str	(str) -> Result[str, Error]
 base64.decode_url	(str) -> Result[list[int], Error]
 base64.decode_url_bytes	(str) -> Result[bytes, Error]
+base64.decode_url_str	(str) -> Result[str, Error]
 base64.encode	(list[int]) -> Result[str, Error]
 base64.encode_bytes	(bytes) -> str
 base64.encode_str	(str) -> str
 base64.encode_url	(list[int]) -> Result[str, Error]
 base64.encode_url_bytes	(bytes) -> str
+base64.encode_url_str	(str) -> str
 bit.band	(int, int) -> int
 bit.bnot	(int) -> int
 bit.bor	(int, int) -> int

@@ -93,8 +93,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1489 (0.19-1/VD-1062): 601→603 (+2: base64.encode_url_bytes/decode_url_bytes; module 35).
         // ST-1493 (0.20-1/VD-1064): 603→605 (+2: compress.deflate_encode/deflate_decode; module 35).
         // ST-1496 (0.21-1/VD-1066): 605→608 (+3: compress.{gzip,zlib,deflate}_encode_level; module 35).
-        608,
-        "bảng chữ ký phải đủ 608 hàm (ST-1496)"
+        // ST-1499 (0.22-1/VD-1068): 608→610 (+2: base64.encode_url_str/decode_url_str; module 35).
+        610,
+        "bảng chữ ký phải đủ 610 hàm (ST-1499)"
     );
 }
 

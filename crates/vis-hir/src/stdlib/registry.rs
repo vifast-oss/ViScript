@@ -789,6 +789,9 @@ std_registry! {
     CompressGzipEncodeLevel => "compress.gzip_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
     CompressZlibEncodeLevel => "compress.zlib_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
     CompressDeflateEncodeLevel => "compress.deflate_encode_level": [Ty::Bytes, Ty::Int] -> Ty::ResultBytesErr,
+    // ----- ST-1499 (0.22-1/VD-1068/ADR-053): base64 URL-safe cho str (append cuối, giữ index cũ) -----
+    Base64EncodeUrlStr => "base64.encode_url_str": [Ty::Str] -> Ty::Str,
+    Base64DecodeUrlStr => "base64.decode_url_str": [Ty::Str] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
