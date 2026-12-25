@@ -19,10 +19,10 @@ use std/bytes
 fn main():
     match bytes.find_ignore_ascii_case(b"Content-Type: text/plain", b"content-type"):
         Some(i): print(str(i))
-        None: print("none")
+        None: print("khong")
     match bytes.find_ignore_ascii_case(b"abcXYZdef", b"xyz"):
         Some(i): print(str(i))
-        None: print("none")
+        None: print("khong")
     print(bytes.contains_ignore_ascii_case(b"Hello World", b"WORLD"))
     print(bytes.contains_ignore_ascii_case(b"Hello", b"xyz"))
 ```
