@@ -18,7 +18,7 @@ Người học nên chuẩn bị trước các kiến thức sau:
 - Khái niệm kiểu dữ liệu cơ bản: `int`, `str`, `list[...]`, `map[...]`.
 - Khái niệm bản ghi (record) và cách khai báo kiểu bằng `type`.
 - Hiểu biết sơ bộ về `Result[T, E]` (giá trị thành công `Ok(...)` hoặc lỗi `Err(...)`).
-- Đã cài đặt và chạy được công cụ `vis` ở phiên bản v0.22.0.
+- Đã cài đặt và chạy được công cụ `vis` ở phiên bản v0.23.0.
 
 ## Nội dung cốt lõi
 

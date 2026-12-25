@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Quy trình gỡ lỗi chương trình ViScript
 
-Tài liệu này trình bày **quy trình gỡ lỗi** có hệ thống, không phải từ điển mã lỗi (tham chiếu [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md)). Trình tự đề xuất: quan sát triệu chứng → tối thiểu hoá tái lập → thu thập chẩn đoán có cấu trúc → sửa đổi → xác minh. Các ví dụ lệnh dưới đây minh hoạ cho ViScript `v0.22.0`.
+Tài liệu này trình bày **quy trình gỡ lỗi** có hệ thống, không phải từ điển mã lỗi (tham chiếu [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md)). Trình tự đề xuất: quan sát triệu chứng → tối thiểu hoá tái lập → thu thập chẩn đoán có cấu trúc → sửa đổi → xác minh. Các ví dụ lệnh dưới đây minh hoạ cho ViScript `v0.23.0`.
 
 ## 1. Phân loại ban đầu
 
@@ -103,7 +103,7 @@ REPL không thay thế `vis test`; chỉ phù hợp để thăm dò cú pháp/ki
 
 ```bash
 vis doctor --json
-# {"version":"0.22.0","os":"linux","arch":"x86_64","sqlite":true,
+# {"version":"0.23.0","os":"linux","arch":"x86_64","sqlite":true,
 #  "features":["sqlite","tls","pkg-sig","http2"]}
 ```
 

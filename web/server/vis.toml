@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 [package]
 name = "vis-web-server"
-version = "0.22.0"
+version = "0.23.0"
 entry = "main.vis"
 license = "MIT OR Apache-2.0"
 description = "Máy chủ web ViScript đa ngôn ngữ (5 ngữ) — ST-880b"
