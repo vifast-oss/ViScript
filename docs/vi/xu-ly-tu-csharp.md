@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Chuyển từ C# sang ViScript
 
-Tài liệu này hướng dẫn người đã quen C#/.NET tiếp cận ViScript theo cách đối chiếu khái niệm. Nội dung được kiểm đối với ViScript `v0.31.0`.
+Tài liệu này hướng dẫn người đã quen C#/.NET tiếp cận ViScript theo cách đối chiếu khái niệm. Nội dung được kiểm đối với ViScript `v0.32.0`.
 
 ## Mục tiêu
 
