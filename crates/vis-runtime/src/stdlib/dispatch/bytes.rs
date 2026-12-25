@@ -156,6 +156,107 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::opt(pos.map(|i| Value::Int(i as i64))))
         }
+        // ST-1502 (0.23-1/VD-1070/ADR-054): tách theo mọi lần khớp không chồng (giữ phần rỗng);
+        // `sep` rỗng ⇒ từng byte một như `str.split`; chặn trần danh sách để không phình RAM.
+        StdId::BytesSplit => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            if sep.is_empty() {
+                if data.len() > MAX_LIST_ELEMS {
+                    return Err(loi(
+                        format!("`{name}`: kết quả quá lớn ({} phần tử > 10^7)", data.len()),
+                        span,
+                    ));
+                }
+                return Ok(Value::list(
+                    data.iter().map(|&b| Value::Bytes(vec![b])).collect(),
+                ));
+            }
+            let mut out: Vec<Value> = Vec::new();
+            let mut start = 0usize;
+            let mut i = 0usize;
+            while i + sep.len() <= data.len() {
+                if &data[i..i + sep.len()] == sep {
+                    if out.len() >= MAX_LIST_ELEMS {
+                        return Err(loi(
+                            format!("`{name}`: kết quả quá lớn (> 10^7 phần tử)"),
+                            span,
+                        ));
+                    }
+                    out.push(Value::Bytes(data[start..i].to_vec()));
+                    i += sep.len();
+                    start = i;
+                } else {
+                    i += 1;
+                }
+            }
+            if out.len() >= MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn (> 10^7 phần tử)"),
+                    span,
+                ));
+            }
+            out.push(Value::Bytes(data[start..].to_vec()));
+            Ok(Value::list(out))
+        }
+        // ST-1502: thay mọi lần khớp không chồng trái→phải; `old` rỗng ⇒ chèn `new` tại mọi
+        // biên byte (đầu/cuối, `len+1` lần) như `str.replace`; trần `MAX_BYTES` như `bytes.concat`.
+        StdId::BytesReplace => {
+            let data = bytes_arg(args, 0, name);
+            let old = bytes_arg(args, 1, name);
+            let new = bytes_arg(args, 2, name);
+            let too_big = |n: usize| {
+                Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({n} byte > 10^7)"),
+                    span,
+                ))
+            };
+            if old.is_empty() {
+                let lan = data.len().saturating_add(1);
+                let tong = data.len().saturating_add(lan.saturating_mul(new.len()));
+                if tong > MAX_BYTES {
+                    return too_big(tong);
+                }
+                let mut out = Vec::with_capacity(tong);
+                out.extend_from_slice(new);
+                for &b in data {
+                    out.push(b);
+                    out.extend_from_slice(new);
+                }
+                return Ok(Value::Bytes(out));
+            }
+            let mut lan = 0usize;
+            let mut i = 0usize;
+            while i + old.len() <= data.len() {
+                if &data[i..i + old.len()] == old {
+                    lan = lan.saturating_add(1);
+                    i += old.len();
+                } else {
+                    i += 1;
+                }
+            }
+            let giam = lan.saturating_mul(old.len());
+            let tang = lan.saturating_mul(new.len());
+            let tong = data.len().saturating_sub(giam).saturating_add(tang);
+            if tong > MAX_BYTES {
+                return too_big(tong);
+            }
+            let mut out = Vec::with_capacity(tong);
+            let mut start = 0usize;
+            let mut i = 0usize;
+            while i + old.len() <= data.len() {
+                if &data[i..i + old.len()] == old {
+                    out.extend_from_slice(&data[start..i]);
+                    out.extend_from_slice(new);
+                    i += old.len();
+                    start = i;
+                } else {
+                    i += 1;
+                }
+            }
+            out.extend_from_slice(&data[start..]);
+            Ok(Value::Bytes(out))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le
@@ -467,5 +568,64 @@ mod tests {
             }
             other => panic!("cần Err, được {other:?}"),
         }
+    }
+    #[test]
+    fn st1502_split_replace_bytes() {
+        let hex_list = |v: Value| match v {
+            Value::List(xs) => xs
+                .iter()
+                .map(|x| match x {
+                    Value::Bytes(b) => super::super::crypto::hex_lower(b),
+                    other => panic!("cần bytes, được {other:?}"),
+                })
+                .collect::<Vec<_>>(),
+            other => panic!("cần list, được {other:?}"),
+        };
+        let split = |data: &[u8], sep: &[u8]| {
+            hex_list(goi2(
+                StdId::BytesSplit,
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+            ))
+        };
+        let replace = |data: &[u8], old: &[u8], new: &[u8]| match goi(
+            StdId::BytesReplace,
+            &[
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(old.to_vec()),
+                Value::Bytes(new.to_vec()),
+            ],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+            other => panic!("cần bytes, được {other:?}"),
+        };
+        // Nhị phân có 0x00/0xFF, phần rỗng, dấu đầu/cuối, không khớp, sep rỗng.
+        assert_eq!(
+            split(&[0x61, 0x00, 0x2c, 0x2c, 0x62, 0xff, 0x2c, 0x61], b","),
+            vec!["6100", "", "62ff", "61"]
+        );
+        assert_eq!(split(b"a,,b", b","), vec!["61", "", "62"]);
+        assert_eq!(split(b"aa", b"a"), vec!["", "", ""]);
+        assert_eq!(split(b"", b","), vec![""]);
+        assert_eq!(split(b"abc", b"zz"), vec!["616263"]);
+        assert_eq!(split(b"abc", b""), vec!["61", "62", "63"]);
+        assert_eq!(split(b"", b""), Vec::<String>::new());
+        assert_eq!(split(b"aaaa", b"aa"), vec!["", "", ""]);
+        // Thay nhị phân, chồng lấn, không khớp, old rỗng (chèn tại mọi biên byte).
+        assert_eq!(
+            replace(
+                &[0x61, 0x00, 0x2c, 0x2c, 0x62, 0xff, 0x2c, 0x61],
+                b",,",
+                b"XX"
+            ),
+            "6100585862ff2c61"
+        );
+        assert_eq!(replace(b"aaa", b"aa", b"b"), "6261");
+        assert_eq!(replace(b"ab", b"z", b"Y"), "6162");
+        assert_eq!(replace(b"ab", b"", b"-"), "2d612d622d");
+        assert_eq!(replace(b"", b"", b"-"), "2d");
     }
 }

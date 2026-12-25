@@ -792,6 +792,9 @@ std_registry! {
     // ----- ST-1499 (0.22-1/VD-1068/ADR-053): base64 URL-safe cho str (append cuối, giữ index cũ) -----
     Base64EncodeUrlStr => "base64.encode_url_str": [Ty::Str] -> Ty::Str,
     Base64DecodeUrlStr => "base64.decode_url_str": [Ty::Str] -> Ty::ResultStrErr,
+    // ----- ST-1502 (0.23-1/VD-1070/ADR-054): bytes.split/replace (append cuối, giữ index cũ) -----
+    BytesSplit => "bytes.split": [Ty::Bytes, Ty::Bytes] -> Ty::List(&Ty::Bytes),
+    BytesReplace => "bytes.replace": [Ty::Bytes, Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

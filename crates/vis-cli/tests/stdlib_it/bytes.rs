@@ -338,3 +338,57 @@ fn main():
         "VmlTY3JpcHQgVVJMLXNhZmUgdGnhur9uZyBWaeG7h3Qg8J-Hu_Cfh7M\ntrue\ntrue\nerr-char\nerr-utf8\nf\n\n"
     );
 }
+
+/// **ST-1502 (0.23-1/VD-1070/ADR-054)** — E2E `bytes.split`/`bytes.replace`:
+/// tách/thay nhị phân (0x00/0xFF), phần rỗng, sep/old rỗng, chồng lấn, parity interp ≡ VM.
+#[test]
+fn st1502_bytes_split_replace_parity() {
+    let d = super::TamDir::moi("vis-st1502-bytes-split");
+    let p: PathBuf = d.0.join("split.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    let data = b"a\x00,,b\xff,a"
+    let parts = bytes.split(data, b",")
+    print(str(parts.len()))
+    for x in parts:
+        print(bytes.hex(x))
+    let empty_sep = bytes.split(b"abc", b"")
+    print(str(empty_sep.len()))
+    for x in empty_sep:
+        print(bytes.hex(x))
+    print(str(bytes.split(b"", b",").len()))
+    print(bytes.hex(bytes.replace(data, b",,", b"XX")))
+    print(bytes.hex(bytes.replace(b"aaa", b"aa", b"b")))
+    print(bytes.hex(bytes.replace(b"ab", b"z", b"Y")))
+    print(bytes.hex(bytes.replace(b"ab", b"", b"-")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "4\n6100\n\n62ff\n61\n3\n61\n62\n63\n1\n6100585862ff2c61\n6261\n6162\n2d612d622d\n"
+    );
+}
