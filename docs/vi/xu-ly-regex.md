@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý biểu thức chính quy
 
-Tài liệu này mô tả cách sử dụng mô-đun `std/regex` trong ViScript v0.39.0 để tìm kiếm, trích xuất, thay thế và tách chuỗi bằng biểu thức chính quy.
+Tài liệu này mô tả cách sử dụng mô-đun `std/regex` trong ViScript v0.40.0 để tìm kiếm, trích xuất, thay thế và tách chuỗi bằng biểu thức chính quy.
 
 ## Mục tiêu
 
@@ -34,7 +34,7 @@ Tài liệu không bao gồm các cú pháp không được `std/regex` hỗ tr�
 
 ### Cú pháp mẫu được hỗ trợ
 
-`regex-lite` hỗ trợ tập con cú pháp biểu thức chính quy phổ biến. Trong ViScript v0.39.0, cần lưu ý các điểm sau:
+`regex-lite` hỗ trợ tập con cú pháp biểu thức chính quy phổ biến. Trong ViScript v0.40.0, cần lưu ý các điểm sau:
 
 - **Không hỗ trợ** lookaround (`(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)`) và backreference trong mẫu (ví dụ `\1`).
 - **Cờ chỉ đặt dạng inline** ở đầu mẫu: `(?i)` không phân biệt hoa/thường ASCII, `(?m)` để `^` và `$` khớp theo từng dòng, `(?s)` để `.` khớp cả ký tự xuống dòng, `(?x)` bỏ qua khoảng trắng và cho phép chú thích trong mẫu. Không có tham số cờ riêng ở lời gọi hàm.

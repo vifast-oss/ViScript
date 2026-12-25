@@ -13,16 +13,11 @@
 use std::path::{Path, PathBuf};
 
 /// Phiên bản compiler dùng trong hash (đổi ⇒ cache cũ tự vô hiệu).
-// **SỬA KÈM LÝ DO (ST-41)**: `Render` đổi **cách hiển thị** giá trị cuối pipeline ⇒ module đã cache
-// bằng bản cũ phải **hết hiệu lực**; gắn nhãn logic vào khoá (không đổi `CARGO_PKG_VERSION`).
-// **SỬA KÈM LÝ DO (ST-249/VD-129, 2026-11-20)**: ST-248 đổi logic codegen (nâng `Some` ở đích
-// field/index) ⇒ bytecode cache sinh trước bản sửa vẫn có `VERSION=2` nhưng trả `5`/`7` thay vì
-// `Some(5)`/`Some(7)`. `VERSION` không đổi (ST-246 đã đổi cho ngữ nghĩa bytecode) ⇒ phải đổi nhãn
-// logic compiler để cache cũ tự vô hiệu — nợ #187 / `BLOCKED.md` §16.
-// **SỬA KÈM LÝ DO (VD-245 §5, ST-250, 2026-11-20)**: runtime nay trap ô global chưa khởi tạo;
-// cache sinh trước bản sửa vẫn có `VERSION=2` nhưng mang ngữ nghĩa VM cũ ⇒ đổi nhãn lần nữa để
-// phiên bản phát hành gồm đầy đủ hàng rào global. Không đổi `VERSION`/opcode.
-// **SỬA KÈM LÝ DO (VD-256 / ST-276, 2026-11-20)**: artifact nay có thêm **trailer bảng phí S**
+// **SỬA KÈM LÝ DO (ST-41)**: `Render` đổi **cách hiển thị** giá trị cuối pipeline ⇒ module đã cache bằng bản cũ phải **hết hiệu lực**; gắn nhãn logic vào khoá (không đổi `CARGO_PKG_VERSION`).
+// **SỬA KÈM LÝ DO (ST-249/VD-129, 2026-11-20)**: ST-248 đổi logic codegen (nâng `Some` ở đích field/index) ⇒ bytecode cache sinh trước bản sửa vẫn có `VERSION=2` nhưng trả `5`/`7` thay vì
+// `Some(5)`/`Some(7)`. `VERSION` không đổi (ST-246 đã đổi cho ngữ nghĩa bytecode) ⇒ phải đổi nhãn logic compiler để cache cũ tự vô hiệu — nợ #187 / `BLOCKED.md` §16.
+// **SỬA KÈM LÝ DO (VD-245 §5, ST-250, 2026-11-20)**: runtime nay trap ô global chưa khởi tạo; cache sinh trước bản sửa vẫn có `VERSION=2` nhưng mang ngữ nghĩa VM cũ ⇒ đổi nhãn lần nữa để
+// phiên bản phát hành gồm đầy đủ hàng rào global. Không đổi `VERSION`/opcode. **SỬA KÈM LÝ DO (VD-256 / ST-276, 2026-11-20)**: artifact nay có thêm **trailer bảng phí S**
 // (`vis_bytecode::fee`, định dạng `VERSION=4`); cache sinh trước bản sửa không mang bảng phụ ⇒
 // nhãn đổi để artifact cũ tự vô hiệu. `VERSION` VBC1 lõi vẫn 2 (hàng rào ST-246 giữ nguyên).
 // **SỬA KÈM LÝ DO (VD-257 / stream B, 2026-11-20)**: bốn trục phiên bản nay được đưa **hết** vào
@@ -148,7 +143,7 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v039-2026-12-25-0.39-bytes-is-ascii-class"
+    "+v040-2026-12-26-0.40-bytes-is-empty-repeat-reverse"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -568,8 +563,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.39.0+"),
-            "PHIEN_BAN phải bắt đầu 0.39.0+"
+            PHIEN_BAN.starts_with("0.40.0+"),
+            "PHIEN_BAN phải bắt đầu 0.40.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -596,8 +591,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v039-2026-12-25-0.39-bytes-is-ascii-class"),
-            "cache phải mang nhãn v0.39.0 + bytes-is-ascii-class"
+            PHIEN_BAN.contains("v040-2026-12-26-0.40-bytes-is-empty-repeat-reverse"),
+            "cache phải mang nhãn v0.40.0 + bytes-is-empty-repeat-reverse"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -723,6 +718,8 @@ mod tests {
         // `v038-2026-12-25-0.38-bytes-is-ascii` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1552/VD-1102, 2026-12-25)**: bump `0.39.0` + nhãn
         // `v039-2026-12-25-0.39-bytes-is-ascii-class` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1555/VD-1104, 2026-12-26)**: bump `0.40.0` + nhãn
+        // `v040-2026-12-26-0.40-bytes-is-empty-repeat-reverse` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "ed63243a256e4b4b492a00c0db9fd4b40e439df9d13d0fb6d3b4d7b6f31440d8",
             "v0.14.0: cache sinh trước bump v0.15.0 không được tái dùng"
@@ -823,8 +820,12 @@ mod tests {
             k, "00359975b86e40572bc6665b7d6b048101badce27dd76cabcb900da34a0ab25a",
             "v0.38.0: cache sinh trước bump v0.39.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "5b02aec7a810743d6aaa898dfa3ea552c57ad9a57470b244c1676588bb1b03eb",
+            "v0.39.0: cache sinh trước bump v0.40.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "87a9a162edcc3b274cb494f9e399eddccd0fd9a6642537cb87346a0292e7a97c",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

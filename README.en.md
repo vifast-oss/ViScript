@@ -11,7 +11,7 @@
 
 **ViScript is a statically typed programming language with Python-like syntax and Rust-inspired safety constraints. It supports Vietnamese identifiers and localized diagnostic messages.**
 
-Version: **`v0.39.0`** (public release, 2026-12-25) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.38.0" target="_blank" rel="noopener noreferrer"><code>v0.38.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
+Version: **`v0.40.0`** (public release, 2026-12-26) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.39.0" target="_blank" rel="noopener noreferrer"><code>v0.39.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
 
 Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -48,19 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Checking after installation
 
 ```sh
-vis --version     # vis 0.39.0
-visup --version   # visup 0.39.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.40.0
+visup --version   # visup 0.40.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code extension (optional)
 
-Download the `viscript-0.39.0.vsix` file from <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.39.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.39.0</code></a> and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
+Download the `viscript-0.40.0.vsix` file from <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.40.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.40.0</code></a> and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.39.0.vsix
+code --install-extension viscript-0.40.0.vsix
 ```
 
-> **Offline installation or downloading the binary directly:** see the release assets at <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.39.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.39.0</code></a>, the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
+> **Offline installation or downloading the binary directly:** see the release assets at <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.40.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.40.0</code></a>, the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
 
 ---
 
@@ -483,14 +483,14 @@ ok 2 - add_negative
 
 ## 5. Supported platforms & Standard library
 
-| Platform | Support level (`v0.39.0`) |
+| Platform | Support level (`v0.40.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - `.tar.gz` package, `visup`, Landlock `--sandbox` available |
 | **Windows `x86_64`** | **Tier 1** - `.zip` package, `visup.exe` available (path-based permission checking `FsGuard`, no Landlock); CSPRNG `crypto.*` uses `ring::rand::SystemRandom` (`windows-csprng` feature, since `v0.7.0`; older releases trap `VS0604`) |
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 657`, 35 modules on `main` towards `v0.40.0`; historical `v0.39.0`: `654/35`, `v0.38.0`: `648/35`, `v0.37.0`: `643/35`, `v0.36.0`: `642/35`, `v0.35.0`: `641/35`, `v0.34.0`: `640/35`, `v0.33.0`: `639/35`, `v0.32.0`: `637/35`, `v0.31.0`: `635/35`, `v0.30.0`: `632/35`, `v0.29.0`: `630/35`, `v0.28.0`: `627/35`, `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 657`, 35 modules in `v0.40.0`; historical `v0.39.0`: `654/35`, `v0.38.0`: `648/35`, `v0.37.0`: `643/35`, `v0.36.0`: `642/35`, `v0.35.0`: `641/35`, `v0.34.0`: `640/35`, `v0.33.0`: `639/35`, `v0.32.0`: `637/35`, `v0.31.0`: `635/35`, `v0.30.0`: `632/35`, `v0.29.0`: `630/35`, `v0.28.0`: `627/35`, `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -529,7 +529,7 @@ ok 2 - add_negative
 | `std/testing` | since `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
 | `std/shell` | since `v0.13.0`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
 
-> Release note: **`v0.39.0`** (2026-12-25) is a **`bytes.is_ascii_*` ASCII classification** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.39.0`, not `1.0.0`): adds 6 ASCII classification predicates to `std/bytes` — `bytes.is_ascii_hexdigit` (`0-9A-Fa-f`), `is_ascii_lowercase` (`a-z`), `is_ascii_uppercase` (`A-Z`), `is_ascii_control` (`0x00..=0x1F`, `0x7F`), `is_ascii_graphic` (`0x21..=0x7E`), `is_ascii_punctuation` (graphic non-alphanumeric); non-empty, every byte in the group, Rust `u8::is_ascii_*`; binary-safe including `0x80..=0xFF`, non-channel, no new cap. Invariants: `API-STD 654` functions / **35 modules** (`654 = 273 Result + 68 Option + 313 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` per ADR-043), pinned `rusqlite =0.37.0`; historical `v0.38.0 = 648/35` (`bytes.is_ascii*`), `v0.37.0 = 643/35` (`bytes.split_terminator`) unchanged. Cache label `0.39.0+v039-2026-12-25-0.39-bytes-is-ascii-class`, pinned cache key `5b02aec7a810743d6aaa898dfa3ea552c57ad9a57470b244c1676588bb1b03eb`. Non-goals: `std/bytes` no charset/Unicode normalization; `std/base64` no streaming; `std/compress` no streaming/zip archive/levels outside `0..=9`; 0.38 non-goals unchanged; soak 24h not run. See [`docs/vi/nang-cap-0.38-len-0.39.md`](docs/vi/nang-cap-0.38-len-0.39.md).
+> Release note: **`v0.40.0`** (2026-12-26) is a **`bytes.is_empty`/`repeat`/`reverse`** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.40.0`, not `1.0.0`): adds 3 functions to `std/bytes` — `bytes.is_empty(bytes) -> bool` (empty ⇔ `true`), `bytes.repeat(bytes, int) -> bytes` (`n < 0` traps VS0501; empty data ⇒ `b""` for any `n >= 0`; total > `MAX_BYTES` 10^7 traps; same convention as `str.repeat`), `bytes.reverse(bytes) -> bytes` (reverse byte order, binary-safe); non-channel, no new cap. Invariants: `API-STD 657` functions / **35 modules** (`657 = 273 Result + 68 Option + 316 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` per ADR-043), pinned `rusqlite =0.37.0`; historical `v0.39.0 = 654/35` (`bytes.is_ascii_*` class), `v0.38.0 = 648/35` (`bytes.is_ascii*`) unchanged. Cache label `0.40.0+v040-2026-12-26-0.40-bytes-is-empty-repeat-reverse`, pinned cache key `87a9a162edcc3b274cb494f9e399eddccd0fd9a6642537cb87346a0292e7a97c`. Non-goals: `std/bytes` no charset/Unicode normalization; `std/base64` no streaming; `std/compress` no streaming/zip archive/levels outside `0..=9`; 0.39 non-goals unchanged; soak 24h not run. See [`docs/vi/nang-cap-0.39-len-0.40.md`](docs/vi/nang-cap-0.39-len-0.40.md).
 
 ---
 
@@ -539,9 +539,9 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - runnable examples: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.39.0` (released 2026-12-25; SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.40.0` (released 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - upgrade guide for 0.16 → 0.17.0 (previous, 2026-12-25; Vietnamese; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35` (historical); additive, no breaking changes).
-- [`docs/vi/nang-cap-0.39-len-0.40.md`](docs/vi/nang-cap-0.39-len-0.40.md) - upgrade guide for 0.39 → 0.40.0 (2026-12-26; release candidate; `bytes.is_empty`/`repeat`/`reverse` binary, `API-STD 657/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.39-len-0.40.md`](docs/vi/nang-cap-0.39-len-0.40.md) - upgrade guide for 0.39 → 0.40.0 (2026-12-26; current release; `bytes.is_empty`/`repeat`/`reverse` binary, `API-STD 657/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.38-len-0.39.md`](docs/vi/nang-cap-0.38-len-0.39.md) - upgrade guide for 0.38 → 0.39.0 (previous release, 2026-12-25; `bytes.is_ascii_*` ASCII class binary, `API-STD 654/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.37-len-0.38.md`](docs/vi/nang-cap-0.37-len-0.38.md) - upgrade guide for 0.37 → 0.38.0 (previous release, 2026-12-25; `bytes.is_ascii*` binary, `API-STD 648/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.36-len-0.37.md`](docs/vi/nang-cap-0.36-len-0.37.md) - upgrade guide for 0.36 → 0.37.0 (previous release, 2026-12-25; `bytes.split_terminator` binary, `API-STD 643/35`; additive, no breaking changes).
@@ -594,7 +594,7 @@ Package the release binary (without internal test binaries):
 
 ### Repository structure & Contributing
 
-- `crates/` - 24 Rust crates in the main workspace (`0.39.0` released 2026-12-25), 5-layer DAG architecture, 0 `unsafe`.
+- `crates/` - 24 Rust crates in the main workspace (`0.40.0` released 2026-12-25), 5-layer DAG architecture, 0 `unsafe`.
 - `vis-host-wasm/` - independent workspace for the WASI runner (`wasm32-wasip1`).
 - `bin/` - development and release toolset (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - specifications, examples, test suite and the VS Code extension.

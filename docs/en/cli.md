@@ -3,14 +3,14 @@
 
 [Tiếng Việt](../vi/cli.md) · **English** · [日本語](../ja/cli.md) · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
 
-This document is the practical reference manual for the `vis` command-line interface in ViScript v0.39.0. It describes the command surface, commonly used options, and operational conventions for local use and continuous integration. For project structure (modules, tests, packages, and CI layout), see [Project handling](../vi/xu-ly-du-an.md). For the normative language and CLI specification, see [SPEC.md](../SPEC.md), §9.
+This document is the practical reference manual for the `vis` command-line interface in ViScript v0.40.0. It describes the command surface, commonly used options, and operational conventions for local use and continuous integration. For project structure (modules, tests, packages, and CI layout), see [Project handling](../vi/xu-ly-du-an.md). For the normative language and CLI specification, see [SPEC.md](../SPEC.md), §9.
 
 ## 1. Scope and conventions
 
 ### 1.1 Quick orientation
 
 ```sh
-vis --version             # vis 0.39.0
+vis --version             # vis 0.40.0
 vis run hello.vis         # execute (VM by default, with cache)
 vis check hello.vis       # parse and type-check only
 vis fmt --check hello.vis # CI: verify formatting
