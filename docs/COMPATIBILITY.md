@@ -68,9 +68,9 @@
 | Giá trị lõi | `size_of::<Value>() == 32` |
 | Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
 
-### 1.1 Phạm vi `v0.38.0` chuẩn bị phát hành (2026-12-25)
+### 1.1 Phạm vi `v0.38.0` đã phát hành (2026-12-25)
 
-Bản **chuẩn bị phát hành** hiện hành là **`v0.38.0`** (2026-12-25, `VD-1100`; `API-STD = 648/35`; lịch sử `v0.37.0`: `643/35`). `v0.38.0` là bản **`bytes.is_ascii*`** additive (không phá vỡ tương thích, không `vis migrate`): 5 vị từ ASCII trên `bytes` — `is_ascii` (mọi byte `< 0x80`; rỗng ⇒ `true`), `is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace` (không rỗng, mọi byte thuộc nhóm; Rust `u8::is_ascii_*`, whitespace không gồm VT 0x0B; khớp `str.is_ascii*`); nhị phân thật, không kênh lỗi, không trần mới (`ST-1547`, `ADR-069`). Chi tiết/non-goal: [`vi/nang-cap-0.37-len-0.38.md`](vi/nang-cap-0.37-len-0.38.md).
+Bản **đã phát hành** hiện hành là **`v0.38.0`** (2026-12-25, `VD-1100`; `API-STD = 648/35`; lịch sử `v0.37.0`: `643/35`). `v0.38.0` là bản **`bytes.is_ascii*`** additive (không phá vỡ tương thích, không `vis migrate`): 5 vị từ ASCII trên `bytes` — `is_ascii` (mọi byte `< 0x80`; rỗng ⇒ `true`), `is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace` (không rỗng, mọi byte thuộc nhóm; Rust `u8::is_ascii_*`, whitespace không gồm VT 0x0B; khớp `str.is_ascii*`); nhị phân thật, không kênh lỗi, không trần mới (`ST-1547`, `ADR-069`). Chi tiết/non-goal: [`vi/nang-cap-0.37-len-0.38.md`](vi/nang-cap-0.37-len-0.38.md).
 
 Bản phát hành trước là **`v0.37.0`** (2026-12-25, `VD-1098`; `API-STD = 643/35`; lịch sử `v0.36.0`: `642/35`). `v0.37.0` là bản **`bytes.split_terminator`** additive (không phá vỡ tương thích, không `vis migrate`): `bytes.split_terminator(data, sep) -> list[bytes]` (tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep`; Rust `str::split_terminator` trên byte; `sep` rỗng theo bảng Rust; vượt `MAX_LIST_ELEMS` trap); nhị phân thật, không kênh lỗi, không trần mới (`ST-1544`, `ADR-068`). Chi tiết/non-goal: [`vi/nang-cap-0.36-len-0.37.md`](vi/nang-cap-0.36-len-0.37.md).
 
