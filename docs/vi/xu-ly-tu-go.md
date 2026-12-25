@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này nhằm hỗ trợ người đã quen với Go tiếp cận ViScript một cách có hệ thống. Trọng tâm của tài liệu không phải là liệt kê đầy đủ cú pháp của hai ngôn ngữ, mà là thiết lập ánh xạ khái niệm giữa các thói quen lập trình phổ biến trong Go và các cơ chế tương ứng trong ViScript phiên bản 0.32.0. Từ đó, người đọc có thể dự đoán được cách biểu diễn dữ liệu, tổ chức mô-đun, xử lý lỗi và phối hợp tác vụ bất đồng bộ khi chuyển mã nguồn hoặc chuyển cách tư duy thiết kế.
+Tài liệu này nhằm hỗ trợ người đã quen với Go tiếp cận ViScript một cách có hệ thống. Trọng tâm của tài liệu không phải là liệt kê đầy đủ cú pháp của hai ngôn ngữ, mà là thiết lập ánh xạ khái niệm giữa các thói quen lập trình phổ biến trong Go và các cơ chế tương ứng trong ViScript phiên bản 0.33.0. Từ đó, người đọc có thể dự đoán được cách biểu diễn dữ liệu, tổ chức mô-đun, xử lý lỗi và phối hợp tác vụ bất đồng bộ khi chuyển mã nguồn hoặc chuyển cách tư duy thiết kế.
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript phiên bản 0.32.0 và tập trung vào các khác biệt có ảnh hưởng trực tiếp đến việc viết chương trình hằng ngày:
+Tài liệu áp dụng cho ViScript phiên bản 0.33.0 và tập trung vào các khác biệt có ảnh hưởng trực tiếp đến việc viết chương trình hằng ngày:
 
 - Cú pháp và mô hình kiểu cơ bản (biến, hàm, cấu trúc dữ liệu, điều khiển luồng).
 - Mô hình lỗi và giá trị vắng mặt (`Result`, `Option`) so với cách dùng `error`/`nil` trong Go.

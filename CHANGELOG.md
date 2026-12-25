@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.33.0)
+## v0.33.0 — 2026-12-25
 
-- **`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`** (`ST-1532`/`VD-1090`, `ADR-064`): tìm vị trí byte đầu tiên/kiểm dãy con theo `eq_ignore_ascii_case` (hạ ASCII `A-Z`/`a-z`; byte khác phải giống hệt kể cả `0x00`/`0x80..=0xFF`; `needle` rỗng ⇒ `Some(0)`/`true`; không khớp/dài hơn ⇒ `None`/`false`); không cấp phát, không kênh lỗi, không trần mới; `API-STD = 639/35` (`639 = 273 Result + 68 Option + 298 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.32-len-0.33.md`.
+Phát hành 0.33.0 (dòng `0.x`, **chỉ tag `v0.33.0`, không phải `1.0.0`**; bản **`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1090`). Bất biến: `API-STD = 639` hàm / **35 module** (`639 = 273 Result + 68 Option/T? + 298 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.33.0+v033-2026-12-25-0.33-bytes-find-ignore-case`, khoá cache ghim `0ff89bd02074b3fcdfbd0f04b3f8cc046803f9ef969d0f747e9f1320b2e99d49`.
+
+**Thay đổi chính so với v0.32.0**
+
+- **`bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`** (`ST-1532`/`ST-1533`, `VD-1090`, `ADR-064`): thêm `bytes.find_ignore_ascii_case(bytes, bytes) -> int?` (vị trí byte đầu tiên theo `eq_ignore_ascii_case`, hạ ASCII `A-Z`/`a-z`; byte khác phải giống hệt kể cả `0x00`/`0x80..=0xFF`; `needle` rỗng ⇒ `Some(0)`; dài hơn/không khớp ⇒ `None`) và `bytes.contains_ignore_ascii_case(bytes, bytes) -> bool` (`needle` rỗng ⇒ `true`); không cấp phát, không kênh lỗi, không trần mới; `API-STD = 639/35` (`639 = 273 Result + 68 Option + 298 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.32-len-0.33.md`.
+
+**Giới hạn / non-goal trung thực của v0.33.0**
+
+`std/bytes` không thêm `count_ignore_ascii_case`/charset/chuẩn hoá Unicode, không thêm `split_inclusive`/`split_terminator`/`rsplitn`; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.32.0` giữ nguyên (`get_resp_bytes*`/`request_bytes*` chưa redirect/streaming thân, multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.32-len-0.33.md`](docs/vi/nang-cap-0.32-len-0.33.md).
 
 ## v0.32.0 — 2026-12-25
 

@@ -3,8 +3,8 @@
 
 **Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-- Phiên bản tài liệu hiện hành: `v0.32.0` (2026-12-25).
-- **Chiến lược ngôn ngữ (0.32.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
+- Phiên bản tài liệu hiện hành: `v0.33.0` (2026-12-25).
+- **Chiến lược ngôn ngữ (0.33.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
 ## 1. Phạm vi
 
@@ -28,9 +28,9 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.32.0` (2026-12-25; SemVer `0.x`). |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.33.0` (2026-12-25; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.32-len-0.33.md`](vi/nang-cap-0.32-len-0.33.md) | Hướng dẫn nâng cấp 0.32 → `v0.33.0` (2026-12-25, `VD-1090`; bản chuẩn bị phát hành): `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case` nhị phân, `API-STD = 639/35`; additive, không breaking. |
+| [`nang-cap-0.32-len-0.33.md`](vi/nang-cap-0.32-len-0.33.md) | Hướng dẫn nâng cấp 0.32 → `v0.33.0` (2026-12-25, `VD-1090`; bản phát hành): `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case` nhị phân, `API-STD = 639/35`; additive, không breaking. |
 | [`nang-cap-0.31-len-0.32.md`](vi/nang-cap-0.31-len-0.32.md) | Hướng dẫn nâng cấp 0.31 → `v0.32.0` (2026-12-25, `VD-1088`; bản trước): `bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case` nhị phân, `API-STD = 637/35`; additive, không breaking. |
 | [`nang-cap-0.30-len-0.31.md`](vi/nang-cap-0.30-len-0.31.md) | Hướng dẫn nâng cấp 0.30 → `v0.31.0` (2026-12-25, `VD-1086`; bản trước): `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` nhị phân, `API-STD = 635/35`; additive, không breaking. |
 | [`nang-cap-0.29-len-0.30.md`](vi/nang-cap-0.29-len-0.30.md) | Hướng dẫn nâng cấp 0.29 → `v0.30.0` (2026-12-25, `VD-1084`; bản trước): `bytes.splitn`/`bytes.replace_n` nhị phân, `API-STD = 632/35`; additive, không breaking. |
@@ -67,7 +67,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 639 hàm / 35 module trên `main` hướng `v0.33.0` (`v0.32.0` 2026-12-25: 637/35; lịch sử v0.31.0 635/35; lịch sử v0.30.0 632/35; lịch sử v0.29.0 630/35; lịch sử v0.28.0 627/35; lịch sử v0.27.0 624/35; lịch sử v0.26.0 621/35; lịch sử v0.25.0 618/35; lịch sử v0.24.0 615/35; lịch sử v0.23.0 612/35; lịch sử v0.22.0 610/35; lịch sử v0.21.0 608/35, v0.20.0 605/35, v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 639 hàm / 35 module tại `v0.33.0` (2026-12-25; lịch sử v0.32.0 637/35; lịch sử v0.31.0 635/35; lịch sử v0.30.0 632/35; lịch sử v0.29.0 630/35; lịch sử v0.28.0 627/35; lịch sử v0.27.0 624/35; lịch sử v0.26.0 621/35; lịch sử v0.25.0 618/35; lịch sử v0.24.0 615/35; lịch sử v0.23.0 612/35; lịch sử v0.22.0 610/35; lịch sử v0.21.0 608/35, v0.20.0 605/35, v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |
