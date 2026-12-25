@@ -257,6 +257,89 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[start..]);
             Ok(Value::Bytes(out))
         }
+        // ST-1505 (0.24-1/VD-1072/ADR-055): nối list[bytes] bằng sep; rỗng ⇒ b"", 1 phần ⇒ bản sao,
+        // nhiều phần chèn sep; vượt MAX_BYTES ⇒ trap tài nguyên như bytes.concat; phần tử lạ ⇒ trap rõ.
+        StdId::BytesJoin => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let sep = bytes_arg(args, 1, name);
+            let mut tong = 0usize;
+            for (i, x) in xs.iter().enumerate() {
+                match x {
+                    Value::Bytes(b) => tong = tong.saturating_add(b.len()),
+                    other => {
+                        return Err(loi(
+                            format!(
+                                "`{name}`: phần tử chỉ số {i} phải là `bytes`, được `{}`",
+                                other.show()
+                            ),
+                            span,
+                        ));
+                    }
+                }
+            }
+            if xs.len() > 1 {
+                tong = tong.saturating_add(sep.len().saturating_mul(xs.len() - 1));
+            }
+            if tong > MAX_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out = Vec::with_capacity(tong);
+            for (i, x) in xs.iter().enumerate() {
+                if i > 0 {
+                    out.extend_from_slice(sep);
+                }
+                let Value::Bytes(b) = x else {
+                    unreachable!("đã kiểm phần tử bytes")
+                };
+                out.extend_from_slice(b);
+            }
+            Ok(Value::Bytes(out))
+        }
+        // ST-1505: tách lần khớp không chồng đầu tiên; sep rỗng ⇒ Some([b"", data]);
+        // data rỗng + sep khác rỗng ⇒ None; không khớp ⇒ None (nghĩa Rust split_once).
+        StdId::BytesSplitOnce => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            let found = if sep.is_empty() {
+                Some(0)
+            } else if data.is_empty() {
+                None
+            } else {
+                data.windows(sep.len()).position(|w| w == sep)
+            };
+            let val = match found {
+                Some(pos) => Value::opt(Some(Value::list(vec![
+                    Value::Bytes(data[..pos].to_vec()),
+                    Value::Bytes(data[pos + sep.len()..].to_vec()),
+                ]))),
+                None => Value::none(),
+            };
+            Ok(val)
+        }
+        // ST-1505: tách lần khớp không chồng cuối cùng; sep rỗng ⇒ Some([data, b""]);
+        // data rỗng + sep khác rỗng ⇒ None; không khớp ⇒ None (nghĩa Rust rsplit_once).
+        StdId::BytesRsplitOnce => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            let found = if sep.is_empty() {
+                Some(data.len())
+            } else if data.is_empty() {
+                None
+            } else {
+                data.windows(sep.len()).rposition(|w| w == sep)
+            };
+            let val = match found {
+                Some(pos) => Value::opt(Some(Value::list(vec![
+                    Value::Bytes(data[..pos].to_vec()),
+                    Value::Bytes(data[pos + sep.len()..].to_vec()),
+                ]))),
+                None => Value::none(),
+            };
+            Ok(val)
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le
@@ -627,5 +710,108 @@ mod tests {
         assert_eq!(replace(b"ab", b"z", b"Y"), "6162");
         assert_eq!(replace(b"ab", b"", b"-"), "2d612d622d");
         assert_eq!(replace(b"", b"", b"-"), "2d");
+    }
+    #[test]
+    fn st1505_join_split_once_rsplit_once() {
+        let hex_list = |v: Value| match v {
+            Value::List(xs) => xs
+                .iter()
+                .map(|x| match x {
+                    Value::Bytes(b) => super::super::crypto::hex_lower(b),
+                    other => panic!("cần bytes, được {other:?}"),
+                })
+                .collect::<Vec<_>>(),
+            other => panic!("cần list, được {other:?}"),
+        };
+        let join = |parts: Vec<Vec<u8>>, sep: &[u8]| {
+            let list = Value::list(parts.into_iter().map(Value::Bytes).collect());
+            match goi2(StdId::BytesJoin, list, Value::Bytes(sep.to_vec())) {
+                Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+                other => panic!("join phải trả bytes: {other:?}"),
+            }
+        };
+        let opt_parts = |v: Value| match v {
+            Value::Enum(e) if e.variant == "Some" => Some(hex_list(e.args[0].clone())),
+            Value::Enum(e) if e.variant == "None" => None,
+            other => panic!("cần Option: {other:?}"),
+        };
+        let split_once = |data: &[u8], sep: &[u8]| {
+            opt_parts(goi2(
+                StdId::BytesSplitOnce,
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+            ))
+        };
+        let rsplit_once = |data: &[u8], sep: &[u8]| {
+            opt_parts(goi2(
+                StdId::BytesRsplitOnce,
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+            ))
+        };
+        assert_eq!(join(vec![], b","), "");
+        assert_eq!(join(vec![b"".to_vec()], b","), "");
+        assert_eq!(join(vec![b"ab".to_vec()], b","), "6162");
+        assert_eq!(
+            join(
+                vec![vec![0x00, 0xff], vec![], vec![0x2c, 0x2c]],
+                b"\x00\xff"
+            ),
+            "00ff00ff00ff2c2c"
+        );
+        let bad = goi(
+            StdId::BytesJoin,
+            &[Value::list(vec![Value::Int(1)]), Value::Bytes(Vec::new())],
+            Span::new(0, 0),
+        );
+        assert!(bad.is_err(), "phần tử không phải bytes phải trap");
+        let big = vec![b'a'; 5_000_000];
+        let over = goi(
+            StdId::BytesJoin,
+            &[
+                Value::list(vec![Value::Bytes(big.clone()), Value::Bytes(big)]),
+                Value::Bytes(vec![b',']),
+            ],
+            Span::new(0, 0),
+        );
+        assert!(over.is_err(), "vượt MAX_BYTES phải trap");
+        assert_eq!(
+            split_once(b"a,,b,,c", b",,"),
+            Some(vec!["61".into(), "622c2c63".into()])
+        );
+        assert_eq!(
+            split_once(b"abc", b"a"),
+            Some(vec!["".into(), "6263".into()])
+        );
+        assert_eq!(
+            split_once(b"abc", b"c"),
+            Some(vec!["6162".into(), "".into()])
+        );
+        assert_eq!(split_once(b"abc", b"x"), None);
+        assert_eq!(split_once(b"", b","), None);
+        assert_eq!(
+            split_once(b"abc", b""),
+            Some(vec!["".into(), "616263".into()])
+        );
+        assert_eq!(split_once(b"", b""), Some(vec!["".into(), "".into()]));
+        assert_eq!(
+            split_once(b"aaa", b"aa"),
+            Some(vec!["".into(), "61".into()])
+        );
+        assert_eq!(
+            rsplit_once(b"a,,b,,c", b",,"),
+            Some(vec!["612c2c62".into(), "63".into()])
+        );
+        assert_eq!(
+            rsplit_once(b"abc", b""),
+            Some(vec!["616263".into(), "".into()])
+        );
+        assert_eq!(rsplit_once(b"", b""), Some(vec!["".into(), "".into()]));
+        assert_eq!(rsplit_once(b"", b","), None);
+        assert_eq!(rsplit_once(b"abc", b"x"), None);
+        assert_eq!(
+            rsplit_once(b"a,b,c", b","),
+            Some(vec!["612c62".into(), "63".into()])
+        );
     }
 }

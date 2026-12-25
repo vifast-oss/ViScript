@@ -795,6 +795,10 @@ std_registry! {
     // ----- ST-1502 (0.23-1/VD-1070/ADR-054): bytes.split/replace (append cuối, giữ index cũ) -----
     BytesSplit => "bytes.split": [Ty::Bytes, Ty::Bytes] -> Ty::List(&Ty::Bytes),
     BytesReplace => "bytes.replace": [Ty::Bytes, Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
+    // ----- ST-1505 (0.24-1/VD-1072/ADR-055): bytes.join/split_once/rsplit_once (append cuối, giữ index cũ) -----
+    BytesJoin => "bytes.join": [Ty::List(&Ty::Bytes), Ty::Bytes] -> Ty::Bytes,
+    BytesSplitOnce => "bytes.split_once": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::List(&Ty::Bytes)),
+    BytesRsplitOnce => "bytes.rsplit_once": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::List(&Ty::Bytes)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

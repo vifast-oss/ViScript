@@ -392,3 +392,62 @@ fn main():
         "4\n6100\n\n62ff\n61\n3\n61\n62\n63\n1\n6100585862ff2c61\n6261\n6162\n2d612d622d\n"
     );
 }
+
+/// **ST-1505 (0.24-1/VD-1072/ADR-055)** — E2E `bytes.join`/`split_once`/`rsplit_once`:
+/// nối list[bytes], tách một lần đầu/cuối (Some/None, sep rỗng, data rỗng), parity interp ≡ VM.
+#[test]
+fn st1505_bytes_join_split_once_parity() {
+    let d = super::TamDir::moi("vis-st1505-bytes-join");
+    let p: PathBuf = d.0.join("join.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    let parts = bytes.split(b"a,,b", b",")
+    print(bytes.hex(bytes.join(parts, b"-")))
+    print(bytes.hex(bytes.join([], b",")))
+    print(bytes.hex(bytes.join([b"\x00\xff"], b",")))
+    match bytes.split_once(b"a\x00,,b\xff,,c", b",,"):
+        Some(p): print(bytes.hex(p[0]) + "|" + bytes.hex(p[1]))
+        None: print("none")
+    match bytes.split_once(b"abc", b"x"):
+        Some(_): print("bad")
+        None: print("none")
+    match bytes.split_once(b"abc", b""):
+        Some(p): print(bytes.hex(p[0]) + "|" + bytes.hex(p[1]))
+        None: print("none")
+    match bytes.rsplit_once(b"a,,b,,c", b",,"):
+        Some(p): print(bytes.hex(p[0]) + "|" + bytes.hex(p[1]))
+        None: print("none")
+    match bytes.rsplit_once(b"abc", b""):
+        Some(p): print(bytes.hex(p[0]) + "|" + bytes.hex(p[1]))
+        None: print("none")
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "612d2d62\n\n00ff\n6100|62ff2c2c63\nnone\n|616263\n612c2c62|63\n616263|\n"
+    );
+}
