@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.32.0)
+
+- **`bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case`** (`ST-1529`/`VD-1088`, `ADR-063`): kiểm đầu/cuối theo `eq_ignore_ascii_case` (hạ ASCII `A-Z`/`a-z`; byte khác phải giống hệt kể cả `0x00`/`0x80..=0xFF`; prefix/suffix rỗng ⇒ `true`); tuyến tính, không cấp phát, không kênh lỗi, không trần mới; `API-STD = 637/35` (`637 = 273 Result + 67 Option + 297 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.31-len-0.32.md`.
+
 ## v0.31.0 — 2026-12-25
 
 Phát hành 0.31.0 (dòng `0.x`, **chỉ tag `v0.31.0`, không phải `1.0.0`**; bản **`bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1086`). Bất biến: `API-STD = 635` hàm / **35 module** (`635 = 273 Result + 67 Option/T? + 295 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.31.0+v031-2026-12-25-0.31-bytes-ascii-case`, khoá cache ghim `fbfff0bd1ca0f8e51abfabe488961bfd330519812a5e01db5afa1491244d952a`.
