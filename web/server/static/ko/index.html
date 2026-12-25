@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.36.0의 새로운 점</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_inclusive`</h3>
-        <p>왼쪽→오른쪽 겹치지 않는 일치로 나누고 각 부분 끝에 `sep` 유지(마지막 나머지 제외; Rust `str::split_inclusive` 바이트 표; 빈 `sep` `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`, `b""` ⇒ `[b""]`); 빈 `data` + 비어있지 않은 `sep` ⇒ `[]`; `MAX_LIST_ELEMS` 초과 trap; `0x00`/`0x80..=0xFF` 포함 바이너리 안전, 비채널, 새 상한 없음.</p>
+        <h3>`bytes.split_terminator`</h3>
+        <p>왼쪽→오른쪽 겹치지 않는 일치로 나누고 `data`가 `sep`로 끝나면 마지막 빈 부분 제거(Rust `str::split_terminator` 바이트 표; `b"a,b,"`/b","` ⇒ `[b"a", b"b"]`; 빈 `sep`는 Rust 표대로); `MAX_LIST_ELEMS` 초과 trap; `0x00`/`0x80..=0xFF` 포함 바이너리 안전, 비채널, 새 상한 없음.</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>새 상한 없음, 새 Cargo 의존성 없음; 결과는 `MAX_LIST_ELEMS` 상한; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 비중첩 분할로 불필요한 할당 없음.</p>
+        <p>새 상한 없음, 새 Cargo 의존성 없음; 결과는 `MAX_LIST_ELEMS` 상한; `0x80` 이상 바이트는 Unicode 정규화하지 않음; 끝 구분 일치 제거; 불필요한 할당 없음.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 643/35`(+1개 함수, `273 Result + 68 Option + 301 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.35→0.36`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 643/35`(+1개 함수, `273 Result + 68 Option + 302 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.36→0.37`; 추가형, `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>split_inclusive 단위 테스트(일반/앞/끝/연속, 불일치, 빈 `data`, 빈 `sep` `b"abc"`/`b""`, 다중 바이트, 바이너리 `0x00`/`0xFF`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>split_terminator 단위 테스트(일반/앞/끝/연속, 불일치, 빈 `data`, 빈 `sep` `b"abc"`/`b""`, 다중 바이트, 바이너리 `0x00`/`0xFF`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

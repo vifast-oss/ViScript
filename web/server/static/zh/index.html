@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.36.0 的新功能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_inclusive`</h3>
-        <p>按不重叠匹配从左到右拆分，每部分末尾保留 `sep`（最后的剩余部分除外；Rust `str::split_inclusive` 字节表；空 `sep` `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`，`b""` ⇒ `[b""]`）；空 `data` + 非空 `sep` ⇒ `[]`；超过 `MAX_LIST_ELEMS` 触发 trap；含 `0x00`/`0x80..=0xFF` 的二进制安全、非通道、无新增上限。</p>
+        <h3>`bytes.split_terminator`</h3>
+        <p>按不重叠匹配从左到右拆分，当 `data` 以 `sep` 结尾时去掉末尾空部分（Rust `str::split_terminator` 字节表；`b"a,b,"`/b","` ⇒ `[b"a", b"b"]`；空 `sep` 遵循 Rust 表）；超过 `MAX_LIST_ELEMS` 触发 trap；含 `0x00`/`0x80..=0xFF` 的二进制安全、非通道、无新增上限。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>无新增上限、无新增 Cargo 依赖；结果受 `MAX_LIST_ELEMS` 上限；≥`0x80` 字节不做 Unicode 规范化；不重叠拆分、无多余分配。</p>
+        <p>无新增上限、无新增 Cargo 依赖；结果受 `MAX_LIST_ELEMS` 上限；≥`0x80` 字节不做 Unicode 规范化；去掉末尾分隔匹配；无多余分配。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 643/35`（+1 个函数、`273 Result + 68 Option + 301 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.35→0.36`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 643/35`（+1 个函数、`273 Result + 68 Option + 302 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.36→0.37`；增量，无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>split_inclusive unit（常规/开头/结尾/连续、不匹配、空 `data`、空 `sep` `b"abc"`/`b""`、多字节、二进制 `0x00`/`0xFF`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>split_terminator unit（常规/开头/结尾/连续、不匹配、空 `data`、空 `sep` `b"abc"`/`b""`、多字节、二进制 `0x00`/`0xFF`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

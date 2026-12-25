@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.36.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_inclusive`</h3>
-        <p>Split left-to-right on non-overlapping matches, keeping `sep` at the end of each part (except the final remainder; Rust `str::split_inclusive` byte table; empty `sep` `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`, `b""` ⇒ `[b""]`); empty `data` with non-empty `sep` ⇒ `[]`; `MAX_LIST_ELEMS` cap traps; binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
+        <h3>`bytes.split_terminator`</h3>
+        <p>Split left-to-right on non-overlapping matches and drop the trailing empty part when `data` ends with `sep` (Rust `str::split_terminator` byte table; `b"a,b,"`/b","` ⇒ `[b"a", b"b"]`; empty `sep` per Rust table); `MAX_LIST_ELEMS` cap traps; binary-safe including `0x00`/`0x80..=0xFF`, non-channel, no new cap.</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>No new cap, no new Cargo dependency; result bounded by `MAX_LIST_ELEMS`; bytes ≥ `0x80` are never Unicode-normalized; non-overlapping split without extra allocation.</p>
+        <p>No new cap, no new Cargo dependency; result bounded by `MAX_LIST_ELEMS`; bytes ≥ `0x80` are never Unicode-normalized; drops the trailing separator match; no extra allocation.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 643/35` (+1 function, `273 Result + 68 Option + 301 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.35→0.36`; additive, no `vis migrate`.</p>
+        <p>`API-STD = 643/35` (+1 function, `273 Result + 68 Option + 302 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.36→0.37`; additive, no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit split_inclusive (normal/start/end/consecutive, no match, empty `data`, empty `sep` `b"abc"`/`b""`, multi-byte, binary `0x00`/`0xFF`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit split_terminator (normal/start/end/consecutive, no match, empty `data`, empty `sep` `b"abc"`/`b""`, multi-byte, binary `0x00`/`0xFF`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>

@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.36.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.split_inclusive`</h3>
-        <p>Tách trái→phải theo khớp không chồng, mỗi phần giữ `sep` ở cuối (trừ phần cuối; bảng Rust `str::split_inclusive` trên byte; `sep` rỗng `b"abc"` ⇒ `[b"", b"a", b"b", b"c"]`, `b""` ⇒ `[b""]`); `data` rỗng + `sep` khác rỗng ⇒ `[]`; vượt `MAX_LIST_ELEMS` trap; nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới.</p>
+        <h3>`bytes.split_terminator`</h3>
+        <p>Tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (bảng Rust `str::split_terminator` trên byte; `b"a,b,"`/b","` ⇒ `[b"a", b"b"]`; `sep` rỗng theo bảng Rust); vượt `MAX_LIST_ELEMS` trap; nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới.</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>Không trần mới, không thêm dependency Cargo; kết quả giới hạn `MAX_LIST_ELEMS`; byte ≥ `0x80` không chuẩn hoá Unicode; tách không chồng, không cấp phát thừa ngoài các phần kết quả.</p>
+        <p>Không trần mới, không thêm dependency Cargo; kết quả giới hạn `MAX_LIST_ELEMS`; byte ≥ `0x80` không chuẩn hoá Unicode; bỏ dấu phân cách cuối khi `sep` khớp; không cấp phát thừa ngoài các phần kết quả.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 643/35` (+1 hàm, `273 Result + 68 Option + 301 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.35→0.36`; additive, không `vis migrate`.</p>
+        <p>`API-STD = 643/35` (+1 hàm, `273 Result + 68 Option + 302 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.36→0.37`; additive, không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit split_inclusive (thường/đầu/cuối/liên tiếp, không khớp, `data` rỗng, `sep` rỗng `b"abc"`/`b""`, nhiều byte, nhị phân `0x00`/`0xFF`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit split_terminator (thường/đầu/cuối/liên tiếp, không khớp, `data` rỗng, `sep` rỗng `b"abc"`/`b""`, nhiều byte, nhị phân `0x00`/`0xFF`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
