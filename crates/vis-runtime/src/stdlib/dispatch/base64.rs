@@ -33,12 +33,29 @@ fn enc(bytes: &[u8], alphabet: &[u8; 64], pad: bool) -> String {
     out
 }
 
-/// Giải mã base64 chuẩn cho tầng hạ tầng (`http.serve` nhận thân nhị phân).
-pub(crate) fn giai_ma_chuan(s: &str) -> Result<Vec<u8>, String> {
-    dec(s, STD)
+/// Bảng tra 256 byte: `0..=63` = giá trị 6 bit, `0xFF` = ký tự không thuộc bảng.
+/// Dựng const từ bảng chữ cái 64 ký tự nên hai bảng chuẩn/URL-safe luôn khớp nhau.
+const fn bang_giai(alphabet: &[u8; 64]) -> [u8; 256] {
+    let mut t = [0xFFu8; 256];
+    let mut i = 0usize;
+    while i < 64 {
+        t[alphabet[i] as usize] = i as u8;
+        i += 1;
+    }
+    t
 }
 
-fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
+const BANG_STD: [u8; 256] = bang_giai(STD);
+const BANG_URL: [u8; 256] = bang_giai(URL);
+
+/// Giải mã base64 chuẩn cho tầng hạ tầng (`http.serve` nhận thân nhị phân).
+pub(crate) fn giai_ma_chuan(s: &str) -> Result<Vec<u8>, String> {
+    dec(s, &BANG_STD)
+}
+
+/// **ST-1486 (0.18-2/VD-1060)**: tra bảng 256 byte thay quét tuyến tính 64 ký tự mỗi byte;
+/// giữ nguyên quy tắc padding/bit đệm/lỗi và thông điệp lỗi từng byte.
+fn dec(s: &str, bang: &[u8; 256]) -> Result<Vec<u8>, String> {
     let raw = s.as_bytes();
     let mut end = raw.len();
     let mut pad = 0;
@@ -60,12 +77,11 @@ fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
     let mut buf = 0u32;
     let mut bits = 0u32;
     for &c in data {
-        let v = alphabet
-            .iter()
-            .position(|&x| x == c)
-            .ok_or_else(|| format!("base64: ký tự không hợp lệ `{}`", c as char))?
-            as u32;
-        buf = (buf << 6) | v;
+        let v = bang[c as usize];
+        if v == 0xFF {
+            return Err(format!("base64: ký tự không hợp lệ `{}`", c as char));
+        }
+        buf = (buf << 6) | (v as u32);
         bits += 6;
         if bits >= 8 {
             bits -= 8;
@@ -117,7 +133,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let Value::Str(s) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm str")
             };
-            match dec(s, STD) {
+            match dec(s, &BANG_STD) {
                 Ok(b) => Ok(Value::ok(bytes_value(b))),
                 Err(m) => Ok(err_std(name, m)),
             }
@@ -126,7 +142,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let Value::Str(s) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm str")
             };
-            match dec(s, URL) {
+            match dec(s, &BANG_URL) {
                 Ok(b) => Ok(Value::ok(bytes_value(b))),
                 Err(m) => Ok(err_std(name, m)),
             }
@@ -141,7 +157,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let Value::Str(s) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm str")
             };
-            match dec(s, STD).and_then(|b| {
+            match dec(s, &BANG_STD).and_then(|b| {
                 String::from_utf8(b)
                     .map_err(|_| "base64: byte giải mã không phải UTF-8".to_string())
             }) {
@@ -159,7 +175,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let Value::Str(s) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm str")
             };
-            match dec(s, STD) {
+            match dec(s, &BANG_STD) {
                 Ok(b) => Ok(Value::ok(Value::Bytes(b))),
                 Err(m) => Ok(err_std(name, m)),
             }
@@ -276,6 +292,75 @@ mod tests {
                 matches!(&out, Value::Enum(e) if e.variant == "Err"),
                 "phải Err cho {s:?}"
             );
+        }
+    }
+
+    #[test]
+    fn st1486_bang_tra_256_va_loi_giu_nguyen() {
+        // Bảng tra chỉ nhận đúng 64 ký tự alphabet; mọi byte khác (kể cả >= 128) là 0xFF.
+        for (bang, alphabet) in [(&BANG_STD, STD), (&BANG_URL, URL)] {
+            for b in 0u8..=255 {
+                let hop_le = alphabet.contains(&b);
+                assert_eq!(bang[b as usize] != 0xFF, hop_le, "byte {b}");
+                if hop_le {
+                    assert_eq!(alphabet[bang[b as usize] as usize], b);
+                }
+            }
+        }
+        assert_eq!(dec("Zg==", &BANG_STD).unwrap(), b"f");
+        assert_eq!(dec("Zm8=", &BANG_STD).unwrap(), b"fo");
+        assert_eq!(dec("Zm9v", &BANG_STD).unwrap(), b"foo");
+        assert_eq!(dec("-_8", &BANG_URL).unwrap(), vec![251, 255]);
+        assert_eq!(
+            dec("a", &BANG_STD).unwrap_err(),
+            "base64: độ dài dữ liệu không hợp lệ"
+        );
+        assert_eq!(
+            dec("Zg===", &BANG_STD).unwrap_err(),
+            "base64: quá 2 dấu `=`"
+        );
+        assert_eq!(
+            dec("Zg=", &BANG_STD).unwrap_err(),
+            "base64: chuỗi có padding phải dài bội 4"
+        );
+        assert_eq!(
+            dec("Zm9$", &BANG_STD).unwrap_err(),
+            "base64: ký tự không hợp lệ `$`"
+        );
+        assert_eq!(
+            dec("Zm9-", &BANG_STD).unwrap_err(),
+            "base64: ký tự không hợp lệ `-`"
+        );
+        assert_eq!(
+            dec("Zm9v-", &BANG_STD).unwrap_err(),
+            "base64: độ dài dữ liệu không hợp lệ"
+        );
+        assert_eq!(
+            dec("Zh==", &BANG_STD).unwrap_err(),
+            "base64: bit đệm khác 0"
+        );
+        // Byte >= 128 không thuộc alphabet, thông điệp vẫn theo `c as char` như cũ.
+        assert_eq!(
+            dec("é", &BANG_STD).unwrap_err(),
+            "base64: ký tự không hợp lệ `Ã`"
+        );
+    }
+
+    #[test]
+    fn st1486_roundtrip_moi_do_dai_va_pseudo_random() {
+        let mut x = 0x1234_5678_9abc_def0u64;
+        for len in 0..=96usize {
+            let mut goc = Vec::with_capacity(len);
+            for _ in 0..len {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                goc.push((x & 0xFF) as u8);
+            }
+            let s = enc(&goc, STD, true);
+            assert_eq!(dec(&s, &BANG_STD).unwrap(), goc, "len={len}");
+            let u = enc(&goc, URL, false);
+            assert_eq!(dec(&u, &BANG_URL).unwrap(), goc, "url len={len}");
         }
     }
 }
