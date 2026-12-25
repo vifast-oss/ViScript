@@ -3,9 +3,13 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.19.0`、2026-12-25：**35 モジュール 603 関数**；履歴 `v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 603 関数**（`603 = 267 Result + 64 Option + 272 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.19.0` 後、`v0.20.0` 向け：**35 モジュール 605 関数**；履歴 `v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 605 関数**（`605 = 269 Result + 64 Option + 272 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
-## `v0.19.0` の新規追加（2026-12-25 リリース）
+## `main` の未リリース追加（`ST-1493` 後、`v0.20.0` 向け）
+
+追加型の作業中（`VD-1064`、`ADR-051`、`vis migrate` なし）：`compress.deflate_encode(bytes) -> Result[bytes, Error]` と `compress.deflate_decode(bytes) -> Result[bytes, Error]` は生 DEFLATE（RFC 1951、zlib/gzip ヘッダーなし、チェックサムなし）を `flate2` の `DeflateEncoder`/`DeflateDecoder`（`Compression::default`）で扱い、展開出力は **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）に制限。破損データや上限超過は panic せず `Err(Error)`、gzip/zlib/deflate の形式は自動判別しない ⇒ `API-STD = 605/35`（`605 = 269 Result + 64 Option + 272 非チャネル`）。詳細は [`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。
+
+## 履歴: `v0.19.0`（2026-12-25 リリース）
 
 `v0.19.0` は **追加型**リリース（`ST-1489`..`ST-1492`、`VD-1062`、`ADR-050`、`vis migrate` なし）：`base64.encode_url_bytes(bytes) -> str` と `base64.decode_url_bytes(str) -> Result[bytes, Error]`（RFC 4648 §5 URL-safe、padding なし、`decode_url` と同等のエラー）⇒ `API-STD = 603/35`（`603 = 267 Result + 64 Option + 272 非チャネル`）。エンコード最適化は `Vec<u8>`/`from_utf8` と 256 バイト表を利用（base64 encode A/B 約 −35%/−39%、hex encode+decode 約 −20%/−9%）、出力・エラー位置は不変。詳細は [`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md)。
 
@@ -39,7 +43,7 @@
 ## 履歴：`v0.13.0` の新規追加（2026-12-19 リリース）
 
 - **`std/text`**（4 関数）：`text.normalize(s, form)` は完全な Unicode 正規化（NFC/NFD/NFKC/NFKD、不正な形式は `Err(Error)`）、`text.casefold(s)` は完全な Unicode CaseFolding の**近似**（Unicode の小文字化に `ß`/`ẞ` → `ss`、`ς` → `σ` を加える。`ﬁ`/`ﬀ` などの合字や稀な互換クラスは統合しない）、`text.graphemes(s)` は UAX #29 の**近似**分割（結合文字、異体字セレクタ、絵文字修飾子/タグ、ZWJ、地域指示子フラグ対、CRLF。Hangul jamo、Indic conjunct の並べ替え、特殊な keycap、GB9c などは標準より多くのクラスタに分割され得る既知の制限あり）、`text.word_count(s)` は形態論辞書や単語分割規則を使わず Unicode 空白区切りの語数を数える。
-- **`std/compress`**（4 関数）：`compress.gzip_encode`/`gzip_decode`（RFC 1952、復号は `MultiGzDecoder` で連結された複数 gzip メンバーを受け付ける）と `compress.zlib_encode`/`zlib_decode`（RFC 1950）が `bytes` を扱う。展開出力は zip 爆弾対策として **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）に制限され、破損データまたは上限超過は panic せず `Err(Error)` を返す。
+- **`std/compress`**（6 関数）：`compress.gzip_encode`/`gzip_decode`（RFC 1952、復号は `MultiGzDecoder` で連結された複数 gzip メンバーを受け付ける）、`compress.zlib_encode`/`zlib_decode`（RFC 1950）、`v0.20.0` 以降は `compress.deflate_encode`/`deflate_decode`（生 DEFLATE RFC 1951）が `bytes` を扱う。展開出力は zip 爆弾対策として **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）に制限され、破損データまたは上限超過は panic せず `Err(Error)` を返す。
 - **`std/coll`**（5 関数）：`coll.sorted_insert(xs, item)`、`coll.sorted_remove(xs, item)`、`coll.merge_sorted(a, b)` は `Result[list[T], Error]` を返す（未整列のリスト、`NaN`、比較不能な値、要素数上限超過は `Err(Error)`。`merge_sorted` は安定で同値は `a` から先に取る）。`coll.rotate_left(xs, n)`/`coll.rotate_right(xs, n)` は `list[T]` を返す（長さの剰余で回転、負の `n` は逆方向、空は `[]`、panic しない）。
 - **`std/testing`**（6 関数）：`testing.assert_eq`、`assert_ne`、`assert_true`、`assert_false`、`assert_ok`、`assert_err` は `Result[(), Error]` を返す（成功は `Ok(())`、失敗はデータ `Err(Error)` で **panic/trap しない**。メッセージは深さ・長さの上限付きでコンパクトに整形）。
 - **`std/shell`**（6 関数、シェルを実行しない純粋関数）：`shell.quote_posix`、`quote_windows`、`join_posix`、`join_windows`、`split_posix`、`split_windows` はすべて `Result[..., Error]` を返し、NUL は `Err`。POSIX quote は安全文字 `[A-Za-z0-9_@%+=:,./-]`、Windows quote は `CommandLineToArgvW`/MSVCRT 準拠（`cmd.exe` のエスケープではない）。`split_posix` は展開・コマンド置換・行継続・glob・`~` を扱わない。`split_windows` は空白/タブのみ分割。

@@ -250,9 +250,10 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 ### Nén/giải nén tệp và `defer` dọn tệp tạm (`v0.13.0`)
 
 Từ `v0.13.0`, `use std/compress` cung cấp 4 hàm trên `bytes`
-(`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); gzip decode dùng
+(`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); từ `v0.20.0` thêm 2 hàm
+DEFLATE thô RFC 1951 (`compress.deflate_encode`/`deflate_decode`, `ST-1493/VD-1064`); gzip decode dùng
 `MultiGzDecoder` (nhận nhiều member nối tiếp), trần giải nén **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt
-trần trả `Err(Error)` dữ liệu. Kết hợp với `fs.read_raw`/`fs.write_raw`:
+trần trả `Err(Error)` dữ liệu; ba định dạng gzip/zlib/deflate không tự nhận dạng chéo. Kết hợp với `fs.read_raw`/`fs.write_raw`:
 
 ```python
 use std/bytes

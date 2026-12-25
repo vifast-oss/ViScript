@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.20.0)
+
+- **`compress.deflate_encode`/`deflate_decode`** (`ST-1493`/`VD-1064`, `ADR-051`): luồng DEFLATE thô RFC 1951 (không header zlib/gzip, không checksum) trên `bytes`; `deflate_decode` đọc khối 8 KiB, trần đầu ra 64 MiB chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` dữ liệu, không panic/trap; ba định dạng gzip/zlib/deflate phân biệt; thêm mẫu deflate vào fuzz decoder runtime; `API-STD = 605/35` (`605 = 269 Result + 64 Option + 272 không kênh`).
+
 ## v0.19.0 — 2026-12-25
 
 Phát hành 0.19.0 (dòng `0.x`, **chỉ tag `v0.19.0`, không phải `1.0.0`**; bản **Base64 URL-safe bytes & tối ưu mã hoá**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1062`). Bất biến: `API-STD = 603` hàm / **35 module** (`603 = 267 Result + 64 Option/T? + 272 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.19.0+v019-2026-12-25-0.19-base64-url-bytes-hex-perf`, khoá cache ghim `1cd4a40a7471cf047185a6cb5ce43ea08f502bc3005806304236c37b494003bb`.

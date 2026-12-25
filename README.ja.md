@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 603`、`v0.19.0` は 35 モジュール 603 関数。履歴 `v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 605`、`main` は `v0.20.0` 向けに 35 モジュール 605 関数。履歴 `v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -528,7 +528,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 | `std/text` | `v0.13.0` 追加：`normalize`（NFC/NFD/NFKC/NFKD）、近似 `casefold`、UAX #29 近似 `graphemes`、`word_count` |
-| `std/compress` | `v0.13.0` 追加：`bytes` 上の gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`。`MultiGzDecoder`、64 MiB 上限） |
+| `std/compress` | `v0.13.0` 追加：`bytes` 上の gzip/zlib（`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`。`MultiGzDecoder`、64 MiB 上限）。`v0.20.0` 追加：生 DEFLATE RFC 1951（`deflate_encode`/`deflate_decode`、64 MiB 上限） |
 | `std/coll` | `v0.13.0` 追加：`sorted_insert`/`sorted_remove`/`merge_sorted`（`Result[list[T], Error]`、未整列/`NaN` でエラー）、`rotate_left`/`rotate_right`（`list[T]`） |
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
@@ -545,7 +545,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.19.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 アップグレードガイド（2026-12-25、リリース。`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex エンコード最適化、`API-STD = 603/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 アップグレードガイド（2026-12-25、リリース準備中。`compress.deflate_encode`/`deflate_decode` 生 DEFLATE RFC 1951、`API-STD = 605/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 アップグレードガイド（前版、2026-12-25。`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex エンコード最適化、`API-STD 603/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.get_resp_bytes`/`get_resp_bytes_timeout` バイナリ GET status+headers+body、`base64` デコード −76%、`601/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) — 前版アップグレードガイド 0.15 → 0.16.0（2026-12-25。`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 最適化、INI 修正、lint `--fix` L003、固定定数チェック、fuzz/soak。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) — 前版アップグレードガイド 0.14 → 0.15.0（2026-12-21。`select:`、`Error.kind`/`code`、`std/sync` 26 関数、HTTP SSE/drain、シグナル/キャンセル、プラグイン stress、wasm。追加型で互換性破壊なし）。
