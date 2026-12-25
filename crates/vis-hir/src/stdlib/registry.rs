@@ -853,6 +853,10 @@ std_registry! {
     BytesIsAsciiControl => "bytes.is_ascii_control": [Ty::Bytes] -> Ty::Bool,
     BytesIsAsciiGraphic => "bytes.is_ascii_graphic": [Ty::Bytes] -> Ty::Bool,
     BytesIsAsciiPunctuation => "bytes.is_ascii_punctuation": [Ty::Bytes] -> Ty::Bool,
+    // ----- ST-1553 (0.40-1/VD-1104/ADR-071): bytes.is_empty/repeat/reverse (append cuối) -----
+    BytesIsEmpty => "bytes.is_empty": [Ty::Bytes] -> Ty::Bool,
+    BytesRepeat => "bytes.repeat": [Ty::Bytes, Ty::Int] -> Ty::Bytes,
+    BytesReverse => "bytes.reverse": [Ty::Bytes] -> Ty::Bytes,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

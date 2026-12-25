@@ -627,6 +627,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         | StdId::BytesIsAsciiControl
         | StdId::BytesIsAsciiGraphic
         | StdId::BytesIsAsciiPunctuation => ascii_pred::goi(id, bytes_arg(args, 0, name)),
+        // ST-1553 (0.40-1/VD-1104/ADR-071): `bytes.is_empty`/`repeat`/`reverse`.
+        StdId::BytesIsEmpty | StdId::BytesRepeat | StdId::BytesReverse => {
+            ops::goi(name, id, args, span)
+        }
         // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitTerminator => {
             let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));
@@ -638,8 +642,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let sep = bytes_arg(args, 1, name);
             split_inclusive::goi(name, data, sep, span)
         }
-        // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần,
-        // trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`;
+        // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần, trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`;
         // `n == 0` ⇒ `[]`; `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::rsplitn`.
         StdId::BytesRsplitn => {
             let data = bytes_arg(args, 0, name);
@@ -704,8 +707,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[..end].to_vec()));
             Ok(Value::list(out))
         }
-        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không
-        // chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo
         // bảng Rust `replacen` trên đơn vị byte; trần `MAX_BYTES` như `bytes.replace`.
         StdId::BytesReplaceN => {
             let data = bytes_arg(args, 0, name);
@@ -784,8 +786,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[start..]);
             Ok(Value::Bytes(out))
         }
-        // ST-1526 (0.31-1/VD-1086/ADR-062): so khớp không phân biệt hoa-thường ASCII
-        // (cùng độ dài; A-Z/a-z; byte khác phải giống hệt kể cả 0x00/0x80..=0xFF).
+        // ST-1526 (0.31-1/VD-1086/ADR-062): so khớp không phân biệt hoa-thường ASCII (cùng độ dài; A-Z/a-z; byte khác phải giống hệt kể cả 0x00/0x80..=0xFF).
         StdId::BytesEqIgnoreAsciiCase => {
             let a = bytes_arg(args, 0, name);
             let b = bytes_arg(args, 1, name);
@@ -988,6 +989,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
 }
 
 mod ascii_pred;
+mod ops;
 mod split_inclusive;
 mod split_terminator;
 

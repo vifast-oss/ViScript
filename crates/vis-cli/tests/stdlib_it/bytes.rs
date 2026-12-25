@@ -1282,6 +1282,64 @@ fn main():
     );
 }
 
+/// **ST-1553 (0.40-1/VD-1104/ADR-071)** — E2E `bytes.is_empty`/`repeat`/`reverse`:
+/// rỗng ⇔ true; repeat 0/nhiều/rỗng với n lớn; reverse rỗng/thường/nhị phân; parity interp ≡ VM;
+/// repeat với n âm trap `VS0501` nêu tên hàm ở cả hai engine.
+#[test]
+fn st1553_bytes_is_empty_repeat_reverse_parity() {
+    let d = super::TamDir::moi("vis-st1553-bytes-ops");
+    let p: PathBuf = d.0.join("ops.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.is_empty(b""))
+    print(bytes.is_empty(b"a"))
+    print(bytes.hex(bytes.repeat(b"ab", 0)))
+    print(bytes.hex(bytes.repeat(b"ab", 3)))
+    print(bytes.hex(bytes.repeat(b"", 999999999999)))
+    print(bytes.hex(bytes.reverse(b"")))
+    print(bytes.hex(bytes.reverse(b"abc")))
+    print(bytes.hex(bytes.reverse(b"\x00\x80\xff")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str, p: &PathBuf| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp", &p);
+    let v = chay("--vm", &p);
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "true\nfalse\n\n616261626162\n\n\n636261\nff8000\n");
+    let pt: PathBuf = d.0.join("repeat_trap.vis");
+    std::fs::write(
+        &pt,
+        "use std/bytes\nfn main():\n    print(bytes.repeat(b\"a\", -1).len())\n",
+    )
+    .expect("ghi tệp");
+    for engine in ["--interp", "--vm"] {
+        let o = chay(engine, &pt);
+        assert_eq!(o.0, 101, "{engine}");
+        assert!(o.2.contains("VS0501"), "{engine}: {}", o.2);
+        assert!(o.2.contains("bytes.repeat"), "{engine}: {}", o.2);
+    }
+}
+
 /// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
 #[test]
 fn st1538_bytes_rsplitn_trap() {

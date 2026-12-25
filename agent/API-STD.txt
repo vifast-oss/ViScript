@@ -57,6 +57,7 @@ bytes.is_ascii_lowercase	(bytes) -> bool
 bytes.is_ascii_punctuation	(bytes) -> bool
 bytes.is_ascii_uppercase	(bytes) -> bool
 bytes.is_ascii_whitespace	(bytes) -> bool
+bytes.is_empty	(bytes) -> bool
 bytes.join	(list[bytes], bytes) -> bytes
 bytes.last_index_of	(bytes, bytes) -> int?
 bytes.len	(bytes) -> int
@@ -67,10 +68,12 @@ bytes.read_u32_be	(bytes, int) -> int?
 bytes.read_u32_le	(bytes, int) -> int?
 bytes.read_u64_be	(bytes, int) -> int?
 bytes.read_u64_le	(bytes, int) -> int?
+bytes.repeat	(bytes, int) -> bytes
 bytes.replace	(bytes, bytes, bytes) -> bytes
 bytes.replace_first	(bytes, bytes, bytes) -> bytes
 bytes.replace_last	(bytes, bytes, bytes) -> bytes
 bytes.replace_n	(bytes, bytes, bytes, int) -> bytes
+bytes.reverse	(bytes) -> bytes
 bytes.rsplit	(bytes, bytes) -> list[bytes]
 bytes.rsplit_once	(bytes, bytes) -> list[bytes]?
 bytes.rsplitn	(bytes, bytes, int) -> list[bytes]
