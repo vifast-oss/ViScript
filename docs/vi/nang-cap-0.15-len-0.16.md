@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.15.0` lên `v0.16.0` (bản chuẩn bị phát hành 2026-12-25)
+# Nâng cấp từ `v0.15.0` lên `v0.16.0` (bản phát hành 2026-12-25)
 
-> **Trạng thái:** **bản chuẩn bị phát hành `v0.16.0`** (2026-12-25; dòng `0.x`, **chỉ tag `v0.16.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai trước là `v0.15.0` (2026-12-21, `VD-1040`/`VD-1041`). Tài liệu này tổng hợp các thay đổi `ST-1449`..`ST-1479` (mã chốt cuối `2fee2f7de`, `VD-1043`..`VD-1055`) và **non-goal trung thực** còn lại.
+> **Trạng thái:** **bản phát hành `v0.16.0`** (2026-12-25; dòng `0.x`, **chỉ tag `v0.16.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai trước là `v0.15.0` (2026-12-21, `VD-1040`/`VD-1041`). Tài liệu này tổng hợp các thay đổi `ST-1449`..`ST-1479` (mã chốt cuối `2fee2f7de`, `VD-1043`..`VD-1055`) và **non-goal trung thực** còn lại.
 >
 > **Phiên bản (`VD-1054`, 2026-12-22):** không dùng `1.0.0`; nếu cần thêm chu kỳ mới dùng `0.17.0`.
 >
@@ -50,4 +50,4 @@ Các lát `ST-1449`..`ST-1479` (bản `v0.16.0`) là **additive** trong phạm v
 - Chưa chạy **soak 24h**; fuzz parser/lex/decoder/runtime/TZif/HTTP đã chạy dài (2–8h mỗi loại) nhưng **chưa** fuzz HTTP/2 server, TLS server, VBC1 8h, hay fuzz toàn bộ decoder theo lịch đầy đủ 0.16-4. Soak 10 vòng trên bản `0.16` dev: sau khi sửa các flake `http_server` (`ST-1472`..`ST-1474`), lần 5 đạt **10/10 vòng OK 1008 s** trên `2e11e5dd8` và lần 6 đạt **10/10 OK 1059 s** trên `2fee2f7de` (log `st1479-soak-lan6.log`, sha256 `4f3a60cb…`); 4 lần trước đỏ flake được lưu log trung thực trong journal. **Chưa chạy soak 24h**.
 - Chưa chốt các hạng mục ngôn ngữ 0.16-1: `Future[T]` lười/`Task[T]` redesign, `Iterator[T]`/`for await`, `Decimal`, attribute `@cfg`/`@json`, labeled break/continue, named/default args std, coherence/orphan/object-safety, plugin bytes streaming, debugger DAP/coverage, ViShell job control.
 - `http.parse_multipart` chưa nhận phần nhị phân (chỉ `str` UTF-8); `http.get_bytes*` chỉ GET, chưa trả `status`/`headers` kèm bytes; TLS/HTTP2 server chưa có.
-- `v0.16.0` **chuẩn bị phát hành** (nhánh `plan/phat-hanh-0x-20261225`, `VD-1056`): sẽ chốt tag `v0.16.0` sau khi đủ cổng Pre-Freeze trên đúng commit phát hành (3-OS native full, clippy workspace, `vis-diff 100k`, WASI, `web-build --apply`, soak 10 vòng, tải lại verify + E2E live, deploy web/live check); không tag `1.0.0`, không retag `v0.1.0..v0.15.0`. Sau `v0.16.0`, chuỗi `0.x` tiếp tục với `v0.17.0` nếu còn thời gian tới 10:00 JST 2026-12-28 (`VD-1054`/`VD-1056`).
+- `v0.16.0` **đã phát hành** (2026-12-25, `VD-1056`, nhánh `plan/phat-hanh-0x-20261225`): chỉ tag `v0.16.0`, không tag `1.0.0`, không retag `v0.1.0..v0.15.0`; cổng Pre-Freeze/asset/E2E/web được ghi trong journal phát hành. Sau `v0.16.0`, chuỗi `0.x` tiếp tục với `v0.17.0` nếu còn thời gian tới 10:00 JST 2026-12-28 (`VD-1054`/`VD-1056`).
