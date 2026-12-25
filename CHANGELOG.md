@@ -3,10 +3,18 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.19.0)
+## v0.19.0 — 2026-12-25
 
-- **`base64.encode_url_bytes`/`decode_url_bytes`** (`ST-1489`/`VD-1062`, `ADR-050`): biến thể URL-safe RFC 4648 §5 không padding cho `bytes` (`decode_url_bytes` trả `Result[bytes, Error]`), đồng nhất `encode_url`/`decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`).
-- **Tối ưu mã hoá `base64`/`hex`** (`ST-1490`/`VD-1062`): `base64.encode*` ghi `Vec<u8>`/`from_utf8` khối 3 byte (A/B 12 KB × 1000 interp 20→13 ms, VM 18→11 ms ~−35%/−39%); `hex_lower`/`hex_parse` dùng `Vec<u8>`/bảng tra 256 byte (hex encode+decode interp 44→35 ms, VM 33→30 ms ~−20%/−9%), giữ nguyên output/vị trí lỗi.
+Phát hành 0.19.0 (dòng `0.x`, **chỉ tag `v0.19.0`, không phải `1.0.0`**; bản **Base64 URL-safe bytes & tối ưu mã hoá**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1062`). Bất biến: `API-STD = 603` hàm / **35 module** (`603 = 267 Result + 64 Option/T? + 272 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.19.0+v019-2026-12-25-0.19-base64-url-bytes-hex-perf`, khoá cache ghim `1cd4a40a7471cf047185a6cb5ce43ea08f502bc3005806304236c37b494003bb`.
+
+**Thay đổi chính so với v0.18.0**
+
+- **`base64.encode_url_bytes`/`decode_url_bytes`** (`ST-1489`/`ST-1491`, `VD-1062`, `ADR-050`): biến thể URL-safe RFC 4648 §5 không padding cho `bytes` (`decode_url_bytes` trả `Result[bytes, Error]`), đồng nhất `encode_url`/`decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.18-len-0.19.md`.
+- **Tối ưu mã hoá `base64`/`hex`** (`ST-1490`): `base64.encode*` ghi `Vec<u8>`/`from_utf8` khối 3 byte (A/B 12 KB × 1000 interp 20→13 ms, VM 18→11 ms ~−35%/−39%); `hex_lower`/`hex_parse` dùng `Vec<u8>`/bảng tra 256 byte (hex encode+decode interp 44→35 ms, VM 33→30 ms ~−20%/−9%), giữ nguyên output/vị trí lỗi.
+
+**Giới hạn / non-goal trung thực của v0.19.0**
+
+`std/base64` không thêm streaming; các non-goal của `v0.18.0` giữ nguyên (`get_resp_bytes*`/`request_bytes*` chưa streaming/redirect, multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md).
 
 ## v0.18.0 — 2026-12-25
 

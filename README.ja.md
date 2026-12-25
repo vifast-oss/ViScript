@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.18.0`**（現在の公開リリース、2026-12-25） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0" target="_blank" rel="noopener noreferrer"><code>v0.17.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.19.0`**（現在の公開リリース、2026-12-25） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.18.0" target="_blank" rel="noopener noreferrer"><code>v0.18.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -50,19 +50,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.18.0
-visup --version   # visup 0.18.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.19.0
+visup --version   # visup 0.19.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 拡張機能（任意）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.18.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.18.0</code></a> から `viscript-0.18.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.19.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.19.0</code></a> から `viscript-0.19.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
 
 ```sh
-code --install-extension viscript-0.18.0.vsix
+code --install-extension viscript-0.19.0.vsix
 ```
 
-> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.18.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.18.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
+> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.19.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.19.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
 
 ---
 ## 2. 60秒で使い始める
@@ -223,7 +223,7 @@ visup show                      # 現在使用中の vis バージョンを表�
 
 `visup` のデータは単一の `$VIS_HOME`（既定は `~/.vis`）に配置されます。プロジェクト単位のツールチェーンは `vis.toml` の `[toolchain] vis = "..."` で固定できます。詳細は [`docs/VISUP.md`](docs/VISUP.md) を参照してください。
 
-### セキュリティおよびリリース整合性（v0.18.0）
+### セキュリティおよびリリース整合性（v0.19.0）
 
 - `visup` の更新チャネル（`visup-channel2`）は Ed25519 署名付きマニフェスト（`channel-stable.json.sig`）を用います。`install` / `update` / `check` / `self update`（マニフェスト経路）は署名を検証し、署名が欠落または不正な場合は fail-closed で拒否します。`--allow-unsigned` はローカル／開発用チャネルに限り、明示指定した場合にのみ使用してください。
 - `visup self update --from-file/--url` では、明示的な鍵（`--key` または `VISUP_DIST_KEY`）が指定された場合、`.sig` の提示と Ed25519 検証が必須です。`visup update` / `self update` は既定でダウングレードを拒否し、意図的な場合に限り `--allow-downgrade` を指定します。
@@ -487,14 +487,14 @@ ok 2 - cong_so_am
 
 ## 5. 対応プラットフォームと標準ライブラリ
 
-| プラットフォーム | サポートレベル（`v0.18.0`） |
+| プラットフォーム | サポートレベル（`v0.19.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`、Landlock `--sandbox` を提供 |
 | **Windows `x86_64`** | **Tier 1** — `.zip` パッケージ、`visup.exe`（Landlock ではなくパスベースの `FsGuard` により権限を検査）。CSPRNG `crypto.*` は `ring::rand::SystemRandom` を使用（`windows-csprng` feature、`v0.7.0` 以降。旧版は `VS0604` で trap） |
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 603`、`main` は `ST-1489` 後（`v0.19.0` 向け）35 モジュール 603 関数。`v0.18.0` は 601/35、履歴 `v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 603`、`v0.19.0` は 35 モジュール 603 関数。履歴 `v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -508,10 +508,10 @@ ok 2 - cong_so_am
 | `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`v0.13.0` 追加：`blake3`/`blake3_bytes`、`blake3_keyed`/`blake3_keyed_bytes`（32 バイト hex、純粋 Rust、32 バイトキー。derive/XOF/SIMD は未対応） |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write（cap に従う）。`v0.13.0` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`。`parse_multipart`、`get_bytes`/`get_bytes_timeout`（`v0.16.0` から）、`request_bytes`/`request_bytes_timeout`（`v0.17.0` から）、`get_resp_bytes`/`get_resp_bytes_timeout`（`v0.18.0` から） |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`。`parse_multipart`、`get_bytes`/`get_bytes_timeout`（`v0.16.0` から）、`request_bytes`/`request_bytes_timeout`（`v0.17.0` から）、`get_resp_bytes`/`get_resp_bytes_timeout`（`v0.19.0` から） |
 | `std/sqlite` | パラメータ化クエリ、`row_maps`/`row_map`/`as_*`、`transaction` |
 | `std/math` | f64/i64、`gcd/lcm/is_prime`、`signum`/`clamp_int`/`min_int`/`max_int`、三角関数/双曲線関数 |
-| `std/base64` | 標準 + URL-safe。`encode_bytes`/`decode_bytes`。`encode_url_bytes`/`decode_url_bytes`（`main`、`v0.18.0` 後） |
+| `std/base64` | 標準 + URL-safe。`encode_bytes`/`decode_bytes`。`encode_url_bytes`/`decode_url_bytes`（`v0.19.0` から） |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | seed 付き PRNG（決定的、非 CSPRNG）：`int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.18.0`**（2026-12-25）は **バイナリ HTTP レスポンス + base64 最適化** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.18.0` のみタグ・`1.0.0` なし）：`http.get_resp_bytes`/`http.get_resp_bytes_timeout` はバイナリ GET で `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` を **全 HTTP ステータス**で返し（リダイレクトなし、2xx gzip、cookie jar）、HTTP/1.1 + HTTP/2 sync と async reactor frame（`DayDuBytes`、cap fail-closed）に対応；`base64` デコードは 256 バイト表参照に最適化（padding/末尾ビットの規則・エラーは同一、A/B interp 89→21 ms、VM 85→20 ms、約 −76%）。不変条件：`API-STD 601` 関数 / **35 モジュール**（`601 = 266 Result + 64 Option + 271 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）；履歴 `v0.17.0 = 599/35`（HTTP リクエストバイト）、`v0.16.0 = 597/35` は維持。非目標：`get_resp_bytes*` のリダイレクト/ストリーミング体、バイナリ multipart、`get_bytes*` GET のみ、TLS/HTTP2 サーバー、`Future`/`Iterator`/`Decimal`/`@json`/`@cfg`、labeled break、std の named/default 引数、coherence/orphan、プラグイン bytes streaming、DAP/coverage、ViShell job control；soak 24h 未実施。詳細： [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md)。
+> リリース注記：**`v0.19.0`**（2026-12-25）は **base64 URL-safe bytes とエンコード最適化** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.19.0` のみタグ・`1.0.0` なし）：`base64.encode_url_bytes(bytes) -> str`/`base64.decode_url_bytes(str) -> Result[bytes, Error]` を追加（RFC 4648 §5 URL-safe、padding なし、`decode_url` と同等のエラー）；`base64.encode*` を最適化（`Vec<u8>`/`from_utf8` と 3 バイト塊、A/B 12 KB × 1000 interp 20→13 ms、VM 18→11 ms、約 −35%/−39%）、`hex_lower`/`hex_parse` は 256 バイト表参照（hex encode+decode interp 44→35 ms、VM 33→30 ms、約 −20%/−9%）、出力・エラー位置は不変。不変条件：`API-STD 603` 関数 / **35 モジュール**（`603 = 267 Result + 64 Option + 272 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）；履歴 `v0.18.0 = 601/35`（HTTP レスポンスバイト + base64 デコード）、`v0.17.0 = 599/35` は維持。非目標：`base64` streaming なし；`get_resp_bytes*`/`request_bytes*` のリダイレクト/ストリーミング体、バイナリ multipart、`get_bytes*` GET のみ、TLS/HTTP2 サーバー、`Future`/`Iterator`/`Decimal`/`@json`/`@cfg`、labeled break、std の named/default 引数、coherence/orphan、プラグイン bytes streaming、DAP/coverage、ViShell job control；soak 24h 未実施。詳細： [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md)。
 
 ---
 
@@ -543,10 +543,10 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) — 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV 区切り文字 TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicode スカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（ベトナム語のアクセント付き名称）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.18.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.19.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 アップグレードガイド（2026-12-25、次期リリース開発中。`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex エンコード最適化、`API-STD = 603/35`。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 アップグレードガイド（2026-12-25、ベトナム語。`http.get_resp_bytes`/`get_resp_bytes_timeout` バイナリ GET status+headers+body、`base64` デコード −76%、`601/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 アップグレードガイド（2026-12-25、リリース。`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex エンコード最適化、`API-STD = 603/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.get_resp_bytes`/`get_resp_bytes_timeout` バイナリ GET status+headers+body、`base64` デコード −76%、`601/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) — 前版アップグレードガイド 0.15 → 0.16.0（2026-12-25。`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 最適化、INI 修正、lint `--fix` L003、固定定数チェック、fuzz/soak。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) — 前版アップグレードガイド 0.14 → 0.15.0（2026-12-21。`select:`、`Error.kind`/`code`、`std/sync` 26 関数、HTTP SSE/drain、シグナル/キャンセル、プラグイン stress、wasm。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 アップグレードガイド（2026-12-19 リリース、ベトナム語。7 つの一級時刻型、63 の `std/time` 関数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 ゾーン内蔵フォールバック、method sugar、TOML local date-time。追加型で互換性破壊なし）。
@@ -582,7 +582,7 @@ Windows では、本節の `sh` コマンドを **Git Bash** または **WSL** �
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` — メインワークスペースの Rust クレート 24 個（`0.18.0`、2026-12-25 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
+- `crates/` — メインワークスペースの Rust クレート 24 個（`0.19.0`、2026-12-25 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
 - `vis-host-wasm/` — WASI ランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` — 開発・リリース用ツール群（`vis`、`vis-dev`、`vis-release`、`vis-targets` など）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` — 仕様、例、テスト一式、VS Code 拡張機能。
