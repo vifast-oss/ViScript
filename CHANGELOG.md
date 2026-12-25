@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.20.0)
+## v0.20.0 — 2026-12-25
 
-- **`compress.deflate_encode`/`deflate_decode`** (`ST-1493`/`VD-1064`, `ADR-051`): luồng DEFLATE thô RFC 1951 (không header zlib/gzip, không checksum) trên `bytes`; `deflate_decode` đọc khối 8 KiB, trần đầu ra 64 MiB chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` dữ liệu, không panic/trap; ba định dạng gzip/zlib/deflate phân biệt; thêm mẫu deflate vào fuzz decoder runtime; `API-STD = 605/35` (`605 = 269 Result + 64 Option + 272 không kênh`).
+Phát hành 0.20.0 (dòng `0.x`, **chỉ tag `v0.20.0`, không phải `1.0.0`**; bản **DEFLATE thô RFC 1951**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1064`). Bất biến: `API-STD = 605` hàm / **35 module** (`605 = 269 Result + 64 Option/T? + 272 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.20.0+v020-2026-12-25-0.20-compress-deflate`, khoá cache ghim `02ce0aef074b040e80d11cc6e444817d6862e149cbd664d5596530ca5285db02`.
+
+**Thay đổi chính so với v0.19.0**
+
+- **`compress.deflate_encode`/`deflate_decode`** (`ST-1493`/`ST-1494`, `VD-1064`, `ADR-051`): luồng DEFLATE thô RFC 1951 (không header zlib/gzip, không checksum) trên `bytes`; `flate2` `DeflateEncoder`/`DeflateDecoder` (`Compression::default`); `deflate_decode` đọc khối 8 KiB, trần đầu ra 64 MiB chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` dữ liệu, không panic/trap; ba định dạng gzip/zlib/deflate phân biệt; thêm mẫu deflate vào fuzz decoder runtime; `API-STD = 605/35` (`605 = 269 Result + 64 Option + 272 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.19-len-0.20.md`.
+
+**Giới hạn / non-goal trung thực của v0.20.0**
+
+`std/compress` không thêm streaming, zip archive hay mức nén tuỳ biến (`Compression::default` cố định); các non-goal của `v0.19.0` giữ nguyên (`base64` chưa streaming; `get_resp_bytes*`/`request_bytes*` chưa redirect/streaming thân, multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md).
 
 ## v0.19.0 — 2026-12-25
 

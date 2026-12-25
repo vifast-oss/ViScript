@@ -3,11 +3,11 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.19.0` 後、`v0.20.0` 向け：**35 モジュール 605 関数**；履歴 `v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 605 関数**（`605 = 269 Result + 64 Option + 272 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.20.0`、2026-12-25：**35 モジュール 605 関数**；履歴 `v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 605 関数**（`605 = 269 Result + 64 Option + 272 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
-## `main` の未リリース追加（`ST-1493` 後、`v0.20.0` 向け）
+## `v0.20.0` の新規追加（2026-12-25 リリース）
 
-追加型の作業中（`VD-1064`、`ADR-051`、`vis migrate` なし）：`compress.deflate_encode(bytes) -> Result[bytes, Error]` と `compress.deflate_decode(bytes) -> Result[bytes, Error]` は生 DEFLATE（RFC 1951、zlib/gzip ヘッダーなし、チェックサムなし）を `flate2` の `DeflateEncoder`/`DeflateDecoder`（`Compression::default`）で扱い、展開出力は **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）に制限。破損データや上限超過は panic せず `Err(Error)`、gzip/zlib/deflate の形式は自動判別しない ⇒ `API-STD = 605/35`（`605 = 269 Result + 64 Option + 272 非チャネル`）。詳細は [`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。
+`v0.20.0` は **追加型**リリース（`ST-1493`..`ST-1495`、`VD-1064`、`ADR-051`、`vis migrate` なし）：`compress.deflate_encode(bytes) -> Result[bytes, Error]` と `compress.deflate_decode(bytes) -> Result[bytes, Error]` は生 DEFLATE（RFC 1951、zlib/gzip ヘッダーなし、チェックサムなし）を `flate2` の `DeflateEncoder`/`DeflateDecoder`（`Compression::default`）で扱い、展開出力は **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）に制限。破損データや上限超過は panic せず `Err(Error)`、gzip/zlib/deflate の形式は自動判別しない ⇒ `API-STD = 605/35`（`605 = 269 Result + 64 Option + 272 非チャネル`）。詳細は [`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。
 
 ## 履歴: `v0.19.0`（2026-12-25 リリース）
 
