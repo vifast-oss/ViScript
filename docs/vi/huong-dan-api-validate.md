@@ -16,7 +16,7 @@ Tài liệu này trình bày một phương pháp kiểm định (validation) d�
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.29.0` với các mô-đun thư viện chuẩn `std/http`, `std/json`, `std/map`, `std/str`.
+- ViScript `v0.30.0` với các mô-đun thư viện chuẩn `std/http`, `std/json`, `std/map`, `std/str`.
 - Nắm mô hình `Result`/`Option`, toán tử `??`, và cách trả về `HttpResp` thông qua `http.json`.
 
 ## Mô hình xác thực/quy trình

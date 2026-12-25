@@ -108,7 +108,7 @@
 - **Non-goal trung thực**: chưa soak 24h; chưa fuzz HTTP/2/TLS server; `std/bytes` không thêm `splitn`/`replace_n`; non-goal 0.28 giữ nguyên. **Chuỗi `0.x` tiếp tục** với `v0.30.0` tới 10:00 JST 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
 
-## 3.17. `v0.30.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1084`, chỉ tag `0.30.0`)
+## 3.17. `v0.30.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1084`, chỉ tag `0.30.0`)
 
 - **Phạm vi (`ADR-061`)**: additive `bytes.splitn(bytes, bytes, int) -> list[bytes]` + `bytes.replace_n(bytes, bytes, bytes, int) -> bytes`; `n < 0` trap `VS0501` nêu tên hàm; `sep` rỗng theo bảng Rust `str::splitn` trên byte; `old` rỗng theo bảng Rust `replacen` trên byte; nhị phân thật, tuyến tính, trần `MAX_LIST_ELEMS`/`MAX_BYTES`; `API-STD = 630 → 632/35` (`273 Result + 67 Option + 292 không kênh`); `ST-1523` code/test DONE, `ST-1524` tài liệu 5 ngữ/reference 632 + upgrade guide `0.29→0.30` DONE, `ST-1525` chuẩn bị + phát hành.
 
