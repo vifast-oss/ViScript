@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 
+mod st1544;
+
 fn bang(a: Value, b: Value) {
     assert!(a.eq_value(&b), "{} != {}", a.show(), b.show());
 }

@@ -1117,6 +1117,67 @@ fn main():
     );
 }
 
+/// **ST-1544 (0.37-1/VD-1098/ADR-068)** — E2E `bytes.split_terminator`:
+/// tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi kết thúc bằng `sep`,
+/// `sep` rỗng theo bảng Rust `str::split_terminator`, nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1544_bytes_split_terminator_parity() {
+    let d = super::TamDir::moi("vis-st1544-bytes-split-terminator");
+    let p: PathBuf = d.0.join("split_terminator.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn in_hex(parts: list[bytes]):
+    var out = ""
+    var i = 0
+    for x in parts:
+        if i > 0:
+            out = out + "|"
+        out = out + bytes.hex(x)
+        i = i + 1
+    print(out)
+
+fn main():
+    in_hex(bytes.split_terminator(b"a,b,c", b","))
+    in_hex(bytes.split_terminator(b"a,b,", b","))
+    in_hex(bytes.split_terminator(b",", b","))
+    in_hex(bytes.split_terminator(b",,", b","))
+    in_hex(bytes.split_terminator(b"a--b--", b"--"))
+    in_hex(bytes.split_terminator(b"abc", b","))
+    in_hex(bytes.split_terminator(b"", b","))
+    in_hex(bytes.split_terminator(b"abc", b""))
+    in_hex(bytes.split_terminator(b"", b""))
+    in_hex(bytes.split_terminator(b"\x00\xff\x00", b"\xff"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "61|62|63\n61|62\n\n|\n61|62\n616263\n\n|61|62|63\n\n00|00\n"
+    );
+}
+
 /// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
 #[test]
 fn st1538_bytes_rsplitn_trap() {

@@ -67,6 +67,7 @@ bytes.slice	(bytes, int, int) -> bytes
 bytes.split	(bytes, bytes) -> list[bytes]
 bytes.split_inclusive	(bytes, bytes) -> list[bytes]
 bytes.split_once	(bytes, bytes) -> list[bytes]?
+bytes.split_terminator	(bytes, bytes) -> list[bytes]
 bytes.splitn	(bytes, bytes, int) -> list[bytes]
 bytes.starts_with	(bytes, bytes) -> bool
 bytes.starts_with_ignore_ascii_case	(bytes, bytes) -> bool

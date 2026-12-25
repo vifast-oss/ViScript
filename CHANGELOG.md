@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.37.0)
+
+- **`bytes.split_terminator`** (`ST-1544`/`VD-1098`, `ADR-068`): thêm `bytes.split_terminator(bytes, bytes) -> list[bytes]` — tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte; `sep` rỗng theo bảng Rust; vượt `MAX_LIST_ELEMS` trap); nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 643/35` (`643 = 273 Result + 68 Option + 302 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.36-len-0.37.md`.
+
 ## v0.36.0 — 2026-12-25
 
 Phát hành 0.36.0 (dòng `0.x`, **chỉ tag `v0.36.0`, không phải `1.0.0`**; bản **`bytes.split_inclusive`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1096`). Bất biến: `API-STD = 642` hàm / **35 module** (`642 = 273 Result + 68 Option/T? + 301 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.36.0+v036-2026-12-25-0.36-bytes-split-inclusive`, khoá cache ghim `27f0c1365b639827b443024e4956a7a54d1f115bb96748e6dd71309e1ded583f`.

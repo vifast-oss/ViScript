@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`),
-//! không phải `list[int]`. `slice` kiểu Python nửa mở `[start, end)`, chỉ số âm tính từ cuối,
-//! clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt (`Err` nếu lỗi, không lossy); `hex` chữ thường;
-//! `index_of` tìm **dãy con**, không thấy ⇒ `None`, mẫu rỗng ⇒ `Some(0)`.
+//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`).
+//! `slice` kiểu Python nửa mở `[start, end)`, clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt; `hex` chữ thường.
 
 use super::super::*;
 
@@ -484,10 +482,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1514 (0.27-1/VD-1078/ADR-058): tìm kiếm trên bytes — `last_index_of` (vị trí byte
-        // cuối, need rỗng ⇒ Some(len), chồng lấn cho phép), `contains` dãy con, `count` không
-        // chồng trái→phải (needle rỗng ⇒ len+1, kind `data.split`/`matches`); không cấp phát,
-        // tuyến tính, xử lý nhị phân thật kể cả 0x00/0xFF.
+        // ST-1514 (0.27-1/VD-1078/ADR-058): tìm kiếm trên bytes — `last_index_of`, `contains`, `count`
+        // (không chồng trái→phải; needle rỗng ⇒ len+1); không cấp phát, nhị phân thật kể cả 0x00/0xFF.
         StdId::BytesLastIndexOf => {
             let data = bytes_arg(args, 0, name);
             let needle = bytes_arg(args, 1, name);
@@ -552,8 +548,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1520 (0.29-1/VD-1082/ADR-060): bỏ khoảng trắng ASCII đúng tập Rust
-        // u8::is_ascii_whitespace = space, \t, \n, 0x0C, \r (không gồm 0x0B/0x00/0x85/0xA0/≥0x80).
+        // ST-1520 (0.29-1/VD-1082/ADR-060): bỏ khoảng trắng ASCII như `u8::is_ascii_whitespace`
+        // (space, \t, \n, 0x0C, \r; không gồm 0x0B/0x00/0x85/0xA0/≥0x80).
         StdId::BytesTrimAscii | StdId::BytesTrimAsciiStart | StdId::BytesTrimAsciiEnd => {
             let data = bytes_arg(args, 0, name);
             let ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0C | b'\r');
@@ -571,9 +567,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.splitn` — tối đa `n` phần, phần cuối giữ nguyên
-        // phần còn lại kể cả sep chưa dùng; `n < 0` trap `VS0501`; `n == 0` ⇒ `[]`; `n == 1`
-        // ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::splitn` trên đơn vị byte (khớp `str.splitn`).
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `splitn` tối đa `n` phần, phần cuối giữ nguyên; `n < 0`
+        // trap `VS0501`, `n == 0` ⇒ `[]`, `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::splitn`.
         StdId::BytesSplitn => {
             let data = bytes_arg(args, 0, name);
             let sep = bytes_arg(args, 1, name);
@@ -634,6 +629,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             out.push(Value::Bytes(data[start..].to_vec()));
             Ok(Value::list(out))
+        }
+        // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi
+        // `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
+        StdId::BytesSplitTerminator => {
+            let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));
+            split_terminator::goi(name, d, p, span)
         }
         // ST-1541 (0.36-1/VD-1096/ADR-067): `bytes.split_inclusive` — giữ `sep` cuối mỗi phần
         // (trừ phần cuối); `sep` rỗng theo bảng Rust `str::split_inclusive`; trần `MAX_LIST_ELEMS`.
@@ -992,6 +993,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
 }
 
 mod split_inclusive;
+mod split_terminator;
 
 #[cfg(test)]
 mod tests;
