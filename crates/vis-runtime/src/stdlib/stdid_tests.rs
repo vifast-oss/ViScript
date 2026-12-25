@@ -127,13 +127,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // ST-1505 (0.24-1/VD-1072): 612→615 (+3 hàm bytes.join/split_once/rsplit_once; vẫn 35 module).
     // ST-1508 (0.25-1/VD-1074): 615→618 (+3 hàm bytes.rsplit/replace_first/replace_last; vẫn 35 module).
     // ST-1511 (0.26-1/VD-1076): 618→621 (+3 hàm bytes.trim/trim_start/trim_end; vẫn 35 module).
+    // ST-1514 (0.27-1/VD-1078): 621→624 (+3 hàm bytes.last_index_of/contains/count; vẫn 35 module).
     assert_eq!(
         StdId::COUNT,
-        621,
-        "StdId::COUNT (số hàm std.*: 621 sau ST-1511; ST-1508: 618; ST-1505: 615; ST-1502: 612; ST-1499: 610; ST-1496: 608; ST-1493: 605; ST-1489: 603; ST-1485: 601; ST-1482: 599; ST-1452: 597; ST-1449: 595; ST-1433: 594; ST-1429: 593; ST-1424: 591; ST-1421: 588; ST-1420: 584; ST-1418: 579; ST-1393: 565; ST-1385: 502; ST-1214: 461)"
+        624,
+        "StdId::COUNT (số hàm std.*: 624 sau ST-1514; ST-1511: 621; ST-1508: 618; ST-1505: 615; ST-1502: 612; ST-1499: 610; ST-1496: 608; ST-1493: 605; ST-1489: 603; ST-1485: 601; ST-1482: 599; ST-1452: 597; ST-1449: 595; ST-1433: 594; ST-1429: 593; ST-1424: 591; ST-1421: 588; ST-1420: 584; ST-1418: 579; ST-1393: 565; ST-1385: 502; ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 621, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 621, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 624, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 624, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -156,7 +157,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 621 = 273 Result[_, Error] + 66 Option/T? + 282 không kênh lỗi` sau ST-1511).
+/// (`API-STD = 624 = 273 Result[_, Error] + 67 Option/T? + 284 không kênh lỗi` sau ST-1514).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -179,8 +180,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (621, 273, 66, 282),
-        "mô hình lỗi stdlib sau ST-1511 (ST-1508: 618/273/66/279; ST-1505: 615/273/66/276; ST-1502: 612/273/64/275; ST-1499: 610/273/64/273; ST-1496: 608/272/64/272; ST-1493: 605/269/64/272; ST-1489: 603/267/64/272; ST-1485: 601/266/64/271; ST-1482: 599/264/64/271; ST-1452: 597/262/64/271; ST-1449: 595/260/64/271; ST-1433: 594/259/64/271; ST-1429: 593/259/64/270; ST-1424: 591/257/64/270; ST-1421: 588/255/64/269; ST-1420: 584/252/64/268; ST-1418: 579/249/64/266; ST-1393: 565/248/64/253; v0.9.0: 461/181/64/216): Result/Option/không kênh"
+        (624, 273, 67, 284),
+        "mô hình lỗi stdlib sau ST-1514 (ST-1511: 621/273/66/282; ST-1508: 618/273/66/279; ST-1505: 615/273/66/276; ST-1502: 612/273/64/275; ST-1499: 610/273/64/273; ST-1496: 608/272/64/272; ST-1493: 605/269/64/272; ST-1489: 603/267/64/272; ST-1485: 601/266/64/271; ST-1482: 599/264/64/271; ST-1452: 597/262/64/271; ST-1449: 595/260/64/271; ST-1433: 594/259/64/271; ST-1429: 593/259/64/270; ST-1424: 591/257/64/270; ST-1421: 588/255/64/269; ST-1420: 584/252/64/268; ST-1418: 579/249/64/266; ST-1393: 565/248/64/253; v0.9.0: 461/181/64/216): Result/Option/không kênh"
     );
 }
 

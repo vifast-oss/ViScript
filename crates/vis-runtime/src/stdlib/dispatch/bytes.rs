@@ -487,6 +487,51 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
+        // ST-1514 (0.27-1/VD-1078/ADR-058): tìm kiếm trên bytes — `last_index_of` (vị trí byte
+        // cuối, need rỗng ⇒ Some(len), chồng lấn cho phép), `contains` dãy con, `count` không
+        // chồng trái→phải (needle rỗng ⇒ len+1, kind `data.split`/`matches`); không cấp phát,
+        // tuyến tính, xử lý nhị phân thật kể cả 0x00/0xFF.
+        StdId::BytesLastIndexOf => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let pos = if needle.is_empty() {
+                Some(data.len())
+            } else if needle.len() > data.len() {
+                None
+            } else {
+                data.windows(needle.len()).rposition(|w| w == needle)
+            };
+            Ok(Value::opt(pos.map(|i| Value::Int(i as i64))))
+        }
+        StdId::BytesContains => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let ok = needle.is_empty()
+                || (needle.len() <= data.len() && data.windows(needle.len()).any(|w| w == needle));
+            Ok(Value::Bool(ok))
+        }
+        StdId::BytesCount => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let count = if needle.is_empty() {
+                data.len() as i64 + 1
+            } else if needle.len() > data.len() {
+                0
+            } else {
+                let mut count = 0i64;
+                let mut i = 0usize;
+                while i + needle.len() <= data.len() {
+                    if &data[i..i + needle.len()] == needle {
+                        count += 1;
+                        i += needle.len();
+                    } else {
+                        i += 1;
+                    }
+                }
+                count
+            };
+            Ok(Value::Int(count))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

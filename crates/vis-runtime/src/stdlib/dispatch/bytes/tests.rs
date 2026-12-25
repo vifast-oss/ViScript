@@ -486,3 +486,59 @@ fn st1511_trim_start_end() {
     assert_eq!(trim(StdId::BytesTrimEnd, b"xbanana", b"na"), "7862");
     assert_eq!(trim(StdId::BytesTrimEnd, b"banana", b"na"), "62");
 }
+
+#[test]
+fn st1514_last_index_of_contains_count() {
+    let pos = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesLastIndexOf,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Enum(e) if e.variant == "Some" => match &e.args[0] {
+            Value::Int(i) => Some(*i),
+            other => panic!("cần int, được {other:?}"),
+        },
+        Value::Enum(e) if e.variant == "None" => None,
+        other => panic!("cần Option, được {other:?}"),
+    };
+    let contains = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesContains,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Bool(b) => b,
+        other => panic!("cần bool, được {other:?}"),
+    };
+    let count = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesCount,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Int(i) => i,
+        other => panic!("cần int, được {other:?}"),
+    };
+    assert_eq!(pos(b"banana", b"na"), Some(4));
+    assert_eq!(pos(b"aaaa", b"aa"), Some(2));
+    assert_eq!(pos(b"aaa", b"aa"), Some(1));
+    assert_eq!(pos(b"\x00\xffab\xff", b"\xff"), Some(4));
+    assert_eq!(pos(b"abc", b""), Some(3));
+    assert_eq!(pos(b"", b""), Some(0));
+    assert_eq!(pos(b"abc", b"z"), None);
+    assert_eq!(pos(b"abc", b"abcd"), None);
+    assert_eq!(pos(b"", b"a"), None);
+    assert!(contains(b"banana", b"nan"));
+    assert!(contains(b"\xff\x00", b"\x00"));
+    assert!(contains(b"", b""));
+    assert!(contains(b"abc", b""));
+    assert!(!contains(b"banana", b"xyz"));
+    assert!(!contains(b"abc", b"abcd"));
+    assert!(!contains(b"", b"a"));
+    assert_eq!(count(b"aaaa", b"aa"), 2);
+    assert_eq!(count(b"aaa", b"aa"), 1);
+    assert_eq!(count(b"banana", b"na"), 2);
+    assert_eq!(count(b"banana", b"x"), 0);
+    assert_eq!(count(b"abc", b""), 4);
+    assert_eq!(count(b"", b""), 1);
+    assert_eq!(count(b"", b"a"), 0);
+    assert_eq!(count(b"\x00\xff\x00\xff\x00", b"\x00\xff"), 2);
+}

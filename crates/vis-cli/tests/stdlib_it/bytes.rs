@@ -547,3 +547,64 @@ fn main():
         "6162\n6162ff0d0a20\n2009006162\n616263\n\n7862616e616e61\n"
     );
 }
+
+/// **ST-1514 (0.27-1/VD-1078/ADR-058)** — E2E `bytes.last_index_of`/`contains`/`count`: tìm cuối (offset byte), dãy con,
+/// đếm không chồng (needle rỗng theo nghĩa Rust), nhị phân thật, parity interp ≡ VM.
+#[test]
+fn st1514_bytes_search_parity() {
+    let d = super::TamDir::moi("vis-st1514-bytes-search");
+    let p: PathBuf = d.0.join("search.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    match bytes.last_index_of(b"banana", b"na"):
+        Some(i): print(i)
+        None: print(-1)
+    match bytes.last_index_of(b"aaaa", b"aa"):
+        Some(i): print(i)
+        None: print(-1)
+    match bytes.last_index_of(b"\x00\xffab\xff", b"\xff"):
+        Some(i): print(i)
+        None: print(-1)
+    match bytes.last_index_of(b"abc", b""):
+        Some(i): print(i)
+        None: print(-1)
+    match bytes.last_index_of(b"abc", b"z"):
+        Some(i): print(i)
+        None: print(-1)
+    print(bytes.contains(b"banana", b"nan"))
+    print(bytes.contains(b"abc", b""))
+    print(bytes.contains(b"abc", b"z"))
+    print(bytes.count(b"aaaa", b"aa"))
+    print(bytes.count(b"aaa", b"aa"))
+    print(bytes.count(b"\x00\xff\x00\xff\x00", b"\x00\xff"))
+    print(bytes.count(b"abc", b""))
+    print(bytes.count(b"", b""))
+    print(bytes.count(b"banana", b"x"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "4\n2\n4\n3\n-1\ntrue\ntrue\nfalse\n2\n1\n2\n4\n1\n0\n");
+}
