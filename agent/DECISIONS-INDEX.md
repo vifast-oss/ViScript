@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1066`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1067`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1055** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1056** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1069,3 +1069,4 @@
 | VD-1064 | Phạm vi `v0.20.0`: `compress.deflate_encode`/`deflate_decode` — Agent 0/2 theo `VD-1056`, 2026-12-25 | đã chốt | 14221 |
 | VD-1065 | Hoàn tất phát hành `v0.20.0` — Agent 0/2 theo `VD-1056`, 2026-12-25 | đã chốt | 14228 |
 | VD-1066 | Phạm vi `v0.21.0`: `compress.{gzip,zlib,deflate}_encode_level(bytes, level)` — Agent 0/2 theo `VD-1056`, 2026-12-25 | đã chốt | 14234 |
+| VD-1067 | Hoàn tất phát hành `v0.21.0` — Agent 0/2 theo `VD-1056`, 2026-12-25 | đã chốt | 14241 |
