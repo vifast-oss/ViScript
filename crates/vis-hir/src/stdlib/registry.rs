@@ -822,6 +822,10 @@ std_registry! {
     // ----- ST-1523 (0.30-1/VD-1084/ADR-061): bytes.splitn/replace_n (append cuối, giữ index cũ) -----
     BytesSplitn => "bytes.splitn": [Ty::Bytes, Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
     BytesReplaceN => "bytes.replace_n": [Ty::Bytes, Ty::Bytes, Ty::Bytes, Ty::Int] -> Ty::Bytes,
+    // ----- ST-1526 (0.31-1/VD-1086/ADR-062): bytes.eq_ignore_ascii_case/to_ascii_lowercase/to_ascii_uppercase (append cuối, giữ index cũ) -----
+    BytesEqIgnoreAsciiCase => "bytes.eq_ignore_ascii_case": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
+    BytesToAsciiLowercase => "bytes.to_ascii_lowercase": [Ty::Bytes] -> Ty::Bytes,
+    BytesToAsciiUppercase => "bytes.to_ascii_uppercase": [Ty::Bytes] -> Ty::Bytes,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

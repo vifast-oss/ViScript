@@ -805,3 +805,49 @@ fn st1523_bytes_splitn_replace_n_trap() {
         }
     }
 }
+
+/// **ST-1526 (0.31-1/VD-1086/ADR-062)** — E2E `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase`:
+/// chỉ tác động chữ cái ASCII A-Z/a-z, giữ nguyên 0x00/0x7F/0x80..=0xFF và ký tự không phải chữ cái, parity interp ≡ VM.
+#[test]
+fn st1526_bytes_ascii_case_parity() {
+    let d = super::TamDir::moi("vis-st1526-bytes-ascii-case");
+    let p: PathBuf = d.0.join("ascii_case.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.hex(bytes.to_ascii_lowercase(b"AbC\x00\x7f\x80\xffZz@[")))
+    print(bytes.hex(bytes.to_ascii_uppercase(b"AbC\x00\x7f\x80\xffzZ`{")))
+    print(bytes.eq_ignore_ascii_case(b"AbC", b"aBc"))
+    print(bytes.eq_ignore_ascii_case(b"abc", b"abd"))
+    print(bytes.eq_ignore_ascii_case(b"\x00\xff", b"\x00\xfe"))
+    print(bytes.eq_ignore_ascii_case(b"", b""))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "616263007f80ff7a7a405b\n414243007f80ff5a5a607b\ntrue\nfalse\nfalse\ntrue\n"
+    );
+}

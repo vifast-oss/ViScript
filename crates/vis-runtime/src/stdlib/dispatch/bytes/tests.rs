@@ -725,3 +725,48 @@ fn st1523_splitn_replace_n() {
     )
     .is_err());
 }
+
+#[test]
+fn st1526_ascii_case() {
+    let hex_b = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let lower = |d: &[u8]| hex_b(goi1(StdId::BytesToAsciiLowercase, Value::Bytes(d.to_vec())));
+    let upper = |d: &[u8]| hex_b(goi1(StdId::BytesToAsciiUppercase, Value::Bytes(d.to_vec())));
+    let eq = |a: &[u8], b: &[u8]| match goi2(
+        StdId::BytesEqIgnoreAsciiCase,
+        Value::Bytes(a.to_vec()),
+        Value::Bytes(b.to_vec()),
+    ) {
+        Value::Bool(x) => x,
+        other => panic!("cần bool, được {other:?}"),
+    };
+    assert_eq!(lower(b"AbC\x00\x7f\x80\xffZz@["), "616263007f80ff7a7a405b");
+    assert_eq!(upper(b"AbC\x00\x7f\x80\xffzZ`{"), "414243007f80ff5a5a607b");
+    assert_eq!(lower(b""), "");
+    assert_eq!(upper(b""), "");
+    assert_eq!(lower(b"A@[`{\x7f"), "61405b607b7f");
+    assert_eq!(upper(b"a@[`{\x7f"), "41405b607b7f");
+    assert_eq!(lower(b"\xc0\xdb\xe0\xfb"), "c0dbe0fb");
+    assert_eq!(upper(b"\xc0\xdb\xe0\xfb"), "c0dbe0fb");
+    assert_eq!(lower(b"aZ"), "617a");
+    assert_eq!(upper(b"aZ"), "415a");
+    assert_eq!(lower(b"aZ\x80"), "617a80");
+    assert_eq!(upper(b"aZ\x80"), "415a80");
+    assert_eq!(lower(b"A[z\x7f"), "615b7a7f");
+    assert_eq!(upper(b"A[z\x7f"), "415b5a7f");
+    assert!(eq(b"AbC", b"aBc"));
+    assert!(eq(b"ABC", b"abc"));
+    assert!(eq(b"abc", b"abc"));
+    assert!(!eq(b"AbC", b"ABd"));
+    assert!(!eq(b"abc", b"abcd"));
+    assert!(!eq(b"", b"a"));
+    assert!(!eq(b"@", b"`"));
+    assert!(!eq(b"[", b"{"));
+    assert!(!eq(b"\x7f", b"\x7f\x00"));
+    assert!(!eq(b"\x80", b"\xc0"));
+    assert!(!eq(b"\x00\xff", b"\x00\xfe"));
+    assert!(eq(b"\x00\xff", b"\x00\xff"));
+    assert!(eq(b"", b""));
+}

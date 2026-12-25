@@ -475,6 +475,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::BytesTrimAsciiEnd
         | StdId::BytesSplitn
         | StdId::BytesReplaceN
+        | StdId::BytesEqIgnoreAsciiCase
+        | StdId::BytesToAsciiLowercase
+        | StdId::BytesToAsciiUppercase
         | StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

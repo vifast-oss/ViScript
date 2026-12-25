@@ -718,6 +718,31 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[start..]);
             Ok(Value::Bytes(out))
         }
+        // ST-1526 (0.31-1/VD-1086/ADR-062): so khớp không phân biệt hoa-thường ASCII
+        // (cùng độ dài; A-Z/a-z; byte khác phải giống hệt kể cả 0x00/0x80..=0xFF).
+        StdId::BytesEqIgnoreAsciiCase => {
+            let a = bytes_arg(args, 0, name);
+            let b = bytes_arg(args, 1, name);
+            let eq = a.len() == b.len()
+                && a.iter()
+                    .zip(b.iter())
+                    .all(|(x, y)| x.eq_ignore_ascii_case(y));
+            Ok(Value::Bool(eq))
+        }
+        // ST-1526: A-Z → a-z, giữ nguyên mọi byte khác; cùng độ dài, tuyến tính.
+        StdId::BytesToAsciiLowercase => {
+            let data = bytes_arg(args, 0, name);
+            let mut out = data.to_vec();
+            out.make_ascii_lowercase();
+            Ok(Value::Bytes(out))
+        }
+        // ST-1526: a-z → A-Z, giữ nguyên mọi byte khác; cùng độ dài, tuyến tính.
+        StdId::BytesToAsciiUppercase => {
+            let data = bytes_arg(args, 0, name);
+            let mut out = data.to_vec();
+            out.make_ascii_uppercase();
+            Ok(Value::Bytes(out))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le
