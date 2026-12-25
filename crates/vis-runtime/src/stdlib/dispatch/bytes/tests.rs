@@ -812,3 +812,47 @@ fn st1529_starts_ends_ignore_case() {
     assert!(ends(b"\x80A", b"\x80a"));
     assert!(!ends(b"\x80A", b"\xc0a"));
 }
+
+#[test]
+fn st1532_find_contains_ignore_case() {
+    let find = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesFindIgnoreAsciiCase,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Enum(e) if e.variant == "Some" => match &e.args[0] {
+            Value::Int(i) => Some(*i),
+            other => panic!("cần int, được {other:?}"),
+        },
+        Value::Enum(e) if e.variant == "None" => None,
+        other => panic!("cần Option, được {other:?}"),
+    };
+    let contains = |data: &[u8], needle: &[u8]| match goi2(
+        StdId::BytesContainsIgnoreAsciiCase,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(needle.to_vec()),
+    ) {
+        Value::Bool(x) => x,
+        other => panic!("cần bool, được {other:?}"),
+    };
+    assert_eq!(find(b"Content-Type: text/plain", b"content-type"), Some(0));
+    assert_eq!(find(b"abcXYZdef", b"xyz"), Some(3));
+    assert_eq!(find(b"banana", b"NA"), Some(2));
+    assert_eq!(find(b"abc", b""), Some(0));
+    assert_eq!(find(b"", b""), Some(0));
+    assert_eq!(find(b"abc", b"abcd"), None);
+    assert_eq!(find(b"abc", b"z"), None);
+    assert_eq!(find(b"", b"a"), None);
+    assert_eq!(find(b"\x00\xffAb", b"\x00\xffab"), Some(0));
+    assert_eq!(find(b"\x80A\x7f", b"\x80a"), Some(0));
+    assert_eq!(find(b"@A", b"`a"), None);
+    assert!(contains(b"Hello World", b"WORLD"));
+    assert!(!contains(b"Hello", b"xyz"));
+    assert!(contains(b"abc", b""));
+    assert!(contains(b"", b""));
+    assert!(!contains(b"", b"a"));
+    assert!(!contains(b"abc", b"abcd"));
+    assert!(contains(b"\x00\xffab", b"\xffAB"));
+    assert!(contains(b"\x80A", b"\x80a"));
+    assert!(!contains(b"@A", b"`a"));
+}

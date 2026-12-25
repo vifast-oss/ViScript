@@ -895,3 +895,53 @@ fn main():
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(i.1, "true\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\n");
 }
+
+/// **ST-1532 (0.33-1/VD-1090/ADR-064)** — E2E `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case`:
+/// vị trí đầu tiên/dãy con không phân biệt hoa-thường ASCII, rỗng/dài hơn/nhị phân, parity interp ≡ VM.
+#[test]
+fn st1532_bytes_find_contains_ignore_case_parity() {
+    let d = super::TamDir::moi("vis-st1532-bytes-find-ignore-case");
+    let p: PathBuf = d.0.join("find_ignore_case.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    match bytes.find_ignore_ascii_case(b"Content-Type: text/plain", b"content-type"):
+        Some(i): print(str(i))
+        None: print("none")
+    match bytes.find_ignore_ascii_case(b"abcXYZdef", b"xyz"):
+        Some(i): print(str(i))
+        None: print("none")
+    match bytes.find_ignore_ascii_case(b"abc", b"z"):
+        Some(_): print("bad")
+        None: print("none")
+    print(bytes.contains_ignore_ascii_case(b"Hello World", b"WORLD"))
+    print(bytes.contains_ignore_ascii_case(b"Hello", b"xyz"))
+    print(bytes.contains_ignore_ascii_case(b"abc", b""))
+    print(bytes.contains_ignore_ascii_case(b"\x00\xffab", b"\xffAB"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "0\n3\nnone\ntrue\nfalse\ntrue\ntrue\n");
+}

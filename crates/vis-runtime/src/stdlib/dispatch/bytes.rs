@@ -759,6 +759,32 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 && data[data.len() - suffix.len()..].eq_ignore_ascii_case(suffix);
             Ok(Value::Bool(ok))
         }
+        // ST-1532 (0.33-1/VD-1090/ADR-064): tìm lần khớp đầu tiên không phân biệt hoa-thường ASCII;
+        // needle rỗng ⇒ Some(0); không khớp/dài hơn ⇒ None; không cấp phát.
+        StdId::BytesFindIgnoreAsciiCase => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let pos = if needle.is_empty() {
+                Some(0)
+            } else if needle.len() > data.len() {
+                None
+            } else {
+                data.windows(needle.len())
+                    .position(|w| w.eq_ignore_ascii_case(needle))
+            };
+            Ok(Value::opt(pos.map(|i| Value::Int(i as i64))))
+        }
+        // ST-1532: kiểm dãy con không phân biệt hoa-thường ASCII; needle rỗng ⇒ true; không cấp phát.
+        StdId::BytesContainsIgnoreAsciiCase => {
+            let data = bytes_arg(args, 0, name);
+            let needle = bytes_arg(args, 1, name);
+            let ok = needle.is_empty()
+                || (needle.len() <= data.len()
+                    && data
+                        .windows(needle.len())
+                        .any(|w| w.eq_ignore_ascii_case(needle)));
+            Ok(Value::Bool(ok))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

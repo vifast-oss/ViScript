@@ -480,6 +480,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::BytesToAsciiUppercase
         | StdId::BytesStartsWithIgnoreAsciiCase
         | StdId::BytesEndsWithIgnoreAsciiCase
+        | StdId::BytesFindIgnoreAsciiCase
+        | StdId::BytesContainsIgnoreAsciiCase
         | StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

@@ -33,10 +33,12 @@ bit.shr	(int, int) -> Result[int, Error]
 bit.ushr	(int, int) -> Result[int, Error]
 bytes.concat	(bytes, bytes) -> bytes
 bytes.contains	(bytes, bytes) -> bool
+bytes.contains_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.count	(bytes, bytes) -> int
 bytes.ends_with	(bytes, bytes) -> bool
 bytes.ends_with_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.eq_ignore_ascii_case	(bytes, bytes) -> bool
+bytes.find_ignore_ascii_case	(bytes, bytes) -> int?
 bytes.from_hex	(str) -> Result[bytes, Error]
 bytes.from_list	(list[int]) -> Result[bytes, Error]
 bytes.from_str	(str) -> bytes
