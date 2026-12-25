@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 624`, `v0.27.0`은 35개 모듈 624개 함수; 역사 `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 627`, `main`은 `v0.28.0`을 향해 35개 모듈 627개 함수; 역사 `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -505,7 +505,7 @@ ok 2 - add_negative
 | `std/csv` | RFC 4180 parse/encode, `column`/`records`/`encode_records`, 사용자 지정 delimiter, `stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`(`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`(`ProcOut`), `spawn`/`spawn_with`(timeout/idle/stderr/process-group), `pid`/`exit` |
-| `std/bytes` | 실제 `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace`(`v0.23.0`부터), `join`/`split_once`/`rsplit_once`(`v0.24.0`부터), `rsplit`/`replace_first`/`replace_last`(`v0.25.0`부터), `trim`/`trim_start`/`trim_end`(`v0.26.0`부터), `last_index_of`/`contains`/`count`(`v0.27.0`부터) |
+| `std/bytes` | 실제 `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace`(`v0.23.0`부터), `join`/`split_once`/`rsplit_once`(`v0.24.0`부터), `rsplit`/`replace_first`/`replace_last`(`v0.25.0`부터), `trim`/`trim_start`/`trim_end`(`v0.26.0`부터), `last_index_of`/`contains`/`count`(`v0.27.0`부터), `trim_matches`/`trim_start_matches`/`trim_end_matches`(`v0.28.0`부터) |
 | `std/toml` | decode/encode 부분 집합(테이블, dotted key, 테이블 배열, inline table); `v0.13.0` 추가: RFC 3339 offset date-time을 정규화 문자열로 decode/encode; `v0.15.0` 추가: local date/time/local date-time을 정규화 문자열로 decode/encode(`1979-05-27`, `07:32:00`, `1979-05-27T07:32:00.123`) |
 | `std/args` | CLI spec `long|short:kind=default`를 `Json`으로 파싱, `--`/`--k=v`/결합 플래그 지원 |
 | `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL` 필터링, `VIS_LOG_FORMAT=text|json` |
@@ -530,7 +530,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.27.0` 공개 안정성 계약(2026-12-25 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.26-len-0.27.md`](docs/vi/nang-cap-0.26-len-0.27.md) — 0.26 → 0.27.0 업그레이드 안내(2026-12-25; 현재 릴리스; `bytes.last_index_of`/`contains`/`count` 바이너리, `API-STD = 624/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.27-len-0.28.md`](docs/vi/nang-cap-0.27-len-0.28.md) — 0.27 → 0.28.0 업그레이드 안내(2026-12-25; 릴리스 후보; `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` 바이너리, `API-STD = 627/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.26-len-0.27.md`](docs/vi/nang-cap-0.26-len-0.27.md) — 0.26 → 0.27.0 업그레이드 안내(이전 릴리스, 2026-12-25; `bytes.last_index_of`/`contains`/`count` 바이너리, `API-STD 624/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.25-len-0.26.md`](docs/vi/nang-cap-0.25-len-0.26.md) — 0.25 → 0.26.0 업그레이드 안내(이전 릴리스, 2026-12-25; `bytes.trim`/`trim_start`/`trim_end` 바이너리, `API-STD 621/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.24-len-0.25.md`](docs/vi/nang-cap-0.24-len-0.25.md) — 0.24 → 0.25.0 업그레이드 안내(이전 릴리스, 2026-12-25; `bytes.rsplit`/`replace_first`/`replace_last` 바이너리, `API-STD 618/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.23-len-0.24.md`](docs/vi/nang-cap-0.23-len-0.24.md) — 0.23 → 0.24.0 업그레이드 안내(이전, 2026-12-25; `bytes.join`/`split_once`/`rsplit_once` 바이너리, `API-STD 615/35`; 추가형, 호환성 파괴 없음).

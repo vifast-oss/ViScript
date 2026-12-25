@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.28.0)
+
+- **`bytes.trim_matches`/`trim_start_matches`/`trim_end_matches`** (`ST-1517`/`VD-1080`, `ADR-059`): cắt **lặp** `pattern` dãy byte ở đầu/cuối (nghĩa `strip_prefix`/`strip_suffix` lặp); `pattern` rỗng ⇒ nguyên `data`; không khớp/pattern dài hơn ⇒ nguyên `data`; `trim_matches` bỏ đầu trước rồi cuối phần còn lại, không cắt chồng (`b"aaa"`/`b"aa"` ⇒ `b"a"`, `b"ababa"`/`b"aba"` ⇒ `b"ba"`); nhị phân thật kể cả `0x00`/`0xFF`, tuyến tính, không trần mới; `API-STD = 627/35` (`627 = 273 Result + 67 Option + 287 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.27-len-0.28.md`.
+
 ## v0.27.0 — 2026-12-25
 
 Phát hành 0.27.0 (dòng `0.x`, **chỉ tag `v0.27.0`, không phải `1.0.0`**; bản **`bytes.last_index_of`/`contains`/`count`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1078`). Bất biến: `API-STD = 624` hàm / **35 module** (`624 = 273 Result + 67 Option/T? + 284 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.27.0+v027-2026-12-25-0.27-bytes-find-count`, khoá cache ghim `04ad1d2052c493afceecfb147c4dedc92b91b7dbe2cd3dcdff4654501833151b`.
