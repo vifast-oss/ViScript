@@ -35,6 +35,7 @@ bytes.concat	(bytes, bytes) -> bytes
 bytes.contains	(bytes, bytes) -> bool
 bytes.count	(bytes, bytes) -> int
 bytes.ends_with	(bytes, bytes) -> bool
+bytes.ends_with_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.eq_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.from_hex	(str) -> Result[bytes, Error]
 bytes.from_list	(list[int]) -> Result[bytes, Error]
@@ -63,6 +64,7 @@ bytes.split	(bytes, bytes) -> list[bytes]
 bytes.split_once	(bytes, bytes) -> list[bytes]?
 bytes.splitn	(bytes, bytes, int) -> list[bytes]
 bytes.starts_with	(bytes, bytes) -> bool
+bytes.starts_with_ignore_ascii_case	(bytes, bytes) -> bool
 bytes.to_ascii_lowercase	(bytes) -> bytes
 bytes.to_ascii_uppercase	(bytes) -> bytes
 bytes.to_str	(bytes) -> Result[str, Error]

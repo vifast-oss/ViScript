@@ -770,3 +770,45 @@ fn st1526_ascii_case() {
     assert!(eq(b"\x00\xff", b"\x00\xff"));
     assert!(eq(b"", b""));
 }
+
+#[test]
+fn st1529_starts_ends_ignore_case() {
+    let go = |id: StdId, data: &[u8], pat: &[u8]| match goi2(
+        id,
+        Value::Bytes(data.to_vec()),
+        Value::Bytes(pat.to_vec()),
+    ) {
+        Value::Bool(x) => x,
+        other => panic!("cần bool, được {other:?}"),
+    };
+    let starts = |d: &[u8], p: &[u8]| go(StdId::BytesStartsWithIgnoreAsciiCase, d, p);
+    let ends = |d: &[u8], p: &[u8]| go(StdId::BytesEndsWithIgnoreAsciiCase, d, p);
+    assert!(starts(b"Content-Type", b"content-type"));
+    assert!(starts(b"Content-Type", b"content"));
+    assert!(starts(b"Content-Type", b"CONTENT"));
+    assert!(!starts(b"Content-Type", b"contents"));
+    assert!(starts(b"AbC", b"aBc"));
+    assert!(!starts(b"abc", b"abd"));
+    assert!(!starts(b"abc", b"abcd"));
+    assert!(starts(b"abc", b""));
+    assert!(starts(b"", b""));
+    assert!(!starts(b"", b"a"));
+    assert!(starts(b"@X", b"@x"));
+    assert!(!starts(b"@x", b"`x"));
+    assert!(starts(b"\x00\xffAb", b"\x00\xffaB"));
+    assert!(!starts(b"\x80A", b"\xc0a"));
+    assert!(ends(b"text/plain; charset=UTF-8", b"charset=utf-8"));
+    assert!(ends(b"text/plain", b"plain"));
+    assert!(ends(b"text/plain", b"PLAIN"));
+    assert!(!ends(b"text/plain", b"plains"));
+    assert!(!ends(b"abc", b"abcd"));
+    assert!(ends(b"abc", b""));
+    assert!(ends(b"", b""));
+    assert!(!ends(b"", b"a"));
+    assert!(ends(b"AbZ", b"aBz"));
+    assert!(!ends(b"AbZ", b"abx"));
+    assert!(ends(b"X@", b"x@"));
+    assert!(ends(b"\x00\xffAb", b"\x00\xffaB"));
+    assert!(ends(b"\x80A", b"\x80a"));
+    assert!(!ends(b"\x80A", b"\xc0a"));
+}

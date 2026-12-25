@@ -743,6 +743,22 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.make_ascii_uppercase();
             Ok(Value::Bytes(out))
         }
+        // ST-1529 (0.32-1/VD-1088/ADR-063): tiền tố không phân biệt hoa-thường ASCII; prefix rỗng ⇒ true.
+        StdId::BytesStartsWithIgnoreAsciiCase => {
+            let data = bytes_arg(args, 0, name);
+            let prefix = bytes_arg(args, 1, name);
+            let ok =
+                data.len() >= prefix.len() && data[..prefix.len()].eq_ignore_ascii_case(prefix);
+            Ok(Value::Bool(ok))
+        }
+        // ST-1529: hậu tố không phân biệt hoa-thường ASCII; suffix rỗng ⇒ true.
+        StdId::BytesEndsWithIgnoreAsciiCase => {
+            let data = bytes_arg(args, 0, name);
+            let suffix = bytes_arg(args, 1, name);
+            let ok = data.len() >= suffix.len()
+                && data[data.len() - suffix.len()..].eq_ignore_ascii_case(suffix);
+            Ok(Value::Bool(ok))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

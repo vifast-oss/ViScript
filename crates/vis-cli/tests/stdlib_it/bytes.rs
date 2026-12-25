@@ -851,3 +851,47 @@ fn main():
         "616263007f80ff7a7a405b\n414243007f80ff5a5a607b\ntrue\nfalse\nfalse\ntrue\n"
     );
 }
+
+/// **ST-1529 (0.32-1/VD-1088/ADR-063)** — E2E `bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case`:
+/// so khớp đầu/cuối không phân biệt hoa-thường ASCII, byte khác giữ nguyên, rỗng ⇒ `true`, parity interp ≡ VM.
+#[test]
+fn st1529_bytes_ignore_case_ends_parity() {
+    let d = super::TamDir::moi("vis-st1529-bytes-ignore-case-ends");
+    let p: PathBuf = d.0.join("ignore_case_ends.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.starts_with_ignore_ascii_case(b"Content-Type", b"content-type"))
+    print(bytes.starts_with_ignore_ascii_case(b"Content-Type", b"contents"))
+    print(bytes.starts_with_ignore_ascii_case(b"abc", b""))
+    print(bytes.ends_with_ignore_ascii_case(b"text/plain; charset=UTF-8", b"charset=utf-8"))
+    print(bytes.ends_with_ignore_ascii_case(b"text/plain", b"plains"))
+    print(bytes.ends_with_ignore_ascii_case(b"abc", b""))
+    print(bytes.starts_with_ignore_ascii_case(b"\x00\xffAb", b"\x00\xffaB"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "true\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\n");
+}
