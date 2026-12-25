@@ -577,3 +577,32 @@ fn st1517_trim_matches_start_end() {
     assert_eq!(end(b"\x00\xffz\x00\xff", b"\x00\xff"), "00ff7a");
     assert_eq!(both(b"", b"ab"), "");
 }
+
+#[test]
+fn st1520_trim_ascii_start_end() {
+    let hex = |v: Value| match v {
+        Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+        other => panic!("cần bytes, được {other:?}"),
+    };
+    let go = |id: StdId, data: &[u8]| {
+        hex(goi(id, &[Value::Bytes(data.to_vec())], Span::new(0, 0)).unwrap())
+    };
+    let both = |d: &[u8]| go(StdId::BytesTrimAscii, d);
+    let start = |d: &[u8]| go(StdId::BytesTrimAsciiStart, d);
+    let end = |d: &[u8]| go(StdId::BytesTrimAsciiEnd, d);
+    let ws = b" \x09\x0a\x0c\x0d";
+    let mut x = ws.to_vec();
+    x.extend_from_slice(b"ab\xff");
+    x.extend_from_slice(ws);
+    assert_eq!(both(&x), "6162ff");
+    assert_eq!(start(&x), "6162ff20090a0c0d");
+    assert_eq!(end(&x), "20090a0c0d6162ff");
+    assert_eq!(both(ws), "");
+    assert_eq!(start(ws), "");
+    assert_eq!(end(ws), "");
+    assert_eq!(both(b""), "");
+    assert_eq!(both(b" \x0bab\x00\x0b "), "0b6162000b");
+    assert_eq!(both(b"\x00\xff"), "00ff");
+    assert_eq!(both(b"\x85\xa0x\x85\xa0"), "85a07885a0");
+    assert_eq!(both(b"\x0bx\x0b"), "0b780b");
+}

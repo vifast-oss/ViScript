@@ -555,6 +555,25 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
+        // ST-1520 (0.29-1/VD-1082/ADR-060): bỏ khoảng trắng ASCII đúng tập Rust
+        // u8::is_ascii_whitespace = space, \t, \n, 0x0C, \r (không gồm 0x0B/0x00/0x85/0xA0/≥0x80).
+        StdId::BytesTrimAscii | StdId::BytesTrimAsciiStart | StdId::BytesTrimAsciiEnd => {
+            let data = bytes_arg(args, 0, name);
+            let ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0C | b'\r');
+            let mut start = 0usize;
+            let mut end = data.len();
+            if matches!(id, StdId::BytesTrimAscii | StdId::BytesTrimAsciiStart) {
+                while start < data.len() && ws(data[start]) {
+                    start += 1;
+                }
+            }
+            if matches!(id, StdId::BytesTrimAscii | StdId::BytesTrimAsciiEnd) {
+                while end > start && ws(data[end - 1]) {
+                    end -= 1;
+                }
+            }
+            Ok(Value::Bytes(data[start..end].to_vec()))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

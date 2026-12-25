@@ -470,6 +470,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::BytesTrimMatches
         | StdId::BytesTrimStartMatches
         | StdId::BytesTrimEndMatches
+        | StdId::BytesTrimAscii
+        | StdId::BytesTrimAsciiStart
+        | StdId::BytesTrimAsciiEnd
         | StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le

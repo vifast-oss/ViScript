@@ -654,3 +654,50 @@ fn main():
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(i.1, "68656c6c6f\n78\n78\n61\n6261\n7a\n616263\n616263\n\n");
 }
+
+/// **ST-1520 (0.29-1/VD-1082/ADR-060)** — E2E `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end`:
+/// khoảng trắng ASCII đúng tập Rust (space/0x09/0x0A/0x0C/0x0D), không cắt 0x0B/0x00/0x85/0xA0/0xFF, parity interp ≡ VM.
+#[test]
+fn st1520_bytes_trim_ascii_parity() {
+    let d = super::TamDir::moi("vis-st1520-bytes-trim-ascii");
+    let p: PathBuf = d.0.join("trim_ascii.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.hex(bytes.trim_ascii(b" \x09\x0a\x0c\x0dab\xff \x09\x0a\x0c\x0d")))
+    print(bytes.hex(bytes.trim_ascii_start(b" \x09\x0a\x0c\x0dab\xff \x09\x0a\x0c\x0d")))
+    print(bytes.hex(bytes.trim_ascii_end(b" \x09\x0a\x0c\x0dab\xff \x09\x0a\x0c\x0d")))
+    print(bytes.hex(bytes.trim_ascii(b" \x09\x0a\x0c\x0d")))
+    print(bytes.hex(bytes.trim_ascii(b" \x0bab\x00\x0b ")))
+    print(bytes.hex(bytes.trim_ascii(b"\x85\xa0x\x85\xa0")))
+    print(bytes.hex(bytes.trim_ascii(b"")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "6162ff\n6162ff20090a0c0d\n20090a0c0d6162ff\n\n0b6162000b\n85a07885a0\n\n"
+    );
+}

@@ -62,6 +62,9 @@ bytes.split_once	(bytes, bytes) -> list[bytes]?
 bytes.starts_with	(bytes, bytes) -> bool
 bytes.to_str	(bytes) -> Result[str, Error]
 bytes.trim	(bytes, bytes) -> bytes
+bytes.trim_ascii	(bytes) -> bytes
+bytes.trim_ascii_end	(bytes) -> bytes
+bytes.trim_ascii_start	(bytes) -> bytes
 bytes.trim_end	(bytes, bytes) -> bytes
 bytes.trim_end_matches	(bytes, bytes) -> bytes
 bytes.trim_matches	(bytes, bytes) -> bytes
