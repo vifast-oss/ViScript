@@ -1,0 +1,41 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R226: `v0.36.0` — `bytes.split_inclusive` và phát hành `0.x`
+
+- **Round:** R226 (nối R225)
+- **Mốc mã**: `60e5e54af` (`[ST-00]` `VD-1096`/`ADR-067`, `QUEUE ST-1541..1543`); `2183d383c` (`[ST-1541]` `bytes.split_inclusive`); `451ca1502` (`[ST-1542]` tài liệu 5 ngữ/reference 5 ngữ 642/35 + upgrade guide `0.35→0.36`); `697eb48b8` (`[ST-1543]` chuẩn bị phát hành `0.36.0`), `84b1be0a5dcb412a26bedde7b2c90d172d5186b1` (`[ST-1543]` chốt tài liệu phát hành = tag `v0.36.0`).
+- **Ngày:** 2026-12-25
+- **Trạng thái:** **`v0.36.0` ĐÃ PHÁT HÀNH HOÀN TẤT** (`VD-1056`/`VD-1096`/`VD-1097`): tag annotated `v0.36.0` object `63049d6c0043b35fcf699722a42be48cb99aad28` trỏ `84b1be0a5dcb412a26bedde7b2c90d172d5186b1`; GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.36.0 14 asset ký Ed25519 (`SHA256SUMS` `4ccd35be…`); tải lại verify 13/13 + E2E live PASS; web `build-20261226052540` healthy + live check 5 ngữ/reference 642/`bytes.split_inclusive`/`std/time`/wasm `dd087d4e…`/`/healthz` PASS. Bản **additive**, không phá vỡ tương thích, không `vis migrate`; **chỉ tag `v0.36.0`**, không tag `1.0.0`; không retag `v0.1.0..v0.35.0`. Chuỗi phát hành `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`).
+
+## 1. Bối cảnh & phạm vi
+
+Theo `VD-1096`/`ADR-067`, `v0.36.0` là bản additive trên nền `v0.35.0` (`API-STD = 641/35`): thêm 1 hàm tách giữ dấu phân cách vào `std/bytes`:
+
+- `bytes.split_inclusive(data: bytes, sep: bytes) -> list[bytes]` — tách `data` trái→phải theo từng lần khớp **không chồng** của `sep`, mỗi phần gồm cả `sep` ở cuối (trừ phần cuối còn lại), giống Rust `str::split_inclusive` trên đơn vị byte: `b"a,b,c"`/`b","` ⇒ `[b"a,", b"b,", b"c"]`; `b"a,b,"`/`b","` ⇒ `[b"a,", b"b,"]`; `sep` rỗng `b"abc"`/`b""` ⇒ `[b"", b"a", b"b", b"c"]`, `b""`/`b""` ⇒ `[b""]`; `data` rỗng + `sep` khác rỗng ⇒ `[]`; vượt `MAX_LIST_ELEMS` ⇒ trap.
+- Nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới; `API-STD = 642/35` (`273 Result + 68 Option + 301 không kênh`); bất biến khác giữ nguyên (`API-CODES = 59`, `MsgId` 631, `VBC1 = 2`, plugin ABI v3, lock v4, `Value` 32B, 0 `unsafe`, dependency ngoại lệ ADR-043). Triển khai trong module mới `crates/vis-runtime/src/stdlib/dispatch/bytes/split_inclusive.rs` (50 dòng) để `bytes.rs` giữ **997 dòng** (<1000; `repl.rs` 975; `cache.rs` 978), vẫn 0 tệp >1000. Minh bạch sổ: ở commit tag `84b1be0a5`, `QUEUE` của `ST-1541..ST-1543` có `READY`; R226 ghi `status DONE` kèm `"queue": "READY"`, sổ lật `DONE` sau phát hành.
+
+## 2. Kết quả theo lát
+
+- **ST-1541** (`VD-1096`, `ADR-067`): triển khai `BytesSplitInclusive` trong `registry.rs`/`stdlib.rs`/`dispatch/bytes.rs` + module `split_inclusive.rs`, `API-STD = 642/35`; unit `dispatch::bytes` 22/22 (`st1541_split_inclusive`), E2E `stdlib_it::bytes` `st1541_bytes_split_inclusive_parity` parity interp≡VM, `stdid_tests` 5/5 (`642/273/68/301`), `types_it` 66/66, `fmt_doc_v13` 23/23, `api_dong_bang` 3/3.
+- **ST-1542** (`VD-1096`): README/docs overview 5 ngữ, `thu-vien-chuan`/`xu-ly-bytes-va-ma-hoa`, SPEC/COMPATIBILITY/CHANGELOG/VISUP, reference 5 ngữ + static web 642/35, upgrade guide `docs/vi/nang-cap-0.35-len-0.36.md`; `./vis-dev check` PASS.
+- **ST-1543** (`VD-1056`/`VD-1096`/`VD-1097`): bump `0.36.0`, cache `0.36.0+v036-2026-12-25-0.36-bytes-split-inclusive` + khoá ghim `27f0c1365b639827b443024e4956a7a54d1f115bb96748e6dd71309e1ded583f`, Pre-Freeze trên đúng commit phát hành, tag/push/Release/E2E, deploy web + live check; sổ/journal/báo cáo.
+
+## 3. Bằng chứng cổng & phát hành
+
+- **Pre-Freeze trên đúng commit phát hành `84b1be0a5`** (`/home/ps/vislogs/release-v0.36.0/`): `./vis-dev gate --fast` PASS ngay lần đầu (`gate-tag.log` `18fabbf4…`); clippy `-D warnings` PASS (`clippy-tag.log` `baa586df…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`visdiff-100k.log` `cdd15405…`); `cargo test --workspace --no-fail-fast` PASS (`workspace-test.log` `2fe3b967…`); `bin/vis-targets --wasm` PASS (`targets-wasm.log` `d9a13080…`); `bin/vis-web-build --apply` PASS (wasm `dd087d4ea5cd42e925b947f24937baec4efa4dd04968e4fb24c79e4d62f3504f`, sau strip `3.975.862 B`, gzip-9 `1.385.579 B`, search-index `3.038.659 B` 209 tài liệu; `web-build-tag.log` `4e74d33d…`); `bin/vis-release-assets --self-test` PASS (`release-assets-selftest.log` `e3c7ed4b…`). **Chưa chạy soak 24h**; chưa fuzz HTTP/2/TLS.
+- **3-OS full trên `84b1be0a5`**: Linux local PASS (gate/clippy/vis-diff/workspace/targets-wasm/web-build); macOS `mps` `bin/vis-gate-macos --full` PASS ngay lần đầu 5926/5926 (3 skipped), 589,1 s (`gate-macos-full.log` `36ee8891…`, `gate-macos-stdout.log` `3dfa265d…`; đã dọn `/Users/mps/tmp/vis-*` trước khi chạy); Windows `psvn` full PASS (91 suite `test result: ok`, `WINDOWS_RC=0`; `gate-windows-stdout.log` `c8a83e2a…`, `psvn` còn 77G trống).
+- **Soak 10 vòng**: lần đầu PASS 10/10 OK 1020 s (`soak-10.log` `0770829e…`; gate-1/2/3 + diff-1/2/3 `lech=0`, host 2/2, cache 2/2; không flake).
+- **Fuzz ngắn**: parser 60 s 7.640.668 ca / 172.578.721 token 0 vi phạm (`fuzz-parse-60s.log` `be1c8de2…`), lex 30 s 3.062.784 ca / 55.137.173 token 0 hỏng (`fuzz-lex-30s.log` `00a7a968…`), HTTP parser 60 s 3.920.211 ca, 0 vi phạm (`fuzz-http-60s.log` `4dca7511…`). **Chưa chạy soak 24h**, chưa fuzz HTTP/2/TLS.
+- **Asset & Release**: tag annotated `v0.36.0` object `63049d6c0043b35fcf699722a42be48cb99aad28` trỏ `84b1be0a5`; build 4 host + VSIX `159dbf32…`; ký Ed25519 14 asset (`release-assets.log` `1c620d32…`, `SHA256SUMS` `4ccd35be…`, `channel-stable.json` `70d58b2e…`, `.sig` `eebd83ec…`; archive Linux `22f435b1…` 9.327.983 B, macOS arm `53898eba…` 8.310.481 B, macOS x64 `815c4cb1…` 8.949.420 B, Windows `2dc7cc28…` 8.983.840 B); `sha256sum -c` 13/13 PASS (`release-check.log` `9d22a8af…`); GitHub Release `Latest` 14 asset (`isDraft=false`, `isPrerelease=false`, `publishedAt 2026-12-25T20:25:13Z`), tải lại verify 13/13 + khớp local (`dl-verify.log` `9d22a8af…`, `dl-diff.log` rỗng); E2E live cài `visup 0.36.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.36.0`, chạy thử `split_inclusive` → `612c|622c|63`/`612c|622c`/`|61|62|63`/`00ff|00`, `release e2e ok` (`live-release-e2e.log` `2980d6bc…`).
+- **Web**: deploy `build-20261226052540` (`web-deploy.log` `4f582da3…`), live check PASS (`web-live-check-0360.log` `1047a205…`): 5 ngữ home 200/22 chỗ `0.36.0`/0 chỗ `0.35.0`/có `split_inclusive`, reference 5 ngữ `ViScript 0.36.0`/642/`bytes.split_inclusive`/`std/time`, `/healthz {"ok":true}`, wasm sha `dd087d4e…` khớp local, search-index `3.038.659 B` sha `2cce3311…` khớp local, docs/guide 5 ngữ 200 gồm `/docs/nang-cap-0.35-len-0.36` 200, redirect `/en/` + `/ko/`.
+
+## 4. Non-goal & giới hạn trung thực
+
+Chưa chạy soak 24h; fuzz dài 2–8h tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server. `std/bytes` không thêm `split_terminator`/charset/chuẩn hoá Unicode; `std/base64` không streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal HTTP/ngôn ngữ/tooling của `v0.35.0` giữ nguyên. Không tag `1.0.0` (`VD-1054`).
+
+## 5. Tệp thay đổi chính
+
+`crates/vis-hir/src/stdlib/registry.rs`; `crates/vis-runtime/src/stdlib/{stdlib.rs,dispatch/bytes.rs,dispatch/bytes/split_inclusive.rs,dispatch/bytes/tests.rs,stdid_tests.rs}`; `crates/vis-types/tests/types_it/stdlib_ty.rs`; `crates/vis-cli/tests/{cli_it/fmt_doc_v13.rs,cli_it/st289_version.rs,stdlib_it/bytes.rs}`; `crates/vis-conformance/tests/misc_api_it/version_workspace.rs`; `crates/vis-loader/src/cache.rs`; `agent/API-STD.txt`; `docs/adr/ADR-067-bytes-split-inclusive.md`; docs 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.35-len-0.36.md`; `web/server/static/*/{index.html,guide/reference.html,guide/mini-game.html}`; `README*.md`; `agent/{ACTIVE,STATE,ROADMAP,BOI-CANH-NHANH,QUEUE,DECISIONS,DECISIONS-INDEX}.md`; journal `2026-12-25-v0.36.0-release.md`.
+
+## 6. Việc tiếp theo
+
+Chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`): nếu còn thời gian, tiếp tục chu kỳ `v0.37.0` với lát nhỏ an toàn — cân nhắc `bytes.split_terminator` hoặc `is_ascii*`; chốt `VD`/ADR trước khi làm, chạy Pre-Freeze đầy đủ rồi phát hành; không tag `1.0.0`, không retag tag cũ, không tuyên bố khống. Trước mốc dừng phải tổng kết trung thực và dừng.
