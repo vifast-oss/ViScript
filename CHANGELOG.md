@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.28.0)
+## v0.28.0 — 2026-12-25
 
-- **`bytes.trim_matches`/`trim_start_matches`/`trim_end_matches`** (`ST-1517`/`VD-1080`, `ADR-059`): cắt **lặp** `pattern` dãy byte ở đầu/cuối (nghĩa `strip_prefix`/`strip_suffix` lặp); `pattern` rỗng ⇒ nguyên `data`; không khớp/pattern dài hơn ⇒ nguyên `data`; `trim_matches` bỏ đầu trước rồi cuối phần còn lại, không cắt chồng (`b"aaa"`/`b"aa"` ⇒ `b"a"`, `b"ababa"`/`b"aba"` ⇒ `b"ba"`); nhị phân thật kể cả `0x00`/`0xFF`, tuyến tính, không trần mới; `API-STD = 627/35` (`627 = 273 Result + 67 Option + 287 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.27-len-0.28.md`.
+Phát hành 0.28.0 (dòng `0.x`, **chỉ tag `v0.28.0`, không phải `1.0.0`**; bản **`bytes.trim_matches`/`trim_start_matches`/`trim_end_matches`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1080`). Bất biến: `API-STD = 627` hàm / **35 module** (`627 = 273 Result + 67 Option/T? + 287 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.28.0+v028-2026-12-25-0.28-bytes-trim-matches`, khoá cache ghim `aaa3379c996acf91b0834685ff66926c165ef64f986a9d7ff0bce50f85889e42`.
+
+**Thay đổi chính so với v0.27.0**
+
+- **`bytes.trim_matches`/`bytes.trim_start_matches`/`bytes.trim_end_matches`** (`ST-1517`/`ST-1518`, `VD-1080`, `ADR-059`): cắt **lặp** `pattern` dãy byte ở đầu/cuối (nghĩa `strip_prefix`/`strip_suffix` lặp); `pattern` rỗng ⇒ nguyên `data`; không khớp/pattern dài hơn ⇒ nguyên `data`; `trim_matches` bỏ đầu trước rồi cuối phần còn lại, không cắt chồng (`b"aaa"`/`b"aa"` ⇒ `b"a"`, `b"ababa"`/`b"aba"` ⇒ `b"ba"`); tuyến tính, nhị phân thật kể cả `0x00`/`0xFF`, không trần mới; `API-STD = 627/35` (`627 = 273 Result + 67 Option + 287 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.27-len-0.28.md`.
+
+**Giới hạn / non-goal trung thực của v0.28.0**
+
+`std/bytes` không thêm `splitn`/`replace_n`; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.27.0` giữ nguyên (`get_resp_bytes*`/`request_bytes*` chưa redirect/streaming thân, multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.27-len-0.28.md`](docs/vi/nang-cap-0.27-len-0.28.md).
 
 ## v0.27.0 — 2026-12-25
 
