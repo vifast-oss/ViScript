@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 615`，`v0.24.0` 为 35 个模块、615 个函数；历史 `v0.23.0` 为 612/35，`v0.22.0` 为 610/35，`v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 618`，`main` 面向 `v0.25.0` 为 35 个模块、618 个函数；历史 `v0.24.0` 为 615/35，`v0.23.0` 为 612/35，`v0.22.0` 为 610/35，`v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -509,7 +509,7 @@ ok 2 - cong_so_am
 | `std/csv` | RFC 4180 parse/encode，`column`/`records`/`encode_records`，自定义分隔符，`stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`），`spawn`/`spawn_with`（timeout/idle/stderr/process-group），`pid`/`exit` |
-| `std/bytes` | 真实 `bytes` 类型：`len/slice/concat/from_*`/`to_str`/`hex`/`list`，endian `read/write_u16/32/64_le/be`，`get`，`split`/`replace`（自 `v0.23.0`），`join`/`split_once`/`rsplit_once`（自 `v0.24.0`） |
+| `std/bytes` | 真实 `bytes` 类型：`len/slice/concat/from_*`/`to_str`/`hex`/`list`，endian `read/write_u16/32/64_le/be`，`get`，`split`/`replace`（自 `v0.23.0`），`join`/`split_once`/`rsplit_once`（自 `v0.24.0`），`rsplit`/`replace_first`/`replace_last`（自 `v0.25.0`） |
 | `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table）；`v0.13.0` 新增：RFC 3339 offset date-time 规范化字符串 decode/encode；`v0.15.0` 新增：local date/time/local date-time 规范化字符串 decode/encode（`1979-05-27`、`07:32:00`、`1979-05-27T07:32:00.123`） |
 | `std/args` | 将 CLI spec `long|short:kind=default` 解析为 `Json`，支持 `--`/`--k=v`/短标志组合 |
 | `std/log` | `debug/info/warn/error/with_fields`，按 `VIS_LOG_LEVEL` 过滤，`VIS_LOG_FORMAT=text|json` |
@@ -535,7 +535,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.24.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.23-len-0.24.md`](docs/vi/nang-cap-0.23-len-0.24.md) —— 0.23 → 0.24.0 升级指南（2026-12-25；当前发布；`bytes.join`/`split_once`/`rsplit_once` 二进制、`API-STD = 615/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.24-len-0.25.md`](docs/vi/nang-cap-0.24-len-0.25.md) —— 0.24 → 0.25.0 升级指南（2026-12-25；准备发布；`bytes.rsplit`/`replace_first`/`replace_last` 二进制、`API-STD = 618/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.23-len-0.24.md`](docs/vi/nang-cap-0.23-len-0.24.md) —— 0.23 → 0.24.0 升级指南（上一版，2026-12-25；`bytes.join`/`split_once`/`rsplit_once` 二进制、`API-STD 615/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) —— 0.22 → 0.23.0 升级指南（上一版，2026-12-25；`bytes.split`/`bytes.replace` 二进制、`API-STD 612/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) —— 0.21 → 0.22.0 升级指南（上一版，2026-12-25；`base64.encode_url_str`/`decode_url_str` 面向 `str` 的 URL-safe 无填充、严格 UTF-8、`API-STD 610/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) —— 0.20 → 0.21.0 升级指南（上一版，2026-12-25；`compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` 级别 0..=9、`API-STD 608/35`；增量版本，无兼容性破坏）。

@@ -3,10 +3,16 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.24.0`，2026-12-25：**35 个模块、615 个函数**；历史 `v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、615 个函数**（`615 = 273 Result + 66 Option + 276 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.24.0` 后，面向 `v0.25.0`：**35 个模块、618 个函数**；历史 `v0.24.0` 为 615 函数/35 模块、`v0.23.0` 为 612 函数/35 模块、`v0.22.0` 为 610 函数/35 模块、`v0.21.0` 为 608 函数/35 模块、`v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、618 个函数**（`618 = 273 Result + 66 Option + 279 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
-## `v0.24.0` 新增内容（2026-12-25 发布）
+## `main` 上尚未发布的改动（`ST-1508` 后，面向 `v0.25.0`）
+
+进行中的增量工作（`VD-1074`、`ADR-056`、无 `vis migrate`）：`bytes.rsplit(bytes, bytes) -> list[bytes]` 从右到左拆分并按反序返回（含空分隔符遵循 Rust `rsplit` 约定；超过 `MAX_LIST_ELEMS` ⇒ 资源陷阱）；`bytes.replace_first`/`bytes.replace_last(bytes, bytes, bytes) -> bytes` 替换首个/最后一个不重叠匹配（空 old 在开头插入/末尾追加；超过 `MAX_BYTES` ⇒ 资源陷阱）⇒ `API-STD = 618/35`（`618 = 273 Result + 66 Option + 279 非通道`）。详见 [`../vi/nang-cap-0.24-len-0.25.md`](../vi/nang-cap-0.24-len-0.25.md)。
+
+## 历史：`v0.24.0`（2026-12-25 发布）
+
+## 历史：`v0.24.0`（2026-12-25 发布）
 
 `v0.24.0` 是**增量**版本（`ST-1505`..`ST-1507`、`VD-1072`、`ADR-055`，无 `vis migrate`）：`bytes.join(list[bytes], bytes) -> bytes` 用分隔符连接（空列表 ⇒ `b""`，单元素 ⇒ 副本，超过 `MAX_BYTES` ⇒ 与 `concat` 相同的资源陷阱）；`bytes.split_once(bytes, bytes) -> list[bytes]?` 与 `bytes.rsplit_once(bytes, bytes) -> list[bytes]?` 在首个/最后一个不重叠匹配处拆为 `Some([prefix, suffix])` 或 `None`（空分隔符遵循 Rust `split_once`/`rsplit_once`）⇒ `API-STD = 615/35`（`615 = 273 Result + 66 Option + 276 非通道`）。详见 [`../vi/nang-cap-0.23-len-0.24.md`](../vi/nang-cap-0.23-len-0.24.md)。
 

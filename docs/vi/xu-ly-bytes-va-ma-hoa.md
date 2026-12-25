@@ -68,7 +68,7 @@ Các hàm quan sát dữ liệu thường dùng:
 
 `bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std/crypto` hoặc `std/base64`.
 
-Tách/thay nhị phân trực tiếp trên `bytes` (không qua `str`/UTF-8): `bytes.split(data, sep)` và `bytes.replace(data, cũ, mới)` (từ `v0.23.0`, `ST-1502`/`VD-1070`/`ADR-054`); nối/tách một lần: `bytes.join(parts, sep)`, `bytes.split_once(data, sep)`, `bytes.rsplit_once(data, sep)` (từ `v0.24.0`, `ST-1505`/`VD-1072`/`ADR-055`) — xem mục `std/bytes` dưới đây.
+Tách/thay nhị phân trực tiếp trên `bytes` (không qua `str`/UTF-8): `bytes.split(data, sep)` và `bytes.replace(data, cũ, mới)` (từ `v0.23.0`, `ST-1502`/`VD-1070`/`ADR-054`); nối/tách một lần: `bytes.join(parts, sep)`, `bytes.split_once(data, sep)`, `bytes.rsplit_once(data, sep)` (từ `v0.24.0`, `ST-1505`/`VD-1072`/`ADR-055`); tách phải→trái/thay đầu/cuối: `bytes.rsplit`, `bytes.replace_first`, `bytes.replace_last` (từ `v0.25.0`, `ST-1508`/`VD-1074`/`ADR-056`) — xem mục `std/bytes` dưới đây.
 
 ```python
 use std/bytes
@@ -228,6 +228,9 @@ fn main():
 - `bytes.starts_with(b: bytes, tiền_tố: bytes) -> bool`
 - `bytes.ends_with(b: bytes, hậu_tố: bytes) -> bool`
 - `bytes.index_of(b: bytes, mẫu: bytes) -> Option[int]`
+- `bytes.rsplit(b: bytes, sep: bytes) -> list[bytes]` — tách **phải → trái** tại mỗi lần khớp không chồng, trả thứ tự ngược (phần cuối trước): `b"a,b,c"` với `b","` ⇒ `[b"c", b"b", b"a"]`; không khớp/sep dài hơn `b` ⇒ `[b]`; `b` rỗng + sep khác rỗng ⇒ `[b""]`; `sep` rỗng theo nghĩa Rust `rsplit` (`b"abc"` ⇒ `[b"", b"c", b"b", b"a", b""]`, `b""` ⇒ `[b"", b""]`); chồng lấn không khớp lại (`b"aaa"` với `b"aa"` ⇒ `[b"", b"a"]`); vượt `MAX_LIST_ELEMS` ⇒ trap tài nguyên. Từ `v0.25.0` (`ST-1508`/`VD-1074`/`ADR-056`).
+- `bytes.replace_first(b: bytes, cũ: bytes, mới: bytes) -> bytes` — thay **đúng lần khớp không chồng đầu tiên**; không khớp ⇒ nguyên `b`; `cũ` rỗng ⇒ chèn `mới` một lần ở **đầu** (`mới + b`, kể cả `b` rỗng); vượt `MAX_BYTES` ⇒ trap tài nguyên. Từ `v0.25.0`.
+- `bytes.replace_last(b: bytes, cũ: bytes, mới: bytes) -> bytes` — thay **đúng lần khớp không chồng cuối cùng**; không khớp ⇒ nguyên `b`; `cũ` rỗng ⇒ nối `mới` một lần ở **cuối** (`b + mới`); vượt `MAX_BYTES` ⇒ trap tài nguyên. Từ `v0.25.0`.
 - `bytes.join(các_phần: list[bytes], sep: bytes) -> bytes` — nối các phần `bytes` bằng `sep`: danh sách rỗng ⇒ `b""`, một phần ⇒ bản sao, nhiều phần chèn `sep`; vượt `MAX_BYTES` (10^7 byte) ⇒ trap tài nguyên như `bytes.concat`, không panic; phần tử lạ ⇒ trap rõ. Từ `v0.24.0` (`ST-1505`/`VD-1072`/`ADR-055`).
 - `bytes.split_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng đầu tiên** của `sep` thành `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b"", b])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `split_once`). Từ `v0.24.0`.
 - `bytes.rsplit_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng cuối cùng**: `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b, b""])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `rsplit_once`). Từ `v0.24.0`.
