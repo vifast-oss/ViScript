@@ -564,3 +564,171 @@ fn st1021_async_location_lap_va_ce_danh_sach() {
     });
     assert_eq!(body.as_deref(), Some("async ok"));
 }
+
+/// **ST-1482 (0.17-1/VD-1058)** — `http.request_bytes*` H1 async: thân nhị phân đi nguyên byte,
+/// map trả `{status, headers, body: bytes}` kể cả non-2xx, không tự theo redirect.
+#[test]
+fn request_bytes_async_h1_map_bytes_va_than_nhi_phan() {
+    let resp = b"HTTP/1.1 404 Not Found\r\nContent-Type: application/octet-stream\r\nContent-Length: 4\r\nLocation: /khac\r\nConnection: close\r\n\r\n\x00\xff\x01\x02".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let than = [0u8, 255, 1, 2];
+    let v = http_request_bytes_async(
+        &mut env,
+        "post",
+        "http://127.0.0.1:1/echo",
+        &[("X-A".to_string(), "1".to_string())],
+        &than,
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!((e.enum_name.as_str(), e.variant.as_str()), ("Result", "Ok"));
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map: {:?}", e.args[0])
+    };
+    let lay = |k: &str| {
+        m.iter()
+            .find(|(kk, _)| matches!(kk, Value::Str(s) if s == k))
+            .map(|(_, v)| v.clone())
+    };
+    assert!(matches!(lay("status"), Some(Value::Int(404))));
+    assert!(matches!(lay("body"), Some(Value::Bytes(b)) if b == vec![0, 255, 1, 2]));
+    assert!(
+        env.req.windows(4).any(|w| w == b"\r\n\r\n"),
+        "request phải có kết thúc header"
+    );
+    let vi_tri = env
+        .req
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .expect("header end");
+    assert_eq!(&env.req[vi_tri + 4..], &than, "thân request nhị phân");
+    let header = String::from_utf8_lossy(&env.req[..vi_tri]);
+    assert!(header.starts_with("POST /echo HTTP/1.1\r\n"), "{header}");
+    assert!(header.contains("Content-Length: 4"), "{header}");
+    assert!(header.contains("X-A: 1\r\n"), "{header}");
+}
+
+/// **ST-1482** — H2 async nhận thân `bytes` (`h2_send`), trả map `{status, headers, body: bytes}`;
+/// 302 không theo redirect (trả nguyên status 302).
+#[test]
+fn request_bytes_async_h2_than_va_khong_redirect() {
+    let mut env = EnvH2 {
+        method: String::new(),
+        target: String::new(),
+        headers: Vec::new(),
+        body: Vec::new(),
+        status: 302,
+        loc: Some("/dich".to_string()),
+    };
+    let than = [0u8, 255, 7];
+    let v = http_request_bytes_async(
+        &mut env,
+        "PUT",
+        "https://h/nguon",
+        &[("X-A".to_string(), "1".to_string())],
+        &than,
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    assert_eq!(env.method, "PUT");
+    assert_eq!(env.target, "/nguon");
+    assert_eq!(env.body, than);
+    assert!(
+        env.headers
+            .iter()
+            .any(|(k, v)| k == "content-length" && v == "3"),
+        "{:?}",
+        env.headers
+    );
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!((e.enum_name.as_str(), e.variant.as_str()), ("Result", "Ok"));
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let lay = |k: &str| {
+        m.iter()
+            .find(|(kk, _)| matches!(kk, Value::Str(s) if s == k))
+            .map(|(_, v)| v.clone())
+    };
+    assert!(matches!(lay("status"), Some(Value::Int(302))));
+    assert!(matches!(lay("body"), Some(Value::Bytes(b)) if b == b"ok"));
+    assert!(matches!(lay("headers"), Some(Value::Map(_))));
+}
+
+/// **ST-1482** — validate trước mọi I/O: method sai, header CR/LF, thân > 8 MiB đều là `Err(Error)`
+/// (không trap, không gọi `poll_io`/mạng).
+#[test]
+fn request_bytes_async_validate_method_header_than_tran() {
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: None,
+    };
+    let lay_loi = |v: &Value| -> String {
+        let Value::Enum(e) = v else {
+            panic!("phải Result: {v:?}")
+        };
+        assert_eq!(
+            (e.enum_name.as_str(), e.variant.as_str()),
+            ("Result", "Err")
+        );
+        let Value::Record(r) = &e.args[0] else {
+            panic!("phải Error")
+        };
+        r.fields
+            .iter()
+            .find(|(k, _)| k == "message")
+            .and_then(|(_, v)| match v {
+                Value::Str(s) => Some(s.clone()),
+                _ => None,
+            })
+            .expect("message")
+    };
+    let v = http_request_bytes_async(
+        &mut env,
+        "bad method",
+        "http://127.0.0.1:1/x",
+        &[],
+        &[],
+        1000,
+        Span::default(),
+    )
+    .unwrap();
+    assert!(lay_loi(&v).contains("HTTP method không hợp lệ"));
+    let v = http_request_bytes_async(
+        &mut env,
+        "POST",
+        "http://127.0.0.1:1/x",
+        &[("X-Bad".to_string(), "a\r\nB: c".to_string())],
+        &[],
+        1000,
+        Span::default(),
+    )
+    .unwrap();
+    assert!(lay_loi(&v).contains("CR/LF"));
+    let to = vec![0u8; MAX_HTTP + 1];
+    let v = http_request_bytes_async(
+        &mut env,
+        "POST",
+        "http://127.0.0.1:1/x",
+        &[],
+        &to,
+        1000,
+        Span::default(),
+    )
+    .unwrap();
+    assert!(lay_loi(&v).contains("8 MiB"));
+    assert!(
+        env.req.is_empty(),
+        "không được gửi byte nào khi validate lỗi"
+    );
+}

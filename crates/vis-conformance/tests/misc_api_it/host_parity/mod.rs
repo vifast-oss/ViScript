@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 195 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 195] = [
+/// 197 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 197] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -71,6 +71,8 @@ pub const HOST_69: [&str; 195] = [
     "http.put",
     "http.request",
     "http.request_timeout",
+    "http.request_bytes",
+    "http.request_bytes_timeout",
     // sqlite (35 — VD-654 as_int; VD-656 as_str/as_float; VD-663 row_maps; VD-900 transaction/as_bool/row_map)
     "sqlite.application_id",
     "sqlite.as_int",
@@ -460,8 +462,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        195,
-        "StdId host phải đúng 195 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*): {tu_all:?}"
+        197,
+        "StdId host phải đúng 197 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*, ST-1482 +2 http.request_bytes*): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
@@ -682,6 +684,8 @@ fn main():
     let _ = http.parse_multipart("multipart/form-data; boundary=x", "--x--")
     let _ = http.get_bytes("http://127.0.0.1:1/")
     let _ = http.get_bytes_timeout("http://127.0.0.1:1/", 50)
+    let _ = http.request_bytes("POST", "http://127.0.0.1:1/", b"x", {})
+    let _ = http.request_bytes_timeout("POST", "http://127.0.0.1:1/", b"x", {}, 50)
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.

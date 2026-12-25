@@ -22,7 +22,7 @@ use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use vis_host_native::net::Net;
-use vis_http::{http_get, http_head};
+use vis_http::{http_get, http_head, http_request_bytes};
 
 const CERT: &[u8] = include_bytes!("../../../../test/fixtures/vs3_tls/localhost.cert.der");
 const KEY: &[u8] = include_bytes!("../../../../test/fixtures/vs3_tls/localhost.key.der");
@@ -421,6 +421,69 @@ fn h2_get_va_head() {
     let (st, hs) = http_head(&mut net, &s.url("/a"), 3_000).expect("h2 HEAD");
     assert_eq!(st, 204);
     assert!(hs.iter().any(|(k, v)| k == "x-h2" && v == "head"));
+}
+
+/// **ST-1482 (0.17-1/VD-1058)** — `http.request_bytes` sync qua HTTP/2: thân request `bytes`
+/// đi qua `NetHost::http2_request` (`content-length` đúng), trả map `{status, headers, body}`
+/// cho mọi mã (201 có body nhị phân, 404 vẫn `Ok` không `Err`), không theo redirect.
+#[test]
+fn h2_request_bytes_post_than_va_moi_ma() {
+    let s = MayChu::moi(true, |method, path, headers| match (method, path) {
+        ("POST", "/echo") => {
+            let cl = headers
+                .get("content-length")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("");
+            if cl == "3" {
+                (
+                    201,
+                    vec![("x-h2".to_string(), "ok".to_string())],
+                    vec![0, 255, 1],
+                )
+            } else {
+                (400, vec![], vec![])
+            }
+        }
+        ("GET", "/redir") => (
+            302,
+            vec![("location".to_string(), "/bin".to_string())],
+            vec![9, 8, 7],
+        ),
+        _ => (404, vec![], vec![]),
+    });
+    let mut net = Net::moi_voi_goc_tls(false, &[CERT]).expect("root test");
+    let than = [0u8, 255, 1];
+    let r = http_request_bytes(
+        &mut net,
+        "post",
+        &s.url("/echo"),
+        &[("X-A".to_string(), "1".to_string())],
+        &than,
+        3_000,
+    )
+    .expect("h2 POST bytes");
+    assert_eq!(r.status, 201);
+    assert_eq!(r.body, vec![0, 255, 1]);
+    assert!(
+        r.headers.iter().any(|(k, v)| k == "x-h2" && v == "ok"),
+        "{:?}",
+        r.headers
+    );
+    let r2 =
+        http_request_bytes(&mut net, "GET", &s.url("/redir"), &[], &[], 3_000).expect("h2 302 Ok");
+    assert_eq!(r2.status, 302);
+    assert_eq!(r2.body, vec![9, 8, 7]);
+    assert!(
+        r2.headers
+            .iter()
+            .any(|(k, v)| k == "location" && v == "/bin"),
+        "{:?}",
+        r2.headers
+    );
+    let r3 = http_request_bytes(&mut net, "GET", &s.url("/missing"), &[], &[], 3_000)
+        .expect("h2 404 Ok");
+    assert_eq!(r3.status, 404);
+    assert!(r3.body.is_empty());
 }
 
 #[test]

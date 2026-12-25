@@ -302,3 +302,300 @@ fn main():
     assert_eq!(b1.1, b2.1, "sync ≡ async (vm)");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Server HTTP/1.1 loopback cho `http.request_bytes*`: đọc đủ thân theo `Content-Length`,
+/// phản hồi theo đường dẫn (echo thân nhị phân + 201, 302 có body, gzip, 404, HEAD không thân),
+/// ghi lại `(dòng request, thân đã nhận)` từng kết nối.
+type NhatReq = Vec<(String, Vec<u8>)>;
+
+fn server_req_bytes(
+    stop: Arc<AtomicBool>,
+    _tag: &str,
+) -> (String, std::thread::JoinHandle<NhatReq>) {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = l.local_addr().unwrap().to_string();
+    l.set_nonblocking(true).expect("nonblocking");
+    let h = std::thread::spawn(move || {
+        let mut nhat = Vec::new();
+        while !stop.load(Ordering::Relaxed) {
+            match l.accept() {
+                Ok((mut s, _)) => {
+                    let _ = s.set_nonblocking(false);
+                    let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+                    let mut buf = Vec::new();
+                    let mut tmp = [0u8; 4096];
+                    while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match s.read(&mut tmp) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => buf.extend_from_slice(&tmp[..n]),
+                        }
+                    }
+                    let Some(head_end) = buf.windows(4).position(|w| w == b"\r\n\r\n") else {
+                        continue;
+                    };
+                    let head = String::from_utf8_lossy(&buf[..head_end]).to_string();
+                    let dong = head.lines().next().unwrap_or("").to_string();
+                    let method = dong.split_whitespace().next().unwrap_or("").to_string();
+                    let path = dong.split_whitespace().nth(1).unwrap_or("/").to_string();
+                    let cl: usize = head
+                        .lines()
+                        .find_map(|l| {
+                            let (k, v) = l.split_once(':')?;
+                            if k.eq_ignore_ascii_case("content-length") {
+                                v.trim().parse().ok()
+                            } else {
+                                None
+                            }
+                        })
+                        .unwrap_or(0);
+                    let mut body = buf[head_end + 4..].to_vec();
+                    while body.len() < cl {
+                        match s.read(&mut tmp) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => body.extend_from_slice(&tmp[..n]),
+                        }
+                    }
+                    body.truncate(cl);
+                    nhat.push((dong, body.clone()));
+                    let mut resp: Vec<u8> = Vec::new();
+                    if path == "/echo" {
+                        resp.extend_from_slice(
+                            format!(
+                                "HTTP/1.1 201 Created\r\nContent-Type: application/octet-stream\r\nX-Test: yes\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                body.len()
+                            )
+                            .as_bytes(),
+                        );
+                        resp.extend_from_slice(&body);
+                    } else if path == "/bin" {
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 8\r\nConnection: close\r\n\r\n",
+                        );
+                        resp.extend_from_slice(&[0, 1, 2, 0xff, 0xfe, 0x7f, 0x80, 10]);
+                    } else if path == "/redir" {
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 302 Found\r\nLocation: /bin\r\nContent-Length: 3\r\nConnection: close\r\n\r\n",
+                        );
+                        resp.extend_from_slice(&[9, 8, 7]);
+                    } else if path == "/gzip" {
+                        let gz: [u8; 28] = [
+                            31, 139, 8, 0, 0, 0, 0, 0, 2, 255, 99, 96, 100, 250, 255, 175, 190,
+                            129, 11, 0, 246, 141, 187, 166, 8, 0, 0, 0,
+                        ];
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Encoding: gzip\r\nContent-Length: 28\r\nConnection: close\r\n\r\n",
+                        );
+                        resp.extend_from_slice(&gz);
+                    } else if path == "/missing" {
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 404 Not Found\r\nContent-Type: application/octet-stream\r\nContent-Length: 3\r\nConnection: close\r\n\r\n",
+                        );
+                        resp.extend_from_slice(&[255, 0, 1]);
+                    } else if path == "/head" || method == "HEAD" {
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 200 OK\r\nContent-Length: 999999\r\nX-Test: head\r\nConnection: close\r\n\r\n",
+                        );
+                    } else {
+                        resp.extend_from_slice(
+                            b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        );
+                    }
+                    let _ = s.write_all(&resp);
+                    let _ = s.flush();
+                    let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+                    let mut rac = [0u8; 64];
+                    loop {
+                        match s.read(&mut rac) {
+                            Ok(0) | Err(_) => break,
+                            Ok(_) => {}
+                        }
+                    }
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(_) => break,
+            }
+        }
+        nhat
+    });
+    (addr, h)
+}
+
+/// **ST-1482 (0.17-1/VD-1058)** — E2E `http.request_bytes`/`http.request_bytes_timeout` đồng bộ:
+/// thân request nhị phân đi nguyên byte, trả `Ok` map `{status, headers, body: bytes}` cho mọi mã
+/// (201 echo, 302 không theo redirect, gzip 2xx, 404 body bytes), `HEAD` không thân, lỗi method/
+/// header/thiếu mạng là `Err(Error)` `kind=network`/`code=<tên hàm>`; parity interp ≡ VM.
+#[test]
+fn st1482_http_request_bytes_nhi_phan_moi_ma_va_parity() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (addr, h) = server_req_bytes(Arc::clone(&stop), "sync");
+    let d = tam("req-sync");
+    let src = format!(
+        r#"use std/http
+use std/bytes
+
+fn main():
+    match bytes.from_list([0, 1, 2, 255, 254, 0, 128, 127]):
+        Ok(p):
+            match http.request_bytes("POST", "http://{addr}/echo", p, {{"X-Test": "1", "X-Other": "b"}}):
+                Ok(r): print("echo " + str(r["status"]) + " " + r["headers"]["x-test"] + " " + bytes.hex(r["body"]))
+                Err(e): print("echo-err " + e.kind + ":" + e.code + " " + e.message)
+            match http.request_bytes_timeout("PUT", "http://{addr}/echo", p, {{"X-Test": "2"}}, 2000):
+                Ok(r): print("put " + str(r["status"]) + " " + bytes.hex(r["body"]))
+                Err(e): print("put-err " + e.kind + ":" + e.code + " " + e.message)
+            match bytes.from_list([]):
+                Ok(empty):
+                    match http.request_bytes("GET", "http://{addr}/redir", empty, {{}}):
+                        Ok(r): print("redir " + str(r["status"]) + " " + r["headers"]["location"] + " " + bytes.hex(r["body"]))
+                        Err(e): print("redir-err " + e.message)
+                    match http.request_bytes("GET", "http://{addr}/gzip", empty, {{}}):
+                        Ok(r): print("gzip " + bytes.hex(r["body"]))
+                        Err(e): print("gzip-err " + e.message)
+                    match http.request_bytes("GET", "http://{addr}/missing", empty, {{}}):
+                        Ok(r): print("missing " + str(r["status"]) + " " + bytes.hex(r["body"]))
+                        Err(e): print("missing-err " + e.message)
+                    match http.request_bytes("HEAD", "http://{addr}/head", empty, {{}}):
+                        Ok(r): print("head " + str(r["status"]) + " " + str(bytes.len(r["body"])))
+                        Err(e): print("head-err " + e.message)
+                    match http.request_bytes("bad method", "http://{addr}/echo", empty, {{}}):
+                        Ok(_): print("bad:KHONG-DUOC-PHEP")
+                        Err(e): print("bad " + e.kind + ":" + e.code + " " + e.message)
+                    match http.request_bytes("POST", "http://{addr}/echo", empty, {{"X-Bad": "a\r\nB: c"}}):
+                        Ok(_): print("hdr:KHONG-DUOC-PHEP")
+                        Err(e): print("hdr " + e.kind + ":" + e.code + " " + e.message)
+                    match http.request_bytes_timeout("GET", "http://127.0.0.1:1/", empty, {{}}, 50):
+                        Ok(_): print("closed:KHONG-DUOC-PHEP")
+                        Err(e): print("closed " + e.kind + ":" + e.code)
+                Err(e): print("empty-err " + e.message)
+        Err(e): print("payload-err " + e.message)
+"#
+    );
+    let p = ghi(&d, "sync", &src);
+    let a = chay(&p, false, false);
+    let b = chay(&p, true, false);
+    stop.store(true, Ordering::Relaxed);
+    let nhat = h.join().expect("join server req sync");
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(a.0, 0, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 0, "vm stderr: {}", b.2);
+    assert_eq!(a.1, b.1, "parity interp ≡ VM");
+    let mong = "echo 201 yes 000102fffe00807f\n\
+put 201 000102fffe00807f\n\
+redir 302 /bin 090807\n\
+gzip 000102fffe7f800a\n\
+missing 404 ff0001\n\
+head 200 0\n\
+bad network:http.request_bytes HTTP method không hợp lệ: `BAD METHOD`\n\
+hdr network:http.request_bytes header `X-Bad` chứa CR/LF (bị từ chối)\n\
+closed network:http.request_bytes_timeout\n";
+    assert_eq!(a.1, mong, "stdout sync request_bytes");
+    // Server thấy đúng 6 request/engine; thân POST/PUT khớp byte nhị phân, GET rỗng.
+    let dong: Vec<&str> = nhat.iter().map(|(l, _)| l.as_str()).collect();
+    let mot = [
+        "POST /echo HTTP/1.1",
+        "PUT /echo HTTP/1.1",
+        "GET /redir HTTP/1.1",
+        "GET /gzip HTTP/1.1",
+        "GET /missing HTTP/1.1",
+        "HEAD /head HTTP/1.1",
+    ];
+    let mong_dong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
+    assert_eq!(dong, mong_dong, "server request lines");
+    let bin: Vec<u8> = vec![0, 1, 2, 255, 254, 0, 128, 127];
+    for i in 0..2 {
+        assert_eq!(nhat[i * 6].1, bin, "body POST echo #{i}");
+        assert_eq!(nhat[i * 6 + 1].1, bin, "body PUT echo #{i}");
+        for j in 2..6 {
+            assert!(nhat[i * 6 + j].1.is_empty(), "body rỗng #{j}");
+        }
+    }
+}
+
+/// **ST-1482** — E2E frame async: `http.request_bytes*` chạy hợp tác trên reactor, trả map
+/// `{status, headers, body: bytes}` (echo 201, 302 không redirect, 404 vẫn `Ok`), lỗi validate
+/// là `Err` `network:code`, thiếu `cap[Net]` trap `VS0604` (exit 101); parity interp ≡ VM.
+#[test]
+fn st1482_http_request_bytes_frame_async_va_cap_fail_closed() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let (addr, h) = server_req_bytes(Arc::clone(&stop), "async");
+    let d = tam("req-async");
+    let src = format!(
+        r#"use std/http
+use std/bytes
+
+async fn lay() -> str:
+    var out = ""
+    match bytes.from_list([0, 255, 1, 128, 127]):
+        Ok(p):
+            match http.request_bytes_timeout("POST", "http://{addr}/echo", p, {{"X-A": "1"}}, 2000):
+                Ok(r): out = out + "echo:" + str(r["status"]) + ":" + r["headers"]["x-test"] + ":" + bytes.hex(r["body"])
+                Err(e): out = out + "echo-err:" + e.kind + ":" + e.code + ":" + e.message
+            match http.request_bytes("GET", "http://{addr}/redir", p, {{}}):
+                Ok(r): out = out + "|redir:" + str(r["status"]) + ":" + r["headers"]["location"] + ":" + bytes.hex(r["body"])
+                Err(e): out = out + "|redir-err:" + e.message
+            match http.request_bytes_timeout("POST", "http://{addr}/missing", p, {{}}, 2000):
+                Ok(r): out = out + "|miss:" + str(r["status"]) + ":" + bytes.hex(r["body"])
+                Err(e): out = out + "|miss-err:" + e.message
+            match http.request_bytes("bad method", "http://{addr}/echo", p, {{}}):
+                Ok(_): out = out + "|bad:BAD"
+                Err(e): out = out + "|bad:" + e.kind + ":" + e.code
+        Err(e): out = "payload-err:" + e.message
+    out
+
+fn main():
+    print(await spawn lay())
+"#
+    );
+    let p = ghi(&d, "async", &src);
+    let a = chay(&p, false, false);
+    let b = chay(&p, true, false);
+    stop.store(true, Ordering::Relaxed);
+    let nhat = h.join().expect("join server req async");
+    assert_eq!(a.0, 0, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 0, "vm stderr: {}", b.2);
+    assert_eq!(a.1, b.1, "parity async");
+    assert_eq!(
+        a.1.trim(),
+        "echo:201:yes:00ff01807f|redir:302:/bin:090807|miss:404:ff0001|bad:network:http.request_bytes"
+    );
+    let dong: Vec<&str> = nhat.iter().map(|(l, _)| l.as_str()).collect();
+    let mot = [
+        "POST /echo HTTP/1.1",
+        "GET /redir HTTP/1.1",
+        "POST /missing HTTP/1.1",
+    ];
+    let mong_dong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
+    assert_eq!(dong, mong_dong, "async request lines");
+    let bin: Vec<u8> = vec![0, 255, 1, 128, 127];
+    for i in 0..2 {
+        assert_eq!(nhat[i * 3].1, bin, "async body echo #{i}");
+        assert_eq!(nhat[i * 3 + 1].1, bin, "async body redir #{i}");
+        assert_eq!(nhat[i * 3 + 2].1, bin, "async body missing #{i}");
+    }
+    // strict-caps: thiếu cap[Net] phải trap VS0604 (exit 101) ngay trong frame async.
+    let cap_script = ghi(
+        &d,
+        "async-cap",
+        r#"use std/http
+use std/bytes
+
+async fn lay() -> str:
+    match bytes.from_list([1]):
+        Ok(p):
+            match http.request_bytes_timeout("POST", "http://127.0.0.1:1/", p, {}, 50):
+                Ok(_): "BAD"
+                Err(e): e.kind + ":" + e.code
+        Err(_): "bytes-err"
+
+fn main():
+    print(await spawn lay())
+"#,
+    );
+    let c = chay(&cap_script, false, true);
+    let d2 = chay(&cap_script, true, true);
+    assert_eq!(c.0, 101, "async task lỗi VS0604 ⇒ exit 101: {:?}", c);
+    assert_eq!(d2.0, 101, "async task lỗi VS0604 ⇒ exit 101: {:?}", d2);
+    assert!(c.2.contains("VS0604"), "{}", c.2);
+    let _ = std::fs::remove_dir_all(&d);
+}

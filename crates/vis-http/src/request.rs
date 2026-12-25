@@ -214,6 +214,7 @@ pub(crate) fn la_method_hop_le(m: &str) -> bool {
     !m.is_empty() && m.bytes().all(|b| b.is_ascii_uppercase() || b == b'-')
 }
 
+#[cfg(test)]
 pub(crate) fn yeu_cau_http_than(
     method: &str,
     target: &str,
@@ -222,6 +223,21 @@ pub(crate) fn yeu_cau_http_than(
     headers: &[(String, String)],
     body: &[u8],
 ) -> Result<String, String> {
+    let bytes = yeu_cau_http_than_bytes(method, target, authority, them, headers, body)?;
+    String::from_utf8(bytes).map_err(|_| "thân request không phải UTF-8".to_string())
+}
+
+/// **ST-1482 (0.17-1/VD-1058)** — như [`yeu_cau_http_than`] nhưng giữ thân request **byte thô**
+/// (không ép UTF-8): dùng cho `http.request_bytes` (thân nhị phân) và đường ghi H1 sync/async.
+/// Header/định dạng request giống hệt bản `str` để hai API không lệch nhau.
+pub(crate) fn yeu_cau_http_than_bytes(
+    method: &str,
+    target: &str,
+    authority: &str,
+    them: HeaderThem<'_>,
+    headers: &[(String, String)],
+    body: &[u8],
+) -> Result<Vec<u8>, String> {
     if !la_method_hop_le(method) {
         return Err(format!("HTTP method không hợp lệ: `{method}`"));
     }
@@ -263,11 +279,9 @@ pub(crate) fn yeu_cau_http_than(
         req.push_str("\r\n");
     }
     req.push_str("\r\n");
-    // Thân đi sau header; `String` là UTF-8 nên nối trực tiếp an toàn theo byte.
-    req.push_str(
-        std::str::from_utf8(body).map_err(|_| "thân request không phải UTF-8".to_string())?,
-    );
-    Ok(req)
+    let mut out = req.into_bytes();
+    out.extend_from_slice(body);
+    Ok(out)
 }
 
 /// **ST-1235** — token header RFC 9110 chuyển tiếp helper chung `vis_core::parse::http_header::la_token`.

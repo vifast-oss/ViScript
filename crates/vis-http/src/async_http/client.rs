@@ -68,8 +68,8 @@ pub(super) fn drive(
             };
             let (auth, cookie) = thong_tin(host, &u);
             ghi_log(host, st.ten_method(), &u);
-            let req = if st.hinh == HinhDang::DayDu {
-                match yeu_cau_http_than(
+            let req: Vec<u8> = if matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes) {
+                match yeu_cau_http_than_bytes(
                     &st.method,
                     &u.target,
                     &u.authority(),
@@ -93,9 +93,10 @@ pub(super) fn drive(
                     cookie,
                     keep_alive,
                 )
+                .into_bytes()
             };
             let wk = format!("{FRAME_NET_WRITE}{handle}");
-            frame_net_set_write(&wk, req.as_bytes());
+            frame_net_set_write(&wk, &req);
             let Some(con) = con_lai_ms(st.han) else {
                 frame_net_take_write(&wk);
                 return Ok(Some(het_gio(st)));
@@ -234,11 +235,16 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     if st.la_head() {
         return Ok(H2Buoc::Xong(if st.hinh == HinhDang::DayDu {
             phan_hoi_map(resp.status, &resp.headers, &[])
+        } else if st.hinh == HinhDang::DayDuBytes {
+            phan_hoi_bytes_map(resp.status, &resp.headers, &[])
         } else {
             ket_qua_head_meta(resp.status, &resp.headers)
         }));
     }
-    if st.hinh != HinhDang::DayDu && (300..400).contains(&resp.status) && resp.status != 304 {
+    if !matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes)
+        && (300..400).contains(&resp.status)
+        && resp.status != 304
+    {
         let loc = match crate::request::header_gia_tri_duy_nhat(&resp.headers, "location") {
             Ok(Some(loc)) => loc,
             Ok(None) => return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status)))),
@@ -264,10 +270,13 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
         st.dat_lai_sau_chuyen_huong();
         return Ok(H2Buoc::ChuyenHuong);
     }
-    if st.hinh != HinhDang::DayDu && !(200..300).contains(&resp.status) {
+    if !matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes)
+        && !(200..300).contains(&resp.status)
+    {
         return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status))));
     }
-    let body = if st.hinh == HinhDang::DayDu && !(200..300).contains(&resp.status) {
+    let day_du = matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes);
+    let body = if day_du && !(200..300).contains(&resp.status) {
         resp.body.clone()
     } else {
         let ce = match crate::request::header_gia_tri_ce(&resp.headers) {
@@ -281,6 +290,8 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     };
     Ok(H2Buoc::Xong(if st.hinh == HinhDang::DayDu {
         phan_hoi_map(resp.status, &resp.headers, &body)
+    } else if st.hinh == HinhDang::DayDuBytes {
+        phan_hoi_bytes_map(resp.status, &resp.headers, &body)
     } else if st.hinh == HinhDang::ThanBytes {
         ok_bytes(&body)
     } else {
@@ -347,6 +358,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         if st.hinh == HinhDang::DayDu {
             return Ok(Buoc::Xong(phan_hoi_map(status, &headers, &[])));
         }
+        if st.hinh == HinhDang::DayDuBytes {
+            return Ok(Buoc::Xong(phan_hoi_bytes_map(status, &headers, &[])));
+        }
         return Ok(Buoc::Xong(ket_qua_head(d)));
     }
     if crate::header::khong_co_than(status) {
@@ -369,8 +383,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     if cl.map(|n| n > MAX_HTTP).unwrap_or(false) {
         return Err(format!("phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"));
     }
-    // `DayDu` không theo redirect (khớp sync `http_request`); trả mã gốc cho người dùng.
-    if st.hinh != HinhDang::DayDu && (300..400).contains(&status) {
+    // `DayDu`/`DayDuBytes` không theo redirect (khớp sync `http_request`/`http_request_bytes`);
+    // trả mã gốc cho người dùng.
+    if !matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes) && (300..400).contains(&status) {
         let Some(loc) = location else {
             return Ok(Buoc::Xong(loi_http(format!("HTTP {status}"))));
         };
@@ -387,12 +402,12 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         st.dat_lai_sau_chuyen_huong();
         return Ok(Buoc::ChuyenHuong);
     }
-    if st.hinh != HinhDang::DayDu && !(200..300).contains(&status) {
+    let day_du = matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes);
+    if !day_du && !(200..300).contains(&status) {
         return Ok(Buoc::Xong(loi_http(format!("HTTP {status}"))));
     }
     let h = st.than_bat_dau;
-    let keep =
-        |clean: bool| clean && giu && (st.hinh == HinhDang::DayDu || (200..300).contains(&status));
+    let keep = |clean: bool| clean && giu && (day_du || (200..300).contains(&status));
     if chunked {
         if let Some((body, dung)) = ghep_chunked(&st.du[h..])? {
             let clean = h + dung == st.du.len();

@@ -37,7 +37,10 @@ mod header;
 mod request;
 mod url;
 
-pub use client::{http_get, http_get_bytes, http_head, http_request, PhanHoiBytes, PhanHoiHttp};
+pub use client::{
+    http_get, http_get_bytes, http_head, http_request, http_request_bytes, PhanHoiBytes,
+    PhanHoiHttp,
+};
 #[doc(hidden)]
 pub use header::nen_gzip;
 
@@ -62,6 +65,6 @@ mod fuzz_tests;
 pub mod async_http;
 pub use async_http::{
     http_get_async, http_get_bytes_async, http_head_async, http_request_async,
-    xoa_trang_thai_frame, AsyncHttpEnv,
+    http_request_bytes_async, xoa_trang_thai_frame, AsyncHttpEnv,
 };
 pub use vis_core::reactor::{FrameReactorBackend, ReactorH2Response, ReactorOp};

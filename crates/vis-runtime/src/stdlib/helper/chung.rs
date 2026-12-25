@@ -252,8 +252,10 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         | Ty::ResultListStrErr
         | Ty::ResultHead
         | Ty::HttpResp
+        | Ty::HttpRespBytes
         | Ty::HttpHeadResp
         | Ty::ResultHttpRespErr
+        | Ty::ResultHttpRespBytesErr
         | Ty::ResultJsonErr
         | Ty::ResultListJsonErr
         | Ty::ResultBytesErr

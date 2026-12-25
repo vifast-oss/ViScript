@@ -237,6 +237,20 @@ pub trait NetHost {
     ) -> Result<Option<KetQuaHttp2>, String> {
         Ok(None)
     }
+
+    /// **ST-1482 (0.17-1/VD-1058)** — như [`Self::http2_get`] nhưng nhận **thân request**
+    /// `bytes` (DATA frame h2). Mặc định `Ok(None)` ⇒ tầng HTTP fallback HTTP/1.1.
+    fn http2_request(
+        &mut self,
+        _dia_chi: &str,
+        _target: &str,
+        _method: &str,
+        _headers: &[(String, String)],
+        _body: &[u8],
+        _timeout_ms: u64,
+    ) -> Result<Option<KetQuaHttp2>, String> {
+        Ok(None)
+    }
     /// **ST-65**: lắng nghe trên `dia_chi`. Trả **handle mờ**.
     fn listen(&mut self, dia_chi: &str) -> Result<String, String>;
     /// **ST-65**: địa chỉ local của tay.

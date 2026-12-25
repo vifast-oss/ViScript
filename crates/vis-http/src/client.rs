@@ -8,7 +8,8 @@ use vis_core::host::NetHost;
 use crate::header::{con_lai_ms, doc_header_day_du, ghep_chunked, tim_header, DauHttp};
 use crate::request::{
     header_gia_tri_ce, header_gia_tri_duy_nhat, header_h2, la_idempotent, loi_doc, noi_location,
-    set_cookie_cua, yeu_cau_http, yeu_cau_http_than, HeaderThem, KetQuaGet, KetQuaHead, LoiHttp,
+    set_cookie_cua, yeu_cau_http, yeu_cau_http_than_bytes, HeaderThem, KetQuaGet, KetQuaHead,
+    LoiHttp,
 };
 use crate::url::{tach_url, GiaoThuc, UrlHttp};
 use crate::{MAX_HEADER, MAX_HTTP};
@@ -80,9 +81,9 @@ fn doc_http_mot(
     body: &[u8],
     them: HeaderThem<'_>,
 ) -> Result<KetQuaGet, LoiHttp> {
-    let req = yeu_cau_http_than(method, target, authority, them, user_headers, body)
+    let req = yeu_cau_http_than_bytes(method, target, authority, them, user_headers, body)
         .map_err(LoiHttp::khong_thu_lai)?;
-    net.write(tay, req.as_bytes()).map_err(LoiHttp::ket_noi)?;
+    net.write(tay, &req).map_err(LoiHttp::ket_noi)?;
     let mut du: Vec<u8> = Vec::new();
     let mut info: Option<DauHttp> = None;
     let mut h = 0usize;
@@ -628,6 +629,124 @@ pub fn http_request(
                     status,
                     headers: hs,
                     body: String::from_utf8_lossy(&body).into_owned(),
+                });
+            }
+            Err(e) => {
+                let _ = net.tra_http(&tay, false);
+                if la_idempotent(&method) && tai_su_dung && !da_thu_lai && e.retry_duoc {
+                    da_thu_lai = true;
+                    continue;
+                }
+                return Err(e.thong_diep);
+            }
+        }
+    }
+}
+
+/// **ST-1482 (0.17-1/VD-1058)** — gửi **một** request với thân nhị phân `bytes` (trần 8 MiB),
+/// trả `Ok(PhanHoiBytes)` cho **mọi mã HTTP** (không tự theo redirect), `body` giữ nguyên byte
+/// (giải nén gzip cho 2xx). Thử HTTP/2 trên `https://` khi host hỗ trợ
+/// (`NetHost::http2_request`); không hỗ trợ ⇒ HTTP/1.1. Header/method validate như `http_request`;
+/// cookie jar; retry một lần trên kết nối idle chết với method idempotent.
+#[allow(clippy::too_many_arguments)]
+pub fn http_request_bytes(
+    net: &mut dyn NetHost,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+    timeout_ms: u64,
+) -> Result<PhanHoiBytes, String> {
+    let method = method.trim().to_ascii_uppercase();
+    if !crate::request::la_method_hop_le(&method) {
+        return Err(format!("HTTP method không hợp lệ: `{method}`"));
+    }
+    crate::request::kiem_header_nguoi_dung(headers)?;
+    if body.len() > MAX_HTTP {
+        return Err(format!(
+            "thân request vượt giới hạn {MAX_HTTP} byte (8 MiB)"
+        ));
+    }
+    let timeout = timeout_ms.max(1);
+    let han = Instant::now() + Duration::from_millis(timeout);
+    let u = tach_url(url)?;
+    let authority = u.authority();
+    let la_https = u.giao_thuc == GiaoThuc::Https;
+    let path = u.target.split('?').next().unwrap_or("/");
+    let auth = u.authorization();
+    let mut da_thu_lai = false;
+    loop {
+        let cookie = net
+            .cookie_jar()
+            .and_then(|j| j.header(&u.host, path, la_https));
+        let con = con_lai_ms(han).ok_or_else(|| {
+            format!(
+                "quá thời gian chờ HTTP từ `{authority}` sau {} ms",
+                timeout.max(1)
+            )
+        })?;
+        if la_https {
+            let mut hs =
+                crate::request::header_h2_nguoi_dung(headers, auth.as_deref(), cookie.as_deref());
+            if !body.is_empty() {
+                hs.push(("content-length".to_string(), body.len().to_string()));
+            }
+            if let Some(kq) = net.http2_request(&u.dia_chi(), &u.target, &method, &hs, body, con)? {
+                net.ghi_nhat_ky(&format!(
+                    "NET {} {method} {authority}{}",
+                    u.giao_thuc.ten(),
+                    u.target
+                ));
+                if let Some(j) = net.cookie_jar() {
+                    let set: Vec<String> = kq
+                        .headers
+                        .iter()
+                        .filter(|(k, _)| k.eq_ignore_ascii_case("set-cookie"))
+                        .map(|(_, v)| v.clone())
+                        .collect();
+                    j.nhan_set_cookie(&u.host, path, &set);
+                }
+                let ce = header_gia_tri_ce(&kq.headers)?;
+                let body_b =
+                    than_byte(kq.status, &kq.body, ce.as_deref()).map_err(|e| e.thong_diep)?;
+                return Ok(PhanHoiBytes {
+                    status: kq.status,
+                    headers: kq.headers,
+                    body: body_b,
+                });
+            }
+        }
+        let (tay, tai_su_dung) = net.connect_http(&u.dia_chi(), la_https, !da_thu_lai, con)?;
+        net.ghi_nhat_ky(&format!(
+            "NET {} {method} {authority}{}",
+            u.giao_thuc.ten(),
+            u.target
+        ));
+        let kq = doc_http_mot(
+            net,
+            &tay,
+            &authority,
+            &u.target,
+            han,
+            timeout,
+            &method,
+            headers,
+            body,
+            HeaderThem {
+                auth: auth.as_deref(),
+                cookie: cookie.as_deref(),
+            },
+        );
+        match kq {
+            Ok((status, _location, hs, body_b, giu_lai, set_cookie)) => {
+                if let Some(j) = net.cookie_jar() {
+                    j.nhan_set_cookie(&u.host, path, &set_cookie);
+                }
+                let _ = net.tra_http(&tay, giu_lai);
+                return Ok(PhanHoiBytes {
+                    status,
+                    headers: hs,
+                    body: body_b,
                 });
             }
             Err(e) => {

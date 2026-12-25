@@ -72,6 +72,18 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
             "use std/http\nasync fn lay() -> str:\n    match http.get_bytes_timeout(\"http://127.0.0.1:1/\", 50):\n        Ok(_): \"ok\"\n        Err(_): \"err\"\nfn main():\n    print(await spawn lay())\n",
         ),
         (
+            "http-request-bytes",
+            "use std/http\nfn main():\n    match http.request_bytes(\"POST\", \"http://127.0.0.1:1/\", b\"x\", {}):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-request-bytes-timeout",
+            "use std/http\nfn main():\n    match http.request_bytes_timeout(\"POST\", \"http://127.0.0.1:1/\", b\"x\", {}, 50):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
+        ),
+        (
+            "http-request-bytes-async",
+            "use std/http\nasync fn lay() -> str:\n    match http.request_bytes_timeout(\"POST\", \"http://127.0.0.1:1/\", b\"x\", {}, 50):\n        Ok(_): \"ok\"\n        Err(_): \"err\"\nfn main():\n    print(await spawn lay())\n",
+        ),
+        (
             "http-get-resp",
             "use std/http\nfn main():\n    match http.get_resp(\"http://127.0.0.1:1/\"):\n        Ok(_): print(\"ok\")\n        Err(_): print(\"err\")\n",
         ),
@@ -124,7 +136,10 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
         let p = ghi(&d, ten, src);
         for vm in [false, true] {
             let (c, o, e) = chay(&p, vm, true);
-            let ma_mong = if ten == "async-http" || ten == "http-get-bytes-async" {
+            let ma_mong = if ten == "async-http"
+                || ten == "http-get-bytes-async"
+                || ten == "http-request-bytes-async"
+            {
                 101
             } else {
                 2
@@ -139,7 +154,7 @@ fn st1437_moi_loi_mang_thieu_cap_la_vs0604() {
                 "ca={ten} vm={vm}: thiếu VS0604/cap[Net]: {e}"
             );
             // Async bọc thêm VS0506 (exit 101) nhưng vẫn giữ mã gốc VS0604 + cap[Net].
-            if ten == "async-http" {
+            if ten == "async-http" || ten == "http-request-bytes-async" {
                 assert!(e.contains("VS0506"), "ca={ten} vm={vm}: thiếu VS0506: {e}");
             }
         }

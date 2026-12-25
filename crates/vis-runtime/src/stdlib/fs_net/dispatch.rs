@@ -537,6 +537,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::HttpGetBytes | StdId::HttpGetBytesTimeout => {
             http_get_bytes_value(host, args, span, name)
         }
+        StdId::HttpRequestBytes | StdId::HttpRequestBytesTimeout => {
+            http_request_bytes_value(host, args, span, name)
+        }
         // **ST-601 (VD-668)**: `http.get_json` đi **đúng** đường `http.get` (sync/async) rồi
         // decode thân bằng cùng cửa `json.decode`; lỗi HTTP giữ nguyên, lỗi JSON ⇒ `Err`.
         StdId::HttpGetJson | StdId::HttpGetJsonTimeout => {
@@ -777,6 +780,83 @@ fn http_get_bytes_value(host: &mut dyn Host, args: &[Value], span: Span, name: &
         Err(e) => Err(e),
     };
     hop_nhat_fs_ten(name, kq, span)
+}
+
+/// **ST-1482 (0.17-1/VD-1058)** — thân `http.request_bytes`/`http.request_bytes_timeout`:
+/// `(method, url, body: bytes, headers[, timeout_ms])`; trả `Ok(map {status, headers, body: bytes})`
+/// cho **mọi mã HTTP** (không theo redirect); lỗi URL/method/header/mạng/cap ⇒ `Err(Error)`
+/// `kind="network"`/`code=<tên hàm>` hoặc trap `VS0604`. Frame async chạy state machine reactor
+/// `HinhDang::DayDuBytes` (H1/H2, cap fail-closed, không fallback blocking).
+fn http_request_bytes_value(
+    host: &mut dyn Host,
+    args: &[Value],
+    span: Span,
+    name: &str,
+) -> R<Value> {
+    let method = chuoi(name, &args[0], 0, span)?.to_ascii_uppercase();
+    let url = chuoi(name, &args[1], 1, span)?;
+    let body = match &args[2] {
+        Value::Bytes(b) => b,
+        other => {
+            return Ok(err_std(
+                name,
+                format!(
+                    "`{name}`: thân request cần `bytes`, được `{}`",
+                    other.show()
+                ),
+            ))
+        }
+    };
+    let m = ban_do(name, &args[3], 3, span)?;
+    let hs = match headers_tu(m) {
+        Ok(v) => v,
+        Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
+    };
+    let timeout = if args.len() == 5 {
+        so(name, &args[4], 4, span)?
+    } else {
+        5_000
+    };
+    if host.sched().borrow().frame.enabled {
+        if host.sched().borrow().frame.backend.is_some() {
+            return crate::net::http_request_bytes_async(
+                host,
+                &method,
+                url,
+                &hs,
+                body,
+                timeout.max(0) as u64,
+                span,
+            )
+            .map(|v| wrap_bytes_error(name, v));
+        }
+        return Ok(err_std(
+            name,
+            "async HTTP cần reactor backend thật (không fallback blocking)",
+        ));
+    }
+    let net = host.net().ok_or_else(|| khong_host(name, span))?;
+    let kq = vis_http::http_request_bytes(net, &method, url, &hs, body, timeout.max(0) as u64)
+        .map(phan_hoi_bytes_value);
+    hop_nhat_fs_ten(name, kq, span)
+}
+
+/// **ST-1482** — map `{status, headers, body: bytes}` từ `PhanHoiBytes`.
+fn phan_hoi_bytes_value(p: vis_http::PhanHoiBytes) -> Value {
+    let headers = Value::map(
+        p.headers
+            .into_iter()
+            .map(|(k, v)| (Value::Str(k), Value::Str(v)))
+            .collect(),
+    );
+    Value::map(vec![
+        (
+            Value::Str("status".to_string()),
+            Value::Int(p.status as i64),
+        ),
+        (Value::Str("headers".to_string()), headers),
+        (Value::Str("body".to_string()), Value::Bytes(p.body)),
+    ])
 }
 
 /// **ST-1453** — giữ `kind="network"`/`code=name` cho `Err(Error)` trả từ state machine async

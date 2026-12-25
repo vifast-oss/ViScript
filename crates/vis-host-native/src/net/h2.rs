@@ -86,13 +86,14 @@ impl PhienH2 {
         target: &str,
         method: &str,
         headers: &[(String, String)],
+        body: &[u8],
         timeout_ms: u64,
     ) -> Result<KetQuaHttp2, String> {
         let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
         if let Ok(mut h) = self.han.lock() {
             *h = han;
         }
-        let id = self.core.gui(method, target, headers, &[])?;
+        let id = self.core.gui(method, target, headers, body)?;
         loop {
             // `ket_qua` lấy một lần; kiểm trước khi poll để trả đúng kết quả stream.
             if let Some(kq) = self.core.ket_qua(id) {

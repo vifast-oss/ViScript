@@ -256,6 +256,78 @@ impl Net {
             self.ho.remove(0);
         }
     }
+
+    /// **ST-1482 (0.17-1/VD-1058)** — lõi gửi request HTTP/2 (kèm thân `body`); dùng chung cho
+    /// `http2_get` (thân rỗng) và `http2_request` (thân `bytes`).
+    #[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
+    fn http2_yeu_cau(
+        &mut self,
+        dia_chi: &str,
+        target: &str,
+        method: &str,
+        headers: &[(String, String)],
+        body: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Option<vis_core::host::KetQuaHttp2>, String> {
+        const PHEN_TOI_DA: usize = 4;
+        let khoa = khoa_http(true, dia_chi);
+        if self.h2_biet.get(&khoa) == Some(&false) {
+            return Ok(None);
+        }
+        // **VS3-4b4**: đóng mọi phiên h2 đã idle quá 15 s trước khi tái dùng.
+        let now = Instant::now();
+        self.h2_phien.retain(|_, p| !p.qua_idle(now));
+        let mut da_thu = false;
+        loop {
+            if let Some(phien) = self.h2_phien.get_mut(&khoa) {
+                match phien.request(target, method, headers, body, timeout_ms) {
+                    Ok(kq) => return Ok(Some(kq)),
+                    Err(e) => {
+                        // Connection cũ đã chết/GOAWAY: bỏ rồi mở phiên mới bên dưới.
+                        self.h2_phien.remove(&khoa);
+                        if da_thu || !h2_nen_thu_lai(&e) {
+                            return Err(e);
+                        }
+                        da_thu = true;
+                    }
+                }
+            }
+            let cau_hinh = match self.cau_hinh_tls.get_or_insert_with(tls::mac_dinh) {
+                Ok(c) => c.clone(),
+                Err(e) => return Err(e.clone()),
+            };
+            let cau_hinh = tls::cau_hinh_h2(&cau_hinh);
+            match h2::PhienH2::moi(&cau_hinh, dia_chi, timeout_ms)? {
+                h2::MoH2::Phien(mut phien) => {
+                    match phien.request(target, method, headers, body, timeout_ms) {
+                        Ok(kq) => {
+                            self.h2_biet.insert(khoa.clone(), true);
+                            self.h2_phien.insert(khoa, phien);
+                            while self.h2_phien.len() > PHEN_TOI_DA {
+                                let Some(k) = self.h2_phien.keys().next().cloned() else {
+                                    break;
+                                };
+                                self.h2_phien.remove(&k);
+                            }
+                            return Ok(Some(kq));
+                        }
+                        Err(e) => {
+                            if !da_thu && h2_nen_thu_lai(&e) {
+                                da_thu = true;
+                                continue;
+                            }
+                            return Err(e);
+                        }
+                    }
+                }
+                h2::MoH2::Http1(k) => {
+                    self.h2_biet.insert(khoa.clone(), false);
+                    self.h2_http1 = Some((khoa, *k));
+                    return Ok(None);
+                }
+            }
+        }
+    }
 }
 
 /// Tách `host:port`/`[IPv6]:port`; trả host + cổng **chưa** phân giải.
@@ -373,64 +445,21 @@ impl NetHost for Net {
         headers: &[(String, String)],
         timeout_ms: u64,
     ) -> Result<Option<vis_core::host::KetQuaHttp2>, String> {
-        const PHEN_TOI_DA: usize = 4;
-        let khoa = khoa_http(true, dia_chi);
-        if self.h2_biet.get(&khoa) == Some(&false) {
-            return Ok(None);
-        }
-        // **VS3-4b4**: đóng mọi phiên h2 đã idle quá 15 s trước khi tái dùng.
-        let now = Instant::now();
-        self.h2_phien.retain(|_, p| !p.qua_idle(now));
-        let mut da_thu = false;
-        loop {
-            if let Some(phien) = self.h2_phien.get_mut(&khoa) {
-                match phien.request(target, method, headers, timeout_ms) {
-                    Ok(kq) => return Ok(Some(kq)),
-                    Err(e) => {
-                        // Connection cũ đã chết/GOAWAY: bỏ rồi mở phiên mới bên dưới.
-                        self.h2_phien.remove(&khoa);
-                        if da_thu || !h2_nen_thu_lai(&e) {
-                            return Err(e);
-                        }
-                        da_thu = true;
-                    }
-                }
-            }
-            let cau_hinh = match self.cau_hinh_tls.get_or_insert_with(tls::mac_dinh) {
-                Ok(c) => c.clone(),
-                Err(e) => return Err(e.clone()),
-            };
-            let cau_hinh = tls::cau_hinh_h2(&cau_hinh);
-            match h2::PhienH2::moi(&cau_hinh, dia_chi, timeout_ms)? {
-                h2::MoH2::Phien(mut phien) => {
-                    match phien.request(target, method, headers, timeout_ms) {
-                        Ok(kq) => {
-                            self.h2_biet.insert(khoa.clone(), true);
-                            self.h2_phien.insert(khoa, phien);
-                            while self.h2_phien.len() > PHEN_TOI_DA {
-                                let Some(k) = self.h2_phien.keys().next().cloned() else {
-                                    break;
-                                };
-                                self.h2_phien.remove(&k);
-                            }
-                            return Ok(Some(kq));
-                        }
-                        Err(e) => {
-                            if !da_thu && h2_nen_thu_lai(&e) {
-                                da_thu = true;
-                                continue;
-                            }
-                            return Err(e);
-                        }
-                    }
-                }
-                h2::MoH2::Http1(k) => {
-                    self.h2_biet.insert(khoa.clone(), false);
-                    self.h2_http1 = Some((khoa, *k));
-                    return Ok(None);
-                }
-            }
-        }
+        self.http2_yeu_cau(dia_chi, target, method, headers, &[], timeout_ms)
+    }
+
+    /// **ST-1482 (0.17-1/VD-1058)** — HTTP/2 sync kèm thân request `bytes` (`DATA` + `end_stream`).
+    #[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
+    fn http2_request(
+        &mut self,
+        dia_chi: &str,
+        target: &str,
+        method: &str,
+        headers: &[(String, String)],
+        body: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Option<vis_core::host::KetQuaHttp2>, String> {
+        self.http2_yeu_cau(dia_chi, target, method, headers, body, timeout_ms)
     }
 
     fn listen(&mut self, dia_chi: &str) -> Result<String, String> {

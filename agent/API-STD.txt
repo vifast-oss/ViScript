@@ -150,6 +150,8 @@ http.post	(str, str) -> Result[HttpResp, Error]
 http.post_json	(str, str) -> Result[HttpResp, Error]
 http.put	(str, str) -> Result[HttpResp, Error]
 http.request	(str, str, str, map[str, str]) -> Result[HttpResp, Error]
+http.request_bytes	(str, str, bytes, map[str, str]) -> Result[HttpRespBytes, Error]
+http.request_bytes_timeout	(str, str, bytes, map[str, str], int) -> Result[HttpRespBytes, Error]
 http.request_timeout	(str, str, str, map[str, str], int) -> Result[HttpResp, Error]
 http.resp	(int, map[str, str], str) -> HttpResp
 http.resp_bytes	(int, map[str, str], bytes) -> HttpResp

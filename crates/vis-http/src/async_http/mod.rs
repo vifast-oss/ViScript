@@ -26,7 +26,7 @@ use vis_core::reactor::{
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::Value;
 
-use crate::request::{kiem_header_nguoi_dung, yeu_cau_http_than, HeaderThem};
+use crate::request::{kiem_header_nguoi_dung, yeu_cau_http_than_bytes, HeaderThem};
 use crate::{
     con_lai_ms, doc_header_day_du, ghep_chunked, noi_location, tach_url, tim_header, DauHttp,
     FrameReactorBackend, GiaoThuc, MAX_HEADER, MAX_HTTP,
@@ -107,6 +107,9 @@ enum HinhDang {
     /// `http.get_resp`/`request`/`post`/`put`/`patch`/`delete`: trả
     /// `{status, headers, body}` cho mọi mã, không theo redirect.
     DayDu,
+    /// **ST-1482 (0.17-1/VD-1058)**: `http.request_bytes*` — thân request `bytes`, trả map
+    /// `{status, headers, body: bytes}` cho mọi mã, không theo redirect.
+    DayDuBytes,
 }
 
 impl PhuongThuc {
@@ -162,7 +165,7 @@ struct HttpAsync {
 mod ket_qua;
 use ket_qua::{
     ghi_log, ket_qua_head, ket_qua_head_meta, la_het_gio, loi_http, luu_set_cookie, nhan_ok,
-    ok_body, ok_bytes, phan_hoi_map, thong_tin, yeu_cau,
+    ok_body, ok_bytes, phan_hoi_bytes_map, phan_hoi_map, thong_tin, yeu_cau,
 };
 
 thread_local! {
@@ -263,6 +266,7 @@ pub fn http_request_async(
     }
     chay_day_du(
         host,
+        HinhDang::DayDu,
         &method,
         url,
         headers,
@@ -272,8 +276,46 @@ pub fn http_request_async(
     )
 }
 
+/// **ST-1482 (0.17-1/VD-1058)** — `http.request_bytes`/`http.request_bytes_timeout` trên frame
+/// async: thân request nhị phân `bytes`, trả map `{status, headers, body: bytes}` cho mọi mã,
+/// không theo redirect; validate trước mọi `poll_io` với cùng thông điệp sync.
+pub fn http_request_bytes_async(
+    host: &mut dyn AsyncHttpEnv,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    let method = method.trim().to_ascii_uppercase();
+    if !crate::request::la_method_hop_le(&method) {
+        return Ok(loi_http(format!("HTTP method không hợp lệ: `{method}`")));
+    }
+    if let Err(e) = kiem_header_nguoi_dung(headers) {
+        return Ok(loi_http(e));
+    }
+    if body.len() > MAX_HTTP {
+        return Ok(loi_http(format!(
+            "thân request vượt giới hạn {MAX_HTTP} byte (8 MiB)"
+        )));
+    }
+    chay_day_du(
+        host,
+        HinhDang::DayDuBytes,
+        &method,
+        url,
+        headers,
+        body,
+        timeout_ms,
+        span,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
 fn chay_day_du(
     host: &mut dyn AsyncHttpEnv,
+    hinh: HinhDang,
     method: &str,
     url: &str,
     headers: &[(String, String)],
@@ -285,7 +327,7 @@ fn chay_day_du(
     let cu = DANG_CHAY.with(|m| m.borrow_mut().remove(&id));
     let mut st = match cu {
         Some(s)
-            if s.hinh == HinhDang::DayDu
+            if s.hinh == hinh
                 && s.method == method
                 && s.url_goc == url
                 && s.headers_nguoi_dung == headers
@@ -295,9 +337,9 @@ fn chay_day_du(
         }
         Some(mut s) => {
             s.dong(host);
-            HttpAsync::moi_day_du(method, url, headers, than, timeout_ms, id)
+            HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id)
         }
-        None => HttpAsync::moi_day_du(method, url, headers, than, timeout_ms, id),
+        None => HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id),
     };
     match drive(host, &mut st, span) {
         Ok(Some(v)) => {
@@ -363,6 +405,7 @@ fn chay(
 
 impl HttpAsync {
     fn moi_day_du(
+        hinh: HinhDang,
         method: &str,
         url: &str,
         headers: &[(String, String)],
@@ -373,7 +416,7 @@ impl HttpAsync {
         let timeout_ms = timeout_ms.max(1);
         Self {
             phuong_thuc: PhuongThuc::Get,
-            hinh: HinhDang::DayDu,
+            hinh,
             method: method.to_string(),
             headers_nguoi_dung: headers.to_vec(),
             than: than.to_vec(),
@@ -427,18 +470,20 @@ impl HttpAsync {
         }
     }
 
-    /// Method hiệu dụng (GET/HEAD giữ enum cũ; `DayDu` dùng chuỗi đã chuẩn hoá).
+    /// Method hiệu dụng (GET/HEAD giữ enum cũ; `DayDu`/`DayDuBytes` dùng chuỗi đã chuẩn hoá).
     fn ten_method(&self) -> &str {
-        if self.hinh == HinhDang::DayDu {
+        if matches!(self.hinh, HinhDang::DayDu | HinhDang::DayDuBytes) {
             &self.method
         } else {
             self.phuong_thuc.ten()
         }
     }
 
-    /// HEAD: `DauHead` cũ hoặc `DayDu` method `HEAD` (không có thân).
+    /// HEAD: `DauHead` cũ hoặc `DayDu`/`DayDuBytes` method `HEAD` (không có thân).
     fn la_head(&self) -> bool {
-        self.hinh == HinhDang::DauHead || (self.hinh == HinhDang::DayDu && self.method == "HEAD")
+        self.hinh == HinhDang::DauHead
+            || (matches!(self.hinh, HinhDang::DayDu | HinhDang::DayDuBytes)
+                && self.method == "HEAD")
     }
 
     fn dat_lai_sau_chuyen_huong(&mut self) {

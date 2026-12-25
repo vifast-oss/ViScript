@@ -147,3 +147,17 @@ pub(crate) fn http_request_async(
 ) -> R<Value> {
     vis_http::http_request_async(&mut Env(host), method, url, headers, body, timeout_ms, span)
 }
+
+/// **ST-1482 (0.17-1/VD-1058)** — `http.request_bytes*`: thân nhị phân `bytes`, trả map
+/// `{status, headers, body: bytes}` cho mọi mã HTTP trên frame async (H1/H2, cap fail-closed).
+pub(crate) fn http_request_bytes_async(
+    host: &mut dyn Host,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    vis_http::http_request_bytes_async(&mut Env(host), method, url, headers, body, timeout_ms, span)
+}

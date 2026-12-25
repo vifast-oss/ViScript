@@ -229,6 +229,9 @@ std_registry! {
     HttpGetRespTimeout => "http.get_resp_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHttpRespErr,
     HttpRequest => "http.request": [Ty::Str, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultHttpRespErr,
     HttpRequestTimeout => "http.request_timeout": [Ty::Str, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str), Ty::Int] -> Ty::ResultHttpRespErr,
+    // **ST-1482 (0.17-1/VD-1058)**: request thân nhị phân `bytes` + map `{status, headers, body: bytes}`.
+    HttpRequestBytes => "http.request_bytes": [Ty::Str, Ty::Str, Ty::Bytes, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultHttpRespBytesErr,
+    HttpRequestBytesTimeout => "http.request_bytes_timeout": [Ty::Str, Ty::Str, Ty::Bytes, Ty::Map(&Ty::Str, &Ty::Str), Ty::Int] -> Ty::ResultHttpRespBytesErr,
     HttpPost => "http.post": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
     HttpPostJson => "http.post_json": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
     HttpPut => "http.put": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,

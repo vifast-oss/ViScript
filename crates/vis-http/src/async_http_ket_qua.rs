@@ -41,6 +41,22 @@ pub(crate) fn phan_hoi_map(status: u16, headers: &[(String, String)], body: &[u8
     ]))
 }
 
+/// **ST-1482 (0.17-1/VD-1058)** — map `{status, headers, body: bytes}` cho `http.request_bytes*`
+/// (mọi mã HTTP, body giữ nguyên byte).
+pub(crate) fn phan_hoi_bytes_map(status: u16, headers: &[(String, String)], body: &[u8]) -> Value {
+    let headers = Value::map(
+        headers
+            .iter()
+            .map(|(k, v)| (Value::Str(k.clone()), Value::Str(v.clone())))
+            .collect(),
+    );
+    Value::ok(Value::map(vec![
+        (Value::Str("status".to_string()), Value::Int(status as i64)),
+        (Value::Str("headers".to_string()), headers),
+        (Value::Str("body".to_string()), Value::Bytes(body.to_vec())),
+    ]))
+}
+
 pub(super) fn ket_qua_head(d: &DauHttp) -> Value {
     let headers = Value::map(
         d.headers

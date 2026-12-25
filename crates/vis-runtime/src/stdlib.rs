@@ -361,7 +361,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpGetBytes | StdId::HttpGetBytesTimeout
         | StdId::HttpGetJson | StdId::HttpGetJsonTimeout | StdId::HttpHead
         | StdId::HttpHeadTimeout | StdId::HttpGetResp | StdId::HttpGetRespTimeout
-        | StdId::HttpRequest | StdId::HttpRequestTimeout | StdId::HttpPost
+        | StdId::HttpRequest | StdId::HttpRequestTimeout
+        | StdId::HttpRequestBytes | StdId::HttpRequestBytesTimeout | StdId::HttpPost
         | StdId::HttpPostJson | StdId::HttpPut | StdId::HttpPatch
         | StdId::HttpDelete => dispatch::fsnet::goi(host, id, args, span),
         StdId::SqliteOpen | StdId::SqliteOpenWith | StdId::SqliteClose

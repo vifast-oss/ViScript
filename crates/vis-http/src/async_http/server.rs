@@ -9,6 +9,8 @@ pub(super) fn ket_thuc_eof(st: &HttpAsync) -> Value {
     if st.la_head() {
         return if st.hinh == HinhDang::DayDu {
             phan_hoi_map(d.status, &d.headers, &[])
+        } else if st.hinh == HinhDang::DayDuBytes {
+            phan_hoi_bytes_map(d.status, &d.headers, &[])
         } else {
             ket_qua_head(d)
         };
@@ -72,6 +74,8 @@ pub(super) fn ket_qua_than(
     };
     Ok(if st.hinh == HinhDang::DayDu {
         phan_hoi_map(status, headers, &body)
+    } else if st.hinh == HinhDang::DayDuBytes {
+        phan_hoi_bytes_map(status, headers, &body)
     } else if st.hinh == HinhDang::ThanBytes {
         ok_bytes(&body)
     } else {
