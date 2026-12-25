@@ -137,7 +137,7 @@
 
 ## 3.24. `v0.37.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1098`, chỉ tag `0.37.0`)
 
-- **Phạm vi (`ADR-068`)**: additive `bytes.split_terminator(bytes, bytes) -> list[bytes]`; tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); `MAX_LIST_ELEMS` trap; `API-STD = 643/35`; `ST-1544` code/test DONE (`643/35`), `ST-1545` tài liệu 5 ngữ + upgrade guide `0.36→0.37` đang làm, `ST-1546` phát hành.
+- **Phạm vi (`ADR-068`)**: additive `bytes.split_terminator(bytes, bytes) -> list[bytes]`; tách trái→phải theo khớp không chồng, bỏ phần rỗng cuối khi `data` kết thúc bằng `sep`; `MAX_LIST_ELEMS` trap; `API-STD = 643/35`; `ST-1544` DONE, `ST-1545` tài liệu/upgrade guide đang làm, `ST-1546` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
