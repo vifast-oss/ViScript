@@ -8,7 +8,7 @@
 ## 0. 快速入门
 
 ```sh
-vis --version            # vis 0.15.0
+vis --version            # vis 0.16.0
 vis run chao.vis         # 运行（默认使用 VM 与缓存）
 vis check chao.vis       # 仅进行语法与类型检查
 vis fmt --check chao.vis # CI：检查代码是否已符合格式规范

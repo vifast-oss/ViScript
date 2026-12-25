@@ -14,7 +14,7 @@
 | 1 | [快速开始](guide/getting-started.md) | 安装、运行第一个程序、CLI 退出码约定。 |
 | 2 | [语法导览](tour.md) | 类型、`Option`/`Result`、`enum`/`match`、trait、并发等核心概念。 |
 | 3 | [CLI 参考](cli.md) | 命令体系与常用参数。 |
-| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`main` 在 `ST-1452` 后为 597 个函数 / 35 个模块；`v0.15.0` 为 594/35；历史 `v0.14.0` 为 565/34，`v0.13.0` 为 502/34，`v0.12.0` 为 461/29）。 |
+| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`v0.16.0` 为 597 个函数 / 35 个模块；`v0.15.0` 为 594/35；历史 `v0.14.0` 为 565/34，`v0.13.0` 为 502/34，`v0.12.0` 为 461/29）。 |
 | 5 | [Web 导览](guide/tour.md) | 23 节即点即跑课程（与网页共用原稿）。 |
 | 6 | [常见错误](guide/common-errors.md) | 退出码与常见修复（与网页共用原稿）。 |
 
@@ -26,7 +26,7 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.15.0`（2026-12-21；hardening & production readiness，增量、无兼容性破坏；`select:` 通道/任务/定时器/else/guard、`Error.kind`/`code`/context、`std/sync` 26 个函数、trap 时 `defer` LIFO、迭代 Drop + `ref` 的 `CycleTracker`、stream `zip`/`try_*`/`flat_map`、`VIS_SSRF_GUARD`、HTTP SSE/drain/自适应 poll/信号 + 协作取消、插件 runtime fuel/memory + stress、profile/REPL/bench/fmt/lint/test fixture、wasm gzip-9 1,335,798 B、`API-STD = 594/35`；历史 `v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。详见 [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。
-- `0.14` → `v0.15.0` 升级指南（2026-12-21 发布，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。历史 `0.13` → `v0.14.0`：[`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。历史 `0.12` → `v0.13.0`：[`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
+- 当前文档对应发布版本：`v0.16.0`（2026-12-25；二进制 HTTP/多部分表单、性能与加固，增量、无兼容性破坏；`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、`stream.fold`/`json.get_path*`/`toml.decode`/`toml.encode` 优化、INI 修复、`vis lint --fix` L003、冻结常量检查、长时间 fuzz/soak，`API-STD = 597/35`；历史 `v0.15.0 = 594/35`、`v0.14.0 = 565/34`、`v0.13.0 = 502/34`、`v0.12.0 = 461/29`）。详见 [`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md)。
+- `0.15` → `v0.16.0` 升级指南（2026-12-25，越南语，无 `vis migrate`）：[`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md)。上一版 `0.14` → `v0.15.0`：[`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md)。历史 `0.13` → `v0.14.0`：[`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md)。历史 `0.12` → `v0.13.0`：[`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
 - 完整文档目录（以越南语为正本）见 [`../README.md`](../README.md)。

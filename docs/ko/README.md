@@ -14,7 +14,7 @@
 | 1 | [시작하기](guide/getting-started.md) | 설치, 첫 프로그램 실행, CLI 종료 코드 규약. |
 | 2 | [문법 투어](tour.md) | 타입, `Option`/`Result`, `enum`/`match`, trait, 동시성 등 핵심 개념. |
 | 3 | [CLI 참조](cli.md) | 명령 체계와 주요 플래그. |
-| 4 | [표준 라이브러리 개요](stdlib-overview.md) | 표준 라이브러리 모듈 지도 (`main`은 `ST-1452` 후 597개 함수 / 35개 모듈, `v0.15.0`은 594/35, 역사 `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29). |
+| 4 | [표준 라이브러리 개요](stdlib-overview.md) | 표준 라이브러리 모듈 지도 (`v0.16.0`은 597개 함수 / 35개 모듈, `v0.15.0`은 594/35, 역사 `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29). |
 | 5 | [웹 투어](guide/tour.md) | 즉시 실행되는 23개 레슨(웹 페이지와 공용 원고). |
 | 6 | [자주 하는 오류](guide/common-errors.md) | 종료 코드와 빈번한 오류(웹 페이지와 공용 원고). |
 
@@ -26,7 +26,7 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.15.0` (2026-12-21; hardening & production readiness, 추가형, 호환성 파괴 없음; `select:` 채널/태스크/타이머/else/guard, `Error.kind`/`code`/context, `std/sync` 26개 함수, trap 시 `defer` LIFO, 반복 Drop + `ref` `CycleTracker`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/적응 poll/시그널 + 협력 취소, 플러그인 runtime fuel/memory + stress, profile/REPL/bench/fmt/lint/test fixture, wasm gzip-9 1,335,798 B, `API-STD = 594/35`; 역사 `v0.14.0 = 565/34`, `v0.13.0 = 502/34`, `v0.12.0 = 461/29`). 자세히: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md).
-- `0.14` → `v0.15.0` 업그레이드 안내(2026-12-21 릴리스, 베트남어, `vis migrate` 없음): [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md). 역사 `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.14-len-0.15.md). 역사 `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
+- 현재 문서화 기준 릴리스: `v0.16.0` (2026-12-25; 바이너리 HTTP/멀티파트, 성능 및 강화, 추가형, 호환성 파괴 없음; `http.get_bytes*` sync+async, `http.parse_multipart`(`filename*`/obs-fold/CTL), `stream.fold`/`json.get_path*`/`toml.decode`/`toml.encode` 최적화, INI 수정, `vis lint --fix` L003, 고정 상수 검사, 장시간 fuzz/soak, `API-STD = 597/35`; 역사 `v0.15.0 = 594/35`, `v0.14.0 = 565/34`, `v0.13.0 = 502/34`, `v0.12.0 = 461/29`). 자세히: [`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md).
+- `0.15` → `v0.16.0` 업그레이드 안내(2026-12-25 릴리스, 베트남어, `vis migrate` 없음): [`../vi/nang-cap-0.15-len-0.16.md`](../vi/nang-cap-0.15-len-0.16.md). 이전 `0.14` → `v0.15.0`: [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md). 역사 `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md). 역사 `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
 - [브라우저 Playground](https://viscript.vifast.org/ko/playground)에서 로컬 설치 없이 ViScript를 WebAssembly로 실행할 수 있습니다.
 - 전체 문서 목록(베트남어 정본)은 [`../README.md`](../README.md)를 참조하십시오.

@@ -3,13 +3,13 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách xây dựng một dịch vụ webhook tối thiểu nhưng đầy đủ về mặt kỹ thuật trên ViScript `v0.15.0`. Dịch vụ cung cấp hai tuyến xử lý: `GET /health` để kiểm tra tình trạng hoạt động, và `POST /hook` để nhận thân yêu cầu JSON có trường `ts` theo định dạng `YYYY-MM-DD HH:MM:SS` (UTC), sau đó trả về JSON chứa giá trị mili-giây tương ứng.
+Tài liệu này trình bày cách xây dựng một dịch vụ webhook tối thiểu nhưng đầy đủ về mặt kỹ thuật trên ViScript `v0.16.0`. Dịch vụ cung cấp hai tuyến xử lý: `GET /health` để kiểm tra tình trạng hoạt động, và `POST /hook` để nhận thân yêu cầu JSON có trường `ts` theo định dạng `YYYY-MM-DD HH:MM:SS` (UTC), sau đó trả về JSON chứa giá trị mili-giây tương ứng.
 
 ## Phạm vi
 
 - Ví dụ sử dụng `http.serve_once` để phục vụ một kết nối rồi kết thúc tiến trình, phù hợp cho mục đích thử nghiệm cục bộ. Khi cần phục vụ liên tục, có thể thay bằng `http.serve`.
 - Dữ liệu đầu vào được kiểm tra ở mức cú pháp JSON, kiểu dữ liệu và định dạng thời gian. Các cơ chế xác thực chữ ký HMAC và đảm bảo tính lũy đẳng (idempotency) không nằm trong phạm vi triển khai trực tiếp của tài liệu này; xem các hướng dẫn liên quan.
-- Môi trường mục tiêu: ViScript `v0.15.0` với các mô-đun `std/http`, `std/json`, `std/time`, `std/str`, `std/map`.
+- Môi trường mục tiêu: ViScript `v0.16.0` với các mô-đun `std/http`, `std/json`, `std/time`, `std/str`, `std/map`.
 - Tài liệu không mô tả TLS, cân bằng tải, hay xử lý đồng thời; các vấn đề này thuộc lớp triển khai hạ tầng phía trước.
 
 ## Điều kiện tiên quyết
