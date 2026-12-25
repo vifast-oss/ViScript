@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 612`, 35 module tại `v0.23.0`; lịch sử `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 615`, 35 module trên `main` hướng `v0.24.0`; lịch sử `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -516,7 +516,7 @@ ok 2 - cong_so_am
 | `std/csv` | parse/encode RFC 4180, `column`/`records`/`encode_records`, delimiter tuỳ chỉnh, `stream` |
 | `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
 | `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
-| `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace` (từ `v0.23.0`) |
+| `std/bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get`, `split`/`replace` (từ `v0.23.0`), `join`/`split_once`/`rsplit_once` (từ `v0.24.0`) |
 | `std/toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table); từ `v0.13.0`: offset date-time RFC 3339 dạng chuỗi chuẩn hoá; từ `v0.14.0`: local date/time/local date-time dạng chuỗi canonical (`1979-05-27`, `07:32:00`, `1979-05-27T07:32:00.123`) |
 | `std/args` | parse CLI spec `long|short:kind=default` → `Json`, hỗ trợ `--`/`--k=v`/gộp cờ |
 | `std/log` | `debug/info/warn/error/with_fields`, lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
@@ -542,7 +542,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.23.0` (phát hành 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) - hướng dẫn nâng cấp 0.22 → 0.23.0 (2026-12-25; bản phát hành; `bytes.split`/`bytes.replace` nhị phân, `API-STD = 612/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.23-len-0.24.md`](docs/vi/nang-cap-0.23-len-0.24.md) - hướng dẫn nâng cấp 0.23 → 0.24.0 (2026-12-25; bản chuẩn bị phát hành; `bytes.join`/`split_once`/`rsplit_once` nhị phân, `API-STD = 615/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.22-len-0.23.md`](docs/vi/nang-cap-0.22-len-0.23.md) - hướng dẫn nâng cấp 0.22 → 0.23.0 (bản trước, 2026-12-25; `bytes.split`/`bytes.replace` nhị phân, `API-STD 612/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.21-len-0.22.md`](docs/vi/nang-cap-0.21-len-0.22.md) - hướng dẫn nâng cấp 0.21 → 0.22.0 (bản trước, 2026-12-25; `base64.encode_url_str`/`decode_url_str` URL-safe không padding cho `str`, UTF-8 nghiêm ngặt, `API-STD 610/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) - hướng dẫn nâng cấp 0.20 → 0.21.0 (bản trước, 2026-12-25; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` mức 0..=9, `API-STD 608/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - hướng dẫn nâng cấp 0.19 → 0.20.0 (bản trước, 2026-12-25; `compress.deflate_encode`/`deflate_decode` DEFLATE thô RFC 1951, `API-STD 605/35`; additive, không breaking).

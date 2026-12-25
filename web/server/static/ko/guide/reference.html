@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>빠른 참조와 표준 라이브러리 - ViScript 0.23.0</title>
-<meta name="description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 612개 함수.">
+<meta name="description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 615개 함수.">
 <link rel="canonical" href="https://viscript.vifast.org/ko/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/ko/guide/reference">
 <meta property="og:title" content="ViScript 참조">
-<meta property="og:description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 612개 함수.">
+<meta property="og:description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 615개 함수.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - 브라우저에서 코드 실행">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 참조">
-<meta name="twitter:description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 612개 함수.">
+<meta name="twitter:description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 35개 모듈에 걸친 615개 함수.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,8 +59,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>빠른 참조와 표준 라이브러리</h1>
-<p class="lede">이 문서는 <strong>ViScript 0.23.0</strong>(2026-12-25 릴리스)의 핵심 문법을 요약하고, 표준 라이브러리 <strong>35개 모듈 612개 함수</strong>(<code>API-STD = 612</code>)를 정리한 참조 자료입니다. 코딩 중 빠른 확인을 위한 문서이며, 전체 명세는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>를 참고하십시오.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">함수 또는 모듈 검색</label><input id="apiFilter" type="search" placeholder="예: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">함수 612개 / 모듈 35개</span></div>
+<p class="lede">이 문서는 <strong>ViScript 0.23.0</strong>(2026-12-25 릴리스)의 핵심 문법을 요약하고, 표준 라이브러리 <strong>35개 모듈 615개 함수</strong>(<code>API-STD = 615</code>)를 정리한 참조 자료입니다. 코딩 중 빠른 확인을 위한 문서이며, 전체 명세는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>를 참고하십시오.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">함수 또는 모듈 검색</label><input id="apiFilter" type="search" placeholder="예: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">함수 615개 / 모듈 35개</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 문법 요약</h2>
 <p class="note">아래 예제는 자주 쓰는 문법을 보여 주며 Playground에서 바로 실행할 수 있습니다.</p>
 <h3>출력과 변수</h3>
@@ -138,8 +138,8 @@ fn main():
 vis explain VS0412   # 오류 코드 설명
 vis run x.vis        # VM에서 실행</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 표준 라이브러리 (모듈 35개, 함수 612개)</h2>
-<p>아래 시그니처는 <code>v0.23.0</code> 시점의 <code>agent/API-STD.txt</code>에서 생성되었습니다(<code>API-STD = 612</code>개 함수 / 35개 모듈; 참고: <code>v0.4.0</code> 릴리스는 318개 함수로 동결). 모듈을 펼쳐 API를 확인하고, 필터로 함수/모듈 이름을 검색할 수 있습니다. 규약과 전체 예제는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 및 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">치트 시트</a>를 참고하십시오.</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 표준 라이브러리 (모듈 35개, 함수 615개)</h2>
+<p>아래 시그니처는 <code>v0.23.0</code> 시점의 <code>agent/API-STD.txt</code>에서 생성되었습니다(<code>API-STD = 615</code>개 함수 / 35개 모듈; 참고: <code>v0.4.0</code> 릴리스는 318개 함수로 동결). 모듈을 펼쳐 API를 확인하고, 필터로 함수/모듈 이름을 검색할 수 있습니다. 규약과 전체 예제는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 및 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">치트 시트</a>를 참고하십시오.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>함수 2개</small></summary>
@@ -175,7 +175,7 @@ vis run x.vis        # VM에서 실행</code></pre>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bytes" id="std-bytes">
-<summary><span>std/bytes</span><small>함수 27개</small></summary>
+<summary><span>std/bytes</span><small>함수 30개</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.ends_with (bytes, bytes) -&gt; bool"><code>bytes.ends_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -185,6 +185,7 @@ vis run x.vis        # VM에서 실행</code></pre>
 <li data-search="bytes.get (bytes, int) -&gt; int?"><code>bytes.get</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
 <li data-search="bytes.hex (bytes) -&gt; str"><code>bytes.hex</code><span class="api-sig">(bytes) -&gt; str</span></li>
 <li data-search="bytes.index_of (bytes, bytes) -&gt; int?"><code>bytes.index_of</code><span class="api-sig">(bytes, bytes) -&gt; int?</span></li>
+<li data-search="bytes.join (list[bytes], bytes) -&gt; bytes"><code>bytes.join</code><span class="api-sig">(list[bytes], bytes) -&gt; bytes</span></li>
 <li data-search="bytes.len (bytes) -&gt; int"><code>bytes.len</code><span class="api-sig">(bytes) -&gt; int</span></li>
 <li data-search="bytes.list (bytes) -&gt; list[int]"><code>bytes.list</code><span class="api-sig">(bytes) -&gt; list[int]</span></li>
 <li data-search="bytes.read_u16_be (bytes, int) -&gt; int?"><code>bytes.read_u16_be</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
@@ -194,8 +195,10 @@ vis run x.vis        # VM에서 실행</code></pre>
 <li data-search="bytes.read_u64_be (bytes, int) -&gt; int?"><code>bytes.read_u64_be</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
 <li data-search="bytes.read_u64_le (bytes, int) -&gt; int?"><code>bytes.read_u64_le</code><span class="api-sig">(bytes, int) -&gt; int?</span></li>
 <li data-search="bytes.replace (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
+<li data-search="bytes.rsplit_once (bytes, bytes) -&gt; list[bytes]?"><code>bytes.rsplit_once</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]?</span></li>
 <li data-search="bytes.slice (bytes, int, int) -&gt; bytes"><code>bytes.slice</code><span class="api-sig">(bytes, int, int) -&gt; bytes</span></li>
 <li data-search="bytes.split (bytes, bytes) -&gt; list[bytes]"><code>bytes.split</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]</span></li>
+<li data-search="bytes.split_once (bytes, bytes) -&gt; list[bytes]?"><code>bytes.split_once</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]?</span></li>
 <li data-search="bytes.starts_with (bytes, bytes) -&gt; bool"><code>bytes.starts_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
 <li data-search="bytes.to_str (bytes) -&gt; result[str, error]"><code>bytes.to_str</code><span class="api-sig">(bytes) -&gt; Result[str, Error]</span></li>
 <li data-search="bytes.write_u16_be (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u16_be</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>

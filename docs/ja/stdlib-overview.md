@@ -3,9 +3,15 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.23.0`、2026-12-25：**35 モジュール 612 関数**；履歴 `v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 612 関数**（`612 = 273 Result + 64 Option + 275 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.23.0` 後、`v0.24.0` 向け：**35 モジュール 615 関数**；履歴 `v0.23.0` は 612 関数/35 モジュール、`v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 615 関数**（`615 = 273 Result + 66 Option + 276 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
-## `v0.23.0` の新規追加（2026-12-25 リリース）
+## `main` の未リリース追加（`ST-1505` 後、`v0.24.0` 向け）
+
+追加型の作業中（`VD-1072`、`ADR-055`、`vis migrate` なし）：`bytes.join(list[bytes], bytes) -> bytes` は区切りで連結（空リスト ⇒ `b""`、1 要素 ⇒ コピー、`MAX_BYTES` 超過 ⇒ `concat` 同様のリソーストラップ）；`bytes.split_once(bytes, bytes) -> list[bytes]?` と `bytes.rsplit_once(bytes, bytes) -> list[bytes]?` は最初/最後の非重複一致で `Some([prefix, suffix])` または `None` に分割（空の区切りは Rust の `split_once`/`rsplit_once` に従う）⇒ `API-STD = 615/35`（`615 = 273 Result + 66 Option + 276 非チャネル`）。詳細は [`../vi/nang-cap-0.23-len-0.24.md`](../vi/nang-cap-0.23-len-0.24.md)。
+
+## 履歴: `v0.23.0`（2026-12-25 リリース）
+
+## 履歴: `v0.23.0`（2026-12-25 リリース）
 
 `v0.23.0` は **追加型**リリース（`ST-1502`..`ST-1504`、`VD-1070`、`ADR-054`、`vis migrate` なし）：`bytes.split(bytes, bytes) -> list[bytes]` と `bytes.replace(bytes, bytes, bytes) -> bytes` は `bytes` に直接バイナリ分割・置換を追加（左から右へ非重複、空断片を保持、空の区切りは 1 バイトずつ、空の old は各バイト境界に new を挿入、`MAX_LIST_ELEMS`/`MAX_BYTES` の上限超過は `concat` と同様にトラップ）⇒ `API-STD = 612/35`（`612 = 273 Result + 64 Option + 275 非チャネル`）。詳細は [`../vi/nang-cap-0.22-len-0.23.md`](../vi/nang-cap-0.22-len-0.23.md)。
 

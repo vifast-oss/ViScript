@@ -68,7 +68,7 @@ Các hàm quan sát dữ liệu thường dùng:
 
 `bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std/crypto` hoặc `std/base64`.
 
-Tách/thay nhị phân trực tiếp trên `bytes` (không qua `str`/UTF-8): `bytes.split(data, sep)` và `bytes.replace(data, cũ, mới)` (từ `v0.23.0`, `ST-1502`/`VD-1070`/`ADR-054`) — xem mục `std/bytes` dưới đây.
+Tách/thay nhị phân trực tiếp trên `bytes` (không qua `str`/UTF-8): `bytes.split(data, sep)` và `bytes.replace(data, cũ, mới)` (từ `v0.23.0`, `ST-1502`/`VD-1070`/`ADR-054`); nối/tách một lần: `bytes.join(parts, sep)`, `bytes.split_once(data, sep)`, `bytes.rsplit_once(data, sep)` (từ `v0.24.0`, `ST-1505`/`VD-1072`/`ADR-055`) — xem mục `std/bytes` dưới đây.
 
 ```python
 use std/bytes
@@ -228,6 +228,9 @@ fn main():
 - `bytes.starts_with(b: bytes, tiền_tố: bytes) -> bool`
 - `bytes.ends_with(b: bytes, hậu_tố: bytes) -> bool`
 - `bytes.index_of(b: bytes, mẫu: bytes) -> Option[int]`
+- `bytes.join(các_phần: list[bytes], sep: bytes) -> bytes` — nối các phần `bytes` bằng `sep`: danh sách rỗng ⇒ `b""`, một phần ⇒ bản sao, nhiều phần chèn `sep`; vượt `MAX_BYTES` (10^7 byte) ⇒ trap tài nguyên như `bytes.concat`, không panic; phần tử lạ ⇒ trap rõ. Từ `v0.24.0` (`ST-1505`/`VD-1072`/`ADR-055`).
+- `bytes.split_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng đầu tiên** của `sep` thành `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b"", b])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `split_once`). Từ `v0.24.0`.
+- `bytes.rsplit_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng cuối cùng**: `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b, b""])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `rsplit_once`). Từ `v0.24.0`.
 - `bytes.split(b: bytes, sep: bytes) -> list[bytes]` — tách tại mọi lần xuất hiện **không chồng** trái → phải, **giữ phần rỗng** (`b"a,,b"` với `b","` ⇒ `[b"a", b"", b"b"]`; không khớp ⇒ `[b]`; `b""` với `b","` ⇒ `[b""]`); `sep` rỗng ⇒ tách từng byte một (`b"abc"` ⇒ `[b"a", b"b", b"c"]`, `b""` ⇒ `[]`); kết quả vượt `MAX_LIST_ELEMS` (10^7 phần tử) ⇒ trap tài nguyên như `bytes.concat` (không panic).
 - `bytes.replace(b: bytes, cũ: bytes, mới: bytes) -> bytes` — thay mọi lần xuất hiện **không chồng** trái → phải; không khớp ⇒ trả nguyên `b`; `cũ` rỗng ⇒ chèn `mới` tại mọi biên byte kể cả đầu/cuối (`len(b)+1` lần, như `str.replace`); kết quả vượt `MAX_BYTES` (10^7 byte) ⇒ trap tài nguyên (không panic). Từ `v0.23.0` (`ST-1502`/`VD-1070`/`ADR-054`), xử lý nhị phân thật (kể cả `0x00`/`0xFF`), không cần UTF-8.
 - `bytes.get(b: bytes, i: int) -> Option[int]`

@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.24.0)
+
+- **`bytes.join`/`bytes.split_once`/`bytes.rsplit_once`** (`ST-1505`/`VD-1072`, `ADR-055`): `bytes.join(parts: list[bytes], sep: bytes) -> bytes` nối bằng `sep` (rỗng ⇒ `b""`, 1 phần ⇒ bản sao, vượt `MAX_BYTES` ⇒ trap tài nguyên như `concat`); `bytes.split_once(bytes, bytes) -> list[bytes]?` và `bytes.rsplit_once(bytes, bytes) -> list[bytes]?` tách tại lần khớp không chồng đầu/cuối thành `Some([prefix, suffix])`/`None` (`sep` rỗng/data rỗng theo nghĩa Rust `split_once`/`rsplit_once`); `API-STD = 615/35` (`615 = 273 Result + 66 Option + 276 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.23-len-0.24.md`.
+
 ## v0.23.0 — 2026-12-25
 
 Phát hành 0.23.0 (dòng `0.x`, **chỉ tag `v0.23.0`, không phải `1.0.0`**; bản **`bytes.split`/`bytes.replace`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1070`). Bất biến: `API-STD = 612` hàm / **35 module** (`612 = 273 Result + 64 Option/T? + 275 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.23.0+v023-2026-12-25-0.23-bytes-split-replace`, khoá cache ghim `c720663a5642d4b9154ebbf9a06c0572e393970d8f56845ffed924ffcc72913c`.
