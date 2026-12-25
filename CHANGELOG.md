@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.39.0)
+
+- **`bytes.is_ascii_*` lớp phân loại** (`ST-1550`/`VD-1102`, `ADR-070`): thêm 6 vị từ ASCII vào `std/bytes` — `bytes.is_ascii_hexdigit`, `is_ascii_lowercase`, `is_ascii_uppercase`, `is_ascii_control`, `is_ascii_graphic`, `is_ascii_punctuation` (không rỗng, mọi byte thuộc nhóm; Rust `u8::is_ascii_*`); nhị phân thật kể cả `0x80..=0xFF`, không kênh lỗi, không trần mới; `API-STD = 654/35` (`654 = 273 Result + 68 Option + 313 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.38-len-0.39.md`.
+
 ## v0.38.0 — 2026-12-25
 
 Phát hành 0.38.0 (dòng `0.x`, **chỉ tag `v0.38.0`, không phải `1.0.0`**; bản **`bytes.is_ascii*`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1100`). Bất biến: `API-STD = 648` hàm / **35 module** (`648 = 273 Result + 68 Option/T? + 307 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`); `MsgId` catalog **631**. Nhãn cache `0.38.0+v038-2026-12-25-0.38-bytes-is-ascii`, khoá cache ghim `00359975b86e40572bc6665b7d6b048101badce27dd76cabcb900da34a0ab25a`.

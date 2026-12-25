@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Học theo từng bài</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>648 hàm</dt><dd>thư viện chuẩn</dd></div>
+        <div><dt>654 hàm</dt><dd>thư viện chuẩn</dd></div>
         <div><dt>35 module</dt><dd>API công khai</dd></div>
         <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
         <div><dt>v0.38.0</dt><dd>3 hệ điều hành</dd></div>
@@ -163,7 +163,7 @@ fn main():
       <article>
         <h3>Số có đơn vị đo + thư viện chuẩn lớn</h3>
         <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
-           <code>2.02kb</code>. Thư viện chuẩn <strong>648 hàm trên 35 module</strong> thuộc API công khai.</p>
+           <code>2.02kb</code>. Thư viện chuẩn <strong>654 hàm trên 35 module</strong> thuộc API công khai.</p>
       </article>
       <article>
         <h3>Đồng thời gọn + chạy WASM cục bộ</h3>
@@ -177,8 +177,8 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.38.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.is_ascii`</h3>
-        <p>5 vị từ ASCII: `is_ascii` (mọi byte `< 0x80`, rỗng ⇒ true), `is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace` (không rỗng, mọi byte thuộc nhóm, bảng Rust `u8::is_ascii_*`, whitespace không gồm VT, khớp `str.is_ascii*`); nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới.</p>
+        <h3>`bytes.is_ascii_hexdigit`</h3>
+        <p>11 vị từ ASCII: 5 vị từ `v0.38.0` + `is_ascii_hexdigit`/`is_ascii_lowercase`/`is_ascii_uppercase`/`is_ascii_control`/`is_ascii_graphic`/`is_ascii_punctuation` (không rỗng, mọi byte thuộc nhóm, bảng Rust `u8::is_ascii_*`); nhị phân thật kể cả `0x00`/`0x80..=0xFF`, không kênh lỗi, không trần mới.</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
@@ -186,11 +186,11 @@ fn main():
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 648/35` (+5 hàm, `273 Result + 68 Option + 307 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.37→0.38`; additive, không `vis migrate`.</p>
+        <p>`API-STD = 654/35` (+11 hàm so với 0.37, +6 đợt này, `273 Result + 68 Option + 313 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.38→0.39`; additive, không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit is_ascii* (so khớp Rust toàn bộ 256 byte, rỗng, chuỗi trộn, ngưỡng `0x7F`/`0x80`/`0xFF`, whitespace không gồm `0x0B`/`0x00`/`0xA0`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit lớp phân loại (đối chiếu toàn bộ 256 byte cho 6 vị từ mới, rỗng, biên `0x20`/`0x21`/`0x7E`/`0x7F`/`0x80`) + E2E parity interp≡VM; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
