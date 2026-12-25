@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.17.0)
+## v0.17.0 — 2026-12-25
 
-- **`http.request_bytes`/`http.request_bytes_timeout`** (`ST-1482`/`VD-1058`, `ADR-048`): gửi một request HTTP với thân nhị phân `bytes` (trần 8 MiB), trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect; H1 + H2 sync (`NetHost::http2_request`), frame async reactor `HinhDang::DayDuBytes` (H1/H2, `cap[Net]` fail-closed); lỗi `Err(Error)` `kind="network"`/`code=<tên hàm>` hoặc trap `VS0604`; `API-STD = 599/35` (`599 = 264 Result + 64 Option + 271 không kênh`).
+Phát hành 0.17.0 (dòng `0.x`, **chỉ tag `v0.17.0`, không phải `1.0.0`**; bản **HTTP request bytes**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1058`). Bất biến: `API-STD = 599` hàm / **35 module** (`599 = 264 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.17.0+v017-2026-12-25-0.17-http-request-bytes`, khoá cache ghim `19c2e0293d02abe2eaa43687d123105dd3db958dff4db49a6398383b7a707612`.
+
+**Thay đổi chính so với v0.16.0**
+
+- **`http.request_bytes`/`http.request_bytes_timeout`** (`ST-1482`/`ST-1483`, `VD-1058`, `ADR-048`): gửi một request HTTP với thân nhị phân `bytes` (trần 8 MiB), trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect; validate method/header như `http.request`, cookie jar, gzip 2xx; H1 + H2 sync (`NetHost::http2_request`), frame async reactor `HinhDang::DayDuBytes` (H1/H2, `cap[Net]` fail-closed, không fallback blocking); lỗi `Err(Error)` `kind="network"`/`code=<tên hàm>` hoặc trap `VS0604`; `API-STD = 599/35`; tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide.
+
+**Giới hạn / non-goal trung thực của v0.17.0**
+
+`http.request_bytes*` không tự theo redirect (3xx trả `Ok` kèm `Location`), chưa streaming thân request/response; các non-goal của `v0.16.0` giữ nguyên (multipart nhị phân, `get_bytes*` chỉ GET, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named/default args std, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control); soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md).
 
 ## v0.16.0 — 2026-12-25
 

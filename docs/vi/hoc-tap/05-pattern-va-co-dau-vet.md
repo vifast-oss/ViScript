@@ -16,7 +16,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 - Đã nắm khái niệm giá trị `Ok(...)` và `Err(...)` trong ViScript.
 - Đã hiểu cách khai báo biến bằng `let`, chú thích kiểu cơ bản (`int`, `str`) và hàm có chú thích kiểu trả về `Result[...]`.
 - Đã làm quen với thông báo lỗi kiểu (ví dụ mã `VS0412`) ở mức nhận biết.
-- Có môi trường chạy được ví dụ ViScript phiên bản 0.16.0.
+- Có môi trường chạy được ví dụ ViScript phiên bản 0.17.0.
 
 ## Nội dung cốt lõi
 
@@ -361,5 +361,5 @@ fn main():
 
 ### Ghi chú về phạm vi
 
-- Bài học mô tả hành vi ở mức ngôn ngữ và cơ chế kiểm tra kiểu của ViScript 0.16.0.
+- Bài học mô tả hành vi ở mức ngôn ngữ và cơ chế kiểm tra kiểu của ViScript 0.17.0.
 - Trường hợp bí danh qua biến đã được kiểm soát; trường hợp truyền giá trị có dấu vết qua cấu trúc chứa (ví dụ danh sách/bản đồ) rồi truy xuất phần tử là tình huống cần tiếp tục theo dõi trong các phiên bản tiếp theo.

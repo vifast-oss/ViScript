@@ -11,7 +11,7 @@
 
 **一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`0.16.0`**（当前公开发行版，2026-12-25） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.15.0" target="_blank" rel="noopener noreferrer"><code>v0.15.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.17.0`**（当前公开发行版，2026-12-25） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer"><code>v0.16.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -43,19 +43,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 安装后验证
 
 ```sh
-vis --version     # vis 0.16.0
-visup --version   # visup 0.16.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.17.0
+visup --version   # visup 0.17.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.16.0</code></a> 下载 `viscript-0.16.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.17.0</code></a> 下载 `viscript-0.17.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
 
 ```sh
-code --install-extension viscript-0.16.0.vsix
+code --install-extension viscript-0.17.0.vsix
 ```
 
-> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.16.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
+> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.17.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
 
 ---
 
@@ -217,7 +217,7 @@ visup show                      # 显示当前正在使用的 vis 版本
 
 `visup` 的全部数据存放于单一 `$VIS_HOME` 根目录（默认 `~/.vis`）；可在 `vis.toml` 中通过 `[toolchain] vis = "..."` 按项目固定工具链版本。详见 [`docs/VISUP.md`](docs/VISUP.md)。
 
-安全与发布说明（`v0.16.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
+安全与发布说明（`v0.17.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
 
 ### 常用命令速查
 
@@ -477,14 +477,14 @@ ok 2 - cong_so_am
 
 ## 5. 支持平台与标准库
 
-| 平台 | 支持级别（`v0.16.0`） |
+| 平台 | 支持级别（`v0.17.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`，支持 Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1**——提供 `.zip` 包、`visup.exe`（按路径进行 `FsGuard` 权限检查，不支持 Landlock）；`crypto.*` 的 CSPRNG 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性，自 `v0.7.0` 起；更早版本以 `VS0604` 拒绝） |
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 599`，`main` 在 `ST-1482` 后为 35 个模块、599 个函数；`v0.16.0` 为 597/35，历史 `v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 599`，`v0.17.0` 为 35 个模块、599 个函数；历史 `v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -523,7 +523,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
 | `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：**`v0.16.0`**（2026-12-25）是 **二进制 HTTP/多部分表单、性能与加固** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.16.0` 标签、不打 `1.0.0`）：`http.get_bytes`/`http.get_bytes_timeout` 二进制 GET 保留原始字节（sync + async reactor、重定向最多 5 次、cookie jar、gzip、8 MiB 上限、sync≡async 错误）；`http.parse_multipart` UTF-8 文本解析支持 `filename*` RFC 5987、obs-fold 与拒绝 header CTL；`stream.fold` VM 优化（`streambench` ~−28%、较 `v0.15.0` −30.7%）、`json.get_path*` VM ~−8%、`toml.decode`/`toml.encode`（encode-only VM ~−25%、interp ~−15%）；修复 2 个 INI 往返问题；`vis lint --fix` 删除单行 `L003 unused-import`；`vis-state-check` 机器锁定 `VBC1`/ABI v3/lock v4 冻结常量；测试稳定化、2–8 小时确定性 fuzz（0 违规）与 10 轮 soak。不变量：`API-STD 597` 个函数 / **35 个模块**（`597 = 262 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.15.0 = 594/35` 保持。非目标：二进制 multipart、`get_bytes*` 仅 GET 且不返回 status/headers、TLS/HTTP2 服务器、`Future`/`Iterator`/`Decimal`/`@json`/`@cfg`、labeled break、std named/default 参数、coherence/orphan、插件 bytes streaming、DAP/coverage、ViShell job control；未运行 soak 24h。详见：[`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md)。
+> 版本说明：**`v0.17.0`**（2026-12-25）是 **二进制 HTTP 请求体** 版本（增量、无兼容性破坏、**无 `vis migrate`**、仅打 `v0.17.0` 标签、不打 `1.0.0`）：`http.request_bytes`/`http.request_bytes_timeout` 接收二进制 `bytes` 请求体（8 MiB 上限），对所有 HTTP 状态返回 `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}`，不跟随重定向；支持 HTTP/1.1 + HTTP/2 同步（`NetHost::http2_request`）与 async reactor frame（`DayDuBytes`，cap fail-closed，无 blocking fallback）；失败为 `Err(Error)` `kind="network"`/`code=<函数名>` 或 trap `VS0604`。不变量：`API-STD 599` 个函数 / **35 个模块**（`599 = 264 Result + 64 Option + 271 非通道`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、无新增外部 Cargo 依赖（历史 `regex-lite` 与 ADR-043 的 `signal-hook-registry`）；历史 `v0.16.0 = 597/35`（二进制 HTTP/多部分表单、性能与加固）保持。非目标：`request_bytes` 尚未支持重定向/流式请求体；二进制 multipart、`get_bytes*` 仅 GET、TLS/HTTP2 服务器、`Future`/`Iterator`/`Decimal`/`@json`/`@cfg`、labeled break、std named/default 参数、coherence/orphan、插件 bytes streaming、DAP/coverage、ViShell job control；未运行 soak 24h。详见：[`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md)。
 
 ---
 
@@ -533,8 +533,9 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/)——可直接运行的示例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV delimiter TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（scalar Unicode）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（越南语带声调命名）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。按任务分类的目录见 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.16.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) —— 0.15 → 0.16.0 升级指南（2026-12-25；越南语；`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 优化、INI 修复、lint `--fix` L003、冻结常量检查、fuzz/soak；增量版本，无兼容性破坏）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.17.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
+- [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`API-STD = 599/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) —— 上一版升级指南 0.15 → 0.16.0（2026-12-25；`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 优化、INI 修复、lint `--fix` L003、冻结常量检查、fuzz/soak；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) —— 上一版升级指南 0.14 → 0.15.0（2026-12-21；`select:`、`Error.kind`/`code`、26 个 `std/sync` 函数、HTTP SSE/drain、信号/取消、插件 stress、wasm；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) —— 0.13 → 0.14.0 升级指南（2026-12-19 发布；越南语；7 个一等时间类型、63 个 `std/time` 函数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 时区内置回退、method sugar、TOML local date-time；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 历史：0.12 → 0.13.0 升级指南（2026-12-19 发布；覆盖真实 `ref[T]`/`weak[T]`、`defer`、API-STD 502/34、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制、`std/time` IANA/DST、惰性 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile`）。
@@ -563,7 +564,7 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`——主工作区中的 24 个 Rust crate（`0.16.0`，2026-12-25 发布），采用五层 DAG 架构，0 个 `unsafe`。
+- `crates/`——主工作区中的 24 个 Rust crate（`0.17.0`，2026-12-25 发布），采用五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`——WASI runner（`wasm32-wasip1`）的独立工作区。
 - `bin/`——开发与发布工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`——规范、示例、测试集与 VS Code 扩展。

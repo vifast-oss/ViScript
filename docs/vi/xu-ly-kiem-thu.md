@@ -7,7 +7,7 @@ Tài liệu này trình bày mô hình kiểm thử của ViScript ở mức th�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.16.0 (gồm `vis test` JUnit XML, snapshot `.snap`, `--update-snapshots`, module `std/testing`, `vis lint`/SARIF). Nội
+Tài liệu áp dụng cho ViScript v0.17.0 (gồm `vis test` JUnit XML, snapshot `.snap`, `--update-snapshots`, module `std/testing`, `vis lint`/SARIF). Nội
 dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng
 các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình
 bày trong [Xử lý dự án](xu-ly-du-an.md).

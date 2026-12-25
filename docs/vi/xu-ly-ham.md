@@ -7,7 +7,7 @@ Tài liệu này trình bày một cách có hệ thống cơ chế hàm trong V
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript v0.16.0.
+- Tài liệu áp dụng cho ViScript v0.17.0.
 - Nội dung tập trung vào hàm người dùng định nghĩa, closure, hàm bậc cao và cú pháp ghép lời gọi bằng `|>`.
 - Các ví dụ sử dụng cú pháp lõi và mô-đun chuẩn `std/list` khi cần minh họa.
 - Tài liệu không đi sâu vào hàm bất đồng bộ; chỉ nêu liên hệ cần thiết ở phần giới hạn.

@@ -11,7 +11,7 @@
 
 **ViScript is a statically typed programming language with Python-like syntax and Rust-inspired safety constraints. It supports Vietnamese identifiers and localized diagnostic messages.**
 
-Version: **`v0.16.0`** (public release, 2026-12-25) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.15.0" target="_blank" rel="noopener noreferrer"><code>v0.15.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
+Version: **`v0.17.0`** (public release, 2026-12-25) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer"><code>v0.16.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
 
 Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -48,19 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Checking after installation
 
 ```sh
-vis --version     # vis 0.16.0
-visup --version   # visup 0.16.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.17.0
+visup --version   # visup 0.17.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code extension (optional)
 
-Download the `viscript-0.16.0.vsix` file from <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.16.0</code></a> and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
+Download the `viscript-0.17.0.vsix` file from <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.17.0</code></a> and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.16.0.vsix
+code --install-extension viscript-0.17.0.vsix
 ```
 
-> **Offline installation or downloading the binary directly:** see the release assets at <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.16.0</code></a>, the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
+> **Offline installation or downloading the binary directly:** see the release assets at <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.17.0</code></a>, the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
 
 ---
 
@@ -483,14 +483,14 @@ ok 2 - add_negative
 
 ## 5. Supported platforms & Standard library
 
-| Platform | Support level (`v0.16.0`) |
+| Platform | Support level (`v0.17.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - `.tar.gz` package, `visup`, Landlock `--sandbox` available |
 | **Windows `x86_64`** | **Tier 1** - `.zip` package, `visup.exe` available (path-based permission checking `FsGuard`, no Landlock); CSPRNG `crypto.*` uses `ring::rand::SystemRandom` (`windows-csprng` feature, since `v0.7.0`; older releases trap `VS0604`) |
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 599`, 35 modules on `main` after `ST-1482`; `v0.16.0`: `597/35`, historical `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 599`, 35 modules in `v0.17.0`; historical `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -504,7 +504,7 @@ ok 2 - add_negative
 | `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`); since `v0.13.0`: `blake3`/`blake3_bytes`, `blake3_keyed`/`blake3_keyed_bytes` (32-byte hex, pure Rust, 32-byte key; no derive/XOF/SIMD yet) |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write (cap-gated); since `v0.13.0`: UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` and DNS `resolve` (handle `U<n>`, `cap[Net]`, max_bytes 1..=65507, timeout 0 = block, non-UTF-8 ⇒ `Err`) |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart`, `get_bytes`/`get_bytes_timeout` (from `v0.16.0`), `request_bytes`/`request_bytes_timeout` (main, after `v0.16.0`) |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart`, `get_bytes`/`get_bytes_timeout` (from `v0.16.0`), `request_bytes`/`request_bytes_timeout` (from `v0.17.0`) |
 | `std/sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
 | `std/base64` | standard + URL-safe; `encode_bytes`/`decode_bytes` |
@@ -529,7 +529,7 @@ ok 2 - add_negative
 | `std/testing` | since `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
 | `std/shell` | since `v0.13.0`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
 
-> Release note: **`v0.16.0`** (2026-12-25) is a **binary HTTP/multipart, performance & hardening** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.16.0`, not `1.0.0`): `http.get_bytes`/`http.get_bytes_timeout` binary GET preserving raw bytes (sync + async reactor frame, redirects ≤5, cookie jar, gzip, 8 MiB cap, sync≡async errors); `http.parse_multipart` UTF-8 text parser with `filename*` RFC 5987, obs-fold and header CTL rejection; `stream.fold` VM optimization (~−28% `streambench`, −30.7% vs `v0.15.0`), `json.get_path*` VM ~−8%, `toml.decode`/`toml.encode` (encode-only VM ~−25%, interp ~−15%); two INI roundtrip fixes; `vis lint --fix` removes single-line `L003 unused-import`; `vis-state-check` machine-locks `VBC1`/ABI v3/lock v4 freeze constants; test stabilization, long deterministic fuzzing 2–8h per surface (0 violations) and 10-round soak. Invariants: `API-STD 597` functions / **35 modules** (`597 = 262 Result + 64 Option + 271 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` via `tokio/signal` per ADR-043); historical `v0.15.0 = 594/35` (hardening & production readiness) unchanged. Non-goals: binary multipart parts, `get_bytes*` GET-only without status/headers, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, std named/default args, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control; soak 24h not run. Details: [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md).
+> Release note: **`v0.17.0`** (2026-12-25) is a **binary HTTP request bytes** release (additive, no breaking changes, **no `vis migrate`**, tags only `v0.17.0`, not `1.0.0`): `http.request_bytes`/`http.request_bytes_timeout` accept a binary `bytes` request body (8 MiB cap) and return `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` for **every HTTP status**, never following redirects; HTTP/1.1 + HTTP/2 sync (`NetHost::http2_request`) and async reactor frame (`DayDuBytes`, fail-closed cap, no blocking fallback); failures are `Err(Error)` `kind="network"`/`code=<function name>` or trap `VS0604`. Invariants: `API-STD 599` functions / **35 modules** (`599 = 264 Result + 64 Option + 271 non-channel`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, no new external Cargo dependency (historical `regex-lite` and `signal-hook-registry` via `tokio/signal` per ADR-043); historical `v0.16.0 = 597/35` (binary HTTP/multipart, performance & hardening) unchanged. Non-goals: `request_bytes` has no redirect/streaming body; binary multipart parts, `get_bytes*` GET-only, TLS/HTTP2 server, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, std named/default args, coherence/orphan, plugin bytes streaming, DAP/coverage, ViShell job control; soak 24h not run. Details: [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md).
 
 ---
 
@@ -539,8 +539,9 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - runnable examples: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.16.0` (released 2026-12-25; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - upgrade guide for 0.15 → 0.16.0 (2026-12-25; Vietnamese; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), json/toml/stream optimizations, INI fixes, lint `--fix` L003, freeze-constant checks, fuzzing/soak; additive, no breaking changes).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.17.0` (released 2026-12-25; SemVer `0.x`).
+- [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - upgrade guide for 0.16 → 0.17.0 (2026-12-25; Vietnamese; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `API-STD = 599/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - previous upgrade guide 0.15 → 0.16.0 (2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), json/toml/stream optimizations, INI fixes, lint `--fix` L003, freeze-constant checks, fuzzing/soak; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) - previous upgrade guide 0.14 → 0.15.0 (2026-12-21; `select:`, `Error.kind`/`code`, 26 `std/sync` functions, HTTP SSE/drain, signals/cancellation, plugin stress, wasm; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - upgrade guide for 0.13 → 0.14.0 (released 2026-12-19; Vietnamese; 7 first-class time types, 63 `std/time` functions, `v0.14.0: 565/34`, DST gap/fold, IANA tzdb + embedded 33-zone fallback, method sugar, TOML local date-time; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - historical: upgrade guide for 0.12 → 0.13.0 (released 2026-12-19; real `ref[T]`/`weak[T]`, `defer`, API-STD 502/34, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, `cap[Env]`/`cap[Term]` enforcement, IANA/DST `std/time`, lazy stream adapters, `Default`/`Ord`/`Hash` derives, and `vis run --profile`).
@@ -570,7 +571,7 @@ Package the release binary (without internal test binaries):
 
 ### Repository structure & Contributing
 
-- `crates/` - 24 Rust crates in the main workspace (`0.16.0` released 2026-12-25), 5-layer DAG architecture, 0 `unsafe`.
+- `crates/` - 24 Rust crates in the main workspace (`0.17.0` released 2026-12-25), 5-layer DAG architecture, 0 `unsafe`.
 - `vis-host-wasm/` - independent workspace for the WASI runner (`wasm32-wasip1`).
 - `bin/` - development and release toolset (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - specifications, examples, test suite and the VS Code extension.
