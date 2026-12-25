@@ -7,7 +7,7 @@ Tài liệu này mô tả mô hình xử lý Unicode trong ViScript khi làm vi�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.20.0. Phạm vi bao gồm:
+Tài liệu áp dụng cho ViScript v0.21.0. Phạm vi bao gồm:
 
 - Kiểu chuỗi `str` và hàm dựng sẵn `len(s)`, phương thức `.len()` trên chuỗi.
 - Các hàm trong mô-đun `std/str`: `byte_len`, `char_count`, `slice`, `char_at`, `chars`, `from_chars`, `upper`, `lower`, `title`, `reverse`.

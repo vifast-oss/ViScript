@@ -13,7 +13,7 @@ Tài liệu này trình bày cách ghi nhật ký có cấu trúc trong ViScript
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.20.0`.
+- ViScript `v0.21.0`.
 - Các mô-đun chuẩn được sử dụng trong ví dụ: `std/log`, `std/time`, `std/rand`, `std/map`.
 - Môi trường shell có thể đặt biến môi trường (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`) và công cụ `jq` nếu cần truy vấn log JSON.
 

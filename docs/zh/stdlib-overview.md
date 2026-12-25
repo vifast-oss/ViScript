@@ -3,12 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.20.0` 后、面向 `v0.21.0`：**35 个模块、608 个函数**；历史 `v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、608 个函数**（`608 = 272 Result + 64 Option + 272 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.21.0`，2026-12-25：**35 个模块、608 个函数**；历史 `v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、608 个函数**（`608 = 272 Result + 64 Option + 272 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
-## `main` 上尚未发布的改动（`ST-1496` 后，面向 `v0.21.0`）
+## `v0.21.0` 新增内容（2026-12-25 发布）
 
-进行中的增量工作（`VD-1066`、`ADR-052`、无 `vis migrate`）：`compress.gzip_encode_level(bytes, int) -> Result[bytes, Error]`、`compress.zlib_encode_level(bytes, int) -> Result[bytes, Error]` 与 `compress.deflate_encode_level(bytes, int) -> Result[bytes, Error]` 支持 0..=9 压缩级别（0 不压缩、9 最大、6 与现有 `*_encode` 默认一致）；越界不 panic，返回数据 `Err(Error)` `"mức nén phải trong 0..=9"` ⇒ `API-STD = 608/35`（`608 = 272 Result + 64 Option + 272 非通道`）。详见 [`../vi/nang-cap-0.20-len-0.21.md`](../vi/nang-cap-0.20-len-0.21.md)。
+`v0.21.0` 是**增量**版本（`ST-1496`..`ST-1498`、`VD-1066`、`ADR-052`，无 `vis migrate`）：`compress.gzip_encode_level(bytes, int) -> Result[bytes, Error]`、`compress.zlib_encode_level(bytes, int) -> Result[bytes, Error]` 与 `compress.deflate_encode_level(bytes, int) -> Result[bytes, Error]` 支持 0..=9 压缩级别（0 不压缩、9 最大、6 与现有 `*_encode` 默认一致）；越界不 panic，返回数据 `Err(Error)` `"mức nén phải trong 0..=9"` ⇒ `API-STD = 608/35`（`608 = 272 Result + 64 Option + 272 非通道`）。详见 [`../vi/nang-cap-0.20-len-0.21.md`](../vi/nang-cap-0.20-len-0.21.md)。
 
 ## 历史：`v0.20.0`（2026-12-25 发布）
 

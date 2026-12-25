@@ -1,6 +1,6 @@
 # Bài 00 — Lộ trình nhập môn trình kiểm kiểu ViScript
 
-*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.20.0.*
+*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.21.0.*
 
 ## Mục tiêu học tập
 
@@ -114,9 +114,9 @@ Ba thành phần trong tên gọi “trình kiểm kiểu tĩnh” tương ứng
 
 Ý nghĩa thực tiễn của kiểm tra tĩnh là giảm số lỗi chỉ bị phát hiện muộn ở thời điểm chạy, đồng thời giúp người viết chương trình xác định vị trí sai lệch sớm hơn.
 
-### 2. Vị trí của bộ bài học trong ViScript 0.20.0
+### 2. Vị trí của bộ bài học trong ViScript 0.21.0
 
-Bộ tài liệu học tập gồm bảy bài, đánh số từ 00 đến 06, tập trung vào hành vi của trình kiểm kiểu trong ViScript 0.20.0. Các bài được sắp xếp theo trình tự lập luận: bài trước cung cấp khái niệm nền cho bài sau.
+Bộ tài liệu học tập gồm bảy bài, đánh số từ 00 đến 06, tập trung vào hành vi của trình kiểm kiểu trong ViScript 0.21.0. Các bài được sắp xếp theo trình tự lập luận: bài trước cung cấp khái niệm nền cho bài sau.
 
 | Bài | Chủ đề | Câu hỏi trọng tâm | Kết quả học tập mong đợi |
 |---|---|---|---|
@@ -253,5 +253,5 @@ Người học đạt mức hiểu cơ bản của Bài 00 khi có thể:
 - [Bài 01 — Kiểu tĩnh và nhãn `{error}`](01-kieu-tinh-va-loi-error.md) — bài tiếp theo trong lộ trình.
 - [Đặc tả từ vựng và ngữ pháp ViScript](../../SPEC-lex.md) — đặc tả ngôn ngữ trong kho mã.
 - [Tài liệu bắt đầu nhanh](../guide/getting-started.md) — hướng dẫn cài đặt và chạy ViScript.
-- Mã nguồn và bộ kiểm thử của ViScript 0.20.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
+- Mã nguồn và bộ kiểm thử của ViScript 0.21.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
 - Các tệp ví dụ trong kho mã: `test/sem/generic/cong-int.vis`, `test/sem/result/ok.vis`.

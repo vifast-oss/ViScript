@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống cơ chế kiểu dữ liệu do người dùng định nghĩa và cơ chế so khớp mẫu (`match`) trong ViScript phiên bản 0.20.0. Trọng tâm bao gồm: bản ghi (`type`), kiểu liệt kê có dữ liệu đi kèm (`enum`), bí danh kiểu, biểu thức `with`, phương thức trong `impl`, cơ chế vét cạn của `match`, các mẫu phạm vi, cũng như cách kết hợp `Option`/`Result` với các toán tử `?`, `??` và `else`. Tài liệu đồng thời mô tả các thuộc tính dẫn xuất (`derives`) được hỗ trợ và những giới hạn cần lưu ý khi sử dụng.
+Tài liệu này trình bày một cách có hệ thống cơ chế kiểu dữ liệu do người dùng định nghĩa và cơ chế so khớp mẫu (`match`) trong ViScript phiên bản 0.21.0. Trọng tâm bao gồm: bản ghi (`type`), kiểu liệt kê có dữ liệu đi kèm (`enum`), bí danh kiểu, biểu thức `with`, phương thức trong `impl`, cơ chế vét cạn của `match`, các mẫu phạm vi, cũng như cách kết hợp `Option`/`Result` với các toán tử `?`, `??` và `else`. Tài liệu đồng thời mô tả các thuộc tính dẫn xuất (`derives`) được hỗ trợ và những giới hạn cần lưu ý khi sử dụng.
 
 ## Phạm vi
 
-- Nội dung dựa trên hành vi ngôn ngữ lõi của ViScript 0.20.0 và các ví dụ sử dụng mô-đun `std/json` khi minh hoạ dẫn xuất `Json`.
+- Nội dung dựa trên hành vi ngôn ngữ lõi của ViScript 0.21.0 và các ví dụ sử dụng mô-đun `std/json` khi minh hoạ dẫn xuất `Json`.
 - Tài liệu không giả định sự tồn tại của API ngoài các ví dụ đã nêu.
 - Phần generic chỉ trình bày ở mức tối giản; các trường hợp nâng cao (ràng buộc, lồng/đảo tham số phức tạp, v.v.) được trình bày ở tài liệu chuyên biệt.
 - Bảng dưới đây tóm tắt ánh xạ giữa nhu cầu biểu diễn và cấu trúc ngôn ngữ tương ứng.
