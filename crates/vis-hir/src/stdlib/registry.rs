@@ -846,6 +846,13 @@ std_registry! {
     BytesIsAsciiAlphabetic => "bytes.is_ascii_alphabetic": [Ty::Bytes] -> Ty::Bool,
     BytesIsAsciiAlphanumeric => "bytes.is_ascii_alphanumeric": [Ty::Bytes] -> Ty::Bool,
     BytesIsAsciiWhitespace => "bytes.is_ascii_whitespace": [Ty::Bytes] -> Ty::Bool,
+    // ----- ST-1550 (0.39-1/VD-1102/ADR-070): bytes.is_ascii_* lớp phân loại 6 vị từ (append cuối) -----
+    BytesIsAsciiHexdigit => "bytes.is_ascii_hexdigit": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiLowercase => "bytes.is_ascii_lowercase": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiUppercase => "bytes.is_ascii_uppercase": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiControl => "bytes.is_ascii_control": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiGraphic => "bytes.is_ascii_graphic": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiPunctuation => "bytes.is_ascii_punctuation": [Ty::Bytes] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -49,7 +49,13 @@ bytes.index_of	(bytes, bytes) -> int?
 bytes.is_ascii	(bytes) -> bool
 bytes.is_ascii_alphabetic	(bytes) -> bool
 bytes.is_ascii_alphanumeric	(bytes) -> bool
+bytes.is_ascii_control	(bytes) -> bool
 bytes.is_ascii_digit	(bytes) -> bool
+bytes.is_ascii_graphic	(bytes) -> bool
+bytes.is_ascii_hexdigit	(bytes) -> bool
+bytes.is_ascii_lowercase	(bytes) -> bool
+bytes.is_ascii_punctuation	(bytes) -> bool
+bytes.is_ascii_uppercase	(bytes) -> bool
 bytes.is_ascii_whitespace	(bytes) -> bool
 bytes.join	(list[bytes], bytes) -> bytes
 bytes.last_index_of	(bytes, bytes) -> int?

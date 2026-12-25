@@ -328,8 +328,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(val)
         }
-        // ST-1508 (0.25-1/VD-1074/ADR-056): tách phải→trái trả thứ tự ngược; không khớp/sep dài
-        // hơn data ⇒ [data]; data rỗng + sep khác rỗng ⇒ [b""]; sep rỗng theo nghĩa Rust rsplit.
+        // ST-1508 (0.25-1/VD-1074/ADR-056): tách phải→trái trả thứ tự ngược; không khớp/sep dài hơn data ⇒ [data]; data rỗng + sep khác rỗng ⇒ [b""]; sep rỗng theo nghĩa Rust rsplit.
         StdId::BytesRsplit => {
             let data = bytes_arg(args, 0, name);
             let sep = bytes_arg(args, 1, name);
@@ -376,8 +375,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[..end].to_vec()));
             Ok(Value::list(out))
         }
-        // ST-1508: thay lần khớp không chồng đầu tiên; old rỗng ⇒ chèn new đầu (new + data);
-        // không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên như bytes.concat.
+        // ST-1508: thay lần khớp không chồng đầu tiên; old rỗng ⇒ chèn new đầu (new + data); không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên như bytes.concat.
         StdId::BytesReplaceFirst => {
             let data = bytes_arg(args, 0, name);
             let old = bytes_arg(args, 1, name);
@@ -414,8 +412,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[pos + old.len()..]);
             Ok(Value::Bytes(out))
         }
-        // ST-1508: thay lần khớp không chồng cuối cùng; old rỗng ⇒ nối new cuối (data + new);
-        // không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên.
+        // ST-1508: thay lần khớp không chồng cuối cùng; old rỗng ⇒ nối new cuối (data + new); không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên.
         StdId::BytesReplaceLast => {
             let data = bytes_arg(args, 0, name);
             let old = bytes_arg(args, 1, name);
@@ -452,8 +449,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.extend_from_slice(&data[pos + old.len()..]);
             Ok(Value::Bytes(out))
         }
-        // ST-1511 (0.26-1/VD-1076/ADR-057): cắt đầu/cuối theo tập byte `cutset` (bảng tra 256 byte,
-        // tuyến tính; cutset rỗng ⇒ nguyên data; mọi byte thuộc tập ⇒ b"").
+        // ST-1511 (0.26-1/VD-1076/ADR-057): cắt đầu/cuối theo tập byte `cutset` (bảng tra 256 byte, tuyến tính; cutset rỗng ⇒ nguyên data; mọi byte thuộc tập ⇒ b"").
         StdId::BytesTrim | StdId::BytesTrimStart | StdId::BytesTrimEnd => {
             let data = bytes_arg(args, 0, name);
             let cutset = bytes_arg(args, 1, name);
@@ -475,8 +471,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1514 (0.27-1/VD-1078/ADR-058): tìm kiếm trên bytes — `last_index_of`, `contains`, `count`
-        // (không chồng trái→phải; needle rỗng ⇒ len+1); không cấp phát, nhị phân thật kể cả 0x00/0xFF.
+        // ST-1514 (0.27-1/VD-1078/ADR-058): tìm kiếm trên bytes — `last_index_of`, `contains`, `count` (không chồng trái→phải; needle rỗng ⇒ len+1); không cấp phát, nhị phân thật kể cả 0x00/0xFF.
         StdId::BytesLastIndexOf => {
             let data = bytes_arg(args, 0, name);
             let needle = bytes_arg(args, 1, name);
@@ -518,8 +513,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::Int(count))
         }
-        // ST-1517 (0.28-1/VD-1080/ADR-059): cắt lặp mẫu dãy byte; pattern rỗng ⇒ nguyên data;
-        // trim_matches bỏ đầu trước rồi cuối phần còn lại, không cắt chồng; tuyến tính.
+        // ST-1517 (0.28-1/VD-1080/ADR-059): cắt lặp mẫu dãy byte; pattern rỗng ⇒ nguyên data; trim_matches bỏ đầu trước rồi cuối phần còn lại, không cắt chồng; tuyến tính.
         StdId::BytesTrimMatches | StdId::BytesTrimStartMatches | StdId::BytesTrimEndMatches => {
             let data = bytes_arg(args, 0, name);
             let pattern = bytes_arg(args, 1, name);
@@ -541,8 +535,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1520 (0.29-1/VD-1082/ADR-060): bỏ khoảng trắng ASCII như `u8::is_ascii_whitespace`
-        // (space, \t, \n, 0x0C, \r; không gồm 0x0B/0x00/0x85/0xA0/≥0x80).
+        // ST-1520 (0.29-1/VD-1082/ADR-060): bỏ khoảng trắng ASCII như `u8::is_ascii_whitespace` (space, \t, \n, 0x0C, \r; không gồm 0x0B/0x00/0x85/0xA0/≥0x80).
         StdId::BytesTrimAscii | StdId::BytesTrimAsciiStart | StdId::BytesTrimAsciiEnd => {
             let data = bytes_arg(args, 0, name);
             let ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0C | b'\r');
@@ -560,8 +553,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Bytes(data[start..end].to_vec()))
         }
-        // ST-1523 (0.30-1/VD-1084/ADR-061): `splitn` tối đa `n` phần, phần cuối giữ nguyên; `n < 0`
-        // trap `VS0501`, `n == 0` ⇒ `[]`, `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::splitn`.
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `splitn` tối đa `n` phần, phần cuối giữ nguyên; `n < 0` trap `VS0501`, `n == 0` ⇒ `[]`, `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::splitn`.
         StdId::BytesSplitn => {
             let data = bytes_arg(args, 0, name);
             let sep = bytes_arg(args, 1, name);
@@ -623,20 +615,24 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[start..].to_vec()));
             Ok(Value::list(out))
         }
-        // ST-1547 (0.38-1/VD-1100/ADR-069): 5 vị từ ASCII trên bytes (khớp `u8::is_ascii*`).
+        // ST-1547/1550 (0.38-0.39/VD-1100/1102/ADR-069/070): vị từ ASCII trên bytes.
         StdId::BytesIsAscii
         | StdId::BytesIsAsciiDigit
         | StdId::BytesIsAsciiAlphabetic
         | StdId::BytesIsAsciiAlphanumeric
-        | StdId::BytesIsAsciiWhitespace => ascii_pred::goi(id, bytes_arg(args, 0, name)),
-        // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi
-        // `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
+        | StdId::BytesIsAsciiWhitespace
+        | StdId::BytesIsAsciiHexdigit
+        | StdId::BytesIsAsciiLowercase
+        | StdId::BytesIsAsciiUppercase
+        | StdId::BytesIsAsciiControl
+        | StdId::BytesIsAsciiGraphic
+        | StdId::BytesIsAsciiPunctuation => ascii_pred::goi(id, bytes_arg(args, 0, name)),
+        // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitTerminator => {
             let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));
             split_terminator::goi(name, d, p, span)
         }
-        // ST-1541 (0.36-1/VD-1096/ADR-067): `bytes.split_inclusive` — giữ `sep` cuối mỗi phần
-        // (trừ phần cuối); `sep` rỗng theo bảng Rust `str::split_inclusive`; trần `MAX_LIST_ELEMS`.
+        // ST-1541 (0.36-1/VD-1096/ADR-067): `bytes.split_inclusive` — giữ `sep` cuối mỗi phần (trừ phần cuối); `sep` rỗng theo bảng Rust `str::split_inclusive`; trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitInclusive => {
             let data = bytes_arg(args, 0, name);
             let sep = bytes_arg(args, 1, name);
