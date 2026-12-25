@@ -1,0 +1,35 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R207: `v0.17.0` — HTTP request bytes (`http.request_bytes`/`request_bytes_timeout`) và phát hành chuỗi `0.x`
+
+- **Round:** R207 (nối R206)
+- **Mốc mã**: `b3deefa96` (`[ST-1482]` cài đặt `http.request_bytes*`), `792e779db` (`[ST-1483]` tài liệu 5 ngữ/reference/SPEC/upgrade guide), `9485c939b` (`[ST-1484]` chuẩn bị phát hành), `4ed620b2f9c5de06afc1f29f526c035328003ab3` (`[ST-1484]` chốt tài liệu phát hành = tag `v0.17.0`), HEAD báo cáo `4ed620b2f9c5de06afc1f29f526c035328003ab3`.
+- **Ngày:** 2026-12-25
+- **Trạng thái:** **`v0.17.0` ĐÃ PHÁT HÀNH HOÀN TẤT** (`VD-1056`/`VD-1058`/`VD-1059`): tag annotated `v0.17.0` object `f5e98c2b98ad1415ff1e774d241d118038af7f8a` trỏ `4ed620b2f9c5de06afc1f29f526c035328003ab3`; GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.17.0 14 asset ký Ed25519 (`SHA256SUMS` `b1fc0a50…`); tải lại verify 13/13 + E2E live PASS; web `build-20261225110800` healthy + live check 5 ngữ/reference 599/`std/time`/wasm `db024395…`/`/healthz` PASS. Bản **additive**, không phá vỡ tương thích, không `vis migrate`; **chỉ tag `v0.17.0`**, không tag `1.0.0`; không retag `v0.1.0..v0.16.0`. Chuỗi phát hành `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`).
+
+## 1. Bối cảnh & phạm vi
+
+Theo `VD-1056`/`VD-1058` (`ADR-048`), `v0.17.0` là bản additive trên nền `v0.16.0` (`API-STD = 597/35`): thêm `http.request_bytes`/`http.request_bytes_timeout` gửi thân nhị phân `bytes` (trần 8 MiB), trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã HTTP (3xx/4xx/5xx vẫn `Ok`, không tự theo redirect); chạy sync H1 + H2 (`NetHost::http2_request`) và frame async reactor `HinhDang::DayDuBytes` (H1/H2, cap fail-closed, không fallback blocking); validate method/header, cookie jar, gzip 2xx; lỗi `Err(Error)` `kind="network"`/`code=<tên hàm>` hoặc trap `VS0604`. Kết quả `API-STD = 599/35` (`264 Result + 64 Option + 271 không kênh`); các bất biến khác giữ nguyên (`API-CODES = 59`, `MsgId` 631, `VBC1 = 2`, plugin ABI v3, lock v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới ngoài ngoại lệ ADR-043).
+
+## 2. Kết quả theo lát
+
+- **ST-1482** (`VD-1058`, `ADR-048`): `http.request_bytes`/`http.request_bytes_timeout` — `vis-http` sync `http_request_bytes` + `http2_request` (H1/H2), async `http_request_bytes_async` + `HinhDang::DayDuBytes` H1/H2, map `HttpRespBytes` (`status`, `headers`, `body: bytes`), error `kind`/`code`; `vis-hir` `Ty::HttpRespBytes`/`ResultHttpRespBytesErr`; runtime dispatch + wrap error; `host_parity` 197 hàm; `API-STD = 599/35`; test unit `vis-http` 64/64 + 3 test `request_bytes`, `http2_it` H2 request_bytes, E2E `net_pkg_it::http_bytes` 5/5, `cap_net_audit` 2/2, `lib_api_it` 475.
+- **ST-1483** (`VD-1058`): tài liệu 5 ngữ (`README`, docs overview 4 ngữ, `thu-vien-chuan`/`xu-ly-http`), SPEC/COMPATIBILITY/CHANGELOG, reference 5 ngữ + static web 599/35, upgrade guide `docs/vi/nang-cap-0.16-len-0.17.md`; checkers xanh.
+- **ST-1484** (`VD-1056`/`VD-1058`/`VD-1059`): bump `0.17.0` (Cargo/web/vscode/tests), nhãn cache `0.17.0+v017-2026-12-25-0.17-http-request-bytes`, khoá ghim `19c2e0293d02abe2eaa43687d123105dd3db958dff4db49a6398383b7a707612`; Pre-Freeze trên đúng commit phát hành; tag/push/Release/E2E; deploy web + live check; sổ/journal/báo cáo.
+
+## 3. Bằng chứng cổng & phát hành
+
+- **Pre-Freeze trên đúng commit phát hành `4ed620b2f`** (`/home/ps/vislogs/release-v0.17.0/`): `./vis-dev gate --fast` PASS (`gate-tag.log` `4d61ae4b…`); clippy workspace `-D warnings` PASS (`a0f95012…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`chay=94611`, 89,7 s, seed `3523158054`; `e2b437b0…`); `cargo test --workspace --no-fail-fast` PASS (`3c19f9bd…`); `bin/vis-targets --wasm` PASS (sem 390/390, suite 30/30, conformance 404×2; `d9a13080…`); macOS full PASS 557,9 s (`9962a0bf…`); Windows full PASS (`e6294d30…`); `bin/vis-web-build --apply` PASS (wasm `db024395…`, gzip-9 `1.376.626 B`; `0c8703f4…`); soak 10/10 OK 1008 s (`652fd2ec…`); fuzz ngắn parser 60 s / lex 30 s / HTTP 60 s 0 vi phạm (`fuzz-parse-60s.log`, `fuzz-lex-30s.log`, `fuzz-http-60s.log`).
+- **Asset & Release**: build 4 host (`bin/vis-release --with-visup --channel stable --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.17.0` với `VISUP_EMBEDDED_PUBKEY=6b8cd006…`) + VSIX `a8149ffa…`; ký Ed25519 14 asset (`release-assets.log` `8fc9cf95…`, `SHA256SUMS` `b1fc0a50…`, `channel-stable.json` `20a398f5…`, `.sig` `2a00902a…`); `sha256sum -c` 13/13 PASS; GitHub Release `Latest` 14 asset (`isDraft=false`, `isPrerelease=false`), tải lại verify 13/13 + khớp local (`dl-diff.log` rỗng); E2E live cài `visup 0.17.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.17.0`, `visup verify 0.17.0` ok 3 tệp, `release e2e ok` (`d519e719…`).
+- **Web**: deploy `build-20261225110800` (`web-deploy.log` `04bdebeb…`), live check PASS 5 ngữ home 200/22 chỗ `0.17.0`/0 chỗ `0.16.0`, reference 5 ngữ `ViScript 0.17.0`/599/`std/time`, `/healthz {"ok":true}`, wasm sha `db024395…` khớp local, search-index `2.737.569 B` sha `6756c521…` khớp local, docs/guide 5 ngữ 200, redirect `/en/` + `/ko/` (`b7c5ef4b…`).
+
+## 4. Non-goal & giới hạn trung thực
+
+Chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (`2fee2f7de`, xem R206), bản 0.17 mới chạy fuzz ngắn trên đúng commit; chưa fuzz HTTP/2 server/TLS. `http.request_bytes*` không tự theo redirect (3xx trả `Ok` kèm `Location`), chưa streaming thân request/response. Các non-goal ngôn ngữ/tooling/runtime của 0.16 giữ nguyên: multipart nhị phân, `http.get_bytes*` chỉ GET, `Future`/`Iterator` lười, `Decimal`, `@json`/`@cfg`, labeled break, named args std, coherence/orphan/object-safety, plugin bytes streaming, DAP/coverage, ViShell job control, TLS/HTTP2 server, bounded blocking pool. Không tag `1.0.0` (`VD-1054`).
+
+## 5. Tệp thay đổi chính
+
+`crates/vis-http/src/{client.rs,request.rs,lib.rs,async_http/{mod,client,server}.rs,async_http_ket_qua.rs}`; `crates/vis-host-native/src/net/{mod.rs,h2.rs,quyen.rs}`; `crates/vis-runtime/src/stdlib/{fs_net/dispatch.rs,stdlib.rs,dispatch/fsnet.rs,helper/chung.rs,stdid_tests.rs}`; `crates/vis-hir/src/stdlib/{registry.rs,ty.rs}`; `crates/vis-cli/tests/net_pkg_it/{http_bytes.rs,cap_net_audit.rs}`; `crates/vis-host-native/tests/http2_it/vs3_http2.rs`; `crates/vis-loader/src/cache.rs`; `agent/API-STD.txt`; `docs/ADR-048-http-request-bytes.md`; docs 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/upgrade guide `docs/vi/nang-cap-0.16-len-0.17.md`; `agent/{ACTIVE,STATE,ROADMAP,BOI-CANH-NHANH,QUEUE,DECISIONS,DECISIONS-INDEX}.md`; journal `2026-12-25-v0.17.0-release.md`.
+
+## 6. Việc tiếp theo
+
+Chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`): tiếp tục chu kỳ `v0.18.0` với lát nhỏ an toàn (cân nhắc `http.get_resp_bytes`/`get_resp_bytes_timeout` trả status+headers+body hoặc tối ưu base64 kèm A/B; chốt `VD`/ADR trước khi làm), chạy Pre-Freeze đầy đủ rồi phát hành; không tag `1.0.0`, không retag tag cũ, không tuyên bố khống.
