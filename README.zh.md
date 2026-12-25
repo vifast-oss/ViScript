@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 601`，`v0.18.0` 为 35 个模块、601 个函数；历史 `v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 603`，`main` 在 `ST-1489` 后（面向 `v0.19.0`）为 35 个模块、603 个函数；`v0.18.0` 为 601/35，历史 `v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -501,7 +501,7 @@ ok 2 - cong_so_am
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`；`parse_multipart`、`get_bytes`/`get_bytes_timeout`（自 `v0.16.0`）、`request_bytes`/`request_bytes_timeout`（自 `v0.17.0`）、`get_resp_bytes`/`get_resp_bytes_timeout`（自 `v0.18.0`） |
 | `std/sqlite` | 参数化查询，`row_maps`/`row_map`/`as_*`，`transaction` |
 | `std/math` | f64/i64，`gcd/lcm/is_prime`，`signum`/`clamp_int`/`min_int`/`max_int`，三角/双曲函数 |
-| `std/base64` | 标准 + URL-safe；`encode_bytes`/`decode_bytes` |
+| `std/base64` | 标准 + URL-safe；`encode_bytes`/`decode_bytes`；`encode_url_bytes`/`decode_url_bytes`（`main`，`v0.18.0` 后） |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | 带种子的 PRNG（确定性，非 CSPRNG）：`int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -535,7 +535,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.18.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) —— 0.17 → 0.18.0 升级指南（2026-12-25；越南语；`http.get_resp_bytes`/`get_resp_bytes_timeout` 二进制 GET status+headers+body、`base64` 解码 −76%、`API-STD = 601/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) —— 0.18 → 0.19.0 升级指南（2026-12-25；下一版开发中；`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex 编码优化、`API-STD = 603/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) —— 0.17 → 0.18.0 升级指南（2026-12-25；越南语；`http.get_resp_bytes`/`get_resp_bytes_timeout` 二进制 GET status+headers+body、`base64` 解码 −76%、`601/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) —— 上一版升级指南 0.15 → 0.16.0（2026-12-25；`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 优化、INI 修复、lint `--fix` L003、冻结常量检查、fuzz/soak；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) —— 上一版升级指南 0.14 → 0.15.0（2026-12-21；`select:`、`Error.kind`/`code`、26 个 `std/sync` 函数、HTTP SSE/drain、信号/取消、插件 stress、wasm；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) —— 0.13 → 0.14.0 升级指南（2026-12-19 发布；越南语；7 个一等时间类型、63 个 `std/time` 函数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 时区内置回退、method sugar、TOML local date-time；增量版本，无兼容性破坏）。

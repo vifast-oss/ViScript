@@ -30,6 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.18.0` (2026-12-25; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
+| [`nang-cap-0.18-len-0.19.md`](vi/nang-cap-0.18-len-0.19.md) | Hướng dẫn nâng cấp 0.18 → `v0.19.0` (2026-12-25, `VD-1062`; bản kế tiếp đang phát triển): `base64.encode_url_bytes`/`decode_url_bytes` (URL-safe không padding cho `bytes`), tối ưu mã hoá `base64`/`hex` (A/B ~−35%/−20%); `API-STD = 603/35`; additive, không breaking. |
 | [`nang-cap-0.17-len-0.18.md`](vi/nang-cap-0.17-len-0.18.md) | Hướng dẫn nâng cấp 0.17 → `v0.18.0` (2026-12-25, `VD-1060`; bản phát hành): `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); tối ưu giải mã `base64` bằng bảng tra 256 byte; `API-STD = 601/35`; additive, không breaking. |
 | [`nang-cap-0.16-len-0.17.md`](vi/nang-cap-0.16-len-0.17.md) | Hướng dẫn nâng cấp 0.16 → `v0.17.0` (2026-12-25, `VD-1058`; bản trước): `http.request_bytes`/`http.request_bytes_timeout` (thân request `bytes`, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); `API-STD = 599/35`; additive, không breaking. |
 | [`nang-cap-0.15-len-0.16.md`](vi/nang-cap-0.15-len-0.16.md) | Hướng dẫn nâng cấp 0.15 → `v0.16.0` (bản trước, 2026-12-25): `http.get_bytes*` sync+async reactor, `http.parse_multipart` (`filename*` RFC 5987 + obs-fold + chặn CTL), tối ưu `json.get_path*`/`toml.decode`/`toml.encode`/`stream.fold`, sửa lỗi `std/ini`, `vis lint --fix` L003, ổn định test, fuzz dài 0-LLM, khoá hằng đóng băng trong `vis-state-check`, non-goal còn lại. |
@@ -52,7 +53,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 601 hàm / 35 module tại `v0.18.0` (2026-12-25; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 603 hàm / 35 module trên `main` (hướng `v0.19.0`; `v0.18.0` 2026-12-25: 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |

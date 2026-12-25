@@ -3,8 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.18.0`，2026-12-25：**35 个模块、601 个函数**；历史 `v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、601 个函数**（`601 = 266 Result + 64 Option + 271 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（2026-12-25 发布的 `v0.18.0` 为 601 函数/35 模块；`ST-1489` 后、面向 `v0.19.0` 的未发布更改为 **35 个模块、603 个函数**；历史 `v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、603 个函数**（`603 = 267 Result + 64 Option + 272 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+
+## `main` 上尚未发布的改动（`ST-1489`/`ST-1490` 后，面向 `v0.19.0`）
+
+进行中的增量工作（`VD-1062`、`ADR-050`、无 `vis migrate`）：新增 `base64.encode_url_bytes(bytes) -> str` 与 `base64.decode_url_bytes(str) -> Result[bytes, Error]`（RFC 4648 §5 URL-safe、无 padding，错误与 `decode_url` 一致）⇒ `API-STD = 603/35`（`603 = 267 Result + 64 Option + 272 非通道`）；编码优化使用 `Vec<u8>`/`from_utf8` 与 256 字节查表（base64 encode A/B 约 −35%/−39%，hex encode+decode 约 −20%/−9%），输出与错误位置不变。详见 [`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md)。
 
 ## `v0.18.0` 新增内容（2026-12-25 发布）
 

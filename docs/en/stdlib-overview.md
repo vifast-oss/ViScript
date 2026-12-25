@@ -3,7 +3,11 @@
 
 [Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-As of `main` (`v0.18.0`, 2026-12-25: **601 functions across 35 modules**; historical `v0.17.0`: 599 functions across 35 modules; `v0.16.0`: 597 functions across 35 modules; `v0.15.0`: 594 functions across 35 modules; `v0.14.0`: 565/34; `v0.13.0`: 502/34; `v0.12.0`: 461/29): the current surface comprises **601 functions across 35 modules** (`601 = 266 Result + 64 Option + 271 non-channel`). Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+As of `main` (`v0.18.0` released 2026-12-25: 601 functions across 35 modules; unreleased changes after `ST-1489` towards `v0.19.0`: **603 functions across 35 modules**; historical `v0.17.0`: 599 functions across 35 modules; `v0.16.0`: 597 functions across 35 modules; `v0.15.0`: 594 functions across 35 modules; `v0.14.0`: 565/34; `v0.13.0`: 502/34; `v0.12.0`: 461/29): the current surface comprises **603 functions across 35 modules** (`603 = 267 Result + 64 Option + 272 non-channel`). Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+
+## Unreleased on `main` after `ST-1489`/`ST-1490` (towards `v0.19.0`)
+
+Additive work in progress (`VD-1062`, `ADR-050`, no `vis migrate`): `base64.encode_url_bytes(bytes) -> str` and `base64.decode_url_bytes(str) -> Result[bytes, Error]` (RFC 4648 §5 URL-safe alphabet, no padding; same errors as `decode_url`) ⇒ `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 non-channel`); encode optimizations use direct `Vec<u8>`/`from_utf8` chunks (base64 encode A/B ~−35% interp/~−39% VM; hex encode+decode ~−20%/~−9%) with byte-identical output and error positions. See [`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md).
 
 ## New in `v0.18.0` (released 2026-12-25)
 

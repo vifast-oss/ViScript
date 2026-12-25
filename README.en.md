@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 601`, 35 modules in `v0.18.0`; historical `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 603`, 35 modules on `main` after `ST-1489` (towards `v0.19.0`); `v0.18.0`: `601/35`, historical `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -507,7 +507,7 @@ ok 2 - add_negative
 | `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart`, `get_bytes`/`get_bytes_timeout` (from `v0.16.0`), `request_bytes`/`request_bytes_timeout` (from `v0.17.0`), `get_resp_bytes`/`get_resp_bytes_timeout` (from `v0.18.0`) |
 | `std/sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
-| `std/base64` | standard + URL-safe; `encode_bytes`/`decode_bytes` |
+| `std/base64` | standard + URL-safe; `encode_bytes`/`decode_bytes`; `encode_url_bytes`/`decode_url_bytes` (main, after `v0.18.0`) |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | seeded PRNG (deterministic, not CSPRNG): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -541,7 +541,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.18.0` (released 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - upgrade guide for 0.16 → 0.17.0 (previous, 2026-12-25; Vietnamese; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35` (historical); additive, no breaking changes).
-- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - upgrade guide for 0.17 → 0.18.0 (2026-12-25; Vietnamese; `http.get_resp_bytes`/`get_resp_bytes_timeout` binary GET status+headers+body, `base64` decode lookup speedup −76%, `API-STD = 601/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) - upgrade guide for 0.18 → 0.19.0 (2026-12-25; next release in progress; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex encode optimizations, `API-STD = 603/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - upgrade guide for 0.17 → 0.18.0 (2026-12-25; Vietnamese; `http.get_resp_bytes`/`get_resp_bytes_timeout` binary GET status+headers+body, `base64` decode lookup speedup −76%, `601/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - previous upgrade guide 0.15 → 0.16.0 (2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), json/toml/stream optimizations, INI fixes, lint `--fix` L003, freeze-constant checks, fuzzing/soak; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) - previous upgrade guide 0.14 → 0.15.0 (2026-12-21; `select:`, `Error.kind`/`code`, 26 `std/sync` functions, HTTP SSE/drain, signals/cancellation, plugin stress, wasm; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - upgrade guide for 0.13 → 0.14.0 (released 2026-12-19; Vietnamese; 7 first-class time types, 63 `std/time` functions, `v0.14.0: 565/34`, DST gap/fold, IANA tzdb + embedded 33-zone fallback, method sugar, TOML local date-time; additive, no breaking changes).

@@ -3,8 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.18.0`, 2026-12-25: **35개 모듈 601개 함수**; 역사 `v0.17.0`은 599개 함수/35개 모듈, `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 601개 함수**(`601 = 266 Result + 64 Option + 271 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+`main`(2026-12-25 릴리스 `v0.18.0`은 601개 함수/35개 모듈; `ST-1489` 후 `v0.19.0` 지향 미릴리스 변경은 **35개 모듈 603개 함수**; 역사 `v0.17.0`은 599개 함수/35개 모듈, `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 603개 함수**(`603 = 267 Result + 64 Option + 272 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+
+## `main` 미릴리스 추가(`ST-1489`/`ST-1490` 후, `v0.19.0` 지향)
+
+진행 중인 추가형 작업(`VD-1062`, `ADR-050`, `vis migrate` 없음): `base64.encode_url_bytes(bytes) -> str` 및 `base64.decode_url_bytes(str) -> Result[bytes, Error]` (RFC 4648 §5 URL-safe, padding 없음, `decode_url`과 동일한 오류) ⇒ `API-STD = 603/35`(`603 = 267 Result + 64 Option + 272 비채널`). 인코딩 최적화는 `Vec<u8>`/`from_utf8`과 256바이트 표 사용(base64 encode A/B 약 −35%/−39%, hex encode+decode 약 −20%/−9%), 출력·오류 위치 불변. 자세히: [`../vi/nang-cap-0.18-len-0.19.md`](../vi/nang-cap-0.18-len-0.19.md).
 
 ## `v0.18.0`의 새 기능(2026-12-25 릴리스)
 

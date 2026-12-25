@@ -3,6 +3,11 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.19.0)
+
+- **`base64.encode_url_bytes`/`decode_url_bytes`** (`ST-1489`/`VD-1062`, `ADR-050`): biến thể URL-safe RFC 4648 §5 không padding cho `bytes` (`decode_url_bytes` trả `Result[bytes, Error]`), đồng nhất `encode_url`/`decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`).
+- **Tối ưu mã hoá `base64`/`hex`** (`ST-1490`/`VD-1062`): `base64.encode*` ghi `Vec<u8>`/`from_utf8` khối 3 byte (A/B 12 KB × 1000 interp 20→13 ms, VM 18→11 ms ~−35%/−39%); `hex_lower`/`hex_parse` dùng `Vec<u8>`/bảng tra 256 byte (hex encode+decode interp 44→35 ms, VM 33→30 ms ~−20%/−9%), giữ nguyên output/vị trí lỗi.
+
 ## v0.18.0 — 2026-12-25
 
 Phát hành 0.18.0 (dòng `0.x`, **chỉ tag `v0.18.0`, không phải `1.0.0`**; bản **HTTP response bytes & tối ưu base64**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1060`). Bất biến: `API-STD = 601` hàm / **35 module** (`601 = 266 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.18.0+v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup`, khoá cache ghim `916870d50ca90ff41e6d56a68dee2bf664790e0622d44d417e225becb4b7d4f7`.

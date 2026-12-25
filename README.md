@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 601`, 35 module tại `v0.18.0`; lịch sử `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 603`, 35 module trên `main` sau `ST-1489` (hướng `v0.19.0`); `v0.18.0`: `601/35`, lịch sử `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -508,7 +508,7 @@ ok 2 - cong_so_am
 | `std/http` | client HTTP/1.1 keep-alive + HTTP/2, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`; `parse_multipart`, `get_bytes`/`get_bytes_timeout` (từ `v0.16.0`), `request_bytes`/`request_bytes_timeout` (từ `v0.17.0`), `get_resp_bytes`/`get_resp_bytes_timeout` (từ `v0.18.0`) |
 | `std/sqlite` | truy vấn tham số hoá, `row_maps`/`row_map`/`as_*`, `transaction` |
 | `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
-| `std/base64` | chuẩn + URL-safe; `encode_bytes`/`decode_bytes` |
+| `std/base64` | chuẩn + URL-safe; `encode_bytes`/`decode_bytes`; `encode_url_bytes`/`decode_url_bytes` (main, sau `v0.18.0`) |
 | `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
 | `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
 | `std/rand` | PRNG có seed (tất định, không CSPRNG): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
@@ -542,7 +542,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.18.0` (phát hành 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - hướng dẫn nâng cấp 0.17 → 0.18.0 (2026-12-25; bản tiếng Việt; `http.get_resp_bytes`/`get_resp_bytes_timeout` GET nhị phân status+headers+body, tối ưu giải mã `base64` −76%, `API-STD = 601/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) - hướng dẫn nâng cấp 0.18 → 0.19.0 (2026-12-25; bản kế tiếp đang phát triển; `base64.encode_url_bytes`/`decode_url_bytes`, tối ưu mã hoá base64/hex, `API-STD = 603/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - hướng dẫn nâng cấp 0.17 → 0.18.0 (2026-12-25; bản tiếng Việt; `http.get_resp_bytes`/`get_resp_bytes_timeout` GET nhị phân status+headers+body, tối ưu giải mã `base64` −76%, `601/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - hướng dẫn nâng cấp 0.15 → 0.16.0 (bản trước, 2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), tối ưu json/toml/stream, sửa INI, lint `--fix` L003, khoá hằng đóng băng, fuzz/soak; additive, không breaking).
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) - hướng dẫn nâng cấp 0.14 → 0.15.0 (bản cũ, 2026-12-21; `select:`, `Error.kind`/`code`, `std/sync` 26 hàm, HTTP SSE/drain, tín hiệu/huỷ, plugin stress, wasm; additive, không breaking).
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - hướng dẫn nâng cấp 0.13 → 0.14.0 (phát hành 2026-12-19; bản tiếng Việt; 7 kiểu thời gian hạng nhất, 63 hàm `std/time`, `v0.14.0: 565/34`, DST gap/fold, tzdb IANA + fallback 33 múi giờ native, method sugar, TOML local date-time; additive, không breaking).
