@@ -1,6 +1,6 @@
 > **Cập nhật cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH (chi tiết lịch sử: `reports/R201..`); xem các mục dưới.
 
-> **Cập nhật**: 2026-12-25 (`VD-1056`/`VD-1098`/`VD-1099`). **`v0.37.0` ĐÃ PHÁT HÀNH** (2026-12-25, `VD-1056`/`VD-1098`/`VD-1099`, chỉ tag `v0.37.0`, không `1.0.0`; tag object `0432814b…` → `b12bde440`, Release `Latest` 14 asset ký Ed25519 `SHA256SUMS bcb84d33…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226062859`, live check PASS): additive (`API-STD = 643/35`) thêm `bytes.split_terminator` (`ADR-068`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.36.0`** (`63049d6c…` → `84b1be0a5`, 642/35), `v0.35.0` (`ee9630e3…` → `297065264`, 641/35), `v0.34.0` (`acfb0ef9…` → `b8422e841`, 640/35), `v0.33.0` (`bfdedc69…` → `21fc3592e`, 639/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần (`v0.38.0`, ...) tới **10:00 JST thứ Hai 2026-12-28** thì dừng; không tag `1.0.0` (`VD-1054`). Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`reports/R227-viscript.md`](reports/R227-viscript.md), [`JOURNAL/2026-12-25-v0.37.0-release.md`](JOURNAL/2026-12-25-v0.37.0-release.md).
+> **Cập nhật**: 2026-12-25 (`VD-1056`/`VD-1098`/`VD-1099`). **`v0.37.0` ĐÃ PHÁT HÀNH** (2026-12-25, `VD-1056`/`VD-1098`/`VD-1099`, chỉ tag `v0.37.0`, không `1.0.0`; tag object `0432814b…` → `b12bde440`, Release `Latest` 14 asset ký Ed25519 `SHA256SUMS bcb84d33…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226062859`, live check PASS): additive (`API-STD = 643/35`) thêm `bytes.split_terminator` (`ADR-068`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.36.0`** (`63049d6c…` → `84b1be0a5`, 642/35), `v0.35.0` (`ee9630e3…` → `297065264`, 641/35), `v0.34.0` (`acfb0ef9…` → `b8422e841`, 640/35), `v0.33.0` (`bfdedc69…` → `21fc3592e`, 639/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần (`v0.38.0`, ...) tới **10:00 JST thứ Hai 2026-12-28** thì dừng; không tag `1.0.0` (`VD-1054`). Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`STATE.md`](STATE.md), [`reports/R227-viscript.md`](reports/R227-viscript.md), [`JOURNAL/2026-12-25-v0.37.0-release.md`](JOURNAL/2026-12-25-v0.37.0-release.md). **Đang phát triển `v0.38.0`** (`VD-1100`/`ADR-069`): `bytes.is_ascii*` (`API-STD` dự kiến `648/35`; `ST-1547..ST-1549`).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -134,7 +134,11 @@
 
 ## 3.24. `v0.37.0` — ĐÃ PHÁT HÀNH (2026-12-25, `VD-1056`/`VD-1098`/`VD-1099`, chỉ tag `0.37.0`)
 
-- `bytes.split_terminator` (`ADR-068`), `API-STD = 643/35`; tag `0432814b…` → `b12bde440`; Release 14 asset (`SHA256SUMS bcb84d33…`); web `build-20261226062859`. Chi tiết `reports/R227-viscript.md`, `JOURNAL/2026-12-25-v0.37.0-release.md`.
+- `bytes.split_terminator` (`ADR-068`), `API-STD = 643/35`; tag `0432814b…` → `b12bde440`. Chi tiết `reports/R227-viscript.md`, `JOURNAL/2026-12-25-v0.37.0-release.md`.
+
+## 3.25. `v0.38.0` — ĐANG PHÁT TRIỂN (2026-12-25, `VD-1056`/`VD-1100`, chỉ tag `0.38.0`)
+
+- **Phạm vi (`ADR-069`)**: additive `bytes.is_ascii` + `is_ascii_digit`/`is_ascii_alphabetic`/`is_ascii_alphanumeric`/`is_ascii_whitespace`; `API-STD = 648/35`; `ST-1547` code/test, `ST-1548` tài liệu/guide `0.37→0.38`, `ST-1549` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
