@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.17.0)
+
+- **`http.request_bytes`/`http.request_bytes_timeout`** (`ST-1482`/`VD-1058`, `ADR-048`): gửi một request HTTP với thân nhị phân `bytes` (trần 8 MiB), trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect; H1 + H2 sync (`NetHost::http2_request`), frame async reactor `HinhDang::DayDuBytes` (H1/H2, `cap[Net]` fail-closed); lỗi `Err(Error)` `kind="network"`/`code=<tên hàm>` hoặc trap `VS0604`; `API-STD = 599/35` (`599 = 264 Result + 64 Option + 271 không kênh`).
+
 ## v0.16.0 — 2026-12-25
 
 Phát hành 0.16.0 (dòng `0.x`, **chỉ tag `v0.16.0`, không phải `1.0.0`**; bản **HTTP nhị phân/multipart, hiệu năng & hardening**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`). Bất biến: `API-STD = 597` hàm / **35 module** (`597 = 262 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.16.0+v016-2026-12-25-0.16-http-bytes-multipart-perf`, khoá cache ghim `2a09768d561d6d01c887626fead04a8e1f685cd204f9e95450c8682e0a2209ee`.
