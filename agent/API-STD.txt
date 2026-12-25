@@ -46,6 +46,11 @@ bytes.from_str	(str) -> bytes
 bytes.get	(bytes, int) -> int?
 bytes.hex	(bytes) -> str
 bytes.index_of	(bytes, bytes) -> int?
+bytes.is_ascii	(bytes) -> bool
+bytes.is_ascii_alphabetic	(bytes) -> bool
+bytes.is_ascii_alphanumeric	(bytes) -> bool
+bytes.is_ascii_digit	(bytes) -> bool
+bytes.is_ascii_whitespace	(bytes) -> bool
 bytes.join	(list[bytes], bytes) -> bytes
 bytes.last_index_of	(bytes, bytes) -> int?
 bytes.len	(bytes) -> int

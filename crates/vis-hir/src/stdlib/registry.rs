@@ -840,6 +840,12 @@ std_registry! {
     BytesSplitInclusive => "bytes.split_inclusive": [Ty::Bytes, Ty::Bytes] -> Ty::List(&Ty::Bytes),
     // ----- ST-1544 (0.37-1/VD-1098/ADR-068): bytes.split_terminator (append cuối, giữ index cũ) -----
     BytesSplitTerminator => "bytes.split_terminator": [Ty::Bytes, Ty::Bytes] -> Ty::List(&Ty::Bytes),
+    // ----- ST-1547 (0.38-1/VD-1100/ADR-069): bytes.is_ascii* 5 vị từ (append cuối, giữ index cũ) -----
+    BytesIsAscii => "bytes.is_ascii": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiDigit => "bytes.is_ascii_digit": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiAlphabetic => "bytes.is_ascii_alphabetic": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiAlphanumeric => "bytes.is_ascii_alphanumeric": [Ty::Bytes] -> Ty::Bool,
+    BytesIsAsciiWhitespace => "bytes.is_ascii_whitespace": [Ty::Bytes] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

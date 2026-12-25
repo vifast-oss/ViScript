@@ -2,6 +2,7 @@
 use super::*;
 
 mod st1544;
+mod st1547;
 
 fn bang(a: Value, b: Value) {
     assert!(a.eq_value(&b), "{} != {}", a.show(), b.show());

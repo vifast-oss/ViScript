@@ -1178,6 +1178,58 @@ fn main():
     );
 }
 
+/// **ST-1547 (0.38-1/VD-1100/ADR-069)** — E2E `bytes.is_ascii*` 5 vị từ:
+/// `is_ascii` rỗng ⇒ true, bốn vị từ nhóm rỗng ⇒ false; bảng Rust `u8::is_ascii*`,
+/// whitespace không gồm VT 0x0B; nhị phân thật kể cả 0x80/0xFF; parity interp ≡ VM.
+#[test]
+fn st1547_bytes_is_ascii_parity() {
+    let d = super::TamDir::moi("vis-st1547-bytes-is-ascii");
+    let p: PathBuf = d.0.join("is_ascii.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.is_ascii(b""))
+    print(bytes.is_ascii(b"abc"))
+    print(bytes.is_ascii(b"abc\x80"))
+    print(bytes.is_ascii_digit(b"123"))
+    print(bytes.is_ascii_digit(b""))
+    print(bytes.is_ascii_digit(b"12a"))
+    print(bytes.is_ascii_alphabetic(b"aZ"))
+    print(bytes.is_ascii_alphanumeric(b"aZ0"))
+    print(bytes.is_ascii_whitespace(b" \x09\x0a\x0d\x0c"))
+    print(bytes.is_ascii_whitespace(b"\x0b"))
+    print(bytes.is_ascii_alphanumeric(b"aZ0\xff"))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "true\ntrue\nfalse\ntrue\nfalse\nfalse\ntrue\ntrue\ntrue\nfalse\nfalse\n"
+    );
+}
+
 /// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
 #[test]
 fn st1538_bytes_rsplitn_trap() {
