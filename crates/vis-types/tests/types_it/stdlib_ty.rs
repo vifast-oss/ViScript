@@ -91,9 +91,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // ST-1493 (0.20-1/VD-1064): 603→605 (+2: compress.deflate_encode/deflate_decode; module 35).
         // ST-1496 (0.21-1/VD-1066): 605→608 (+3: compress.{gzip,zlib,deflate}_encode_level; module 35).
         // ST-1499 (0.22-1/VD-1068): 608→610 (+2: base64.encode_url_str/decode_url_str; module 35).
-        // ST-1502 (0.23-1/VD-1070): 610→612 (+2: bytes.split/bytes.replace; module 35); ST-1505 (0.24-1/VD-1072): 612→615 (+3: bytes.join/split_once/rsplit_once; module 35).
-        615,
-        "bảng chữ ký phải đủ 615 hàm (ST-1505)"
+        // ST-1502 (0.23-1/VD-1070): 610→612 (+2: bytes.split/bytes.replace; module 35); ST-1505 (0.24-1/VD-1072): 612→615 (+3: bytes.join/split_once/rsplit_once; module 35); ST-1508 (0.25-1/VD-1074): 615→618 (+3: bytes.rsplit/replace_first/replace_last; module 35).
+        618,
+        "bảng chữ ký phải đủ 618 hàm (ST-1508)"
     );
 }
 

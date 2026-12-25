@@ -451,3 +451,52 @@ fn main():
         "612d2d62\n\n00ff\n6100|62ff2c2c63\nnone\n|616263\n612c2c62|63\n616263|\n"
     );
 }
+
+/// **ST-1508 (0.25-1/VD-1074/ADR-056)** — E2E `bytes.rsplit`/`replace_first`/`replace_last`:
+/// tách phải→trái thứ tự ngược (kể cả sep rỗng), thay lần khớp đầu/cuối, old rỗng chèn đầu/nối cuối,
+/// parity interp ≡ VM.
+#[test]
+fn st1508_bytes_rsplit_replace_ends_parity() {
+    let d = super::TamDir::moi("vis-st1508-bytes-rsplit");
+    let p: PathBuf = d.0.join("rsplit.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    for x in bytes.rsplit(b"a\x00,,b\xff,,c", b",,"):
+        print(bytes.hex(x))
+    let r = bytes.rsplit(b"abc", b"")
+    print(bytes.hex(r[0]) + "|" + bytes.hex(r[1]))
+    print(bytes.hex(bytes.replace_first(b"banana", b"na", b"X")))
+    print(bytes.hex(bytes.replace_last(b"banana", b"na", b"X")))
+    print(bytes.hex(bytes.replace_first(b"ab", b"", b"-")))
+    print(bytes.hex(bytes.replace_last(b"ab", b"", b"-")))
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "63\n62ff\n6100\n|63\n6261586e61\n62616e6158\n2d6162\n61622d\n"
+    );
+}

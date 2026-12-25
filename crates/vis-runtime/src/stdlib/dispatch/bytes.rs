@@ -340,6 +340,130 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(val)
         }
+        // ST-1508 (0.25-1/VD-1074/ADR-056): tách phải→trái trả thứ tự ngược; không khớp/sep dài
+        // hơn data ⇒ [data]; data rỗng + sep khác rỗng ⇒ [b""]; sep rỗng theo nghĩa Rust rsplit.
+        StdId::BytesRsplit => {
+            let data = bytes_arg(args, 0, name);
+            let sep = bytes_arg(args, 1, name);
+            if sep.is_empty() {
+                let n = data.len().saturating_add(2);
+                if n > MAX_LIST_ELEMS {
+                    return Err(loi(
+                        format!("`{name}`: kết quả quá lớn ({n} phần tử > 10^7)"),
+                        span,
+                    ));
+                }
+                let mut out: Vec<Value> = Vec::with_capacity(n);
+                out.push(Value::Bytes(Vec::new()));
+                for &b in data.iter().rev() {
+                    out.push(Value::Bytes(vec![b]));
+                }
+                out.push(Value::Bytes(Vec::new()));
+                return Ok(Value::list(out));
+            }
+            let mut out: Vec<Value> = Vec::new();
+            let mut end = data.len();
+            let mut i = data.len();
+            while i >= sep.len() {
+                if &data[i - sep.len()..i] == sep {
+                    if out.len() >= MAX_LIST_ELEMS {
+                        return Err(loi(
+                            format!("`{name}`: kết quả quá lớn (> 10^7 phần tử)"),
+                            span,
+                        ));
+                    }
+                    out.push(Value::Bytes(data[i..end].to_vec()));
+                    end = i - sep.len();
+                    i = end;
+                } else {
+                    i -= 1;
+                }
+            }
+            if out.len() >= MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn (> 10^7 phần tử)"),
+                    span,
+                ));
+            }
+            out.push(Value::Bytes(data[..end].to_vec()));
+            Ok(Value::list(out))
+        }
+        // ST-1508: thay lần khớp không chồng đầu tiên; old rỗng ⇒ chèn new đầu (new + data);
+        // không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên như bytes.concat.
+        StdId::BytesReplaceFirst => {
+            let data = bytes_arg(args, 0, name);
+            let old = bytes_arg(args, 1, name);
+            let new = bytes_arg(args, 2, name);
+            let too_big = |n: usize| {
+                Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({n} byte > 10^7)"),
+                    span,
+                ))
+            };
+            if old.is_empty() {
+                let tong = data.len().saturating_add(new.len());
+                if tong > MAX_BYTES {
+                    return too_big(tong);
+                }
+                let mut out = Vec::with_capacity(tong);
+                out.extend_from_slice(new);
+                out.extend_from_slice(data);
+                return Ok(Value::Bytes(out));
+            }
+            let Some(pos) = data.windows(old.len()).position(|w| w == old) else {
+                return Ok(Value::Bytes(data.to_vec()));
+            };
+            let tong = data
+                .len()
+                .saturating_sub(old.len())
+                .saturating_add(new.len());
+            if tong > MAX_BYTES {
+                return too_big(tong);
+            }
+            let mut out = Vec::with_capacity(tong);
+            out.extend_from_slice(&data[..pos]);
+            out.extend_from_slice(new);
+            out.extend_from_slice(&data[pos + old.len()..]);
+            Ok(Value::Bytes(out))
+        }
+        // ST-1508: thay lần khớp không chồng cuối cùng; old rỗng ⇒ nối new cuối (data + new);
+        // không khớp ⇒ nguyên data; vượt MAX_BYTES ⇒ trap tài nguyên.
+        StdId::BytesReplaceLast => {
+            let data = bytes_arg(args, 0, name);
+            let old = bytes_arg(args, 1, name);
+            let new = bytes_arg(args, 2, name);
+            let too_big = |n: usize| {
+                Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({n} byte > 10^7)"),
+                    span,
+                ))
+            };
+            if old.is_empty() {
+                let tong = data.len().saturating_add(new.len());
+                if tong > MAX_BYTES {
+                    return too_big(tong);
+                }
+                let mut out = Vec::with_capacity(tong);
+                out.extend_from_slice(data);
+                out.extend_from_slice(new);
+                return Ok(Value::Bytes(out));
+            }
+            let Some(pos) = data.windows(old.len()).rposition(|w| w == old) else {
+                return Ok(Value::Bytes(data.to_vec()));
+            };
+            let tong = data
+                .len()
+                .saturating_sub(old.len())
+                .saturating_add(new.len());
+            if tong > MAX_BYTES {
+                return too_big(tong);
+            }
+            let mut out = Vec::with_capacity(tong);
+            out.extend_from_slice(&data[..pos]);
+            out.extend_from_slice(new);
+            out.extend_from_slice(&data[pos + old.len()..]);
+            Ok(Value::Bytes(out))
+        }
         StdId::BytesReadU16Le
         | StdId::BytesReadU16Be
         | StdId::BytesReadU32Le
@@ -765,7 +889,7 @@ mod tests {
             Span::new(0, 0),
         );
         assert!(bad.is_err(), "phần tử không phải bytes phải trap");
-        let big = vec![b'a'; 5_000_000];
+        let big = vec![b'a'; 5_000_001];
         let over = goi(
             StdId::BytesJoin,
             &[
@@ -813,5 +937,85 @@ mod tests {
             rsplit_once(b"a,b,c", b","),
             Some(vec!["612c62".into(), "63".into()])
         );
+    }
+    #[test]
+    fn st1508_rsplit_replace_first_last() {
+        let hex_list = |v: Value| match v {
+            Value::List(xs) => xs
+                .iter()
+                .map(|x| match x {
+                    Value::Bytes(b) => super::super::crypto::hex_lower(b),
+                    other => panic!("cần bytes, được {other:?}"),
+                })
+                .collect::<Vec<_>>(),
+            other => panic!("cần list, được {other:?}"),
+        };
+        let rsplit = |data: &[u8], sep: &[u8]| {
+            hex_list(goi2(
+                StdId::BytesRsplit,
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(sep.to_vec()),
+            ))
+        };
+        let rep = |id: StdId, data: &[u8], old: &[u8], new: &[u8]| match goi(
+            id,
+            &[
+                Value::Bytes(data.to_vec()),
+                Value::Bytes(old.to_vec()),
+                Value::Bytes(new.to_vec()),
+            ],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Bytes(b) => super::super::crypto::hex_lower(&b),
+            other => panic!("cần bytes, được {other:?}"),
+        };
+        assert_eq!(rsplit(b"a,b,c", b","), vec!["63", "62", "61"]);
+        assert_eq!(rsplit(b"a,b,", b","), vec!["", "62", "61"]);
+        assert_eq!(rsplit(b",a", b","), vec!["61", ""]);
+        assert_eq!(rsplit(b"a,,b", b","), vec!["62", "", "61"]);
+        assert_eq!(rsplit(b"abc", b"x"), vec!["616263"]);
+        assert_eq!(rsplit(b"abc", b"abcd"), vec!["616263"]);
+        assert_eq!(rsplit(b"", b","), vec![""]);
+        assert_eq!(rsplit(b"aaa", b"aa"), vec!["", "61"]);
+        assert_eq!(rsplit(b"abab", b"aba"), vec!["62", ""]);
+        assert_eq!(rsplit(b"abc", b""), vec!["", "63", "62", "61", ""]);
+        assert_eq!(rsplit(b"", b""), vec!["", ""]);
+        assert_eq!(rsplit(b"a", b""), vec!["", "61", ""]);
+        assert_eq!(rsplit(&[0x00, 0xff, 0x00], &[0x00]), vec!["", "ff", ""]);
+        // replace_first / replace_last.
+        assert_eq!(
+            rep(StdId::BytesReplaceFirst, b"banana", b"na", b"X"),
+            "6261586e61"
+        );
+        assert_eq!(
+            rep(StdId::BytesReplaceLast, b"banana", b"na", b"X"),
+            "62616e6158"
+        );
+        assert_eq!(rep(StdId::BytesReplaceFirst, b"abc", b"z", b"X"), "616263");
+        assert_eq!(rep(StdId::BytesReplaceLast, b"abc", b"z", b"X"), "616263");
+        assert_eq!(rep(StdId::BytesReplaceFirst, b"abc", b"", b"-"), "2d616263");
+        assert_eq!(rep(StdId::BytesReplaceFirst, b"", b"", b"-"), "2d");
+        assert_eq!(rep(StdId::BytesReplaceLast, b"abc", b"", b"-"), "6162632d");
+        assert_eq!(rep(StdId::BytesReplaceLast, b"", b"", b"-"), "2d");
+        assert_eq!(rep(StdId::BytesReplaceFirst, b"aaa", b"aa", b"b"), "6261");
+        assert_eq!(rep(StdId::BytesReplaceLast, b"aaa", b"aa", b"b"), "6162");
+        // trần MAX_BYTES ⇒ trap.
+        let big = vec![b'a'; 5_000_001];
+        let over = |id: StdId| {
+            goi(
+                id,
+                &[
+                    Value::Bytes(big.clone()),
+                    Value::Bytes(Vec::new()),
+                    Value::Bytes(big.clone()),
+                ],
+                Span::new(0, 0),
+            )
+            .is_err()
+        };
+        assert!(over(StdId::BytesReplaceFirst));
+        assert!(over(StdId::BytesReplaceLast));
     }
 }
