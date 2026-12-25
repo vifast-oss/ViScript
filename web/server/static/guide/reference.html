@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tra cứu nhanh &amp; Thư viện chuẩn - ViScript 0.29.0 (phát hành 2026-12-25)</title>
-<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 630 hàm trên 35 module.">
+<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 632 hàm trên 35 module.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -17,14 +17,14 @@
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://viscript.vifast.org/guide/reference">
 <meta property="og:title" content="Tra cứu ViScript">
-<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 630 hàm trên 35 module.">
+<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 632 hàm trên 35 module.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tra cứu ViScript">
-<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 630 hàm trên 35 module.">
+<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 632 hàm trên 35 module.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -54,8 +54,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Tra cứu nhanh &amp; Thư viện chuẩn</h1>
-<p class="lede">Tài liệu tra cứu này tóm lược cú pháp cốt lõi và liệt kê đầy đủ thư viện chuẩn của <strong>ViScript 0.29.0</strong> (phát hành 2026-12-25): <strong>630 hàm trên 35 module</strong> (<code>API-STD = 630</code>). Nội dung được thiết kế để tra cứu nhanh trong quá trình viết chương trình; đặc tả đầy đủ xem tại <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">630 hàm / 35 module</span></div>
+<p class="lede">Tài liệu tra cứu này tóm lược cú pháp cốt lõi và liệt kê đầy đủ thư viện chuẩn của <strong>ViScript 0.29.0</strong> (phát hành 2026-12-25): <strong>632 hàm trên 35 module</strong> (<code>API-STD = 632</code>). Nội dung được thiết kế để tra cứu nhanh trong quá trình viết chương trình; đặc tả đầy đủ xem tại <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">632 hàm / 35 module</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Tóm lược cú pháp</h2>
 <p class="note">Các đoạn mã dưới đây minh hoạ cú pháp thường dùng; có thể chạy trực tiếp trong Playground.</p>
 <h3>In và biến</h3>
@@ -133,8 +133,8 @@ fn main():
 vis explain VS0412   # giải thích mã lỗi
 vis run x.vis        # chạy bằng VM</code></pre>
 </section>
-<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Thư viện chuẩn (35 module, 630 hàm)</h2>
-<p>Danh sách chữ ký dưới đây được sinh từ <code>agent/API-STD.txt</code> tại <code>v0.29.0</code> (<code>API-STD = 630</code> hàm / 35 module; mốc tham chiếu lịch sử: <code>v0.4.0</code> đóng băng 318 hàm). Chọn module để xem chi tiết; dùng ô lọc để tra cứu theo tên hàm/module. Quy ước và ví dụ đầy đủ xem <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
+<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Thư viện chuẩn (35 module, 632 hàm)</h2>
+<p>Danh sách chữ ký dưới đây được sinh từ <code>agent/API-STD.txt</code> tại <code>v0.29.0</code> (<code>API-STD = 632</code> hàm / 35 module; mốc tham chiếu lịch sử: <code>v0.4.0</code> đóng băng 318 hàm). Chọn module để xem chi tiết; dùng ô lọc để tra cứu theo tên hàm/module. Quy ước và ví dụ đầy đủ xem <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 hàm</small></summary>
@@ -170,7 +170,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bytes" id="std-bytes">
-<summary><span>std/bytes</span><small>45 hàm</small></summary>
+<summary><span>std/bytes</span><small>47 hàm</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.contains (bytes, bytes) -&gt; bool"><code>bytes.contains</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -195,11 +195,13 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="bytes.replace (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.replace_first (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace_first</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.replace_last (bytes, bytes, bytes) -&gt; bytes"><code>bytes.replace_last</code><span class="api-sig">(bytes, bytes, bytes) -&gt; bytes</span></li>
+<li data-search="bytes.replace_n (bytes, bytes, bytes, int) -&gt; bytes"><code>bytes.replace_n</code><span class="api-sig">(bytes, bytes, bytes, int) -&gt; bytes</span></li>
 <li data-search="bytes.rsplit_once (bytes, bytes) -&gt; list[bytes]?"><code>bytes.rsplit_once</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]?</span></li>
 <li data-search="bytes.rsplit (bytes, bytes) -&gt; list[bytes]"><code>bytes.rsplit</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]</span></li>
 <li data-search="bytes.slice (bytes, int, int) -&gt; bytes"><code>bytes.slice</code><span class="api-sig">(bytes, int, int) -&gt; bytes</span></li>
 <li data-search="bytes.split (bytes, bytes) -&gt; list[bytes]"><code>bytes.split</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]</span></li>
 <li data-search="bytes.split_once (bytes, bytes) -&gt; list[bytes]?"><code>bytes.split_once</code><span class="api-sig">(bytes, bytes) -&gt; list[bytes]?</span></li>
+<li data-search="bytes.splitn (bytes, bytes, int) -&gt; list[bytes]"><code>bytes.splitn</code><span class="api-sig">(bytes, bytes, int) -&gt; list[bytes]</span></li>
 <li data-search="bytes.starts_with (bytes, bytes) -&gt; bool"><code>bytes.starts_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
 <li data-search="bytes.to_str (bytes) -&gt; result[str, error]"><code>bytes.to_str</code><span class="api-sig">(bytes) -&gt; Result[str, Error]</span></li>
 <li data-search="bytes.trim (bytes, bytes) -&gt; bytes"><code>bytes.trim</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
