@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>快速参考与标准库 - ViScript 0.17.0</title>
-<meta name="description" content="ViScript 快速语法参考与标准库：35 个模块共 599 个函数。">
+<meta name="description" content="ViScript 快速语法参考与标准库：35 个模块共 601 个函数。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/reference">
 <meta property="og:title" content="ViScript 参考">
-<meta property="og:description" content="ViScript 快速语法参考与标准库：35 个模块共 599 个函数。">
+<meta property="og:description" content="ViScript 快速语法参考与标准库：35 个模块共 601 个函数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 参考">
-<meta name="twitter:description" content="ViScript 快速语法参考与标准库：35 个模块共 599 个函数。">
+<meta name="twitter:description" content="ViScript 快速语法参考与标准库：35 个模块共 601 个函数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,8 +59,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>快速参考与标准库</h1>
-<p class="lede">本文档概述 <strong>ViScript 0.17.0</strong>（2026-12-25 发布）的核心语法，并列出标准库全部 <strong>35 个模块、599 个函数</strong>（<code>API-STD = 599</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">599 个函数 / 35 个模块</span></div>
+<p class="lede">本文档概述 <strong>ViScript 0.17.0</strong>（2026-12-25 发布）的核心语法，并列出标准库全部 <strong>35 个模块、601 个函数</strong>（<code>API-STD = 601</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">601 个函数 / 35 个模块</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 语法摘要</h2>
 <p class="note">以下片段展示常用语法，可直接在 Playground 中运行。</p>
 <h3>打印与变量</h3>
@@ -138,8 +138,8 @@ fn main():
 vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（35 个模块，599 个函数）</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.17.0</code> 生成（<code>API-STD = 599</code> 个函数 / 35 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（35 个模块，601 个函数）</h2>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.17.0</code> 生成（<code>API-STD = 601</code> 个函数 / 35 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 个函数</small></summary>
@@ -309,7 +309,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="hash.crc32 (bytes) -&gt; int"><code>hash.crc32</code><span class="api-sig">(bytes) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/http" id="std-http">
-<summary><span>std/http</span><small>26 个函数</small></summary>
+<summary><span>std/http</span><small>28 个函数</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -318,6 +318,8 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="http.get_json (str) -&gt; result[json, error]"><code>http.get_json</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
 <li data-search="http.get_json_timeout (str, int) -&gt; result[json, error]"><code>http.get_json_timeout</code><span class="api-sig">(str, int) -&gt; Result[Json, Error]</span></li>
 <li data-search="http.get_resp (str) -&gt; result[httpresp, error]"><code>http.get_resp</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.get_resp_bytes (str) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes</code><span class="api-sig">(str) -&gt; Result[HttpRespBytes, Error]</span></li>
+<li data-search="http.get_resp_bytes_timeout (str, int) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpRespBytes, Error]</span></li>
 <li data-search="http.get_resp_timeout (str, int) -&gt; result[httpresp, error]"><code>http.get_resp_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get_timeout (str, int) -&gt; result[str, error]"><code>http.get_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
 <li data-search="http.head (str) -&gt; result[httpheadresp, error]"><code>http.head</code><span class="api-sig">(str) -&gt; Result[HttpHeadResp, Error]</span></li>

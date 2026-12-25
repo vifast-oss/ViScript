@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 599`、`v0.17.0` は 35 モジュール 599 関数。履歴 `v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 601`、`main` は `ST-1485` 後（`v0.18.0` 向け）35 モジュール 601 関数。`v0.17.0` は 599/35、履歴 `v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -508,7 +508,7 @@ ok 2 - cong_so_am
 | `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap）。`v0.13.0` 追加：`blake3`/`blake3_bytes`、`blake3_keyed`/`blake3_keyed_bytes`（32 バイト hex、純粋 Rust、32 バイトキー。derive/XOF/SIMD は未対応） |
 | `std/hash` | CRC-32 IEEE |
 | `std/net` | TCP connect/listen/read/write（cap に従う）。`v0.13.0` 追加：UDP `udp_bind`/`udp_local_addr`/`udp_send_to`/`udp_recv_from`/`udp_close` と DNS `resolve`（ハンドル `U<n>`、`cap[Net]`、max_bytes 1..=65507、timeout 0 = ブロック、非 UTF-8 ⇒ `Err`） |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json` |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`sse`/`json`。`parse_multipart`、`get_bytes`/`get_bytes_timeout`（`v0.16.0` から）、`request_bytes`/`request_bytes_timeout`（`v0.17.0` から）、`get_resp_bytes`/`get_resp_bytes_timeout`（`main`、`v0.17.0` 後） |
 | `std/sqlite` | パラメータ化クエリ、`row_maps`/`row_map`/`as_*`、`transaction` |
 | `std/math` | f64/i64、`gcd/lcm/is_prime`、`signum`/`clamp_int`/`min_int`/`max_int`、三角関数/双曲線関数 |
 | `std/base64` | 標準 + URL-safe。`encode_bytes`/`decode_bytes` |
@@ -544,7 +544,8 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.17.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`API-STD = 599/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 アップグレードガイド（2026-12-25、ベトナム語。`http.get_resp_bytes`/`get_resp_bytes_timeout` バイナリ GET status+headers+body、`base64` デコード −76%、`API-STD = 601/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) — 前版アップグレードガイド 0.15 → 0.16.0（2026-12-25。`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 最適化、INI 修正、lint `--fix` L003、固定定数チェック、fuzz/soak。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md) — 前版アップグレードガイド 0.14 → 0.15.0（2026-12-21。`select:`、`Error.kind`/`code`、`std/sync` 26 関数、HTTP SSE/drain、シグナル/キャンセル、プラグイン stress、wasm。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 アップグレードガイド（2026-12-19 リリース、ベトナム語。7 つの一級時刻型、63 の `std/time` 関数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 ゾーン内蔵フォールバック、method sugar、TOML local date-time。追加型で互換性破壊なし）。

@@ -3,7 +3,11 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.17.0`、2026-12-25：**35 モジュール 599 関数**；履歴 `v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 599 関数**（`599 = 264 Result + 64 Option + 271 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.17.0` 2026-12-25 リリースは 599 関数/35 モジュール；`ST-1485` 後、`v0.18.0` 向けの未リリース変更は **35 モジュール 601 関数**；履歴 `v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 601 関数**（`601 = 266 Result + 64 Option + 271 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+
+## `main` の未リリース追加（`ST-1485`/`ST-1486` 後、`v0.18.0` 向け）
+
+追加型の作業中（`VD-1060`、`ADR-049`、`vis migrate` なし）：`http.get_resp_bytes`/`http.get_resp_bytes_timeout` はバイナリ GET で、全 HTTP ステータスに `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` を返す（リダイレクトなし、2xx gzip、cookie jar、H1/H2 sync + async reactor、cap fail-closed）⇒ `API-STD = 601/35`（`601 = 266 Result + 64 Option + 271 非チャネル`）。`base64` デコードは 256 バイト表参照に最適化（padding/末尾ビットの規則・エラーは同一；16 KB × 1000 の A/B：interp 89→21 ms、VM 85→20 ms、約 −76%）。詳細は [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md)。
 
 ## `v0.17.0` の新規追加（2026-12-25 リリース）
 

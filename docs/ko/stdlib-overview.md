@@ -3,8 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.17.0`, 2026-12-25: **35개 모듈 599개 함수**; 역사 `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 599개 함수**(`599 = 264 Result + 64 Option + 271 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+`main`(2026-12-25 릴리스 `v0.17.0`은 599개 함수/35개 모듈; `ST-1485` 후 `v0.18.0` 지향 미릴리스 변경은 **35개 모듈 601개 함수**; 역사 `v0.16.0`은 597개 함수/35개 모듈, `v0.15.0`은 594/35, `v0.14.0`은 565/34, `v0.13.0`은 502/34, `v0.12.0`은 461/29): 현재 표면은 **35개 모듈 601개 함수**(`601 = 266 Result + 64 Option + 271 비채널`)입니다. 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 이전 버전 `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했고 `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+
+## `main` 미릴리스 추가(`ST-1485`/`ST-1486` 후, `v0.18.0` 지향)
+
+진행 중인 추가형 작업(`VD-1060`, `ADR-049`, `vis migrate` 없음): `http.get_resp_bytes`/`http.get_resp_bytes_timeout`은 바이너리 GET으로 모든 HTTP 상태에서 `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}`를 반환합니다(리다이렉트 없음, 2xx gzip, cookie jar, H1/H2 sync + async reactor, cap fail-closed) ⇒ `API-STD = 601/35`(`601 = 266 Result + 64 Option + 271 비채널`). `base64` 디코드는 256바이트 조회 표로 최적화(padding/끝 비트 규칙·오류 동일; 16 KB × 1000 A/B: interp 89→21 ms, VM 85→20 ms, 약 −76%). 자세히: [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md).
 
 ## `v0.17.0`의 새 기능 (2026-12-25 릴리스)
 

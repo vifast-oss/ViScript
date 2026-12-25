@@ -3,6 +3,11 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.18.0)
+
+- **`http.get_resp_bytes`/`http.get_resp_bytes_timeout`** (`ST-1485`/`VD-1060`, `ADR-049`): GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho **mọi mã HTTP**, không tự theo redirect, gzip 2xx, cookie jar; H1 + H2 sync + frame async reactor `HinhDang::DayDuBytes` (cap fail-closed); tương đương `http.request_bytes("GET", url, b"", {})`; `API-STD = 601/35` (`601 = 266 Result + 64 Option + 271 không kênh`).
+- **Tối ưu `std/base64` decode** (`ST-1486`): bảng tra 256 byte thay quét tuyến tính, giữ nguyên quy tắc padding/bit đệm/thông điệp lỗi; A/B benchmark release 16 KB × 1000: interp 89→21 ms, VM 85→20 ms (~−76%).
+
 ## v0.17.0 — 2026-12-25
 
 Phát hành 0.17.0 (dòng `0.x`, **chỉ tag `v0.17.0`, không phải `1.0.0`**; bản **HTTP request bytes**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1058`). Bất biến: `API-STD = 599` hàm / **35 module** (`599 = 264 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.17.0+v017-2026-12-25-0.17-http-request-bytes`, khoá cache ghim `19c2e0293d02abe2eaa43687d123105dd3db958dff4db49a6398383b7a707612`.

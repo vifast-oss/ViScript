@@ -3,7 +3,11 @@
 
 [Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-As of `main` (`v0.17.0`, 2026-12-25: **599 functions across 35 modules**; historical `v0.16.0`: 597 functions across 35 modules; `v0.15.0`: 594 functions across 35 modules; `v0.14.0`: 565/34; `v0.13.0`: 502/34; `v0.12.0`: 461/29): the current surface comprises **599 functions across 35 modules** (`599 = 264 Result + 64 Option + 271 non-channel`). Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+As of `main` (`v0.17.0` released 2026-12-25: 599 functions across 35 modules; unreleased changes after `ST-1485` towards `v0.18.0`: **601 functions across 35 modules**; historical `v0.16.0`: 597 functions across 35 modules; `v0.15.0`: 594 functions across 35 modules; `v0.14.0`: 565/34; `v0.13.0`: 502/34; `v0.12.0`: 461/29): the current surface comprises **601 functions across 35 modules** (`601 = 266 Result + 64 Option + 271 non-channel`). Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/guide/reference) renders the same data with a filter interface.
+
+## Unreleased on `main` after `ST-1485`/`ST-1486` (towards `v0.18.0`)
+
+Additive work in progress (`VD-1060`, `ADR-049`, no `vis migrate`): `http.get_resp_bytes`/`http.get_resp_bytes_timeout` — binary GET returning `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` for every HTTP status (no redirect, gzip 2xx, cookie jar, H1/H2 sync + async reactor, fail-closed cap) ⇒ `API-STD = 601/35` (`601 = 266 Result + 64 Option + 271 non-channel`). `base64` decoding now uses a 256-byte lookup table (same padding/trailing-bit errors; A/B benchmark 16 KB × 1000: interpreter 89→21 ms, VM 85→20 ms, about −76%). See [`../vi/nang-cap-0.17-len-0.18.md`](../vi/nang-cap-0.17-len-0.18.md).
 
 ## New in `v0.17.0` (released 2026-12-25)
 
