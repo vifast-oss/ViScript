@@ -30,7 +30,8 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.20.0` (2026-12-25; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.19-len-0.20.md`](vi/nang-cap-0.19-len-0.20.md) | Hướng dẫn nâng cấp 0.19 → `v0.20.0` (2026-12-25, `VD-1064`; bản phát hành): `compress.deflate_encode`/`deflate_decode` (DEFLATE thô RFC 1951, trần 64 MiB), `API-STD = 605/35`; additive, không breaking. |
+| [`nang-cap-0.20-len-0.21.md`](vi/nang-cap-0.20-len-0.21.md) | Hướng dẫn nâng cấp 0.20 → `v0.21.0` (2026-12-25, `VD-1066`; bản chuẩn bị phát hành): `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` (mức 0..=9, ngoài khoảng ⇒ `Err`), `API-STD = 608/35`; additive, không breaking. |
+| [`nang-cap-0.19-len-0.20.md`](vi/nang-cap-0.19-len-0.20.md) | Hướng dẫn nâng cấp 0.19 → `v0.20.0` (2026-12-25, `VD-1064`; bản trước): `compress.deflate_encode`/`deflate_decode` (DEFLATE thô RFC 1951, trần 64 MiB), `API-STD = 605/35`; additive, không breaking. |
 | [`nang-cap-0.18-len-0.19.md`](vi/nang-cap-0.18-len-0.19.md) | Hướng dẫn nâng cấp 0.18 → `v0.19.0` (2026-12-25, `VD-1062`; bản trước): `base64.encode_url_bytes`/`decode_url_bytes` (URL-safe không padding cho `bytes`), tối ưu mã hoá `base64`/`hex` (A/B ~−35%/−20%); `API-STD = 603/35`; additive, không breaking. |
 | [`nang-cap-0.17-len-0.18.md`](vi/nang-cap-0.17-len-0.18.md) | Hướng dẫn nâng cấp 0.17 → `v0.18.0` (2026-12-25, `VD-1060`; bản trước): `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); tối ưu giải mã `base64` bằng bảng tra 256 byte; `API-STD = 601/35`; additive, không breaking. |
 | [`nang-cap-0.16-len-0.17.md`](vi/nang-cap-0.16-len-0.17.md) | Hướng dẫn nâng cấp 0.16 → `v0.17.0` (2026-12-25, `VD-1058`; bản trước): `http.request_bytes`/`http.request_bytes_timeout` (thân request `bytes`, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã, không redirect, H1/H2 sync + async reactor, cap fail-closed); `API-STD = 599/35`; additive, không breaking. |
@@ -54,7 +55,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 605 hàm / 35 module tại `v0.20.0` (2026-12-25; lịch sử v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 608 hàm / 35 module trên `main` hướng `v0.21.0` (`v0.20.0` 2026-12-25: 605/35; lịch sử v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |

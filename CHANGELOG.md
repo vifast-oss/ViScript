@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.21.0)
+
+- **`compress.{gzip,zlib,deflate}_encode_level`** (`ST-1496`/`VD-1066`, `ADR-052`): 3 hàm nén có mức `level` kiểu `int` trong `0..=9` (`Compression::new(level)`; `0` = stored, `9` = tối đa, `6` khớp `*_encode` mặc định); ngoài `0..=9` ⇒ `Err(Error)` dữ liệu `"mức nén phải trong 0..=9"`, không panic/trap; giữ trần 64 MiB/lỗi dữ liệu/chéo định dạng của decode; `API-STD = 608/35` (`608 = 272 Result + 64 Option + 272 không kênh`).
+
 ## v0.20.0 — 2026-12-25
 
 Phát hành 0.20.0 (dòng `0.x`, **chỉ tag `v0.20.0`, không phải `1.0.0`**; bản **DEFLATE thô RFC 1951**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1064`). Bất biến: `API-STD = 605` hàm / **35 module** (`605 = 269 Result + 64 Option/T? + 272 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.20.0+v020-2026-12-25-0.20-compress-deflate`, khoá cache ghim `02ce0aef074b040e80d11cc6e444817d6862e149cbd664d5596530ca5285db02`.

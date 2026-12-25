@@ -3,10 +3,14 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.20.0`，2026-12-25：**35 个模块、605 个函数**；历史 `v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、605 个函数**（`605 = 269 Result + 64 Option + 272 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
+`main`（`v0.20.0` 后、面向 `v0.21.0`：**35 个模块、608 个函数**；历史 `v0.20.0` 为 605 函数/35 模块、`v0.19.0` 为 603 函数/35 模块、`v0.18.0` 为 601 函数/35 模块、`v0.17.0` 为 599 函数/35 模块、`v0.16.0` 为 597 函数/35 模块、`v0.15.0` 为 594/35、`v0.14.0` 为 565/34、`v0.13.0` 为 502/34、`v0.12.0` 为 461/29）：当前面为 **35 个模块、608 个函数**（`608 = 272 Result + 64 Option + 272 非通道`）。旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 旧版 `v0.7.0` 冻结公开 API 为 457 个函数/29 个模块，`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` 并移除 `path.is_abs`（改用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
-## `v0.20.0` 新增内容（2026-12-25 发布）
+## `main` 上尚未发布的改动（`ST-1496` 后，面向 `v0.21.0`）
+
+进行中的增量工作（`VD-1066`、`ADR-052`、无 `vis migrate`）：`compress.gzip_encode_level(bytes, int) -> Result[bytes, Error]`、`compress.zlib_encode_level(bytes, int) -> Result[bytes, Error]` 与 `compress.deflate_encode_level(bytes, int) -> Result[bytes, Error]` 支持 0..=9 压缩级别（0 不压缩、9 最大、6 与现有 `*_encode` 默认一致）；越界不 panic，返回数据 `Err(Error)` `"mức nén phải trong 0..=9"` ⇒ `API-STD = 608/35`（`608 = 272 Result + 64 Option + 272 非通道`）。详见 [`../vi/nang-cap-0.20-len-0.21.md`](../vi/nang-cap-0.20-len-0.21.md)。
+
+## 历史：`v0.20.0`（2026-12-25 发布）
 
 `v0.20.0` 是**增量**版本（`ST-1493`..`ST-1495`、`VD-1064`、`ADR-051`，无 `vis migrate`）：`compress.deflate_encode(bytes) -> Result[bytes, Error]` 与 `compress.deflate_decode(bytes) -> Result[bytes, Error]` 新增原始 DEFLATE（RFC 1951，无 zlib/gzip 头、无校验和），使用 `flate2` 的 `DeflateEncoder`/`DeflateDecoder`（`Compression::default`），解压输出上限 **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）；数据损坏或超限返回 `Err(Error)`、不 panic，gzip/zlib/deflate 格式不自动识别 ⇒ `API-STD = 605/35`（`605 = 269 Result + 64 Option + 272 非通道`）。详见 [`../vi/nang-cap-0.19-len-0.20.md`](../vi/nang-cap-0.19-len-0.20.md)。
 
@@ -44,7 +48,7 @@
 ## 历史：`v0.13.0` 新增内容（2026-12-19 发布）
 
 - **`std/text`**（4 个函数）：`text.normalize(s, form)` 执行完整 Unicode 规范化（NFC/NFD/NFKC/NFKD，非法形式返回 `Err(Error)`）；`text.casefold(s)` 是完整 Unicode CaseFolding 的**近似**实现（Unicode 小写化加 `ß`/`ẞ` → `ss`、`ς` → `σ`；不合并 `ﬁ`/`ﬀ` 等连字及罕见兼容类）；`text.graphemes(s)` 是 UAX #29 的**近似**分割（组合标记、变体选择符、emoji 修饰符/标签、ZWJ、区域指示符国旗对、CRLF；已知限制包括 Hangul jamo、Indic conjunct 重排、特殊 keycap 与 GB9c，可能比标准 UAX #29 分出更多簇）；`text.word_count(s)` 按 Unicode 空白分词计数，不使用词法词典或断词规则。
-- **`std/compress`**（6 个函数）：`compress.gzip_encode`/`gzip_decode`（RFC 1952；解码使用 `MultiGzDecoder`，接受串联的多个 gzip 成员）、`compress.zlib_encode`/`zlib_decode`（RFC 1950），以及 `v0.20.0` 起新增的 `compress.deflate_encode`/`deflate_decode`（原始 DEFLATE RFC 1951）作用于 `bytes`。为防 zip 炸弹，解压输出上限为 **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）；数据损坏或超限返回 `Err(Error)`，不会 panic。
+- **`std/compress`**（9 个函数）：`compress.gzip_encode`/`gzip_decode`（RFC 1952；解码使用 `MultiGzDecoder`，接受串联的多个 gzip 成员）、`compress.zlib_encode`/`zlib_decode`（RFC 1950）、`compress.deflate_encode`/`deflate_decode`（原始 DEFLATE RFC 1951，自 `v0.20.0`），以及 `v0.21.0` 起新增的 `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level`（级别 0..=9，越界 ⇒ `Err(Error)`）作用于 `bytes`。为防 zip 炸弹，解压输出上限为 **64 MiB**（`COMPRESS_MAX_OUTPUT_BYTES`）；数据损坏或超限返回 `Err(Error)`，不会 panic。
 - **`std/coll`**（5 个函数）：`coll.sorted_insert(xs, item)`、`coll.sorted_remove(xs, item)`、`coll.merge_sorted(a, b)` 返回 `Result[list[T], Error]`（列表未升序、出现 `NaN`、不可比较的值或超过列表上限 ⇒ `Err(Error)`；`merge_sorted` 稳定，相等元素先取 `a`）；`coll.rotate_left(xs, n)`/`coll.rotate_right(xs, n)` 返回 `list[T]`（按长度取模旋转，负 `n` 反向，空表 ⇒ `[]`，不会 panic）。
 - **`std/testing`**（6 个函数）：`testing.assert_eq`、`assert_ne`、`assert_true`、`assert_false`、`assert_ok`、`assert_err` 返回 `Result[(), Error]`（成功为 `Ok(())`，失败返回数据 `Err(Error)`，**不 panic/trap**；消息以深度/长度上限安全格式化为紧凑形式）。
 - **`std/shell`**（6 个纯函数，不执行 shell）：`shell.quote_posix`、`quote_windows`、`join_posix`、`join_windows`、`split_posix`、`split_windows` 均返回 `Result[..., Error]`，遇到 NUL ⇒ `Err`。POSIX 引用安全字符集为 `[A-Za-z0-9_@%+=:,./-]`；Windows 引用遵循 `CommandLineToArgvW`/MSVCRT（不是 `cmd.exe` 转义）；`split_posix` 不做展开/命令替换，也不处理续行/glob/`~`；`split_windows` 只按空格/制表符分割。

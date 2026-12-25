@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>クイックリファレンスと標準ライブラリ - ViScript 0.20.0</title>
-<meta name="description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール605関数。">
+<meta name="description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール608関数。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -19,14 +19,14 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://viscript.vifast.org/ja/guide/reference">
 <meta property="og:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.20.0">
-<meta property="og:description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール605関数。">
+<meta property="og:description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール608関数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ブラウザでコードを実行">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="クイックリファレンスと標準ライブラリ - ViScript 0.20.0">
-<meta name="twitter:description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール605関数。">
+<meta name="twitter:description" content="ViScriptのクイックリファレンスと標準ライブラリ：35モジュール608関数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -56,8 +56,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>クイックリファレンスと標準ライブラリ</h1>
-<p class="lede">本ページは、<strong>ViScript 0.20.0</strong>（2026-12-25 リリース）の中核構文を要約し、標準ライブラリ<strong>35モジュール・605関数</strong>（<code>API-STD = 605</code>）を一覧する参照資料です。コーディング時の迅速な確認を目的とし、完全な仕様は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> を参照してください。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="例: json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">605関数 / 35モジュール</span></div>
+<p class="lede">本ページは、<strong>ViScript 0.20.0</strong>（2026-12-25 リリース）の中核構文を要約し、標準ライブラリ<strong>35モジュール・608関数</strong>（<code>API-STD = 608</code>）を一覧する参照資料です。コーディング時の迅速な確認を目的とし、完全な仕様は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> を参照してください。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="例: json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">608関数 / 35モジュール</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 構文の要約</h2>
 <p class="note">以下のスニペットは代表的な構文例であり、Playground でそのまま実行できます。</p>
 <h3>表示と変数</h3>
@@ -135,8 +135,8 @@ fn main():
 vis explain VS0412   # エラーコードの説明を表示
 vis run x.vis        # VM 上で実行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 標準ライブラリ（35モジュール・605関数）</h2>
-<p>以下のシグネチャは <code>agent/API-STD.txt</code>（<code>v0.20.0</code>、<code>API-STD = 605</code> 関数 / 35 モジュール。参考: <code>v0.4.0</code> リリースは 318 関数を固定）から生成されています。モジュールを展開して API を確認し、フィルターで関数名/モジュール名を検索できます。規約と完全な例は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> と <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">チートシート</a> を参照してください。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 標準ライブラリ（35モジュール・608関数）</h2>
+<p>以下のシグネチャは <code>agent/API-STD.txt</code>（<code>v0.20.0</code>、<code>API-STD = 608</code> 関数 / 35 モジュール。参考: <code>v0.4.0</code> リリースは 318 関数を固定）から生成されています。モジュールを展開して API を確認し、フィルターで関数名/モジュール名を検索できます。規約と完全な例は <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> と <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">チートシート</a> を参照してください。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 関数</small></summary>
@@ -208,14 +208,17 @@ vis run x.vis        # VM 上で実行</code></pre>
 <li data-search="coll.sorted_remove (list[t], t) -&gt; result[list[t], error]"><code>coll.sorted_remove</code><span class="api-sig">(list[T], T) -&gt; Result[list[T], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/compress" id="std-compress">
-<summary><span>std/compress</span><small>6 関数</small></summary>
+<summary><span>std/compress</span><small>9 関数</small></summary>
 <ul class="api-list">
 <li data-search="compress.deflate_decode (bytes) -&gt; result[bytes, error]"><code>compress.deflate_decode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
 <li data-search="compress.deflate_encode (bytes) -&gt; result[bytes, error]"><code>compress.deflate_encode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.deflate_encode_level (bytes, int) -&gt; result[bytes, error]"><code>compress.deflate_encode_level</code><span class="api-sig">(bytes, int) -&gt; Result[bytes, Error]</span></li>
 <li data-search="compress.gzip_decode (bytes) -&gt; result[bytes, error]"><code>compress.gzip_decode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
 <li data-search="compress.gzip_encode (bytes) -&gt; result[bytes, error]"><code>compress.gzip_encode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.gzip_encode_level (bytes, int) -&gt; result[bytes, error]"><code>compress.gzip_encode_level</code><span class="api-sig">(bytes, int) -&gt; Result[bytes, Error]</span></li>
 <li data-search="compress.zlib_decode (bytes) -&gt; result[bytes, error]"><code>compress.zlib_decode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
 <li data-search="compress.zlib_encode (bytes) -&gt; result[bytes, error]"><code>compress.zlib_encode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.zlib_encode_level (bytes, int) -&gt; result[bytes, error]"><code>compress.zlib_encode_level</code><span class="api-sig">(bytes, int) -&gt; Result[bytes, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/crypto" id="std-crypto">
 <summary><span>std/crypto</span><small>16 関数</small></summary>

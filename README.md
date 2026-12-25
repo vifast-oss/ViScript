@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 605`, 35 module tại `v0.20.0`; lịch sử `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 608`, 35 module trên `main` hướng `v0.21.0`; lịch sử `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -525,7 +525,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 | `std/text` | từ `v0.13.0`: `normalize` (NFC/NFD/NFKC/NFKD), `casefold` xấp xỉ, `graphemes` xấp xỉ UAX #29, `word_count` |
-| `std/compress` | từ `v0.13.0`: gzip/zlib trên `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, trần 64 MiB); từ `v0.20.0`: DEFLATE thô RFC 1951 (`deflate_encode`/`deflate_decode`, trần 64 MiB) |
+| `std/compress` | từ `v0.13.0`: gzip/zlib trên `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, trần 64 MiB); từ `v0.20.0`: DEFLATE thô RFC 1951 (`deflate_encode`/`deflate_decode`, trần 64 MiB); từ `v0.21.0`: `gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` (mức 0..=9, ngoài khoảng ⇒ `Err`) |
 | `std/coll` | từ `v0.13.0`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, lỗi khi chưa sắp/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
 | `std/testing` | từ `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
 | `std/shell` | từ `v0.13.0`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
@@ -542,7 +542,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.20.0` (phát hành 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - hướng dẫn nâng cấp 0.19 → 0.20.0 (2026-12-25; bản phát hành; `compress.deflate_encode`/`deflate_decode` DEFLATE thô RFC 1951, `API-STD = 605/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) - hướng dẫn nâng cấp 0.20 → 0.21.0 (2026-12-25; bản chuẩn bị phát hành; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` mức 0..=9, `API-STD = 608/35`; additive, không breaking).
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - hướng dẫn nâng cấp 0.19 → 0.20.0 (bản trước, 2026-12-25; `compress.deflate_encode`/`deflate_decode` DEFLATE thô RFC 1951, `API-STD 605/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) - hướng dẫn nâng cấp 0.18 → 0.19.0 (bản trước, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, tối ưu mã hoá base64/hex, `API-STD 603/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - hướng dẫn nâng cấp 0.17 → 0.18.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.get_resp_bytes`/`get_resp_bytes_timeout` GET nhị phân status+headers+body, tối ưu giải mã `base64` −76%, `601/35`; additive, không breaking).
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - hướng dẫn nâng cấp 0.15 → 0.16.0 (bản trước, 2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), tối ưu json/toml/stream, sửa INI, lint `--fix` L003, khoá hằng đóng băng, fuzz/soak; additive, không breaking).

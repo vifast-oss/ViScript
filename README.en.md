@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 605`, 35 modules in `v0.20.0`; historical `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 608`, 35 modules on `main` towards `v0.21.0`; historical `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -524,7 +524,7 @@ ok 2 - add_negative
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 | `std/text` | since `v0.13.0`: `normalize` (NFC/NFD/NFKC/NFKD), approximate `casefold`, approximate UAX #29 `graphemes`, `word_count` |
-| `std/compress` | since `v0.13.0`: gzip/zlib on `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, 64 MiB cap); since `v0.20.0`: raw DEFLATE RFC 1951 (`deflate_encode`/`deflate_decode`, 64 MiB cap) |
+| `std/compress` | since `v0.13.0`: gzip/zlib on `bytes` (`gzip_encode`/`gzip_decode`/`zlib_encode`/`zlib_decode`; `MultiGzDecoder`, 64 MiB cap); since `v0.20.0`: raw DEFLATE RFC 1951 (`deflate_encode`/`deflate_decode`, 64 MiB cap); since `v0.21.0`: `gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` (level 0..=9, out of range ⇒ `Err`) |
 | `std/coll` | since `v0.13.0`: `sorted_insert`/`sorted_remove`/`merge_sorted` (`Result[list[T], Error]`, error on unsorted/`NaN`), `rotate_left`/`rotate_right` (`list[T]`) |
 | `std/testing` | since `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
 | `std/shell` | since `v0.13.0`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
@@ -541,7 +541,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.20.0` (released 2026-12-25; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - upgrade guide for 0.16 → 0.17.0 (previous, 2026-12-25; Vietnamese; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35` (historical); additive, no breaking changes).
-- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - upgrade guide for 0.19 → 0.20.0 (2026-12-25; current release; `compress.deflate_encode`/`deflate_decode` raw DEFLATE RFC 1951, `API-STD = 605/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.20-len-0.21.md`](docs/vi/nang-cap-0.20-len-0.21.md) - upgrade guide for 0.20 → 0.21.0 (2026-12-25; release prep; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` level 0..=9, `API-STD = 608/35`; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) - upgrade guide for 0.19 → 0.20.0 (previous, 2026-12-25; `compress.deflate_encode`/`deflate_decode` raw DEFLATE RFC 1951, `API-STD 605/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) - upgrade guide for 0.18 → 0.19.0 (previous, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex encode optimizations, `API-STD 603/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) - upgrade guide for 0.17 → 0.18.0 (previous, 2026-12-25; Vietnamese; `http.get_resp_bytes`/`get_resp_bytes_timeout` binary GET status+headers+body, `base64` decode lookup speedup −76%, `601/35`; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) - previous upgrade guide 0.15 → 0.16.0 (2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart` (`filename*`/obs-fold/CTL), json/toml/stream optimizations, INI fixes, lint `--fix` L003, freeze-constant checks, fuzzing/soak; additive, no breaking changes).

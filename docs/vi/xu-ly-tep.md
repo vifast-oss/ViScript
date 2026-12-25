@@ -251,7 +251,9 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 
 Từ `v0.13.0`, `use std/compress` cung cấp 4 hàm trên `bytes`
 (`compress.gzip_encode`/`gzip_decode`, `compress.zlib_encode`/`zlib_decode`); từ `v0.20.0` thêm 2 hàm
-DEFLATE thô RFC 1951 (`compress.deflate_encode`/`deflate_decode`, `ST-1493/VD-1064`); gzip decode dùng
+DEFLATE thô RFC 1951 (`compress.deflate_encode`/`deflate_decode`, `ST-1493/VD-1064`); từ `v0.21.0` thêm 3 hàm
+chọn mức nén `0..=9` (`compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level`, `ST-1496/VD-1066`;
+mức 6 khớp `*_encode`, ngoài `0..=9` ⇒ `Err(Error)` dữ liệu); gzip decode dùng
 `MultiGzDecoder` (nhận nhiều member nối tiếp), trần giải nén **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt
 trần trả `Err(Error)` dữ liệu; ba định dạng gzip/zlib/deflate không tự nhận dạng chéo. Kết hợp với `fs.read_raw`/`fs.write_raw`:
 
