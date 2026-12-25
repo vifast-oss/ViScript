@@ -3,13 +3,13 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.28.0` の後、`v0.29.0` へ向けて：**35 モジュール 630 関数**；履歴 `v0.28.0` は 627 関数/35 モジュール、`v0.27.0` は 624 関数/35 モジュール、`v0.26.0` は 621 関数/35 モジュール、`v0.25.0` は 618 関数/35 モジュール、`v0.24.0` は 615 関数/35 モジュール、`v0.23.0` は 612 関数/35 モジュール、`v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 630 関数**（`630 = 273 Result + 67 Option + 290 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
+`main`（`v0.29.0`、2026-12-25：**35 モジュール 630 関数**；履歴 `v0.28.0` は 627 関数/35 モジュール、`v0.27.0` は 624 関数/35 モジュール、`v0.26.0` は 621 関数/35 モジュール、`v0.25.0` は 618 関数/35 モジュール、`v0.24.0` は 615 関数/35 モジュール、`v0.23.0` は 612 関数/35 モジュール、`v0.22.0` は 610 関数/35 モジュール、`v0.21.0` は 608 関数/35 モジュール、`v0.20.0` は 605 関数/35 モジュール、`v0.19.0` は 603 関数/35 モジュール、`v0.18.0` は 601 関数/35 モジュール、`v0.17.0` は 599 関数/35 モジュール、`v0.16.0` は 597 関数/35 モジュール、`v0.15.0` は 594/35、`v0.14.0` は 565/34、`v0.13.0` は 502/34、`v0.12.0` は 461/29）：現在の面は **35 モジュール 630 関数**（`630 = 273 Result + 67 Option + 290 非チャネル`）。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
-## `main` の未リリース変更（`ST-1520` 後、`v0.29.0` へ向けて）
+## `v0.29.0` の新規追加（2026-12-25 リリース）
 
-追加型の進行中作業（`VD-1082`、`ADR-060`、`vis migrate` なし）：`bytes.trim_ascii`/`bytes.trim_ascii_start`/`bytes.trim_ascii_end` は Rust `u8::is_ascii_whitespace` の ASCII 空白（space/TAB/LF/FF/CR；VT 0x0B・NUL・0x85・0xA0・0x80 以上は除く）を両端/先頭/末尾から除去；線形、バイナリ安全、非チャネル、新しいリソース上限なし ⇒ `API-STD = 630/35`（`630 = 273 Result + 67 Option + 290 非チャネル`）。詳細は [`../vi/nang-cap-0.28-len-0.29.md`](../vi/nang-cap-0.28-len-0.29.md)。
+`v0.29.0` は **追加型**リリース（`ST-1520`..`ST-1522`、`VD-1082`、`ADR-060`、`vis migrate` なし）：`bytes.trim_ascii`/`bytes.trim_ascii_start`/`bytes.trim_ascii_end` は Rust `u8::is_ascii_whitespace` の ASCII 空白（space/TAB/LF/FF/CR；VT 0x0B・NUL・0x85・0xA0・0x80 以上は除く）を両端/先頭/末尾から除去；線形、バイナリ安全、非チャネル、新しいリソース上限なし ⇒ `API-STD = 630/35`（`630 = 273 Result + 67 Option + 290 非チャネル`）。詳細は [`../vi/nang-cap-0.28-len-0.29.md`](../vi/nang-cap-0.28-len-0.29.md)。
 
-## `v0.28.0` の新規追加（2026-12-25 リリース）
+## 履歴: `v0.28.0`（2026-12-25 リリース）
 
 `v0.28.0` は **追加型**リリース（`ST-1517`..`ST-1519`、`VD-1080`、`ADR-059`、`vis migrate` なし）：`bytes.trim_start_matches`/`bytes.trim_end_matches(bytes, bytes) -> bytes` は開始/終了で `pattern` の繰り返しを除去（空 pattern ⇒ 元の `data`；不一致/長すぎる ⇒ 元の `data`；全一致 ⇒ `b""`）、`bytes.trim_matches(bytes, bytes) -> bytes` は先頭を除去してから残りの末尾を除去（交差なし：`b"aaa"`/`b"aa"` ⇒ `b"a"`、`b"ababa"`/`b"aba"` ⇒ `b"ba"`）；すべて線形、`0x00`/`0xFF` を含むバイナリ安全、新しいリソース上限なし ⇒ `API-STD = 627/35`（`627 = 273 Result + 67 Option + 287 非チャネル`）。詳細は [`../vi/nang-cap-0.27-len-0.28.md`](../vi/nang-cap-0.27-len-0.28.md)。
 
