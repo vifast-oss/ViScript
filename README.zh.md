@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.20.0` 公开稳定契约（2026-12-25 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) —— 0.19 → 0.20.0 升级指南（2026-12-25；准备发布；`compress.deflate_encode`/`deflate_decode` 原始 DEFLATE RFC 1951、`API-STD = 605/35`；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) —— 0.19 → 0.20.0 升级指南（2026-12-25；当前发布；`compress.deflate_encode`/`deflate_decode` 原始 DEFLATE RFC 1951、`API-STD = 605/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) —— 0.18 → 0.19.0 升级指南（上一版，2026-12-25；`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex 编码优化、`API-STD 603/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) —— 0.17 → 0.18.0 升级指南（上一版，2026-12-25；越南语；`http.get_resp_bytes`/`get_resp_bytes_timeout` 二进制 GET status+headers+body、`base64` 解码 −76%、`601/35`；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) —— 上一版升级指南 0.15 → 0.16.0（2026-12-25；`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 优化、INI 修复、lint `--fix` L003、冻结常量检查、fuzz/soak；增量版本，无兼容性破坏）。

@@ -530,7 +530,7 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.20.0` 공개 안정성 계약(2026-12-25 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 업그레이드 안내(2026-12-25; 릴리스 준비 중; `compress.deflate_encode`/`deflate_decode` 원시 DEFLATE RFC 1951, `API-STD = 605/35`; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 업그레이드 안내(2026-12-25; 현재 릴리스; `compress.deflate_encode`/`deflate_decode` 원시 DEFLATE RFC 1951, `API-STD = 605/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 업그레이드 안내(이전, 2026-12-25; `base64.encode_url_bytes`/`decode_url_bytes`, base64/hex 인코딩 최적화, `API-STD 603/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.get_resp_bytes`/`get_resp_bytes_timeout` 바이너리 GET status+headers+body, `base64` 디코드 −76%, `601/35`; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) — 이전 업그레이드 안내 0.15 → 0.16.0(2026-12-25; `http.get_bytes*` sync+async, `http.parse_multipart`(`filename*`/obs-fold/CTL), json/toml/stream 최적화, INI 수정, lint `--fix` L003, 고정 상수 검사, fuzz/soak; 추가형, 호환성 파괴 없음).

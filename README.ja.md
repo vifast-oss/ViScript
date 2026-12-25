@@ -545,7 +545,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.20.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 アップグレードガイド（2026-12-25、リリース準備中。`compress.deflate_encode`/`deflate_decode` 生 DEFLATE RFC 1951、`API-STD = 605/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.19-len-0.20.md`](docs/vi/nang-cap-0.19-len-0.20.md) — 0.19 → 0.20.0 アップグレードガイド（2026-12-25、リリース。`compress.deflate_encode`/`deflate_decode` 生 DEFLATE RFC 1951、`API-STD = 605/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.18-len-0.19.md`](docs/vi/nang-cap-0.18-len-0.19.md) — 0.18 → 0.19.0 アップグレードガイド（前版、2026-12-25。`base64.encode_url_bytes`/`decode_url_bytes`、base64/hex エンコード最適化、`API-STD 603/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.17-len-0.18.md`](docs/vi/nang-cap-0.17-len-0.18.md) — 0.17 → 0.18.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.get_resp_bytes`/`get_resp_bytes_timeout` バイナリ GET status+headers+body、`base64` デコード −76%、`601/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.15-len-0.16.md`](docs/vi/nang-cap-0.15-len-0.16.md) — 前版アップグレードガイド 0.15 → 0.16.0（2026-12-25。`http.get_bytes*` sync+async、`http.parse_multipart`（`filename*`/obs-fold/CTL）、json/toml/stream 最適化、INI 修正、lint `--fix` L003、固定定数チェック、fuzz/soak。追加型で互換性破壊なし）。
