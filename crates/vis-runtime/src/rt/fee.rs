@@ -10,7 +10,7 @@ include!("../../../vis-bytecode/src/fee_shared.rs");
 // biên/trace và **thắng** chính sách mặc định. Thread-local để CLI bật/lấy số đo mà không đổi
 // chữ ký API công khai.
 // ---------------------------------------------------------------------------
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::Arc;
 
@@ -56,6 +56,9 @@ struct Budget {
 
 thread_local! {
     static BUDGET: RefCell<Budget> = RefCell::new(Budget::default());
+    /// **ST-1577 (v0.48.0)** — bản sao nhanh `Budget.enabled` để `charge` trả `None` không
+    /// cần `borrow_mut` khi ngân sách tắt (`--unlimited-budget`/test-hook tắt).
+    static BUDGET_ON: Cell<bool> = const { Cell::new(false) };
 }
 
 /// **ST-290 (VD-273)** — giới hạn ngân sách của phiên chạy hiện tại (`None` = không giới hạn).
@@ -93,6 +96,7 @@ pub fn bat_dau_phien() {
             let mut b = b.borrow_mut();
             if !b.explicit {
                 *b = Budget::default();
+                BUDGET_ON.with(|c| c.set(false));
             }
         });
         return;
@@ -103,6 +107,7 @@ pub fn bat_dau_phien() {
             return;
         }
         b.enabled = true;
+        BUDGET_ON.with(|c| c.set(true));
         b.limit = i64_sat(limit);
         b.remaining = b.limit;
         b.trace.clear();
@@ -133,6 +138,7 @@ pub fn tat_ngan_sach_phien_for_test() {
     BUDGET.with(|b| {
         let mut b = b.borrow_mut();
         *b = Budget::default();
+        BUDGET_ON.with(|c| c.set(false));
         b.explicit = true;
     });
 }
@@ -148,6 +154,7 @@ pub fn enable_for_test(limit: u64) {
     BUDGET.with(|b| {
         let mut b = b.borrow_mut();
         b.enabled = true;
+        BUDGET_ON.with(|c| c.set(true));
         b.explicit = true;
         b.limit = i64_sat(limit);
         b.remaining = b.limit;
@@ -162,6 +169,7 @@ pub fn enable_for_test(limit: u64) {
 /// **không** tường minh ⇒ lần chạy kế tiếp lại nhận ngân sách mặc định của phiên.
 pub fn disable_for_test() {
     BUDGET.with(|b| *b.borrow_mut() = Budget::default());
+    BUDGET_ON.with(|c| c.set(false));
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +240,7 @@ pub fn enable_measure_for_test(limit: u64) {
     BUDGET.with(|b| {
         let mut b = b.borrow_mut();
         b.enabled = true;
+        BUDGET_ON.with(|c| c.set(true));
         b.explicit = true;
         b.limit = i64_sat(limit);
         b.remaining = b.limit;
@@ -260,7 +269,11 @@ pub fn hit_for_test() -> bool {
 
 /// Ghi một sự kiện. Trả `Some((w, remaining))` khi `w > remaining` (nguyên tử: không trừ,
 /// không thi hành). Không đụng trọng số từ artifact (D5) — dùng bảng chuẩn có phiên bản.
+#[inline]
 pub fn charge(kind: FeeKind, site: u32) -> Option<(u64, i64)> {
+    if !BUDGET_ON.with(|c| c.get()) {
+        return None;
+    }
     BUDGET.with(|b| {
         let mut b = b.borrow_mut();
         if !b.enabled {

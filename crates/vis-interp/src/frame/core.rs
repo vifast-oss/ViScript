@@ -85,6 +85,7 @@ impl<'a> Interp<'a> {
 
     /// Ghi một sự kiện ngữ nghĩa. `None` khi hook tắt (mặc định) — không đổi hành vi.
     /// **P2**: task worker dùng lease atomic trong `worker_budget` thay thread-local.
+    #[inline]
     pub(crate) fn charge(&mut self, kind: crate::rt::fee::FeeKind, span: Span) -> Option<Abort> {
         if let Some(b) = &mut self.worker_budget {
             let w = crate::rt::fee::standard_weight(kind) as i64;
