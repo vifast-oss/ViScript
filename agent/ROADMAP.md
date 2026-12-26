@@ -1,6 +1,6 @@
-> **Cập nhật cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH (chi tiết lịch sử: `reports/R201..`); xem các mục dưới.
+> **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1114`/`VD-1115`). **`v0.45.0` ĐÃ PHÁT HÀNH** (`006fc528…` → `e0b52e242`, web `build-20261226160707`): kiến trúc & hiệu năng nội suy `show_into` (API `665/35` không đổi; A/B interp 567→530 ms, −6,53%). **Bản trước `v0.44.0`** (`bbddeee2…` → `795ffcd54`) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`. Chi tiết: ACTIVE, STATE, R235, journal 0.45.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1114`/`VD-1115`/`VD-1116`). **`v0.45.0` ĐÃ PHÁT HÀNH** (`006fc528…` → `e0b52e242`, web `build-20261226160707`): kiến trúc & hiệu năng nội suy `show_into` (API `665/35` không đổi; A/B interp 567→530 ms, −6,53%). **Bản trước `v0.44.0`** (`bbddeee2…` → `795ffcd54`) giữ lịch sử, không retag. **Đang phát triển `v0.46.0`** (`VD-1116`/`ADR-077`, `ST-1571..ST-1573`, API giữ `665/35`): định dạng `Show`/JSON không cấp phát tạm. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -21,7 +21,7 @@
 
 ## 3.1. `v0.14.0` — ĐÃ PHÁT HÀNH
 
-- **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime` (`Value::Time(Rc<TimeValue>)`, `Value` vẫn 32B; mili-giây; năm `0000..=9999`; `==`/`!=`/`cmp`/`hash`/`show`/`str`; gửi worker `SendValue::Time`); 63 hàm `std/time` mới (tổng 85) + method sugar `time_method_alias` (tyck ≡ runtime); DST gap/fold `reject|earlier|later|compatible`; provider tzdb IANA (`/usr/share/zoneinfo` hoặc `VIS_TZDIR`/`TZDIR` tuyệt đối, TZif v1–v4) + fallback nhúng 33 múi giờ phổ biến trên target native (WASM không nhúng, giữ ngân sách gzip ≤ 2 MiB); `std/toml` local date/time/local date-time dạng chuỗi canonical. `API-STD = 565/34` (`248 Result + 64 Option + 253 không kênh`), `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dep ngoài workspace mới. Cache key `60e2ec5e…` (`0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml`).
+- **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime` (`Value::Time(Rc<TimeValue>)`, `Value` vẫn 32B; mili-giây; năm `0000..=9999`; `==`/`!=`/`cmp`/`hash`/`show`/`str`; gửi worker `SendValue::Time`); 63 hàm `std/time` mới (tổng 85) + method sugar `time_method_alias` (tyck ≡ runtime); DST gap/fold `reject|earlier|later|compatible`; provider tzdb IANA + fallback nhúng 33 múi giờ native (WASM không nhúng, gzip ≤ 2 MiB); `std/toml` local date/time/local date-time dạng chuỗi canonical. `API-STD = 565/34` (`248 Result + 64 Option + 253 không kênh`), `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dep ngoài workspace mới. Cache key `60e2ec5e…` (`0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml`).
 - **Tài liệu 5 ngữ**: `docs/vi/nang-cap-0.13-len-0.14.md`, CHANGELOG/COMPATIBILITY/SPEC/README 5 ngữ, `docs/{vi,en,ja,zh,ko}/stdlib-overview.md`, `docs/vi/thu-vien-chuan.md`, `docs/vi/xu-ly-thoi-gian.md`, guide/reference tĩnh 5 ngữ (`565` hàm, `std/time` 85 hàm), web index 5 ngữ `v0.14.0`/565.
 - **Cổng Pre-Freeze trên commit chốt `0e41f7486`** (`/home/ps/vislogs/release-v0.14.0/`): `gate --fast` PASS (`gate-rc2.log` `e2d8b0c9…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (95.7s seed `3523158054`); `cargo test --workspace --no-fail-fast` PASS; clippy workspace `-D warnings` PASS; `vis-targets`/`--wasm` PASS (sem 390/390, suite 30/30, conformance 404×2); `vis-web-build --apply` PASS (wasm `9df92b95…`, gzip-9 `2.055.526 B`); browser QA PASS (`browser-web-rc.log` `be0b642e…`); soak 10/10 vòng OK 906s (`soak-rc.log` `ef13daa3…`); fuzz parser 300s `37.065.081 ca` + lex 60s `5.860.864 ca` (0 vi phạm/0 hỏng); 3-OS native full PASS: macOS `gate-macos-full.log` `c6f13809…`, Windows `gate-windows-full.log` `86aa3028…`, Linux local.
 - **Phát hành (xong `VD-1012`)**: tag annotated `v0.14.0` object `d93a2e5230cf5a0987342336d15277966181f980` trỏ `0e41f7486`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `f78ba320…`, `channel-stable.json` `d9ad466d…`, `.sig` `b34c724a…`, archive Linux `115e4106…`/mac arm `54b8f5f3…`/mac x64 `dac6628d…`/win `afef1a21…`, VSIX `c19ae246…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219183136` + live check 5 ngữ/reference 565/`std/time` 85/wasm `9df92b95…`/`/healthz` PASS. Chi tiết `reports/R204-viscript.md`, `JOURNAL/2026-12-19-v0.14.0-release.md`.
@@ -168,8 +168,10 @@
 
 - Kiến trúc & hiệu năng nội suy: `Value::show_into` + frame/sync ghi trực tiếp buffer (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`. Chi tiết `R235`, journal 0.45.
 
+## 3.33. `v0.46.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1116`)
+
+- **Phạm vi (`ADR-077`)**: `Show`/JSON ghi trực tiếp buffer (`show_*_into`, `float_json_into`, `fast_interp` dùng `show_into`), bỏ `String` tạm cho float/percent/bytes/size/duration/char; **không đổi API** (`API-STD = 665/35`); `ST-1571` code/đo, `ST-1572` tài liệu, `ST-1573` phát hành.
+
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
-- Chỉ xét sau chu kỳ dùng thử thực tế của `0.13.0`/`0.14.0`, hoàn tất/xử lý non-goal còn lại (async Iterator/`select`/`std/sync` nếu chưa xong, async I/O/HTTP sản xuất, named args std, `@cfg`, DAP/coverage, ViShell job control…) và chạy đủ soak 24h + fuzz 8h + 3-OS/WASI trên đúng commit phát hành.
-
-- **Phiên bản (`VD-1054`, 2026-12-22)**: **không dùng `1.0.0`**; sau `v0.15.0` là `v0.16.0` khi đủ cổng, nếu cần thêm chu kỳ mới dùng `v0.17.0`.
+- Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**

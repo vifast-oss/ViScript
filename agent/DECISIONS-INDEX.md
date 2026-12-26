@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1115`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1116`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1104** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1105** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1118,3 +1118,4 @@
 | VD-1113 | Hoàn tất phát hành `v0.44.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14510 |
 | VD-1114 | Phạm vi `v0.45.0`: nội suy chuỗi ghi trực tiếp buffer (`show_into`, kiến trúc & hiệu năng, API giữ 665/35) — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14516 |
 | VD-1115 | Hoàn tất phát hành `v0.45.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14521 |
+| VD-1116 | Phạm vi `v0.46.0`: định dạng `Show`/JSON không cấp phát tạm — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14527 |
