@@ -168,7 +168,7 @@
 
 - Kiến trúc & hiệu năng nội suy: `Value::show_into` + frame/sync ghi trực tiếp buffer (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`. Chi tiết `R235`, journal 0.45.
 
-## 3.33. `v0.46.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1116`)
+## 3.33. `v0.46.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`)
 
 - **Phạm vi (`ADR-077`)**: `Show`/JSON ghi trực tiếp buffer (`show_*_into`, `float_json_into`, `fast_interp` dùng `show_into`), bỏ `String` tạm cho float/percent/bytes/size/duration/char; **không đổi API** (`API-STD = 665/35`); `ST-1571` code/đo, `ST-1572` tài liệu, `ST-1573` phát hành.
 

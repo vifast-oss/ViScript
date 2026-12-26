@@ -9,7 +9,7 @@ Tài liệu này trình bày một cách có hệ thống ngữ nghĩa và cách
 
 - Tài liệu bao gồm: khởi tạo giá trị `map`/`set`, truy cập và cập nhật, các phép toán tập hợp, chuyển đổi qua `entries`/`from_entries`, và tương tác với mô-đun `std/json`.
 - Tài liệu không trình bày chi tiết kiểu `list`; nội dung liên quan được trình bày tại [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
-- Các ví dụ được viết cho ViScript `v0.45.0` và sử dụng các API có sẵn trong ngôn ngữ cùng mô-đun `std/map`, `std/json`.
+- Các ví dụ được viết cho ViScript `v0.46.0` và sử dụng các API có sẵn trong ngôn ngữ cùng mô-đun `std/map`, `std/json`.
 
 ## Ngữ nghĩa `map`/`set` và COW
 
@@ -255,4 +255,4 @@ Các điểm cần đặc biệt lưu ý:
 
 - Tài liệu xử lý danh sách: [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
 - Mô-đun chuẩn liên quan: `std/map`, `std/json`.
-- Các ví dụ trong tài liệu này ưu tiên dùng API chuẩn của ViScript (`std/*`) và cú pháp lõi của ngôn ngữ ở phiên bản `v0.45.0`.
+- Các ví dụ trong tài liệu này ưu tiên dùng API chuẩn của ViScript (`std/*`) và cú pháp lõi của ngôn ngữ ở phiên bản `v0.46.0`.

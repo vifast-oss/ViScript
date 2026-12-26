@@ -8,7 +8,7 @@
 ## 0. 빠른 시작
 
 ```sh
-vis --version            # vis 0.45.0
+vis --version            # vis 0.46.0
 vis run chao.vis         # 실행 (기본값: VM + 캐시)
 vis check chao.vis       # 구문 및 타입만 검사
 vis fmt --check chao.vis # CI: 형식이 이미 올바른지 확인
