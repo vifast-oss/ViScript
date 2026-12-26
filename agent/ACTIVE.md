@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1114` · **`v0.44.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`) · `v0.43.0` bản trước (2026-12-26, tag `v0.43.0` → `21b9a3ba1`) · API-STD 665/35 module · `1968` QUEUE (cuối `ST-1570` READY) · **đang phát triển `v0.45.0`** (kiến trúc & hiệu năng, `VD-1114`/`ADR-076`: nội suy ghi trực tiếp buffer, API giữ 665/35) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1114` · **`v0.45.0` CHUẨN BỊ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1114`) · `v0.44.0` bản trước (2026-12-26, tag `v0.44.0` → `795ffcd54`) · API-STD 665/35 module · `1968` QUEUE (cuối `ST-1570` READY) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 

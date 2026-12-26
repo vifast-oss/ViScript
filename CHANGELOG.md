@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.45.0)
+## v0.45.0 — 2026-12-26
 
-- **Kiến trúc & hiệu năng nội suy** (`ST-1568`/`VD-1114`, `ADR-076`): công khai `Value::show_into`, interpreter frame/sync nội suy chuỗi ghi trực tiếp vào buffer (`push_str`/`show_into`) thay `format!` mỗi mảnh và `v.show()` tạm; Show byte-identical, VM `fast_interp` không đổi; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release (vòng 2.000.000 `"k{i}"`, `taskset -c 2`, `--interp --time --no-cache --unlimited-budget`, 5 cặp): interp median `567 → 530 ms` (−6,53%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.44-len-0.45.md`.
+Phát hành 0.45.0 (dòng `0.x`, **chỉ tag `v0.45.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng nội suy**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1114`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option/T? + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.45.0+v045-2026-12-26-0.45-interpolation-buffer-fast-path`, khoá cache ghim `efe07e42c2f843db1dc8ed94bdf7f4c8bf2b04908133fd648d51bc4df8881448`.
+
+**Thay đổi chính so với v0.44.0**
+
+- **Kiến trúc & hiệu năng nội suy** (`ST-1568`/`ST-1569`, `VD-1114`, `ADR-076`): công khai `Value::show_into`; interpreter frame/sync nội suy ghi trực tiếp vào buffer (`push_str`/`show_into`) thay `format!("{out}{piece}")` và `v.show()` tạm; Show byte-identical, VM `fast_interp` không đổi; đo A/B binary release (vòng 2.000.000 `"k{i}"`, `taskset -c 2`, `--interp --time --no-cache --unlimited-budget`, 5 cặp): interp median `567 → 530 ms` (−6,53%), stdout khớp `14888890`; **không đổi API** (`API-STD = 665/35`); tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.44-len-0.45.md`.
+
+**Giới hạn / non-goal trung thực của v0.45.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa refactor VM dispatch/JSON/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.44.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.44-len-0.45.md`](docs/vi/nang-cap-0.44-len-0.45.md).
 
 ## v0.44.0 — 2026-12-26
 

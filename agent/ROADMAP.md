@@ -164,7 +164,7 @@
 
 - Kiến trúc & hiệu năng: refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`. Chi tiết `reports/R234-viscript.md`, `JOURNAL/2026-12-26-v0.44.0-release.md`.
 
-## 3.32. `v0.45.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1114`, kiến trúc & hiệu năng)
+## 3.32. `v0.45.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1114`)
 
 - **Phạm vi (`ADR-076`)**: nội suy chuỗi ghi trực tiếp buffer (`show_into`), bỏ `format!` mỗi mảnh; **không đổi API** (`API-STD = 665/35`); A/B interp 567→530 ms (−6,53%); `ST-1568` code/đo, `ST-1569` tài liệu, `ST-1570` phát hành.
 
