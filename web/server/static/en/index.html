@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.50.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>FNV hashing for interpreter internal symbol tables</h3>
-        <p>`v0.50.0` optimizes the interpreter: `FnvMap`/`FnvSet` using `vis_core::value::Fnv`; switches `fns`/`lam_params`/`consts`/`const_dang`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` and frame `mutable` to FNV; converts `lambda_params::gom`/`collect_fn_rets`/`collect_sym_tys`/`infer_ty` to `FnvMap`; VM unchanged. A/B on release binary (5 interp pairs): `listbench47` `180 → 168 ms` (−6.67%), `opt-bench` `32 → 31 ms` (−3.12%), `mapbench` `28 → 27 ms` (−3.57%), `showbench46` within noise, stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>assign_depth fast path for xs[i] = v</h3>
+        <p>`v0.51.0` optimizes the interpreter: for `xs[i] = v` with a `Var(id)` base, reads `dep = opt_depth_ty` directly when `sym_ty[id]` is `List(el)`/`Map(_, v)`, otherwise keeps `assign_depth`; VM unchanged. A/B on release binary (5 interp pairs): `listbench47` `167 → 152 ms` (−8.98%), `showbench46` `536 → 535 ms` (−0.19%, noise, not claimed), `opt-bench`/`mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; drops SipHash from interpreter internal symbol tables; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; drops recursive `infer_ty` on annotated `list[i]` assignments; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.49→0.50` (FNV for interpreter internal symbol tables), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.50→0.51` (`assign_depth` fast path), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-core` lib 208/208 + `vis-interp` lib 10/10 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
