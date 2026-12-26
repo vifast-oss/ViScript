@@ -89,15 +89,9 @@ use std::path::{Path, PathBuf};
 // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ cache 0.6.0 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng giữ nguyên (`pub(pkg)` 3 mức + khoá cổng `entry`, Module v2.1, hệ sinh thái gói/visup v2;
 // `API-STD = 461/29` (tới 0.7/ST-975; 0.8-ST-950b: 462/29, ST-1214: 461/29 xoá `path.is_abs`), `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
-// **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: thành viên `std.*` dùng như giá trị hạ thành `Var` và
-// codegen phát `$value:<module.ham>` ⇒ bytecode đổi nhưng `VERSION` VBC1 giữ 2; nhãn thêm hậu tố
-// `-st888stdvalue` buộc cache cũ tự vô hiệu.
-// **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào
-// `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên
-// nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).
-// **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là
-// `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode
-// đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
+// **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: thành viên `std.*` dùng như giá trị hạ thành `Var` và codegen phát `$value:<module.ham>` ⇒ bytecode đổi nhưng `VERSION` VBC1 giữ 2; nhãn thêm hậu tố `-st888stdvalue` buộc cache cũ tự vô hiệu.
+// **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).
+// **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 // **SỬA KÈM LÝ DO (ST-1214, 2026-12-16)**: xoá `path.is_abs` (chỉ còn `path.is_absolute`) ⇒ bytecode
 // cũ có thể gọi tên đã xoá; nhãn buộc cache cũ tự vô hiệu (`-st1214pathabs`).
 // **SỬA KÈM LÝ DO (đổi tên builtin nội bộ `std.*` → `std/*`, 2026-12-16)**: tên đầy đủ trong
@@ -105,17 +99,14 @@ use std::path::{Path, PathBuf};
 // không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 // **ST-1480/VD-1056 (2026-12-25)**: bump `0.16.0` + nhãn http-bytes/multipart/perf ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **Bản 0.17.0..0.34.0 (ST-1484..ST-1537/VD-1058..VD-1092, 2026-12-25)**: bump `0.17.0` → `0.34.0`
-// lần lượt theo nhãn http-request-bytes/perf → http-get-resp-bytes/base64-lookup → base64-url-bytes/hex-perf
-// → compress-deflate → compress-encode-level → base64-url-str → bytes-split-replace → bytes-join-split-once
-// → bytes-rsplit-replace-ends → bytes-trim-start-end → bytes-find-count → bytes-trim-matches → bytes-trim-ascii
-// → bytes-splitn-replace-n → bytes-ascii-case → bytes-ignore-case-ends → bytes-find-ignore-case
-// → bytes-count-ignore-case ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **Bản 0.17.0..0.34.0 (ST-1484..ST-1537/VD-1058..VD-1092, 2026-12-25)**: bump `0.17.0` → `0.34.0` lần lượt theo nhãn http-request-bytes/perf → http-get-resp-bytes/base64-lookup → base64-url-bytes/hex-perf → compress-deflate → compress-encode-level → base64-url-str → bytes-split-replace → bytes-join-split-once → bytes-rsplit-replace-ends → bytes-trim-start-end → bytes-find-count → bytes-trim-matches → bytes-trim-ascii → bytes-splitn-replace-n → bytes-ascii-case → bytes-ignore-case-ends → bytes-find-ignore-case → bytes-count-ignore-case ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1540/VD-1094 (2026-12-25)**: bump `0.35.0` + nhãn bytes-rsplitn ⇒ cache cũ
+// tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1588/VD-1126 (2026-12-26)**: bump `0.51.0` + nhãn assign-depth-fast-path ⇒ cache cũ
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v050-2026-12-26-0.50-fnv-internal-interp-maps"
+    "+v051-2026-12-26-0.51-assign-depth-fast-path"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -535,8 +526,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.50.0+"),
-            "PHIEN_BAN phải bắt đầu 0.50.0+"
+            PHIEN_BAN.starts_with("0.51.0+"),
+            "PHIEN_BAN phải bắt đầu 0.51.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -563,8 +554,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v050-2026-12-26-0.50-fnv-internal-interp-maps"),
-            "cache phải mang nhãn v0.50.0 + fnv-internal-interp-maps"
+            PHIEN_BAN.contains("v051-2026-12-26-0.51-assign-depth-fast-path"),
+            "cache phải mang nhãn v0.51.0 + assign-depth-fast-path"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -826,8 +817,14 @@ mod tests {
             k, "f434f4ea5c5213f1b642cbb6835e971f601e78f5c1cc37d716823f2f12367756",
             "v0.49.0: cache sinh trước bump v0.50.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1588/VD-1126, 2026-12-26)**: bump `0.51.0` + nhãn
+        // `v051-2026-12-26-0.51-assign-depth-fast-path` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "dfe0f82d874ceb7f2cac131ec695bc7d671c1fc50c0ae8fc1c359a9cdd3ac18d",
+            "v0.50.0: cache sinh trước bump v0.51.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "21e24e6385d49a57723da9ec381676063ec73945e4e26fbf9ee11f8e50c747bf",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

@@ -4,7 +4,7 @@
 
 Sau khi hoàn thành bài học này, người học có thể:
 
-- Phân biệt được hai nhãn `Unknown` và `{error}` trong hệ thống kiểu của ViScript v0.50.0.
+- Phân biệt được hai nhãn `Unknown` và `{error}` trong hệ thống kiểu của ViScript v0.51.0.
 - Giải thích vì sao `Unknown` biểu thị trạng thái "chưa suy ra được", không phải một dạng lỗi nhẹ.
 - Nhận diện các tình huống điển hình sinh ra `Unknown` trong quá trình suy kiểu.
 - Hiểu nguyên tắc "hàng rào" khi thay đổi cơ chế kiểu: mỗi bước chỉ đổi một nhóm hành vi có kiểm soát.

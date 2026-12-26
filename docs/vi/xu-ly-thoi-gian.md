@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.50.0 (bảy kiểu thời gian hạng nhất, RFC 3339 và IANA timezone/DST, TOML local date-time), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.51.0 (bảy kiểu thời gian hạng nhất, RFC 3339 và IANA timezone/DST, TOML local date-time), cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
-Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.50.0, bao gồm:
+Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.51.0, bao gồm:
 
 - bảy kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`,
   `PlainTime`, `PlainDateTime` + 63 hàm mới và method sugar ngắn (`ST-1393`);

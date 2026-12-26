@@ -188,7 +188,7 @@
 
 - Băm FNV cho `fns`/`lam_params`/`consts`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` + frame `mutable` (`ADR-081`), API giữ `665/35`; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%; tag `2960c848…` → `9be3882f3`; Release 14 asset (`SHA256SUMS bcb4d096…`); web `build-20261226212251`.
 
-## 3.38. `v0.51.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1126`)
+## 3.38. `v0.51.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1126`)
 
 - **Phạm vi (`ADR-082`)**: nhánh `xs[i] = v` gốc `Var` lấy `dep = opt_depth_ty` trực tiếp từ `sym_ty` (`List(el)`/`Map(_,v)`), bỏ `infer_ty` mỗi vòng; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; **không đổi API** (`API-STD = 665/35`); `ST-1586` code/đo, `ST-1587` tài liệu, `ST-1588` phát hành.
 
