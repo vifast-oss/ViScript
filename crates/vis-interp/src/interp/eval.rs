@@ -94,27 +94,6 @@ impl<'a> Interp<'a> {
         }
         match e {
             HExpr::Lit { lit, span, .. } => {
-                // **ST-1595 (v0.54.0)**: literal vô hướng giải mã một lần theo địa chỉ HIR rồi
-                // tái dùng; literal chuỗi/bytes vẫn giải mã mỗi lần (tránh giữ bản clone sâu).
-                let vo_huong = matches!(
-                    lit.kind,
-                    LitKind::Int
-                        | LitKind::Float
-                        | LitKind::Bool
-                        | LitKind::Char
-                        | LitKind::Size
-                        | LitKind::Duration
-                        | LitKind::Percent
-                );
-                if vo_huong {
-                    let khoa = lit as *const Lit as usize;
-                    if let Some(v) = self.lit_cache.get(&khoa) {
-                        return Ok(v.clone());
-                    }
-                    let v = lit_value(lit).map_err(|m| Abort::Trap(Trap::new(RT, m, *span)))?;
-                    self.lit_cache.insert(khoa, v.clone());
-                    return Ok(v);
-                }
                 lit_value(lit).map_err(|m| Abort::Trap(Trap::new(RT, m, *span)))
             }
             HExpr::Var { name, sym, span } => match sym {
