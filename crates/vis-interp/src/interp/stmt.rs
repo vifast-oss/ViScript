@@ -449,6 +449,50 @@ impl<'a> Interp<'a> {
                                     &[],
                                 )));
                             }
+                            // **ST-1595 (v0.54.0)**: `x = x + rhs` — giữ đúng thứ tự
+                            // `vao_expr(Bin)` → `vao_expr(lhs Var)` → nạp ô → eval RHS → cộng
+                            // (tràn/rơi kiểu về `builtin::bin`), bỏ một lần tra env/clone ô.
+                            if let HExpr::Bin {
+                                op: BinOp::Add,
+                                lhs,
+                                rhs,
+                                span: bin_span,
+                            } = value
+                            {
+                                if matches!(&**lhs, HExpr::Var { sym: Some(lid), .. } if *lid == *id)
+                                {
+                                    if let Some(a) = self.vao_expr(value) {
+                                        return Err(a);
+                                    }
+                                    if let Some(a) = self.vao_expr(lhs) {
+                                        return Err(a);
+                                    }
+                                    let cu =
+                                        self.env.borrow().get(id).cloned().ok_or_else(|| {
+                                            Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[]))
+                                        })?;
+                                    let rv = self.eval(rhs)?;
+                                    let moi = match (&cu, &rv) {
+                                        (Value::Int(a), Value::Int(b)) => {
+                                            if let Some(v) = a.checked_add(*b) {
+                                                Value::Int(v)
+                                            } else {
+                                                crate::builtin::bin(BinOp::Add, cu, rv, *bin_span)?
+                                            }
+                                        }
+                                        _ => crate::builtin::bin(BinOp::Add, cu, rv, *bin_span)?,
+                                    };
+                                    if let Some(a) =
+                                        self.charge(crate::rt::fee::FeeKind::Assign, *span)
+                                    {
+                                        return Err(a);
+                                    }
+                                    self.kiem_ghi_duoc(*id, *span)?;
+                                    self.env.borrow_mut().insert(*id, moi);
+                                    self.ghi_ngoai(*id);
+                                    return Ok(Ctrl::Normal);
+                                }
+                            }
                             let rhs = self.eval(value)?;
                             if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, *span) {
                                 return Err(a);

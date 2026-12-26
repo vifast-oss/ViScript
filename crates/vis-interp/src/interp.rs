@@ -80,6 +80,9 @@ pub(crate) struct Interp<'a> {
     /// còn dạng `HExpr::Field` và cho thay generic ở instantiation).
     pub(crate) mret: vis_hir::MethodRet,
     pub(crate) mutable: FnvSet<u32>,
+    /// **ST-1595 (v0.54.0)**: cache giải mã literal vô hướng (int/float/bool/char/size/
+    /// duration/percent) theo địa chỉ `HExpr::Lit` ổn định trong HIR — bỏ parse lại mỗi vòng.
+    pub(crate) lit_cache: FnvMap<usize, Value>,
     pub(crate) out: String,
     pub steps: usize,
     /// **ST-1390 (ADR-040)**: đang thu thập hồ sơ lời gọi hàm (`vis run --profile <tệp>`).
@@ -218,6 +221,7 @@ impl<'a> Interp<'a> {
             fn_rets,
             mret,
             mutable: FnvSet::default(),
+            lit_cache: FnvMap::default(),
             out: String::new(),
             steps: 0,
             profile_on: vis_core::profile::dang_thu_goi(),
