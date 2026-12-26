@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1134`/`VD-1136`). **`v0.55.0` ĐÃ PHÁT HÀNH** (`bfb92add…` → `4e4e30da2`, web `build-20261227021444`): bỏ `charge` khi ngân sách tắt (API `665/35`; A/B listbench47 −2,33%, showbench46 −2,63%). **Đang phát triển `v0.56.0`** (`VD-1136`/`ADR-087`, `ST-1601..ST-1603`, API giữ `665/35`): tách `charge` fast path inline. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1136`/`VD-1137`). **`v0.56.0` ĐÃ PHÁT HÀNH** (`bcdad59a…` → `6108e3c15`, web `build-20261227033303`): tách `charge` fast path inline + `charge_cham` (API `665/35`; A/B lb47 −4,76%, show −6,41%, opt −6,45%, map −7,41%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -202,14 +202,13 @@
 
 ## 3.41. `v0.54.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1132`/`VD-1133`)
 
-
 ## 3.42. `v0.55.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1134`/`VD-1135`)
 
 - Bỏ charge khi tắt ngân sách (`ADR-086`), A/B lb47 −2,33%; tag `bfb92add…` → `4e4e30da2`.
 
-## 3.43. `v0.56.0` — CHUẨN BỊ (2026-12-26, `VD-1056`/`VD-1136`)
+## 3.43. `v0.56.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1136`/`VD-1137`)
 
-- **(`ADR-087`)**: tách charge inline + charge_cham; A/B lb47 −4,76%, show −6,41%, opt −6,45%, map −7,41%; API 665/35.
+- Tách charge inline + charge_cham (`ADR-087`), API `665/35`; A/B lb47 −4,76%, show −6,41%, opt −6,45%, map −7,41%; tag `bcdad59a…` → `6108e3c15`; Release `94af7cff…`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
