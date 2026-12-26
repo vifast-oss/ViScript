@@ -14,7 +14,7 @@ Tài liệu này mô tả quy trình xây dựng một chương trình ETL (Extr
 
 ## Điều kiện tiên quyết
 
-- Đã cài đặt công cụ `vis`/`visup` tương ứng với ViScript `v0.40.0`.
+- Đã cài đặt công cụ `vis`/`visup` tương ứng với ViScript `v0.41.0`.
 - Có hiểu biết cơ bản về các mô-đun chuẩn: `std/csv`, `std/json`, `std/list`, `std/map`.
 - Có môi trường dòng lệnh để chạy `vis check`, `vis run` và các lệnh kiểm chứng bổ trợ (ví dụ `jq`).
 

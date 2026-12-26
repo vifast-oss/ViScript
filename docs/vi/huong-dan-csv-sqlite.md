@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một quy trình nhập dữ liệu từ tệp CSV vào cơ sở dữ liệu SQLite bằng ViScript v0.40.0, với các mục tiêu kỹ thuật sau:
+Tài liệu này trình bày một quy trình nhập dữ liệu từ tệp CSV vào cơ sở dữ liệu SQLite bằng ViScript v0.41.0, với các mục tiêu kỹ thuật sau:
 
 - Bảo đảm tính **lũy đẳng** (idempotent) khi chạy lại: cùng một tệp đầu vào không làm nhân đôi bản ghi.
 - Bảo đảm tính **nguyên tử ở mức lô nhập**: toàn bộ lần nhập nằm trong một giao dịch; khi gặp dòng không hợp lệ, hệ thống hoàn tác (`rollback`) để tránh trạng thái dữ liệu nửa vời.
@@ -32,7 +32,7 @@ Ngoài phạm vi:
 
 Người đọc cần chuẩn bị:
 
-- Bộ công cụ ViScript v0.40.0, có thể chạy `vis check` và `vis run`.
+- Bộ công cụ ViScript v0.41.0, có thể chạy `vis check` và `vis run`.
 - Kiến thức cơ bản về cú pháp ViScript (`use`, `match`, `for`, `??`) và mô hình `Result`/`Option` trong thư viện chuẩn.
 - Quyền truy cập hệ thống tệp để đọc `diem.csv` và tạo/cập nhật `diem.db` trong thư mục làm việc.
 - Hiểu biết cơ bản về SQL và ràng buộc khóa chính trong SQLite.
@@ -88,7 +88,7 @@ Quy trình được tổ chức thành các pha tuần tự:
 
 ## Triển khai
 
-Ví dụ sau là chương trình hoàn chỉnh (`main.vis`). Mã nguồn sử dụng các API `std/*` của ViScript v0.40.0 và có thể chạy trực tiếp.
+Ví dụ sau là chương trình hoàn chỉnh (`main.vis`). Mã nguồn sử dụng các API `std/*` của ViScript v0.41.0 và có thể chạy trực tiếp.
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0

@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.41.0)
+## v0.41.0 — 2026-12-26
 
-- **`bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`** (`ST-1556`/`VD-1106`, `ADR-072`): thêm 4 hàm tiền tố/hậu tố vào `std/bytes` — `remove_prefix`/`remove_suffix` (khớp ⇒ phần còn lại; không khớp/rỗng ⇒ nguyên data; không lỗi), `strip_prefix`/`strip_suffix` (`bytes?`: `Some(phần còn lại)`/`None`; rỗng ⇒ `Some(data)`); đơn vị byte, nhị phân thật, không trần mới; `API-STD = 661/35` (`661 = 273 Result + 70 Option + 318 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.40-len-0.41.md`.
+Phát hành 0.41.0 (dòng `0.x`, **chỉ tag `v0.41.0`, không phải `1.0.0`**; bản **`bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1106`). Bất biến: `API-STD = 661` hàm / **35 module** (`661 = 273 Result + 70 Option/T? + 318 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.41.0+v041-2026-12-26-0.41-bytes-remove-strip-prefix-suffix`, khoá cache ghim `ab47d36e3e9cbe596c25cbe2e39ea93f7aad009494de922010aca5f1c78c763c`.
+
+**Thay đổi chính so với v0.40.0**
+
+- **`bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`** (`ST-1556`/`ST-1557`, `VD-1106`, `ADR-072`): thêm 4 hàm tiền tố/hậu tố vào `std/bytes` — `remove_prefix`/`remove_suffix` (khớp ⇒ phần còn lại; không khớp/rỗng ⇒ nguyên data; không lỗi), `strip_prefix`/`strip_suffix` (`bytes?`: `Some(phần còn lại)`/`None`; rỗng ⇒ `Some(data)`); đơn vị byte, nhị phân thật, không trần mới; `API-STD = 661/35` (`661 = 273 Result + 70 Option + 318 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.40-len-0.41.md`.
+
+**Giới hạn / non-goal trung thực của v0.41.0**
+
+`std/bytes` không thêm charset/chuẩn hoá Unicode; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.40.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.40-len-0.41.md`](docs/vi/nang-cap-0.40-len-0.41.md).
 
 ## v0.40.0 — 2026-12-26
 

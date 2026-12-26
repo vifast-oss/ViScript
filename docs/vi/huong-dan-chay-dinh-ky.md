@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách tổ chức công việc chạy định kỳ trong ViScript v0.40.0 một cách đúng đắn về mặt ngữ nghĩa thời gian, an toàn khi có nhiều tiến trình, và phù hợp với môi trường vận hành thực tế. Mục tiêu trọng tâm là giúp người lập trình lựa chọn được mô hình lập lịch thích hợp, triển khai vòng lặp hoặc bộ hẹn giờ của hệ điều hành với mã `std/*` đúng, đồng thời tránh các lỗi thường gặp liên quan đến trôi thời gian, chạy chồng lượt, và xử lý lỗi bị bỏ sót.
+Tài liệu này trình bày cách tổ chức công việc chạy định kỳ trong ViScript v0.41.0 một cách đúng đắn về mặt ngữ nghĩa thời gian, an toàn khi có nhiều tiến trình, và phù hợp với môi trường vận hành thực tế. Mục tiêu trọng tâm là giúp người lập trình lựa chọn được mô hình lập lịch thích hợp, triển khai vòng lặp hoặc bộ hẹn giờ của hệ điều hành với mã `std/*` đúng, đồng thời tránh các lỗi thường gặp liên quan đến trôi thời gian, chạy chồng lượt, và xử lý lỗi bị bỏ sót.
 
 ## Phạm vi
 
@@ -16,13 +16,13 @@ Tài liệu bao gồm hai hướng tiếp cận chính:
 
 Ngoài hai hướng trên, tài liệu còn trình bày: phân biệt `fixed-delay` và `fixed-rate`, cơ chế khóa chống chạy chồng bằng `fs.mkdir` (nguyên tử), các bẫy vận hành, và cách kiểm thử phần logic có thể kiểm thử.
 
-Tài liệu **không** bao gồm một bộ lập lịch (scheduler) tích hợp trong thư viện chuẩn, vì ViScript v0.40.0 không cung cấp thành phần này.
+Tài liệu **không** bao gồm một bộ lập lịch (scheduler) tích hợp trong thư viện chuẩn, vì ViScript v0.41.0 không cung cấp thành phần này.
 
 ## Điều kiện tiên quyết
 
 Người đọc cần nắm các điều kiện sau trước khi áp dụng:
 
-- Môi trường có ViScript v0.40.0 và các mô-đun thư viện chuẩn liên quan: `std/io`, `std/time`, `std/fs`, `std/proc`.
+- Môi trường có ViScript v0.41.0 và các mô-đun thư viện chuẩn liên quan: `std/io`, `std/time`, `std/fs`, `std/proc`.
 - Hiểu mô hình quyền truy cập tài nguyên (capability). Khi chạy ở chế độ strict-caps, chương trình cần khai báo đủ `cap[...]` cho tài nguyên sử dụng (ví dụ `cap[Dir]` cho thư mục cần ghi).
 - Phân biệt đồng hồ đơn điệu và đồng hồ tường: `time.monotonic_ms()` dùng để đo khoảng thời gian; `time.now_ms()` phản ánh thời điểm tường và có thể nhảy khi NTP hiệu chỉnh.
 - Nắm quy ước mô-đun kiểm thử của ViScript: tệp có `main` không được có `test fn` (`VS0302`); nên đặt logic cần kiểm thử trong mô-đun riêng (`lib.vis`, `pub fn`) và tệp kiểm thử dùng `use ./lib`.
