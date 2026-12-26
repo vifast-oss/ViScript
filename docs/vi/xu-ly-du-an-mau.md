@@ -7,7 +7,7 @@ Tài liệu này trình bày một dự án nhỏ mang tính đầu-cuối (end-
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.43.0 và sử dụng các mô-đun thư viện chuẩn có tiền tố `std/*` cùng các lệnh CLI `vis run`, `vis test`.
+Tài liệu áp dụng cho ViScript v0.44.0 và sử dụng các mô-đun thư viện chuẩn có tiền tố `std/*` cùng các lệnh CLI `vis run`, `vis test`.
 
 Nội dung tập trung vào:
 

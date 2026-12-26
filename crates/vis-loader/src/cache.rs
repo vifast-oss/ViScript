@@ -13,18 +13,12 @@
 use std::path::{Path, PathBuf};
 
 /// Phiên bản compiler dùng trong hash (đổi ⇒ cache cũ tự vô hiệu).
-// **SỬA KÈM LÝ DO (ST-41)**: `Render` đổi **cách hiển thị** giá trị cuối pipeline ⇒ module đã cache bằng bản cũ phải **hết hiệu lực**; gắn nhãn logic vào khoá (không đổi `CARGO_PKG_VERSION`). **SỬA KÈM LÝ DO (ST-249/VD-129, 2026-11-20)**: ST-248 đổi logic codegen (nâng `Some` ở đích field/index) ⇒ bytecode cache sinh trước bản sửa vẫn có `VERSION=2` nhưng trả `5`/`7` thay vì `Some(5)`/`Some(7)`. `VERSION` không đổi (ST-246 đã đổi cho ngữ nghĩa bytecode) ⇒ phải đổi nhãn logic compiler để cache cũ tự vô hiệu — nợ #187 / `BLOCKED.md` §16. **SỬA KÈM LÝ DO (VD-245 §5, ST-250, 2026-11-20)**: runtime nay trap ô global chưa khởi tạo; cache sinh trước bản sửa vẫn có `VERSION=2` nhưng mang ngữ nghĩa VM cũ ⇒ đổi nhãn lần nữa để phiên bản phát hành gồm đầy đủ hàng rào global. Không đổi `VERSION`/opcode. **SỬA KÈM LÝ DO (VD-256 / ST-276, 2026-11-20)**: artifact nay có thêm **trailer bảng phí S** (`vis_bytecode::fee`, định dạng `VERSION=4`); cache sinh trước bản sửa không mang bảng phụ ⇒ nhãn đổi để artifact cũ tự vô hiệu. `VERSION` VBC1 lõi vẫn 2 (hàng rào ST-246 giữ nguyên). **SỬA KÈM LÝ DO (VD-257 / stream B, 2026-11-20)**: bốn trục phiên bản nay được đưa **hết** vào
-// khoá: module format (2) + instrumented module (3) + event-table (4) + weight-table (1). Cache sinh bởi tooling cũ (chưa có trailer / bảng trọng số khác) phải tự vô hiệu — kể cả khi nội dung source trùng. Đổi nhãn logic là có chủ ý (VD-129); không đụng opcode/ngữ nghĩa mặc định. **SỬA KÈM LÝ DO (VD-258 / stream A, 2026-11-20)**: checker/codegen đổi ngữ nghĩa
-// `Result?`, `?.` lồng, record ctor/default, `None`; `VERSION` VBC1 không đổi ⇒ cache cũ cùng nguồn có thể chạy bytecode trước bản sửa. Đổi nhãn logic để cache cũ tự vô hiệu. **ST-289 (VD-272 điểm 3)**: `CARGO_PKG_VERSION` nay là **0.4.1** (workspace một nguồn) ⇒ `PHIEN_BAN` đổi theo, cache bản 0.1.0 tự vô hiệu; **không** đổi `VERSION` VBC1/ABI/định dạng.
-// **ST-290 (VD-273)**: ngân sách ngữ nghĩa bật **mặc định** 40M và artifact VM có trailer `VFEE` (bảng phí) ⇒ cache cũ không mang ngữ nghĩa ngân sách mới phải tự vô hiệu; `VERSION` VBC1 và
-// ABI không đổi. **ST-305 (v0.5.0)**: bump `CARGO_PKG_VERSION` 0.4.5 → 0.5.0 + nhãn `v050-release` ⇒ cache 0.4.5
-// tự vô hiệu; `VERSION` VBC1/ABI/định dạng không đổi. **ST-310f (v0.5.5)**: bump `CARGO_PKG_VERSION` 0.5.0 → 0.5.5 + nhãn `v055-release` (Pha B refactor
-// kiến trúc 4 tầng) ⇒ cache 0.5.0 tự vô hiệu; `VERSION` VBC1/ABI/định dạng không đổi.
-// **ST-319a (#206, 2026-11-27)**: codegen closure chụp **biến cấp tệp theo giá trị** tại điểm tạo
-// (trước đây thân closure đọc ô global live) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION`
-// VBC1 không đổi; nhãn buộc cache cũ tự vô hiệu (ca thật: cache pre-fix cho `0,1` thay vì `0,0`).
-// **ST-319d (#208, 2026-11-27)**: codegen `push` trên `var` ghi lại ô ở **mọi** vị trí (trước đây
-// chỉ câu lệnh, và ghi bừa cả `let`) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1
+// **SỬA KÈM LÝ DO (ST-41)**: `Render` đổi **cách hiển thị** giá trị cuối pipeline ⇒ module đã cache bằng bản cũ phải **hết hiệu lực**; gắn nhãn logic vào khoá (không đổi `CARGO_PKG_VERSION`). **SỬA KÈM LÝ DO (ST-249/VD-129, 2026-11-20)**: ST-248 đổi logic codegen (nâng `Some` ở đích field/index) ⇒ bytecode cache sinh trước bản sửa vẫn có `VERSION=2` nhưng trả `5`/`7` thay vì `Some(5)`/`Some(7)`. `VERSION` không đổi (ST-246 đã đổi cho ngữ nghĩa bytecode) ⇒ phải đổi nhãn logic compiler để cache cũ tự vô hiệu — nợ #187 / `BLOCKED.md` §16. **SỬA KÈM LÝ DO (VD-245 §5, ST-250, 2026-11-20)**: runtime nay trap ô global chưa khởi tạo; cache sinh trước bản sửa vẫn có `VERSION=2` nhưng mang ngữ nghĩa VM cũ ⇒ đổi nhãn lần nữa để phiên bản phát hành gồm đầy đủ hàng rào global. Không đổi `VERSION`/opcode. **SỬA KÈM LÝ DO (VD-256 / ST-276, 2026-11-20)**: artifact nay có thêm **trailer bảng phí S** (`vis_bytecode::fee`, định dạng `VERSION=4`); cache sinh trước bản sửa không mang bảng phụ ⇒ nhãn đổi để artifact cũ tự vô hiệu. `VERSION` VBC1 lõi vẫn 2 (hàng rào ST-246 giữ nguyên). **SỬA KÈM LÝ DO (VD-257 / stream B, 2026-11-20)**: bốn trục phiên bản nay được đưa **hết** vào khoá: module format (2) + instrumented module (3) + event-table (4) + weight-table (1). Cache sinh bởi tooling cũ (chưa có trailer / bảng trọng số khác) phải tự vô hiệu — kể cả khi nội dung source trùng. Đổi nhãn logic là có chủ ý (VD-129); không đụng opcode/ngữ nghĩa mặc định. **SỬA KÈM LÝ DO (VD-258 / stream A, 2026-11-20)**: checker/codegen đổi ngữ nghĩa
+// `Result?`, `?.` lồng, record ctor/default, `None`; `VERSION` VBC1 không đổi ⇒ cache cũ cùng nguồn có thể chạy bytecode trước bản sửa. Đổi nhãn logic để cache cũ tự vô hiệu. **ST-289 (VD-272 điểm 3)**: `CARGO_PKG_VERSION` nay là **0.4.1** (workspace một nguồn) ⇒ `PHIEN_BAN` đổi theo, cache bản 0.1.0 tự vô hiệu; **không** đổi `VERSION` VBC1/ABI/định dạng. **ST-290 (VD-273)**: ngân sách ngữ nghĩa bật **mặc định** 40M và artifact VM có trailer `VFEE` (bảng phí) ⇒ cache cũ không mang ngữ nghĩa ngân sách mới phải tự vô hiệu; `VERSION` VBC1 và
+// ABI không đổi. **ST-305 (v0.5.0)**: bump `CARGO_PKG_VERSION` 0.4.5 → 0.5.0 + nhãn `v050-release` ⇒ cache 0.4.5 tự vô hiệu; `VERSION` VBC1/ABI/định dạng không đổi. **ST-310f (v0.5.5)**: bump `CARGO_PKG_VERSION` 0.5.0 → 0.5.5 + nhãn `v055-release` (Pha B refactor
+// kiến trúc 4 tầng) ⇒ cache 0.5.0 tự vô hiệu; `VERSION` VBC1/ABI/định dạng không đổi. **ST-319a (#206, 2026-11-27)**: codegen closure chụp **biến cấp tệp theo giá trị** tại điểm tạo
+// (trước đây thân closure đọc ô global live) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1 không đổi; nhãn buộc cache cũ tự vô hiệu (ca thật: cache pre-fix cho `0,1` thay vì `0,0`).
+// **ST-319d (#208, 2026-11-27)**: codegen `push` trên `var` ghi lại ô ở **mọi** vị trí (trước đây chỉ câu lệnh, và ghi bừa cả `let`) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1
 // không đổi; nhãn buộc cache cũ tự vô hiệu (ca thật: cache pre-fix cho `[1]` thay vì `[1, 2]`).
 // **ST-367a (VD-396, #99, 2026-11-29)**: mỗi `Span` bytecode mang thêm `file_id: u16` ⇒ **bố cục**
 // artifact đổi (+2 byte/span). `VERSION`/bảng thẻ không đổi (không thêm opcode), nhưng cache cũ
@@ -127,7 +121,7 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v043-2026-12-26-0.43-bytes-chunks-exact-rchunks"
+    "+v044-2026-12-26-0.44-stream-pull-no-clone"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -547,8 +541,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.43.0+"),
-            "PHIEN_BAN phải bắt đầu 0.43.0+"
+            PHIEN_BAN.starts_with("0.44.0+"),
+            "PHIEN_BAN phải bắt đầu 0.44.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -575,8 +569,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v043-2026-12-26-0.43-bytes-chunks-exact-rchunks"),
-            "cache phải mang nhãn v0.43.0 + bytes-chunks-exact-rchunks"
+            PHIEN_BAN.contains("v044-2026-12-26-0.44-stream-pull-no-clone"),
+            "cache phải mang nhãn v0.44.0 + stream-pull-no-clone"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -826,8 +820,14 @@ mod tests {
             k, "8a1640d9d989f3e659eed61085e8da9326a67f2a0d8d1c46daab9f0758f2e329",
             "v0.42.0: cache sinh trước bump v0.43.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1567/VD-1112, 2026-12-26)**: bump `0.44.0` + nhãn
+        // `v044-2026-12-26-0.44-stream-pull-no-clone` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "ca32227ad34f799f76f2502443c76a153c8bdd2a93434e0f5dad41dcac1d3bbd",
+            "v0.43.0: cache sinh trước bump v0.44.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "6fb8150bac3a73131ef6203587b628a355581ea00a8ff4f0ac22955f9e1c0759",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

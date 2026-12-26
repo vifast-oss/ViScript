@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.43.0` lên `v0.44.0` (bản chuẩn bị phát hành 2026-12-26) — kiến trúc & hiệu năng
+# Nâng cấp từ `v0.43.0` lên `v0.44.0` (bản phát hành 2026-12-26) — kiến trúc & hiệu năng
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.44.0`** (2026-12-26, `VD-1112`, `ST-1565`..`ST-1567`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.44.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.43.0`. Bản phát hành công khai trước là `v0.43.0` (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`).
+> **Trạng thái**: **bản phát hành `v0.44.0`** (2026-12-26, `VD-1112`, `ST-1565`..`ST-1567`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.44.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.43.0`. Bản phát hành công khai trước là `v0.43.0` (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

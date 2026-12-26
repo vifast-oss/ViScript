@@ -160,7 +160,7 @@
 
 - `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), `API-STD = 665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release 14 asset (`SHA256SUMS 1fbdfe40…`); web `build-20261226133004`. Chi tiết `reports/R233-viscript.md`, `JOURNAL/2026-12-26-v0.43.0-release.md`.
 
-## 3.31. `v0.44.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1112`, kiến trúc & hiệu năng)
+## 3.31. `v0.44.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`)
 
 - **Phạm vi (`ADR-075`)**: refactor `stream_pull` (bỏ `Buoc` + clone callback mỗi phần tử), **không đổi API** (`API-STD = 665/35`); A/B streambench VM −3,31%, interp −2,85%; `ST-1565` code/đo, `ST-1566` tài liệu, `ST-1567` phát hành.
 
