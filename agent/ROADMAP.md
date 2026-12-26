@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1136`/`VD-1138`). **`v0.56.0` ĐÃ PHÁT HÀNH** (`bcdad59a…` → `6108e3c15`, web `build-20261227033303`): tách `charge` inline + `charge_cham` (API `665/35`; A/B lb47 −4,76%, show −6,41%). **Đang phát triển `v0.57.0`** (`VD-1138`/`ADR-088`, `ST-1604..ST-1606`, API giữ `665/35`): guard `worker_tick` inline. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1138`/`VD-1139`). **`v0.57.0` ĐÃ PHÁT HÀNH** (`40838ec1…` → `35a2ee2b2`, web `build-20261227043157`): guard `worker_tick` inline + `worker_tick_cham` (API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -202,9 +202,9 @@
 
 - Tách charge inline + charge_cham (`ADR-087`), A/B lb47 −4,76%, show −6,41%; tag `bcdad59a…` → `6108e3c15`.
 
-## 3.44. `v0.57.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1138`)
+## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
-- **(`ADR-088`)**: guard `worker_tick` inline + `worker_tick_cham`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; API 665/35.
+- Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`; Release `2af726f7…`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
