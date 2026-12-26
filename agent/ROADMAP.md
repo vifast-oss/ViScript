@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1128`/`VD-1130`). **`v0.52.0` ĐÃ PHÁT HÀNH** (`c670ca5c…` → `530fc23f4`, web `build-20261226230933`): đường nhanh `int op int` trong `HExpr::Bin` (API `665/35`; A/B interp listbench47 −7,33%, opt-bench −3,23%). **Đang phát triển `v0.53.0`** (`VD-1130`/`ADR-084`, `ST-1592..ST-1594`, API giữ `665/35`): assign-var fast path + inline value-ops. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1130`/`VD-1131`). **`v0.53.0` ĐÃ PHÁT HÀNH** (`1edf0afa…` → `75f40c2dd`, web `build-20261227001427`): kiến trúc & hiệu năng assign-var fast path + inline value-ops (API `665/35` không đổi; A/B interp listbench47 −5,67%, opt-bench −3,23%, showbench46 −3,31% không tuyên bố, mapbench 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -196,9 +196,9 @@
 
 - Đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin` (`ADR-083`), API giữ `665/35`; A/B interp listbench47 −7,33%, opt-bench −3,23%, showbench46 −0,92% (không tuyên bố), mapbench 0,00%; tag `c670ca5c…` → `530fc23f4`; Release 14 asset (`SHA256SUMS e1071aa1…`); web `build-20261226230933`.
 
-## 3.40. `v0.53.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`)
+## 3.40. `v0.53.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`/`VD-1131`)
 
-- **Phạm vi (`ADR-084`)**: fast path gán var đơn trong `HStmt::Assign` + `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`; A/B interp listbench47 141→133 ms (−5,67%), opt-bench 31→30 ms (−3,23%), showbench46 −3,31% (không tuyên bố), mapbench 0,00%; API giữ `665/35`; `ST-1592` code/đo, `ST-1593` tài liệu, `ST-1594` phát hành.
+- Assign-var fast path + `#[inline]` value-ops (`ADR-084`), API giữ `665/35`; A/B interp listbench47 −5,67%, opt-bench −3,23%, showbench46 −3,31% (không tuyên bố), mapbench 0,00%; tag `1edf0afa…` → `75f40c2dd`; Release 14 asset (`SHA256SUMS bd8323da…`); web `build-20261227001427`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
