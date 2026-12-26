@@ -369,14 +369,50 @@ impl<'a> Interp<'a> {
                         }
                         HExpr::Index { base, index, .. } => {
                             if let HExpr::Var { sym: Some(id), .. } = &**base {
+                                // **ST-1616 (v0.61.0)**: đường nhanh `list[T]`/`map[K,V]` — ghi
+                                // trực tiếp vào ô env sau khi eval index/RHS (không clone `cu`,
+                                // không `tach_o`/ghi lại ô); fallback đường cũ cho kiểu khác.
+                                let dep_opt = match self.sym_ty.get(id) {
+                                    Some(vis_hir::Type::List(el)) => Some(opt_depth_ty(el)),
+                                    Some(vis_hir::Type::Map(_, v)) => Some(opt_depth_ty(v)),
+                                    _ => None,
+                                };
+                                if let Some(dep) = dep_opt {
+                                    if !self.env.borrow().contains_key(id) {
+                                        return Err(Abort::Trap(Trap::mau(
+                                            RT,
+                                            "t0566",
+                                            target.span(),
+                                            &[],
+                                        )));
+                                    }
+                                    let i = self.eval(index)?;
+                                    let rhs = crate::lift::lift_opt(self.eval(value)?, dep);
+                                    if let Some(a) =
+                                        self.charge(crate::rt::fee::FeeKind::Assign, *span)
+                                    {
+                                        return Err(a);
+                                    }
+                                    {
+                                        let mut env = self.env.borrow_mut();
+                                        let Some(slot) = env.get_mut(id) else {
+                                            return Err(Abort::Trap(Trap::mau(
+                                                RT,
+                                                "t0566",
+                                                target.span(),
+                                                &[],
+                                            )));
+                                        };
+                                        gan_chi_so(slot, i, rhs, *span)?;
+                                    }
+                                    self.kiem_ghi_duoc(*id, *span)?;
+                                    self.ghi_ngoai(*id);
+                                    return Ok(Ctrl::Normal);
+                                }
                                 let cu = self.doc_o(*id, target.span())?;
                                 // **ST-1586 (v0.51.0)**: đường nhanh đích `xs[i]` khi `xs` có kiểu
                                 // `list[T]`/`map[K,V]` đã biết — bỏ `infer_ty` đệ quy mỗi vòng.
-                                let dep = match self.sym_ty.get(id) {
-                                    Some(vis_hir::Type::List(el)) => opt_depth_ty(el),
-                                    Some(vis_hir::Type::Map(_, v)) => opt_depth_ty(v),
-                                    _ => self.assign_depth(target, &cu),
-                                }; // ST-248: đích phần tử Opt
+                                let dep = self.assign_depth(target, &cu); // ST-248: đích phần tử Opt
                                 let i = self.eval(index)?;
                                 let rhs = crate::lift::lift_opt(self.eval(value)?, dep);
                                 if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, *span)
