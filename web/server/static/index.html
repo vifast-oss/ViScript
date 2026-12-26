@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.43.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`bytes.chunks_exact`</h3>
-        <p>2 hàm chia khối: `chunks_exact(data, size)` (`size <= 0` trap `VS0501` nêu tên hàm; rỗng ⇒ `[]`; `size > len` ⇒ `[]`; `floor(len/size)` khối liên tiếp dài đúng `size`, bỏ dư cuối; đúng `slice::chunks_exact`), `rchunks(data, size)` (`size <= 0` trap `VS0501`; rỗng ⇒ `[]`; `size >= len` ⇒ `[data]`; chia phải→trái, khối đầu bên trái có thể ngắn hơn; đúng `slice::rchunks`); vượt `MAX_LIST_ELEMS` trap; byte nhị phân thật, không trần mới.</p>
+        <h3>Kiến trúc &amp; hiệu năng `stream_pull`</h3>
+        <p>`v0.44.0` refactor hot path kéo `stream`: tách `pull_ops(host, src, ops, span)` dùng `split_last_mut`, bỏ `enum Buoc` và clone callback/`Rc` mỗi phần tử ở `Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`; giữ nguyên ngữ nghĩa lười/`ST-1409`/trap/reentry. A/B binary release (`streambench` 2000 vòng, `taskset -c 2`, 5 cặp): VM `847 → 819 ms` (−3,31%), interp `1894 → 1840 ms` (−2,85%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>Không trần mới ngoài `MAX_LIST_ELEMS`, không thêm dependency Cargo; kiểm `size <= 0` và trần trước khi cấp phát danh sách; `chunks_exact`/`rchunks` trả bản sao từng phần, không kênh lỗi; nhị phân thật kể cả `0x00`/`0x80..=0xFF`.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; `pull_ops` mượn callback trực tiếp không clone; file `stream_pull.rs` gọn hơn (~634 → 563 dòng); không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` (+2 hàm đợt này, `273 Result + 70 Option + 322 không kênh`), reference 5 ngữ, docs 5 ngữ, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.42→0.43`; additive, không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.43→0.44` (kiến trúc & hiệu năng), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit chunks_exact/rchunks (`size<=0` trap `VS0501`, rỗng, `size>len`, bỏ dư cuối, phải→trái, nhị phân `0x00`/`0xFF`, vượt `MAX_LIST_ELEMS` trap) + E2E parity interp≡VM + trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit stream 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`; đo A/B streambench bên ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

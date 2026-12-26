@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.43.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`bytes.chunks_exact`</h3>
-        <p>청크 2개 연산: `chunks_exact(data, size)`(`size <= 0`은 함수명 포함 trap `VS0501`, 빈 ⇒ `[]`, `size > len` ⇒ `[]`, 길이 `size`의 연속 청크 `floor(len/size)`개 반환 후 끝 나머지 버림, Rust `slice::chunks_exact`), `rchunks(data, size)`(`size <= 0`은 `VS0501` trap, 빈 ⇒ `[]`, `size >= len` ⇒ `[data]`, 오른쪽→왼쪽 분할이며 왼쪽 끝 청크는 짧을 수 있음, Rust `slice::rchunks`); `MAX_LIST_ELEMS` 초과 ⇒ trap; 바이트 단위, 바이너리 안전, 새 상한 없음.</p>
+        <h3>아키텍처 & 성능 `stream_pull`</h3>
+        <p>`v0.44.0`은 `stream` pull 핫 패스 리팩터: `pull_ops(host, src, ops, span)`가 `split_last_mut`을 사용해 `enum Buoc`와 요소별 callback/`Rc` clone(`Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`) 제거; 지연 의미론/`ST-1409`/trap/reentry 유지. 릴리스 바이너리 A/B(`streambench` 2000회, `taskset -c 2`, 5쌍): VM `847 → 819 ms`(−3.31%), interp `1894 → 1840 ms`(−2.85%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`MAX_LIST_ELEMS` 외 새 상한 없음, 새 Cargo 의존성 없음; 목록 할당 전 `size <= 0`과 상한 검사; `chunks_exact`/`rchunks`는 각 부분 복사본을 반환하며 비채널; `0x00`/`0x80..=0xFF` 포함 바이너리 안전.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `pull_ops`는 callback을 직접 빌려 clone 없음; `stream_pull.rs` 축소(~634 → 563줄); 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35`(이번 +2개 함수, `273 Result + 70 Option + 322 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.42→0.43`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.43→0.44`(아키텍처 & 성능), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>chunks_exact/rchunks 단위 테스트(`size<=0` `VS0501` trap, 빈 값, `size>len`, 끝 나머지 버림, 오른쪽→왼쪽, 바이너리 `0x00`/`0xFF`, `MAX_LIST_ELEMS` 초과 trap) + E2E parity interp≡VM + trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>stream unit 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`; A/B streambench는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

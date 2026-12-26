@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.44.0)
+
+- **Kiến trúc & hiệu năng `stream_pull`** (`ST-1565`/`VD-1112`, `ADR-075`): tách `pull_ops(host, src, ops, span)` dùng `split_last_mut`, bỏ `enum Buoc` và clone `Value` callback/`Rc` mỗi phần tử ở `Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`; giữ nguyên ngữ nghĩa lười/`ST-1409`/trap/reentry; **không đổi API/ABI/format** (`API-STD = 665/35`, `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`, giữ ghim `rusqlite =0.37.0`); đo A/B binary release (`streambench` 2000 vòng `--unlimited-budget`, `taskset -c 2`, 5 cặp): VM `847 → 819 ms` (−3,31%), interp `1894 → 1840 ms` (−2,85%), stdout khớp; `vis-bench` 11 bài stdout khớp 11/11; upgrade guide `docs/vi/nang-cap-0.43-len-0.44.md`.
+
 ## v0.43.0 — 2026-12-26
 
 Phát hành 0.43.0 (dòng `0.x`, **chỉ tag `v0.43.0`, không phải `1.0.0`**; bản **`bytes.chunks_exact`/`bytes.rchunks`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1110`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option/T? + 322 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.43.0+v043-2026-12-26-0.43-bytes-chunks-exact-rchunks`, khoá cache ghim `ca32227ad34f799f76f2502443c76a153c8bdd2a93434e0f5dad41dcac1d3bbd`.

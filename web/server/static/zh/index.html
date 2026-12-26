@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.43.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`bytes.chunks_exact`</h3>
-        <p>2 个分块操作：`chunks_exact(data, size)`（`size <= 0` 触发带函数名的 trap `VS0501`；空 ⇒ `[]`；`size > len` ⇒ `[]`；返回 `floor(len/size)` 个长度恰为 `size` 的连续块并丢弃末尾余数；与 Rust `slice::chunks_exact` 一致）、`rchunks(data, size)`（`size <= 0` 触发 `VS0501` trap；空 ⇒ `[]`；`size >= len` ⇒ `[data]`；从右向左切分且最左块可更短；与 Rust `slice::rchunks` 一致）；超过 `MAX_LIST_ELEMS` 触发 trap；字节单位、二进制安全、无新增上限。</p>
+        <h3>架构与性能 `stream_pull`</h3>
+        <p>`v0.44.0` 重构 `stream` pull 热路径：`pull_ops(host, src, ops, span)` 使用 `split_last_mut`，移除 `enum Buoc` 及每个元素上的 callback/`Rc` clone（`Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`）；惰性语义/`ST-1409`/trap/reentry 不变。发布二进制 A/B（`streambench` 2000 轮、`taskset -c 2`、5 组）：VM `847 → 819 ms`（−3.31%）、interp `1894 → 1840 ms`（−2.85%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>除 `MAX_LIST_ELEMS` 外无新增上限、无新增 Cargo 依赖；分配列表前检查 `size <= 0` 与上限；`chunks_exact`/`rchunks` 返回各部分副本，非通道；含 `0x00`/`0x80..=0xFF` 的二进制安全。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；`pull_ops` 直接借用 callback 不 clone；`stream_pull.rs` 更精简（约 634 → 563 行）；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35`（本次 +2 个函数、`273 Result + 70 Option + 322 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.42→0.43`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.43→0.44`（架构与性能）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>chunks_exact/rchunks unit（`size<=0` 触发 `VS0501` trap、空、`size>len`、丢弃末尾余数、右→左、二进制 `0x00`/`0xFF`、超 `MAX_LIST_ELEMS` trap）+ E2E parity interp≡VM + trap；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>stream unit 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`；A/B streambench 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>
