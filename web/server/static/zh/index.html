@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.61.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`xs[i] = v`（`list`/`map`）直接写 env 槽</h3>
-        <p>`v0.61.0` 优化 interpreter：对已知 `list[T]`/`map[K,V]` 变量的 `Index`，在求值 index/RHS 与 charge 后，直接对 `env.get_mut(id)` 调用一次 `gan_chi_so`（不 clone `cu`、不 `tach_o`/`ghi_o`），保留 `kiem_ghi_duoc`/`ghi_ngoai` 与 CoW；VM 不变。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`listbench47` `125 → 117 ms`（−6.40%）、`showbench46` `446 → 422 ms`（−5.38%）、`opt-bench`/`mapbench` `23 → 24 ms`（+4.35%，1 ms），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>十进制整数字面量快速路径 + 无 `_` 浮点数免临时分配</h3>
+        <p>`v0.62.0` 优化 `lit_value`（interpreter/VM 共用）：ASCII 数字 1..=18 位的 `parse_decimal_fast`（`u64` 累加，回退 `parse_int_lit` 保持错误消息）；`LitKind::Float` 仅在含 `_` 时 `replace('_', "")`。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`opt-bench` `24 → 23 ms`（−4.17%）、`mapbench` `24 → 22 ms`（−8.33%）、`listbench47` `108 → 107 ms`（−0.93%）、`showbench46` `429 → 427 ms`（−0.47%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；省去每次元素写入的 `cu` clone 与 `tach_o`/`ghi_o`；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；省略短十进制字面量的通用解析并移除无 `_` 浮点数的临时 `String` 分配；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.60→0.61`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.61→0.62`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-runtime` unit 501/501 + `vis-interp` 10/10 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

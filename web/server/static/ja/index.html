@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.61.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス（`xs[i] = v`（`list`/`map`）の env 直接書き込み）</h3>
-        <p>`v0.61.0` は interpreter を最適化：既知の `list[T]`/`map[K,V]` 変数への `Index` は index/RHS 評価と charge 後、`env.get_mut(id)` に `gan_chi_so` を 1 回直接適用（`cu` clone・`tach_o`/`ghi_o` なし）、`kiem_ghi_duoc`/`ghi_ngoai` と CoW を維持；VM 不変。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`listbench47` `125 → 117 ms`（−6.40%）、`showbench46` `446 → 422 ms`（−5.38%）、`opt-bench`/`mapbench` `23 → 24 ms`（+4.35%、1 ms）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>10 進整数リテラルの高速経路 + `_` なし float の一時割り当て廃止</h3>
+        <p>`v0.62.0` は `lit_value`（interpreter/VM 共有）を最適化：ASCII 数字 1..=18 桁の `parse_decimal_fast`（`u64` 累積、フォールバック `parse_int_lit` でエラー文同一）、`LitKind::Float` は `_` を含む場合のみ `replace('_', "")`。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`opt-bench` `24 → 23 ms`（−4.17%）、`mapbench` `24 → 22 ms`（−8.33%）、`listbench47` `108 → 107 ms`（−0.93%）、`showbench46` `429 → 427 ms`（−0.47%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；要素書き込みごとの `cu` clone・`tach_o`/`ghi_o` を除去；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；短い 10 進リテラルの汎用パースを省略し `_` なし float の一時 `String` 割り当てを除去；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.60→0.61`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.61→0.62`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-runtime` unit 501/501 + `vis-interp` 10/10 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>

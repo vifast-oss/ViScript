@@ -26,7 +26,8 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.61.0` (2026-12-26; 아키텍처 & 성능(`xs[i] = v`(`list`/`map`) env 직접 쓰기), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: listbench47 125→117 ms(−6.40%), showbench46 446→422 ms(−5.38%), opt-bench/mapbench 23→24 ms(+4.35%, 1 ms 해상도), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.60.0 = 665/35`; `vis migrate` 없음).
+- 현재 문서화 기준 릴리스: `v0.62.0` (2026-12-26; 아키텍처 & 성능(10진 정수 리터럴 빠른 경로 + `_` 없는 float 임시 할당 제거), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: opt-bench 24→23 ms(−4.17%), mapbench 24→22 ms(−8.33%), listbench47 108→107 ms(−0.93%), showbench46 429→427 ms(−0.47%), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.61.0 = 665/35`; `vis migrate` 없음).
+- `0.61` → `v0.62.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 10진 정수 리터럴 빠른 경로 + `_` 없는 float 임시 할당 제거, `vis migrate` 없음): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
 - `0.60` → `v0.61.0` 업그레이드 안내(2026-12-26, 베트남어, `xs[i]=v` env 직접 쓰기, `vis migrate` 없음): [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md).
 - `0.59` → `v0.60.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `HExpr::Interp` O(1) 용량 추정, `vis migrate` 없음): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).
 - `0.56` → `v0.57.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `worker_tick` 분리, `vis migrate` 없음): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).

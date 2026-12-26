@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.61.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`)</h3>
-        <p>`v0.61.0` tối ưu interpreter: với đích `Index` trên biến `list[T]`/`map[K,V]` đã biết, sau eval index/RHS + charge gọi `gan_chi_so` trực tiếp trên `env.get_mut(id)` một lần (không clone `cu`, không `tach_o`/`ghi_o`), giữ `kiem_ghi_duoc`/`ghi_ngoai` và CoW; VM không đổi. A/B 21 cặp interp `taskset -c 3`: `listbench47` `125 → 117 ms` (−6,40%), `showbench46` `446 → 422 ms` (−5,38%), `opt-bench`/`mapbench` `23 → 24 ms` (+4,35%, 1 ms), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh đọc literal số nguyên thập phân + bỏ cấp phát float không `_`</h3>
+        <p>`v0.62.0` tối ưu `lit_value` (dùng chung interpreter/VM): `parse_decimal_fast` cho ASCII chữ số dài 1..=18 (cộng `u64`, fallback `parse_int_lit` giữ nguyên lỗi); `LitKind::Float` chỉ `replace('_', "")` khi có `_`. A/B 21 cặp interp `taskset -c 3`: `opt-bench` `24 → 23 ms` (−4,17%), `mapbench` `24 → 22 ms` (−8,33%), `listbench47` `108 → 107 ms` (−0,93%), `showbench46` `429 → 427 ms` (−0,47%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ clone `cu` và `tach_o`/`ghi_o` mỗi lần ghi phần tử; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ parse tổng quát cho literal thập phân ngắn và bỏ cấp phát `String` tạm mỗi float không `_`; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.60→0.61`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.61→0.62`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-runtime` 501/501 + `vis-interp` 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

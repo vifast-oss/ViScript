@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.61.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Direct env-slot write for `xs[i] = v` (`list`/`map`)</h3>
-        <p>`v0.61.0` optimizes the interpreter: for `Index` on known `list[T]`/`map[K,V]` variables, after index/RHS evaluation + charge it calls `gan_chi_so` directly on `env.get_mut(id)` once (no `cu` clone, no `tach_o`/`ghi_o`), preserving `kiem_ghi_duoc`/`ghi_ngoai` and CoW; VM unchanged. A/B release binary (21 interp pairs, `taskset -c 3`): `listbench47` `125 → 117 ms` (−6.40%), `showbench46` `446 → 422 ms` (−5.38%), `opt-bench`/`mapbench` `23 → 24 ms` (+4.35%, 1 ms), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>Fast path for decimal integer literals + no temporary allocation for floats without `_`</h3>
+        <p>`v0.62.0` optimizes `lit_value` (shared by interpreter/VM): `parse_decimal_fast` for ASCII digit strings of length 1..=18 (u64 accumulation, fallback to `parse_int_lit` preserving errors); `LitKind::Float` only calls `replace('_', "")` when `_` is present. A/B release binary (21 interp pairs, `taskset -c 3`): `opt-bench` `24 → 23 ms` (−4.17%), `mapbench` `24 → 22 ms` (−8.33%), `listbench47` `108 → 107 ms` (−0.93%), `showbench46` `429 → 427 ms` (−0.47%), stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; removes `cu` clone and `tach_o`/`ghi_o` per element write; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; skips general parsing for short decimal literals and removes temporary `String` allocation for floats without `_`; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.60→0.61`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.61→0.62`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-runtime` 501/501 + `vis-interp` 10/10 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>

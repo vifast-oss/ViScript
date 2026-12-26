@@ -26,7 +26,8 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.61.0`（2026-12-26; アーキテクチャ & パフォーマンス（`xs[i] = v`（`list`/`map`）env 直接書き込み）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: listbench47 125→117 ms（−6.40%）、showbench46 446→422 ms（−5.38%）、opt-bench/mapbench 23→24 ms（+4.35%、1 ms 分解能）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.60.0 = 665/35`; `vis migrate` なし）。
+- 現在の文書化対象リリース: `v0.62.0`（2026-12-26; アーキテクチャ & パフォーマンス（10 進整数リテラルの高速経路 + `_` なし float の一時割り当て廃止）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: opt-bench 24→23 ms（−4.17%）、mapbench 24→22 ms（−8.33%）、listbench47 108→107 ms（−0.93%）、showbench46 429→427 ms（−0.47%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.61.0 = 665/35`; `vis migrate` なし）。
+- `0.61` → `v0.62.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、10 進整数リテラル高速経路 + `_` なし float の一時割り当て廃止、`vis migrate` なし）: [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md)。
 - `0.60` → `v0.61.0` アップグレードガイド（2026-12-26、ベトナム語、`xs[i]=v` env 直接書き込み、`vis migrate` なし）: [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md)。
 - `0.59` → `v0.60.0` アップグレードガイド（2026-12-26、前版、`HExpr::Interp` O(1) 容量見積もり、`vis migrate` なし）: [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md)。
 - `0.56` → `v0.57.0` アップグレードガイド（2026-12-26、前版、`worker_tick` 分割、`vis migrate` なし）: [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md)。
