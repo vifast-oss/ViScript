@@ -1,6 +1,6 @@
 > **Cập nhật cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH (chi tiết lịch sử: `reports/R201..`); xem các mục dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1112`/`VD-1113`). **`v0.44.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`, chỉ tag `v0.44.0`, không `1.0.0`; tag `bbddeee2…` → `795ffcd54`, Release 14 asset `SHA256SUMS a28ca064…`, web `build-20261226144727`): bản **kiến trúc & hiệu năng** refactor `stream_pull` (không đổi API `665/35`; VM −3,31%, interp −2,85%); tài liệu 5 ngữ/upgrade guide. **Bản trước `v0.43.0`** (`c3b06cdd…` → `21b9a3ba1`, 665/35), `v0.42.0` (`d253447fe`, 663/35), `v0.41.0` (`3ad1db854`, 661/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** thì dừng; tiếp tục tập trung **kiến trúc & hiệu năng**; không tag `1.0.0` (`VD-1054`). Chi tiết: ACTIVE, STATE, R234, journal 0.44.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1112`/`VD-1113`). **`v0.44.0` ĐÃ PHÁT HÀNH** (`bbddeee2…` → `795ffcd54`, web `build-20261226144727`): kiến trúc & hiệu năng refactor `stream_pull` (API `665/35` không đổi). **Bản trước `v0.43.0`** (`c3b06cdd…` → `21b9a3ba1`) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`. Chi tiết: ACTIVE, STATE, R234, journal 0.44. **Đang phát triển `v0.45.0`** (`VD-1114`/`ADR-076`, API giữ `665/35`; `ST-1568..ST-1570`).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -150,7 +150,7 @@
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), `API-STD = 661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release 14 asset (`SHA256SUMS 81143dcc…`); web `build-20261226104740`. Chi tiết `reports/R231-viscript.md`, `JOURNAL/2026-12-26-v0.41.0-release.md`.
+- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), `API-STD = 661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release 14 asset (`SHA256SUMS 81143dcc…`); web `build-20261226104740`.
 
 ## 3.29. `v0.42.0` — ĐÃ PHÁT HÀNH
 
@@ -163,6 +163,10 @@
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
 
 - Kiến trúc & hiệu năng: refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`. Chi tiết `reports/R234-viscript.md`, `JOURNAL/2026-12-26-v0.44.0-release.md`.
+
+## 3.32. `v0.45.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1114`, kiến trúc & hiệu năng)
+
+- **Phạm vi (`ADR-076`)**: nội suy chuỗi ghi trực tiếp buffer (`show_into`), bỏ `format!` mỗi mảnh; **không đổi API** (`API-STD = 665/35`); A/B interp 567→530 ms (−6,53%); `ST-1568` code/đo, `ST-1569` tài liệu, `ST-1570` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
