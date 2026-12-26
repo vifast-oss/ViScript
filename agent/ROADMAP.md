@@ -202,7 +202,7 @@
 
 ## 3.41. `v0.54.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1132`)
 
-- **Phạm vi (`ADR-085`)**: cache literal vô hướng + fast path `x = x + rhs`; A/B listbench47 132→126 ms (−4,55%), opt-bench/mapbench 0,00%; API giữ `665/35`; `ST-1595` code/đo, `ST-1596` tài liệu, `ST-1597` phát hành.
+- **(`ADR-085`)**: cache literal vô hướng + `x = x + rhs` fast path; A/B listbench47 −4,55%, opt-bench/mapbench 0,00%; API `665/35`; `ST-1595` code/đo, `ST-1596` docs, `ST-1597` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
