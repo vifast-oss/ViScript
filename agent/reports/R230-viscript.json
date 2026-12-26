@@ -19676,7 +19676,7 @@
       "gates": [
         "fast"
       ],
-      "note": "DONE 1c026ff8f / tag v0.40.0 object 0d250043839a233cef15a41d77bafa62cacaee52: Pre-Freeze 3-OS full PASS ngay lần đầu (Linux gate --fast eb42ea99…, clippy ba1a83bc…, vis-diff 100k 1aa461c0…, workspace fbf18f05…, targets a78c20d5…; macOS full 5934/5934 227,4 s f0b742f0…; Windows full PASS 91 suite 0d86f496…), web-build wasm 56abf6c0… gzip-9 1.385.887 B b5524c00…, soak 10/10 1020 s b3b79360… (không flake), fuzz ngắn parser/lex/HTTP 0 vi phạm (7d9499db…/22015104…/15353436…); 14 asset ký Ed25519 (SHA256SUMS 69098db8…, release-assets 55cc4269…), Release Latest 14 asset, dl verify 13/13 + E2E live 45beaec7…, deploy build-20261226094351 + live check 35f24dde….",
+      "note": "DONE 1c026ff8f / tag v0.40.0 object 0d250043839a233cef15a41d77bafa62cacaee52: Pre-Freeze 3-OS full PASS ngay lần đầu (Linux gate --fast eb42ea99…, clippy ba1a83bc…, vis-diff 100k 1aa461c0…, workspace fbf18f05…, targets a78c20d5…; macOS full 5934/5934 227,4 s f0b742f0…; Windows full PASS 91 suite 0d86f496…), web-build wasm 56abf6c0… gzip-9 1.385.887 B b5524c00…, soak 10/10 1020 s b3b79360… (không flake), fuzz ngắn parser/lex/HTTP 0 vi phạm (7d9499db…/22015104…/15353436…); 14 asset ký Ed25519 (SHA256SUMS 69098db8…, release-assets 55cc4269…), Release Latest 14 asset, dl verify 13/13 + E2E live 45beaec7…, deploy build-20261226094803 + live check 2141ab62….",
       "queue": "READY"
     }
   ],
@@ -19700,14 +19700,14 @@
     "alive": null
   },
   "perf": {
-    "release": "v0.40.0 — ĐÃ PHÁT HÀNH 2026-12-26 (VD-1056/VD-1104; additive; chỉ tag v0.40.0, không 1.0.0): tag object 0d250043839a233cef15a41d77bafa62cacaee52 → 1c026ff8f; Release Latest 14 asset ký Ed25519 SHA256SUMS 69098db8…; E2E live PASS; web build-20261226094351 + live check PASS",
+    "release": "v0.40.0 — ĐÃ PHÁT HÀNH 2026-12-26 (VD-1056/VD-1104; additive; chỉ tag v0.40.0, không 1.0.0): tag object 0d250043839a233cef15a41d77bafa62cacaee52 → 1c026ff8f; Release Latest 14 asset ký Ed25519 SHA256SUMS 69098db8…; E2E live PASS; web build-20261226094803 + live check PASS",
     "wave": "bytes.is_empty/repeat/reverse (is_empty rỗng⇔true; repeat n<0 trap VS0501, rỗng⇒b\"\" mọi n>=0, vượt MAX_BYTES trap, quy ước str.repeat; reverse đảo byte nhị phân; không kênh lỗi, không trần mới); API-STD 657/35",
     "h_code": "1c026ff8f",
     "api_std": "657/35",
     "api_codes": 59,
     "catalog": 631,
     "cache_phien_ban": "0.40.0+v040-2026-12-26-0.40-bytes-is-empty-repeat-reverse",
-    "verification": "Pre-Freeze @1c026ff8f: gate --fast PASS eb42ea99…, clippy PASS ba1a83bc…, vis-diff 100k lech=0 1aa461c0…, workspace PASS fbf18f05…, targets PASS a78c20d5…, macOS full PASS ngay lần đầu 5934/5934 227,4 s f0b742f0…, Windows full PASS 91 suite 0d86f496…, web-build wasm 56abf6c0… gzip-9 1.385.887 B b5524c00…, soak 10/10 1020 s b3b79360…, fuzz ngắn 0 vi phạm; 14 asset signed release-assets.log 55cc4269…, SHA256SUMS 69098db8…; dl verify 13/13 85b32b3c…; E2E live 45beaec7…; deploy 132e1b00… build-20261226094351 + live check 35f24dde….",
+    "verification": "Pre-Freeze @1c026ff8f: gate --fast PASS eb42ea99…, clippy PASS ba1a83bc…, vis-diff 100k lech=0 1aa461c0…, workspace PASS fbf18f05…, targets PASS a78c20d5…, macOS full PASS ngay lần đầu 5934/5934 227,4 s f0b742f0…, Windows full PASS 91 suite 0d86f496…, web-build wasm 56abf6c0… gzip-9 1.385.887 B b5524c00…, soak 10/10 1020 s b3b79360…, fuzz ngắn 0 vi phạm; 14 asset signed release-assets.log 55cc4269…, SHA256SUMS 69098db8…; dl verify 13/13 85b32b3c…; E2E live 45beaec7…; deploy 132e1b00… build-20261226094803 + live check 2141ab62….",
     "fuzz": "parser 60 s seed 20261226 7.683.633 ca/173.643.262 token; lex 30 s 3.114.240 ca/56.063.980 token 0 hỏng; HTTP parser 60 s 3.962.626 ca: 0 vi phạm; chưa soak 24h, fuzz dài 2–8h tham chiếu trên mã 0.16 (xem R206)",
     "ghi_chu": "R230 phủ đủ 1953 hàng QUEUE@1c026ff8; ST-1553..1555 DONE (queue@head raw READY; ghi status DONE + queue READY, sổ lật DONE sau phát hành); 0 thay đổi VBC1/ABI/LOCK_PHIEN_BAN/Value 32B; max src 997 dòng crates/vis-loader/src/cache.rs và crates/vis-runtime/src/stdlib/dispatch/bytes.rs (module mới bytes/ops.rs 48 dòng, tests/st1553.rs 55 dòng; 0 tệp >1000); giữ ghim rusqlite =0.37.0; ST-1288 BLOCKED backlog nội bộ; toàn bộ Pre-Freeze (kể cả soak 10/10 1020 s) PASS ngay lần đầu (không flake); chi tiết log /home/ps/vislogs/release-v0.40.0/."
   },
