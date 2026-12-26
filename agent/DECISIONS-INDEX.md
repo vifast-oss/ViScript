@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1145`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1146`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1134** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1135** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1148,3 +1148,4 @@
 | VD-1143 | Hoàn tất phát hành `v0.59.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14703 |
 | VD-1144 | Phạm vi `v0.60.0`: ước lượng sức chứa O(1) cho nội suy chuỗi `HExpr::Interp` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14709 |
 | VD-1145 | Hoàn tất phát hành `v0.60.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14716 |
+| VD-1146 | Phạm vi `v0.61.0`: ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`) — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14722 |
