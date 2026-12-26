@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1128`/`VD-1130`). **`v0.52.0` ĐÃ PHÁT HÀNH** (`c670ca5c…` → `530fc23f4`, web `build-20261226230933`): kiến trúc & hiệu năng đường nhanh `int op int` trong `HExpr::Bin` (API `665/35` không đổi; A/B interp listbench47 −7,33%, opt-bench −3,23%). **Đang phát triển `v0.53.0`** (`VD-1130`/`ADR-084`, `ST-1592..ST-1594`, API giữ `665/35`): assign-var fast path + inline value-ops. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1128`/`VD-1130`). **`v0.52.0` ĐÃ PHÁT HÀNH** (`c670ca5c…` → `530fc23f4`, web `build-20261226230933`): đường nhanh `int op int` trong `HExpr::Bin` (API `665/35`; A/B interp listbench47 −7,33%, opt-bench −3,23%). **Đang phát triển `v0.53.0`** (`VD-1130`/`ADR-084`, `ST-1592..ST-1594`, API giữ `665/35`): assign-var fast path + inline value-ops. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
