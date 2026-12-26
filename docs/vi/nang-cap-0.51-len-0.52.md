@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.51.0` lên `v0.52.0` (bản chuẩn bị phát hành 2026-12-26) — kiến trúc & hiệu năng đường nhanh `int op int`
+# Nâng cấp từ `v0.51.0` lên `v0.52.0` (bản phát hành 2026-12-26) — kiến trúc & hiệu năng đường nhanh `int op int`
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.52.0`** (2026-12-26, `VD-1128`, `ST-1589`..`ST-1591`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.52.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.51.0`. Bản phát hành công khai trước là `v0.51.0` (2026-12-26, `VD-1056`/`VD-1126`/`VD-1127`).
+> **Trạng thái**: **bản phát hành `v0.52.0`** (2026-12-26, `VD-1128`, `ST-1589`..`ST-1591`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.52.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.51.0`. Bản phát hành công khai trước là `v0.51.0` (2026-12-26, `VD-1056`/`VD-1126`/`VD-1127`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

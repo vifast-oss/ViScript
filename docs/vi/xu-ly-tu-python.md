@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này cung cấp một hướng dẫn có tính hệ thống cho người đã quen Python khi tiếp cận ViScript v0.51.0. Trọng tâm của tài liệu là ánh xạ khái niệm, cú pháp và thói quen lập trình thường gặp sang các cấu trúc tương đương trong ViScript, đồng thời làm rõ những khác biệt ngữ nghĩa có thể gây lỗi khi chuyển đổi.
+Tài liệu này cung cấp một hướng dẫn có tính hệ thống cho người đã quen Python khi tiếp cận ViScript v0.52.0. Trọng tâm của tài liệu là ánh xạ khái niệm, cú pháp và thói quen lập trình thường gặp sang các cấu trúc tương đương trong ViScript, đồng thời làm rõ những khác biệt ngữ nghĩa có thể gây lỗi khi chuyển đổi.
 
 ## Phạm vi
 
@@ -11,7 +11,7 @@ Tài liệu bao gồm các chủ đề cốt lõi: biến và kiểu dữ liệu
 
 Tài liệu không nhằm thay thế tài liệu tham chiếu chi tiết của từng mô-đun hay từng tính năng ngôn ngữ. Các chủ đề chuyên sâu nên được tra cứu tại các trang liên quan trong mục Tham chiếu.
 
-Các mô tả và ví dụ trong tài liệu này phù hợp với ViScript v0.51.0.
+Các mô tả và ví dụ trong tài liệu này phù hợp với ViScript v0.52.0.
 
 ## Ánh xạ khái niệm Python -> ViScript
 
@@ -218,4 +218,4 @@ Các trang sau bổ sung chi tiết cho từng nhóm chủ đề:
 - [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md): kiểu dữ liệu, `match`, và mẫu.
 - [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md): vòng lặp và duyệt cấu trúc dữ liệu.
 
-Khi cần đối chiếu với mã Python cũ, nên giữ bảng ánh xạ ở đầu tài liệu như một danh mục kiểm tra nhanh, sau đó xác nhận lại hành vi bằng ví dụ chạy được trong ViScript v0.51.0.
+Khi cần đối chiếu với mã Python cũ, nên giữ bảng ánh xạ ở đầu tài liệu như một danh mục kiểm tra nhanh, sau đó xác nhận lại hành vi bằng ví dụ chạy được trong ViScript v0.52.0.

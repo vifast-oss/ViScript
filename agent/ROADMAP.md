@@ -192,7 +192,7 @@
 
 - Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
 
-## 3.39. `v0.52.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1128`)
+## 3.39. `v0.52.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1128`)
 
 - **Phạm vi (`ADR-083`)**: nhánh `_` của `HExpr::Bin` trả thẳng `Value::Int` cho `(Int, Int)` với `Add`/`Sub`/`Mul` qua `checked_*`, tràn/khác rơi về `builtin::bin`; A/B interp listbench47 150→139 ms (−7,33%), opt-bench 31→30 ms (−3,23%), showbench46 −0,92% (không tuyên bố), mapbench 0,00%; **không đổi API** (`API-STD = 665/35`); `ST-1589` code/đo, `ST-1590` tài liệu, `ST-1591` phát hành.
 

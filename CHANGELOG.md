@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.52.0)
+## v0.52.0 — 2026-12-26
 
-- **Kiến trúc & hiệu năng đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin`** (`ST-1589`/`VD-1128`, `ADR-083`): nhánh `_` của `HExpr::Bin` trong `eval.rs` trả thẳng `Value::Int` cho `(Int, Int)` qua `checked_add`/`checked_sub`/`checked_mul`, tràn/khác rơi về `builtin::bin`; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `150→139 ms` (−7,33%), `opt-bench` `31→30 ms` (−3,23%), `showbench46` −0,92% (không tuyên bố), `mapbench` 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.51-len-0.52.md`.
+Phát hành 0.52.0 (dòng `0.x`, **chỉ tag `v0.52.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng đường nhanh `int op int` trong `HExpr::Bin`**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1128`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.52.0+v052-2026-12-26-0.52-int-binop-fast-path`, khoá cache ghim `c45e21515379058499a257e588a21aeb9ea517ffc992a20db10c1c316dc95d42`.
+
+**Thay đổi chính so với v0.51.0**
+
+- **Kiến trúc & hiệu năng đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin`** (`ST-1589`/`ST-1590`, `VD-1128`, `ADR-083`): nhánh `_` của `HExpr::Bin` trong `eval.rs` trả thẳng `Value::Int` cho `(Int, Int)` qua `checked_add`/`checked_sub`/`checked_mul`, tràn/khác rơi về `builtin::bin`; VM không đổi; **không đổi API** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `150→139 ms` (−7,33%), `opt-bench` `31→30 ms` (−3,23%), `showbench46` −0,92% (không tuyên bố), `mapbench` 0,00%, stdout khớp; tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.51-len-0.52.md`.
+
+**Giới hạn / non-goal trung thực của v0.52.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa cache literal/mở rộng đường nhanh `Div`/`Rem`/float/percent/JSON parser/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.51.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.51-len-0.52.md`](docs/vi/nang-cap-0.51-len-0.52.md).
 
 ## v0.51.0 — 2026-12-26
 

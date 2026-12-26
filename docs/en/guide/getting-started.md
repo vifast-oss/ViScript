@@ -5,7 +5,7 @@
 
 ## 1. Purpose and Scope
 
-This document describes the minimal installation procedure, the steps required to compile and run an initial ViScript program, commonly used operational commands, and known constraints that are relevant at the beginning of use. The content applies to the stable `v0.51.0` release (2026-12-25; tags only `v0.51.0`, not `1.0.0`).
+This document describes the minimal installation procedure, the steps required to compile and run an initial ViScript program, commonly used operational commands, and known constraints that are relevant at the beginning of use. The content applies to the stable `v0.52.0` release (2026-12-25; tags only `v0.52.0`, not `1.0.0`).
 
 ## 2. Prerequisites
 
@@ -33,8 +33,8 @@ export PATH="$HOME/.vis/bin:$PATH"
 Verification:
 
 ```sh
-vis --version     # vis 0.51.0
-visup --version   # visup 0.51.0
+vis --version     # vis 0.52.0
+visup --version   # visup 0.52.0
 ```
 
 To update to the latest release, rerun the installation command above (the installer updates both `visup` and the toolchain), or execute:

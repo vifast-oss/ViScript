@@ -7,7 +7,7 @@ Tài liệu này cung cấp một khung ánh xạ có hệ thống giữa các k
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript **v0.51.0**.
+- Tài liệu áp dụng cho ViScript **v0.52.0**.
 - Nội dung tập trung vào các cấu trúc ngôn ngữ cốt lõi và một số mô-đun thư viện chuẩn thường gặp trong quá trình chuyển đổi: `std/str`, `std/bytes`.
 - Tài liệu không nhằm thay thế đặc tả ngôn ngữ; các trường hợp cần mô tả đầy đủ về kiểu, khớp mẫu, generic, xử lý lỗi hoặc mô-đun nên tham chiếu các tài liệu chuyên đề tương ứng.
 - Các ví dụ được trình bày theo cú pháp ViScript hiện hành và có thể kiểm tra bằng công cụ dòng lệnh `vis`.
