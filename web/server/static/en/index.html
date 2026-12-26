@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.55.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>skip charge when budget is off</h3>
-        <p>`v0.55.0` optimizes the interpreter: `fee::budget_enabled()`, `Interp` captures `budget_on` at construction and `Interp::charge` returns `None` immediately when `!budget_on && worker_budget.is_none()` (worker lease/budget test-hook preserved); VM unchanged. A/B on release binary (11 interp pairs, `--unlimited-budget`): `listbench47` `129 → 126 ms` (−2.33%), `showbench46` `532 → 518 ms` (−2.63%), `opt-bench`/`mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>split charge into inline fast path + charge_cham</h3>
+        <p>`v0.56.0` optimizes the interpreter: `Interp::charge` `#[inline]` returns `None` when `!budget_on && worker_budget.is_none()`, otherwise calls `charge_cham` `#[inline(never)]` preserving worker lease/`fee::charge`/trap; VM unchanged. A/B release binary (11 interp pairs, `--unlimited-budget`): `listbench47` `126 → 120 ms` (−4.76%), `showbench46` `546 → 511 ms` (−6.41%), `opt-bench` `31 → 29 ms` (−6.45%), `mapbench` `27 → 25 ms` (−7.41%), stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; skips thread-local `BUDGET_ON` access per expression/statement when budget is off; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; tiny inline `charge` avoids function call when budget off; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.54→0.55` (skip `charge` when budget off), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.55→0.56`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>

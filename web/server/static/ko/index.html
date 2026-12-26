@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.55.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>아키텍처 & 성능(예산 꺼짐 시 `charge` 생략)</h3>
-        <p>`v0.55.0`은 interpreter 최적화: `fee::budget_enabled()`와 `Interp.budget_on`으로 꺼짐이면 `Interp::charge`가 즉시 `None`(worker lease/예산 test-hook 유지); VM 불변. 릴리스 바이너리 A/B(interp 11쌍, `--unlimited-budget`): `listbench47` `129 → 126 ms`(−2.33%), `showbench46` `532 → 518 ms`(−2.63%), `opt-bench`/`mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(`charge`를 inline fast-path + `charge_cham`으로 분리)</h3>
+        <p>`v0.56.0`은 interpreter 최적화: `Interp::charge` inline fast-path + `charge_cham` 분리; VM 불변. 릴리스 바이너리 A/B(interp 11쌍): `listbench47` `126 → 120 ms`(−4.76%), `showbench46` `546 → 511 ms`(−6.41%), `opt-bench` `31 → 29 ms`(−6.45%), `mapbench` `27 → 25 ms`(−7.41%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 예산 꺼짐 시 노드/문장마다 `BUDGET_ON` thread-local 접근 생략; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 예산 꺼짐 시 함수 호출 제거; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.54→0.55`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.55→0.56`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>

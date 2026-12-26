@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.55.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>预算关闭时跳过 charge</h3>
-        <p>`v0.55.0` 优化 interpreter：`fee::budget_enabled()`，`Interp` 构造时捕获 `budget_on`，关闭时 `Interp::charge` 立即返回 `None`（保留 worker lease/预算 test-hook）；VM 不变。发布二进制 A/B（interp 11 组，`--unlimited-budget`）：`listbench47` `129 → 126 ms`（−2.33%）、`showbench46` `532 → 518 ms`（−2.63%）、`opt-bench`/`mapbench` 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>将 charge 拆为 inline fast-path + charge_cham</h3>
+        <p>`v0.56.0` 优化 interpreter：`Interp::charge` inline fast-path + `charge_cham` 拆分；VM 不变。发布二进制 A/B（interp 11 组）：`listbench47` `126 → 120 ms`（−4.76%）、`showbench46` `546 → 511 ms`（−6.41%）、`opt-bench` `31 → 29 ms`（−6.45%）、`mapbench` `27 → 25 ms`（−7.41%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；预算关闭时省去每个节点/语句的 `BUDGET_ON` thread-local 访问；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；预算关闭时省去函数调用；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.54→0.55`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.55→0.56`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>

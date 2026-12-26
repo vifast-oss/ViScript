@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.55.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス（予算オフ時の `charge` 省略）</h3>
-        <p>`v0.55.0` は interpreter を最適化：`fee::budget_enabled()` + `Interp.budget_on` で無効時は `Interp::charge` が即 `None`（worker lease/予算 test-hook は維持）；VM 不変。リリースバイナリ A/B（interp 11 ペア、`--unlimited-budget`）：`listbench47` `129 → 126 ms`（−2.33%）、`showbench46` `532 → 518 ms`（−2.63%）、`opt-bench`/`mapbench` 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>アーキテクチャ & パフォーマンス（`charge` を inline fast-path + `charge_cham` に分割）</h3>
+        <p>`v0.56.0` は interpreter を最適化：`Interp::charge` の inline fast-path + `charge_cham` 分割；VM 不変。リリースバイナリ A/B（interp 11 ペア）：`listbench47` `126 → 120 ms`（−4.76%）、`showbench46` `546 → 511 ms`（−6.41%）、`opt-bench` `31 → 29 ms`（−6.45%）、`mapbench` `27 → 25 ms`（−7.41%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；予算オフ時の毎ノード `BUDGET_ON` thread-local 参照を省略；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；予算オフ時の関数呼び出しを省略；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.54→0.55`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.55→0.56`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>

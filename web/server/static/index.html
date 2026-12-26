@@ -177,16 +177,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.55.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Bỏ charge khi ngân sách tắt</h3>
-        <p>`v0.55.0` tối ưu interpreter: thêm `fee::budget_enabled()`, `Interp` chụp `budget_on` lúc dựng và `Interp::charge` trả `None` ngay khi `!budget_on && worker_budget.is_none()` (giữ worker lease/test-hook ngân sách); VM không đổi. A/B binary release (11 cặp interp, `--unlimited-budget`): `listbench47` `129 → 126 ms` (−2,33%), `showbench46` `532 → 518 ms` (−2,63%), `opt-bench`/`mapbench` 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Tách charge fast path inline + charge_cham</h3>
+        <p>`v0.56.0` tối ưu interpreter: `Interp::charge` `#[inline]` chỉ kiểm `!budget_on && worker_budget.is_none()` → `None`, còn lại gọi `charge_cham` `#[inline(never)]` giữ nguyên worker lease/`fee::charge`/trap; VM không đổi. A/B binary release (11 cặp interp, `--unlimited-budget`): `listbench47` `126 → 120 ms` (−4,76%), `showbench46` `546 → 511 ms` (−6,41%), `opt-bench` `31 → 29 ms` (−6,45%), `mapbench` `27 → 25 ms` (−7,41%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ truy cập thread-local `BUDGET_ON` mỗi nút/stmt khi ngân sách tắt; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; fast path `charge` đủ nhỏ để inline tại call-site, bỏ lời gọi hàm khi ngân sách tắt; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.54→0.55` (bỏ `charge` khi ngân sách tắt), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.55→0.56`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
