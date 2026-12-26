@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">Learn the 23-lesson tour</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>661 functions</dt><dd>standard library</dd></div>
+        <div><dt>663 functions</dt><dd>standard library</dd></div>
         <div><dt>35 modules</dt><dd>public API</dd></div>
         <div><dt>0 unsafe</dt><dd>in the core</dd></div>
         <div><dt>v0.41.0</dt><dd>3 operating systems</dd></div>
@@ -160,7 +160,7 @@ fn main():
       </article>
       <article>
         <h3>Units in types + a large standard library</h3>
-        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>661 functions across 35 modules</strong>, part of the public API.</p>
+        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>663 functions across 35 modules</strong>, part of the public API.</p>
       </article>
       <article>
         <h3>Lightweight concurrency + local WASM</h3>
@@ -172,21 +172,21 @@ fn main():
   <section class="features-vi" aria-labelledby="featuresTitle">
     <h2 id="featuresTitle" class="section-title">What's new in v0.41.0</h2>
     <div class="features-vi-grid">
-      <article>
-        <h3>`bytes.remove_prefix`</h3>
-        <p>4 prefix/suffix operations: `remove_prefix`/`remove_suffix` (match ⇒ remainder; no match/empty ⇒ original data; never error), `strip_prefix`/`strip_suffix` (`bytes?`: `Some(remainder)`/`None`; empty ⇒ `Some(data)`); byte units, binary-safe, no new cap.</p>
+<article>
+        <h3>`bytes.chunks`</h3>
+        <p>2 fixed-size chunk / sliding window operations: `chunks(data, size)` (`size <= 0` traps VS0501 naming the function; empty ⇒ `[]`; `size >= len` ⇒ `[data]`; consecutive chunks of length `size`, final chunk may be shorter; Rust `slice::chunks`), `windows(data, size)` (`size <= 0` traps VS0501; `size > len` ⇒ `[]`; overlapping windows sliding left→right; Rust `slice::windows`); exceeding `MAX_LIST_ELEMS` traps; byte units, binary-safe, no new cap.</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>No new cap, no new Cargo dependency; no extra allocation beyond result copy; `remove_*` never error; `strip_*` return `None` instead of error; binary-safe including `0x00`/`0x80..=0xFF`.</p>
+        <p>No new cap beyond `MAX_LIST_ELEMS`, no new Cargo dependency; checks `size <= 0` and caps before allocating the list; `chunks`/`windows` return copies of each part, non-channel; binary-safe including `0x00`/`0x80..=0xFF`.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 661/35` (+4 functions this release, `273 Result + 70 Option + 318 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.40→0.41`; additive, no `vis migrate`.</p>
+        <p>`API-STD = 663/35` (+2 functions this release, `273 Result + 70 Option + 320 non-channel`), 5-language reference and docs, SPEC/COMPATIBILITY/CHANGELOG, upgrade guide `0.41→0.42`; additive, no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit remove*/strip* (match/no-match/empty/empty-data/longer prefix/binary `0x00`/`0xFF`) + E2E interp≡VM parity; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit chunks/windows (`size<=0` VS0501 trap, empty, size=1/len/>len, remainder/no remainder, overlapping, binary `0x00`/`0xFF`, > `MAX_LIST_ELEMS` trap) + E2E interp≡VM parity + trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
