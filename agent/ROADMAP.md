@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1130`/`VD-1131`). **`v0.53.0` ĐÃ PHÁT HÀNH** (`1edf0afa…` → `75f40c2dd`, web `build-20261227001427`): kiến trúc & hiệu năng assign-var fast path + inline value-ops (API `665/35` không đổi; A/B interp listbench47 −5,67%, opt-bench −3,23%, showbench46 −3,31% không tuyên bố, mapbench 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1130`/`VD-1132`). **`v0.53.0` ĐÃ PHÁT HÀNH** (`1edf0afa…` → `75f40c2dd`, web `build-20261227001427`): assign-var fast path + inline value-ops (API `665/35`; A/B interp listbench47 −5,67%, opt-bench −3,23%). **Đang phát triển `v0.54.0`** (`VD-1132`/`ADR-085`, `ST-1595..ST-1597`, API giữ `665/35`): cache literal vô hướng + `x = x + rhs` fast path. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -194,11 +194,15 @@
 
 ## 3.39. `v0.52.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1128`/`VD-1129`)
 
-- Đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin` (`ADR-083`), API giữ `665/35`; A/B interp listbench47 −7,33%, opt-bench −3,23%, showbench46 −0,92% (không tuyên bố), mapbench 0,00%; tag `c670ca5c…` → `530fc23f4`; Release 14 asset (`SHA256SUMS e1071aa1…`); web `build-20261226230933`.
+- `int op int` trong `HExpr::Bin` (`ADR-083`), API `665/35`; A/B listbench47 −7,33%, opt-bench −3,23%; tag `c670ca5c…` → `530fc23f4`; Release 14 asset (`e1071aa1…`); web `build-20261226230933`.
 
 ## 3.40. `v0.53.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`/`VD-1131`)
 
-- Assign-var fast path + `#[inline]` value-ops (`ADR-084`), API giữ `665/35`; A/B interp listbench47 −5,67%, opt-bench −3,23%, showbench46 −3,31% (không tuyên bố), mapbench 0,00%; tag `1edf0afa…` → `75f40c2dd`; Release 14 asset (`SHA256SUMS bd8323da…`); web `build-20261227001427`.
+- Assign-var fast path + inline value-ops (`ADR-084`), API `665/35`; A/B listbench47 −5,67%, opt-bench −3,23%; tag `1edf0afa…` → `75f40c2dd`; Release 14 asset (`bd8323da…`); web `build-20261227001427`.
+
+## 3.41. `v0.54.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1132`)
+
+- **Phạm vi (`ADR-085`)**: cache literal vô hướng theo địa chỉ HIR + fast path `x = x + rhs` trong `HStmt::Assign`; A/B interp listbench47 132→126 ms (−4,55%), showbench46 −1,15% (không tuyên bố), opt-bench/mapbench 0,00%; API giữ `665/35`; `ST-1595` code/đo, `ST-1596` tài liệu, `ST-1597` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
