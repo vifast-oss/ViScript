@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">学习 23 课导览</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>657 个函数</dt><dd>标准库</dd></div>
+        <div><dt>661 个函数</dt><dd>标准库</dd></div>
         <div><dt>35 个模块</dt><dd>公开 API</dd></div>
         <div><dt>0 unsafe</dt><dd>核心之内</dd></div>
         <div><dt>v0.40.0</dt><dd>3 个操作系统</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>类型中的单位 + 庞大的标准库</h3>
-        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、657 个函数</strong>，属于公开 API。</p>
+        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、661 个函数</strong>，属于公开 API。</p>
       </article>
       <article>
         <h3>轻量并发 + 本地 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.40.0 的新功能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.is_empty`</h3>
-        <p>`is_empty`（空 ⇒ true）、`repeat(data, n)`（`n < 0` 触发 trap `VS0501`；空数据 ⇒ 任意 `n >= 0` 为 `b""`；合计 > `MAX_BYTES` 10^7 触发 trap；与 `str.repeat` 约定一致）、`reverse(data)`（字节序反转、二进制安全）；非通道、无新增上限。</p>
+        <h3>`bytes.remove_prefix`</h3>
+        <p>4 个前后缀操作：`remove_prefix`/`remove_suffix`（匹配 ⇒ 余下部分；不匹配/空 ⇒ 原数据；不报错）、`strip_prefix`/`strip_suffix`（`bytes?`：`Some(余下部分)`/`None`；空 ⇒ `Some(data)`）；字节单位、二进制安全、无新增上限。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>无新增上限、无新增 Cargo 依赖；`repeat` 用 `u128` 计算总量，分配前检查 `MAX_BYTES` 10^7，空数据配巨大 `n` 立即返回；`n < 0` 触发 `VS0501` trap；二进制安全。</p>
+        <p>无新增上限、无新增 Cargo 依赖；除结果副本外无多余分配；`remove_*` 从不报错；`strip_*` 返回 `None` 而非报错；含 `0x00`/`0x80..=0xFF` 的二进制安全。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 657/35`（本次 +3 个函数、`273 Result + 68 Option + 316 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.39→0.40`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 661/35`（本次 +4 个函数、`273 Result + 70 Option + 318 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.40→0.41`；增量，无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>is_empty/repeat/reverse unit（空、0/多/空×`i64::MAX` 重复、`n < 0` Err、超 `MAX_BYTES` Err、普通/二进制/对合反转）+ E2E parity + `VS0501` trap；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>remove*/strip* unit（匹配/不匹配/空/空数据/较长前缀/二进制 `0x00`/`0xFF`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

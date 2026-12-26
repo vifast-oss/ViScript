@@ -270,6 +270,10 @@ fn main():
 - `bytes.is_empty(b: bytes) -> bool` — `true` ⇔ `b` rỗng. Từ `v0.40.0` (`ST-1553`/`VD-1104`/`ADR-071`).
 - `bytes.repeat(b: bytes, n: int) -> bytes` — nối `n` bản sao theo byte; `n < 0` trap `VS0501` nêu tên hàm; `b` rỗng ⇒ `b""` mọi `n >= 0`; tổng byte > `MAX_BYTES` 10^7 ⇒ trap tài nguyên; cùng quy ước `str.repeat`. Từ `v0.40.0` (`ST-1553`/`VD-1104`/`ADR-071`).
 - `bytes.reverse(b: bytes) -> bytes` — đảo thứ tự byte, nhị phân thật (`b"abc"` ⇒ `b"cba"`; `b""` ⇒ `b""`). Từ `v0.40.0` (`ST-1553`/`VD-1104`/`ADR-071`).
+- `bytes.remove_prefix(b: bytes, prefix: bytes) -> bytes` — khớp đầu ⇒ phần còn lại; không khớp/rỗng ⇒ nguyên `b`; không lỗi. Từ `v0.41.0` (`ST-1556`/`VD-1106`/`ADR-072`).
+- `bytes.remove_suffix(b: bytes, suffix: bytes) -> bytes` — khớp cuối ⇒ phần còn lại; không khớp/rỗng ⇒ nguyên `b`; không lỗi. Từ `v0.41.0` (`ST-1556`/`VD-1106`/`ADR-072`).
+- `bytes.strip_prefix(b: bytes, prefix: bytes) -> bytes?` — khớp đầu ⇒ `Some(phần còn lại)`; không khớp ⇒ `None`; `prefix` rỗng ⇒ `Some(b)`. Từ `v0.41.0` (`ST-1556`/`VD-1106`/`ADR-072`).
+- `bytes.strip_suffix(b: bytes, suffix: bytes) -> bytes?` — khớp cuối ⇒ `Some(phần còn lại)`; không khớp ⇒ `None`; `suffix` rỗng ⇒ `Some(b)`. Từ `v0.41.0` (`ST-1556`/`VD-1106`/`ADR-072`).
 - `bytes.join(các_phần: list[bytes], sep: bytes) -> bytes` — nối các phần `bytes` bằng `sep`: danh sách rỗng ⇒ `b""`, một phần ⇒ bản sao, nhiều phần chèn `sep`; vượt `MAX_BYTES` (10^7 byte) ⇒ trap tài nguyên như `bytes.concat`, không panic; phần tử lạ ⇒ trap rõ. Từ `v0.25.0` (`ST-1505`/`VD-1072`/`ADR-055`).
 - `bytes.split_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng đầu tiên** của `sep` thành `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b"", b])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `split_once`). Từ `v0.25.0`.
 - `bytes.rsplit_once(b: bytes, sep: bytes) -> list[bytes]?` — tách tại lần khớp **không chồng cuối cùng**: `Some([phần_trước, phần_sau])`; không khớp ⇒ `None`; `sep` rỗng ⇒ `Some([b, b""])`; `b` rỗng + `sep` khác rỗng ⇒ `None` (nghĩa Rust `rsplit_once`). Từ `v0.25.0`.

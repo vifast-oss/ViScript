@@ -113,7 +113,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23レッスンのツアーで学ぶ</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>657関数</dt><dd>標準ライブラリ</dd></div>
+        <div><dt>661関数</dt><dd>標準ライブラリ</dd></div>
         <div><dt>35モジュール</dt><dd>公開API</dd></div>
         <div><dt>0 unsafe</dt><dd>コア内に</dd></div>
         <div><dt>v0.40.0</dt><dd>3つのOS</dd></div>
@@ -160,7 +160,7 @@ fn main():
       </article>
       <article>
         <h3>型の中の単位 + 大規模な標準ライブラリ</h3>
-        <p>容量と時間は型の一部です：<code>1kb + 1kib</code> は <code>2.02kb</code> になります。標準ライブラリは <strong>35モジュール657関数</strong>で、公開APIに含まれています。</p>
+        <p>容量と時間は型の一部です：<code>1kb + 1kib</code> は <code>2.02kb</code> になります。標準ライブラリは <strong>35モジュール661関数</strong>で、公開APIに含まれています。</p>
       </article>
       <article>
         <h3>軽量な並行処理 + ローカルWASM</h3>
@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.40.0 の新機能</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>`bytes.is_empty`</h3>
-        <p>`is_empty`（空 ⇒ true）、`repeat(data, n)`（`n < 0` は trap `VS0501`、空データ ⇒ 任意 `n >= 0` で `b""`、合計 > `MAX_BYTES` 10^7 は trap、`str.repeat` と同じ規約）、`reverse(data)`（バイト順反転、バイナリ安全）；非チャネル、新しい上限なし。</p>
+        <h3>`bytes.remove_prefix`</h3>
+        <p>接頭辞/接尾辞 4 操作：`remove_prefix`/`remove_suffix`（一致 ⇒ 残り；不一致/空 ⇒ 元データ；エラーなし）、`strip_prefix`/`strip_suffix`（`bytes?`：`Some(残り)`/`None`；空 ⇒ `Some(data)`）；バイト単位、バイナリ安全、新しい上限なし。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>新しい上限なし、新しい Cargo 依存なし；`repeat` は `u128` で合計し割り当て前に `MAX_BYTES` 10^7 を検査、空データ+巨大 `n` は即返却；`n < 0` は `VS0501` trap；バイナリ安全。</p>
+        <p>新しい上限なし、新しい Cargo 依存なし；結果コピー以外の余分な割り当てなし；`remove_*` はエラーなし；`strip_*` はエラーでなく `None`；`0x00`/`0x80..=0xFF` を含むバイナリ安全。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 657/35`（今回 +3 関数、`273 Result + 68 Option + 316 非チャネル`）、5 言語 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、アップグレードガイド `0.39→0.40`；追加型、`vis migrate` なし。</p>
+        <p>`API-STD = 661/35`（今回 +4 関数、`273 Result + 70 Option + 318 非チャネル`）、5 言語 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、アップグレードガイド `0.40→0.41`；追加型、`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>is_empty/repeat/reverse unit（空、0/多数/空×`i64::MAX` 反復、`n < 0` Err、`MAX_BYTES` 超過 Err、通常/バイナリ/対合反転）+ E2E parity + `VS0501` trap；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>remove*/strip* unit（一致/不一致/空/空データ/長い接頭辞/バイナリ `0x00`/`0xFF`）+ E2E parity interp≡VM；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>
