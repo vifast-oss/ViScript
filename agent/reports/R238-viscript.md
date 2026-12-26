@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R238: `v0.48.0` — kiến trúc & hiệu năng fast-path ngân sách tắt + `#[inline]` `charge`
+
+- **Round:** R238 (nối R237)
+- **Mốc mã**: `51b7131fb` (`[ST-00]` `VD-1120`/`ADR-079`, `QUEUE ST-1577..1579`, nén ROADMAP); `90b62f223` (`[ST-1577]` `BUDGET_ON: Cell<bool>` đồng bộ `Budget.enabled`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `fee::charge`/`Interp::charge`); `3e023937e` (`[ST-1578]` tài liệu 5 ngữ, upgrade guide `docs/vi/nang-cap-0.47-len-0.48.md`, static web feature); `06c503ef4`, `fec328b66`, `fec328b66694f1356868c43e85b54b0551eaff28` (`[ST-1579]` chuẩn bị + chốt tài liệu phát hành = tag `v0.48.0`).
+- **Ngày:** 2026-12-26
+- **Trạng thái:** **`v0.48.0` ĐÃ PHÁT HÀNH HOÀN TẤT** (`VD-1056`/`VD-1120`/`VD-1121`): tag annotated `v0.48.0` object `edd1e58f3064325063e996e376e35c638f9e96b0` trỏ `fec328b66694f1356868c43e85b54b0551eaff28`; GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.48.0 14 asset ký Ed25519 (`SHA256SUMS` `12cdeb21…`); tải lại verify 13/13 + E2E live PASS; web `build-20261226192305` healthy + live check 5 ngữ/reference 665/`bytes.is_ascii`/`std/time`/wasm `7cc2f5a6…`/`/healthz` PASS. Bản **kiến trúc & hiệu năng, không đổi API/ABI/format**, không `vis migrate`; **chỉ tag `v0.48.0`**, không tag `1.0.0`; không retag `v0.1.0..v0.47.0`. Chuỗi phát hành `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`).
+
+## 1. Bối cảnh & phạm vi
+
+Theo chỉ đạo chủ dự án 2026-12-26 (các vòng tiếp theo tập trung cải thiện **kiến trúc và hiệu năng**, có thể refactor toàn bộ nếu cần) và `VD-1120`/`ADR-079`, `v0.48.0` tối ưu chi phí `charge` ngân sách ngữ nghĩa trên interpreter:
+
+- `crates/vis-runtime/src/rt/fee.rs`: thêm `thread_local! BUDGET_ON: Cell<bool>` làm bản sao nhanh `Budget.enabled`, đồng bộ tại mọi điểm đổi (`bat_dau_phien` nhánh unlimited/reset, `tat_ngan_sach_phien_for_test`, `enable_for_test`, `disable_for_test`, `enable_measure_for_test`). `fee::charge` kiểm `BUDGET_ON` trước: tắt ⇒ trả `None` ngay không `borrow_mut`; bật ⇒ giữ nguyên 100% luật ngân sách/quota/trace/trap `VS0510`; thêm `#[inline]` cho `fee::charge`.
+- `crates/vis-interp/src/frame/core.rs`: thêm `#[inline]` cho `Interp::charge`.
+- Giữ 100% semantics; 0 `unsafe`, 0 dependency mới; **không đổi API** (`API-STD = 665/35`, `API-CODES = 59`, `MsgId` 631, `VBC1 = 2`, plugin ABI v3, lock v4, `Value` 32B, ghim `rusqlite =0.37.0`).
+- Đo A/B thật (binary release, `taskset -c 2`, `vis run --interp --time --no-cache --unlimited-budget`, 5 cặp xen kẽ A=baseline `v0.47.0` vs B=refactor): `listbench47` `220 → 189 ms` (−14,09%, stdout `731224000`), `showbench46` `671 → 582 ms` (−13,26%, `29888890`), `opt-bench` `39 → 34 ms` (−12,82%, `38995450`); stdout khớp mọi lượt. Kiểm thêm 3 cặp ngân sách mặc định (không `--unlimited-budget`): `listbench47` `227 → 225 ms` (−0,88%), `showbench46` `667 → 660 ms` (−1,05%) — không hồi quy (trong nhiễu). Log `ab-charge-fast.log` (`df7af5c7…`). Cải thiện rõ ở đường ngân sách tắt (`--unlimited-budget`/test-hook tắt); đường ngân sách bật giữ nguyên semantics.
+
+## 2. Kết quả theo lát
+
+- **ST-1577** (`VD-1120`, `ADR-079`): code + test + đo A/B; `cargo fmt --check`, `cargo test -p vis-runtime --lib` 500/500, `vis-interp --lib` 10/10, clippy `-D warnings` PASS.
+- **ST-1578** (`VD-1120`): tài liệu kiến trúc & hiệu năng 5 ngữ (upgrade guide `docs/vi/nang-cap-0.47-len-0.48.md`, README/docs overview/SPEC/COMPATIBILITY/CHANGELOG, static web feature); `./vis-dev check` PASS; API/reference giữ 665/35.
+- **ST-1579** (`VD-1056`/`VD-1120`/`VD-1121`): bump `0.48.0` (giữ ghim `rusqlite =0.37.0`), cache `0.48.0+v048-2026-12-26-0.48-budget-disabled-fast-path` + khoá ghim `6a82f96087a9d329f28c3acea3880ef2c27a0229df414f0e7325e4bc87713425`, Pre-Freeze trên đúng commit phát hành, tag/push/Release/E2E, deploy web + live check; sổ/journal/báo cáo.
+
+## 3. Bằng chứng cổng & phát hành
+
+- **Pre-Freeze trên đúng commit phát hành `fec328b66`** (`/home/ps/vislogs/release-v0.48.0/`): `./vis-dev gate --fast` PASS ngay lần đầu (`gate-tag.log` `482fb682…`); clippy `-D warnings` PASS (`clippy-tag.log` `46a05b74…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`visdiff-100k.log` `8a86365f…`); `cargo test --workspace --no-fail-fast` PASS (`workspace-test.log` `bb97452c…`); `bin/vis-targets` PASS (`targets-wasm.log` `a78c20d5…`); `bin/vis-web-build --apply` PASS (wasm `7cc2f5a6409d8128145376fff9ae41b699a8cf7159b0f0765d73c71e508e3b8e`, thô 4.703.207 B → sau strip 3.982.329 B, gzip-9 đóng gói 1.386.277 B, search-index `3.196.256 B` 233 tài liệu sha `bb748927…`; `web-build-tag.log` `b3ec107f…`); `bin/vis-release-assets --self-test` PASS (`release-assets-selftest.log` `46045d4c…`). **Chưa chạy soak 24h**; chưa fuzz HTTP/2/TLS.
+- **3-OS full trên `fec328b66`**: Linux local PASS (gate/clippy/vis-diff/workspace/targets/web-build); macOS `mps` `bin/vis-gate-macos --full` PASS ngay lần đầu 5943/5943 (3 skipped), 227,8 s (`gate-macos-full.log` `d935f9d8…`); Windows `psvn` `bin/vis-gate-windows --full` PASS ngay lần đầu 91 suite `test result: ok` (`gate-windows-full.log` `fa13a863…`, `WINDOWS_RC=0`; đã dọn incremental/nháp trước khi chạy, `psvn` còn 57G trống).
+- **Soak 10 vòng**: lần đầu PASS 10/10 OK 1020 s (`soak-10.log` `fe2eb014…`, `soak-10-stdout.log` `2c58c4de…`; gate-1/2/3 + diff-1/2/3 `lech=0`, host 2/2, cache 2/2; không flake).
+- **Fuzz ngắn**: parser 60 s seed `20261226` 6.520.710 ca / 147.379.119 token 0 vi phạm (`fuzz-parse-60s.log` `e16bc99d…`), lex 30 s seed `20261225` 2.909.440 ca / 52.371.964 token 0 hỏng (`fuzz-lex-30s.log` `64f9c8d6…`), HTTP parser 60 s 2.467.675 ca, 0 vi phạm (`fuzz-http-60s.log` `f70f6c34…`). **Chưa chạy soak 24h**, chưa fuzz HTTP/2/TLS.
+- **Asset & Release**: tag annotated `v0.48.0` object `edd1e58f3064325063e996e376e35c638f9e96b0` trỏ `fec328b66`; ký Ed25519 14 asset (`release-assets.log` `be9a1e00…`, `SHA256SUMS` `12cdeb210e50ff0aacae927c6d1856eccc6482a746bbf926c829789faf298557`, `channel-stable.json` `38c313ce…`, `.sig` `c647692d…`; archive Linux `1242a3ea…` 9.338.778 B, macOS arm `8187f61c…` 8.314.680 B, macOS x64 `184a52ab…` 8.962.581 B, Windows `76de075f…` 8.991.818 B, VSIX `27fe8989…`); `sha256sum -c` 13/13 PASS (`release-check.log` `cd0f41ee…`); GitHub Release `Latest` 14 asset (`publishedAt 2026-12-26T10:22:42Z`), tải lại verify 13/13 + khớp local (`dl-verify.log` `cd0f41ee…`, `dl-diff.log` rỗng); E2E live cài `visup 0.48.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.48.0`, chạy `listbench.vis` `--interp --unlimited-budget` → `16242400`, `release e2e ok` (`live-release-e2e.log` `b9e15ba0…`).
+- **Web**: deploy `build-20261226192305` (`web-deploy.log` `800c2375…`), live check PASS (`web-live-check-0480.log` `c863b8a8…`): 5 ngữ home 200/23 chỗ `0.48.0`/0 chỗ `0.47.0`/có `BUDGET_ON`, reference 5 ngữ `ViScript 0.48.0 (phát hành 2026-12-26)`/665/`bytes.is_ascii`/`std/time`, `/healthz {"ok":true}`, wasm sha `7cc2f5a6…` khớp local, search-index `3.196.256 B` sha `bb748927…` khớp local, docs/guide 5 ngữ 200 gồm `/docs/nang-cap-0.47-len-0.48` 200, `/search` 200, redirect `/en/` + `/ko/`.
+
+## 4. Non-goal & giới hạn trung thực
+
+Chưa chạy soak 24h; fuzz dài 2–8h tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server. Không thêm API mới, không đổi semantics ngôn ngữ/std; không tối ưu thêm đường ngân sách bật; chưa đổi fns/tags/sym_ty/JSON parser/map trong bản này; `std/base64` không streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.47.0` giữ nguyên. Bench A/B là micro-benchmark interpreter (đường ngân sách tắt), không đại diện mọi workload. Không tag `1.0.0` (`VD-1054`).
+
+## 5. Tệp thay đổi chính
+
+`crates/vis-runtime/src/rt/fee.rs`; `crates/vis-interp/src/frame/core.rs`; `crates/vis-loader/src/cache.rs`; `crates/vis-cli/tests/cli_it/st289_version.rs`; `crates/vis-conformance/tests/misc_api_it/version_workspace.rs`; `agent/API-STD.txt` (giữ 665/35); `docs/adr/ADR-079-budget-disabled-fast-path.md`; docs 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.47-len-0.48.md`; `web/server/static/*/{index.html,guide/reference.html}`; `README*.md`; `agent/{ACTIVE,STATE,ROADMAP,BOI-CANH-NHANH,QUEUE,DECISIONS,DECISIONS-INDEX}.md`; journal `2026-12-26-v0.48.0-release.md`.
+
+## 6. Việc tiếp theo
+
+Chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`): tiếp tục các vòng tập trung **kiến trúc & hiệu năng** (có thể refactor toàn bộ nếu cần), đo A/B thật, giữ bất biến API 665/35 và các cổng; không tag `1.0.0`, không retag tag cũ, không tuyên bố khống. Trước mốc dừng phải tổng kết trung thực và dừng.

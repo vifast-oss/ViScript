@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1118`/`VD-1120`). **`v0.47.0` ĐÃ PHÁT HÀNH** (`0a5e5d1f…` → `9caa62ed4`, web `build-20261226182239`): kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter (API `665/35` không đổi; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%). **Đang phát triển `v0.48.0`** (`VD-1120`/`ADR-079`, `ST-1577..ST-1579`, API giữ `665/35`): fast-path ngân sách tắt + `#[inline]` `charge`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1118`/`VD-1120`/`VD-1121`). **`v0.48.0` ĐÃ PHÁT HÀNH** (`edd1e58f…` → `fec328b66`, web `build-20261226192305`): kiến trúc & hiệu năng fast-path ngân sách tắt + `#[inline]` `charge` (API `665/35` không đổi; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -176,9 +176,9 @@
 
 - Băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `ADR-078`), API giữ `665/35`; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release 14 asset (`SHA256SUMS 8bae8f0d…`); web `build-20261226182239`.
 
-## 3.35. `v0.48.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`)
+## 3.35. `v0.48.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`/`VD-1121`)
 
-- **Phạm vi (`ADR-079`)**: fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`) + `#[inline]` `charge`; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1577` code/đo, `ST-1578` tài liệu, `ST-1579` phát hành.
+- Fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `charge`; `ADR-079`), API giữ `665/35`; A/B interp `--unlimited-budget` listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%; tag `edd1e58f…` → `fec328b66`; Release 14 asset (`SHA256SUMS 12cdeb21…`); web `build-20261226192305`. Chi tiết `R238`, journal 0.48.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
