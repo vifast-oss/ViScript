@@ -26,9 +26,9 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.59.0` (2026-12-26; 아키텍처 & 성능(`int` 비교 + 음수 아닌 `%` fast path), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 11쌍: listbench47 116→116 ms(0.00%), showbench46 461→460 ms(−0.22%), opt-bench 25→24 ms(−4.00%), mapbench 25→23 ms(−8.00%), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.58.0 = 665/35`; `vis migrate` 없음).
-- `0.58` → `v0.59.0` 업그레이드 안내(2026-12-26, 베트남어, `int` 비교 + `%` fast path, `vis migrate` 없음): [`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md).
-- `0.57` → `v0.58.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `HExpr::Interp` 사전 할당, `vis migrate` 없음): [`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md).
+- 현재 문서화 기준 릴리스: `v0.60.0` (2026-12-26; 아키텍처 & 성능(`HExpr::Interp` O(1) 용량 추정), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 11쌍: showbench46 472→428 ms(−9.32%), listbench47 116→117 ms(+0.86% 레이아웃 노이즈), opt-bench/mapbench 0.00%, stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.59.0 = 665/35`; `vis migrate` 없음).
+- `0.59` → `v0.60.0` 업그레이드 안내(2026-12-26, 베트남어, `HExpr::Interp` O(1) 용량 추정, `vis migrate` 없음): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).
+- `0.58` → `v0.59.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `int` 비교 + `%` fast path, `vis migrate` 없음): [`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md).
 - `0.56` → `v0.57.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `worker_tick` 분리, `vis migrate` 없음): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).
 - `0.55` → `v0.56.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `charge` 분리, `vis migrate` 없음): [`../vi/nang-cap-0.55-len-0.56.md`](../vi/nang-cap-0.55-len-0.56.md).
 - `0.54` → `v0.55.0` 업그레이드 안내(2026-12-26, 베트남어, 예산 꺼짐 시 `charge` 생략, `vis migrate` 없음): [`../vi/nang-cap-0.54-len-0.55.md`](../vi/nang-cap-0.54-len-0.55.md).

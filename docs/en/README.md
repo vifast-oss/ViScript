@@ -27,9 +27,9 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.59.0` (2026-12-26; architecture & performance int comparison + non-negative `%` fast path in `HExpr::Bin`, no API/ABI change, no breaking changes; A/B release binary 11 interp pairs: listbench47 116→116 ms (0.00%), showbench46 461→460 ms (−0.22%), opt-bench 25→24 ms (−4.00%), mapbench 25→23 ms (−8.00%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.58.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.58` → `v0.59.0` (2026-12-26; Vietnamese; int comparison + `%` fast path; no `vis migrate`): [`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md).
-- Upgrade guide `0.57` → `v0.58.0` (2026-12-26; previous release; preallocated `HExpr::Interp` buffer; no `vis migrate`): [`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md).
+- Current documented release: `v0.60.0` (2026-12-26; architecture & performance O(1) capacity estimate for `HExpr::Interp` via `String::with_capacity(parts.len()*8)`, no API/ABI change, no breaking changes; A/B release binary 11 interp pairs: showbench46 472→428 ms (−9.32%), listbench47 116→117 ms (+0.86% layout noise), opt-bench/mapbench 0.00%, stdout matches; `API-STD = 665/35` unchanged; historical `v0.59.0 = 665/35`; no `vis migrate`).
+- Upgrade guide `0.59` → `v0.60.0` (2026-12-26; Vietnamese; O(1) capacity `HExpr::Interp`; no `vis migrate`): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).
+- Upgrade guide `0.58` → `v0.59.0` (2026-12-26; previous release; int comparison + `%` fast path; no `vis migrate`): [`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md).
 - Upgrade guide `0.56` → `v0.57.0` (2026-12-26; previous release; inline `worker_tick` guard; no `vis migrate`): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).
 - Upgrade guide `0.55` → `v0.56.0` (2026-12-26; previous release; split `charge` inline fast path + `charge_cham`; no `vis migrate`): [`../vi/nang-cap-0.55-len-0.56.md`](../vi/nang-cap-0.55-len-0.56.md).
 - Upgrade guide `0.54` → `v0.55.0` (2026-12-26; current release; skip `charge` when budget off; no `vis migrate`): [`../vi/nang-cap-0.54-len-0.55.md`](../vi/nang-cap-0.54-len-0.55.md).
