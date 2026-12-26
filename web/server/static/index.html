@@ -177,16 +177,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.52.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh int op int cho + - * trong HExpr::Bin</h3>
-        <p>`v0.52.0` tối ưu interpreter: nhánh `_` của `HExpr::Bin` trả thẳng `Value::Int` cho `(Int, Int)` với `Add`/`Sub`/`Mul` qua `checked_*`, tràn/khác rơi về `builtin::bin`; VM không đổi. A/B binary release (5 cặp interp): `listbench47` `150 → 139 ms` (−7,33%), `opt-bench` `31 → 30 ms` (−3,23%), `showbench46` `543 → 538 ms` (−0,92%, không tuyên bố), `mapbench` 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh gán biến var đơn + inline value-ops</h3>
+        <p>`v0.53.0` tối ưu interpreter: `HStmt::Assign` đường nhanh `Var(id)` `Set` không `Opt`/RHS `Call` (giữ thứ tự tồn tại → eval → charge → quyền ghi → chèn → `ghi_ngoai`), `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`; VM không đổi. A/B binary release (9 cặp interp): `listbench47` `141 → 133 ms` (−5,67%), `opt-bench` `31 → 30 ms` (−3,23%), `showbench46` −3,31% (không tuyên bố), `mapbench` 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ gọi `arith` và kiểm percent/size cho `int op int` cơ bản; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ clone `lvalue_get` thừa khi gán lại biến đơn và inline value-ops nóng; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.51→0.52` (đường nhanh `int op int`), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.52→0.53` (assign-var fast path + inline value-ops), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
