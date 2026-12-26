@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1130`/`VD-1132`). **`v0.53.0` ĐÃ PHÁT HÀNH** (`1edf0afa…` → `75f40c2dd`, web `build-20261227001427`): assign-var fast path + inline value-ops (API `665/35`; A/B interp listbench47 −5,67%, opt-bench −3,23%). **Đang phát triển `v0.54.0`** (`VD-1132`/`ADR-085`, `ST-1595..ST-1597`, API giữ `665/35`): cache literal vô hướng + `x = x + rhs` fast path. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1130`/`VD-1132`). **`v0.53.0` ĐÃ PHÁT HÀNH** (`1edf0afa…` → `75f40c2dd`, web `build-20261227001427`): assign-var fast path + inline value-ops (API `665/35`; A/B interp listbench47 −5,67%, opt-bench −3,23%). **Đang phát triển `v0.54.0`** (`VD-1132`/`ADR-085`, `ST-1595..ST-1597`, API giữ `665/35`): `x = x + rhs` fast path. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -202,7 +202,7 @@
 
 ## 3.41. `v0.54.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1132`)
 
-- **(`ADR-085`)**: cache literal vô hướng + `x = x + rhs`; A/B listbench47 −4,55%, opt/map 0,00%; API `665/35`; `ST-1595` code, `ST-1596` docs, `ST-1597` release.
+- **(`ADR-085`)**: `x = x + rhs` fast path; A/B listbench47 −4,48%, opt-bench −3,45%, show/map 0,00%; API `665/35`; `ST-1595` code, `ST-1596` docs, `ST-1597` release.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

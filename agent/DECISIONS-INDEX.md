@@ -1134,4 +1134,4 @@
 | VD-1129 | Hoàn tất phát hành `v0.52.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14612 |
 | VD-1130 | Phạm vi `v0.53.0`: đường nhanh gán biến `var` đơn + `#[inline]` value-ops — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14618 |
 | VD-1131 | Hoàn tất phát hành `v0.53.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14625 |
-| VD-1132 | Phạm vi `v0.54.0`: cache literal vô hướng + đường nhanh `x = x + rhs` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14631 |
+| VD-1132 | VD-1132 — Phạm vi `v0.54.0`: đường nhanh `x = x + rhs` trong `HStmt::Assign` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14631 |

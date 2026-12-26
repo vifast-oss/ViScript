@@ -7,7 +7,7 @@ As of `main` (`v0.54.0`, 2026-12-26: **665 functions across 35 modules**; histor
 
 ## New in `v0.54.0` (released 2026-12-26)
 
-`v0.54.0` is an **architecture & performance scalar literal cache + `x = x + rhs` fast path** release (`ST-1595`..`ST-1597`, `VD-1132`, `ADR-085`, no API/ABI change, no `vis migrate`): `lit_cache` keyed by HIR address for scalar literals and `HStmt::Assign` fast path for `x = x + rhs`; VM unchanged. A/B release binary (11 interp pairs): `listbench47` 132→126 ms (−4.55%), `showbench46` −1.15% (not claimed), `opt-bench`/`mapbench` 0.00%. `API-STD = 665/35` unchanged. See [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md).
+`v0.54.0` is an **architecture & performance `x = x + rhs` fast path** release (`ST-1595`..`ST-1597`, `VD-1132`, `ADR-085`, no API/ABI change, no `vis migrate`): `HStmt::Assign` fast path for `x = x + rhs` preserves eval/charge order; VM unchanged. A/B release binary (11 interp pairs): `listbench47` 134→128 ms (−4.48%), `opt-bench` 29→28 ms (−3.45%), `showbench46`/`mapbench` 0.00%. `API-STD = 665/35` unchanged. See [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md).
 
 ## Historical: `v0.53.0` (released 2026-12-26)
 

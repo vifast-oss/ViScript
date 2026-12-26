@@ -7,7 +7,7 @@
 
 ## `v0.54.0` の新規追加（2026-12-26 リリース）
 
-`v0.54.0` は **アーキテクチャ & パフォーマンス（スカラーリテラルキャッシュ + `x = x + rhs` fast-path）** リリース（`ST-1595`..`ST-1597`、`VD-1132`、`ADR-085`、API/ABI 変更なし、`vis migrate` なし）：`lit_cache` と `x = x + rhs` fast-path；VM 不変。リリースバイナリ A/B（interp 11 ペア）：`listbench47` 132→126 ms（−4.55%）、`showbench46` −1.15%（未主張）、`opt-bench`/`mapbench` 0.00%。`API-STD = 665/35` 不変。詳細は [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md)。
+`v0.54.0` は **アーキテクチャ & パフォーマンス（`x = x + rhs` fast-path）** リリース（`ST-1595`..`ST-1597`、`VD-1132`、`ADR-085`、API/ABI 変更なし、`vis migrate` なし）：`HStmt::Assign` の `x = x + rhs` fast-path、VM 不変。リリースバイナリ A/B（interp 11 ペア）：`listbench47` 134→128 ms（−4.48%）、`opt-bench` 29→28 ms（−3.45%）、`showbench46`/`mapbench` 0.00%。`API-STD = 665/35` 不変。詳細は [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md)。
 
 ## 履歴: `v0.53.0`（2026-12-26 リリース）
 

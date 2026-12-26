@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.54.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>스칼라 리터럴 캐시 + `x = x + rhs` fast-path</h3>
-        <p>`v0.54.0`은 interpreter 최적화: HIR 주소 키 `lit_cache`(스칼라 리터럴)와 `HStmt::Assign`의 `x = x + rhs` fast-path; VM 불변. 릴리스 바이너리 A/B(interp 11쌍): `listbench47` `132 → 126 ms`(−4.55%), `showbench46` −1.15%(미주장), `opt-bench`/`mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(`x = x + rhs` fast-path)</h3>
+        <p>`v0.54.0`은 interpreter 최적화: `HStmt::Assign`의 `x = x + rhs` fast-path; VM 불변. 릴리스 바이너리 A/B(interp 11쌍): `listbench47` `134 → 128 ms`(−4.48%), `opt-bench` `29 → 28 ms`(−3.45%), `showbench46`/`mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 스칼라 리터럴 재디코드와 `x = x + rhs`의 env 조회/clone 1회 제거; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `x = x + rhs`의 env 조회/clone 1회 제거; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.53→0.54`(literal cache + `x = x + rhs`), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.53→0.54`(`x = x + rhs`), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings` + `cli_it` 780/780; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

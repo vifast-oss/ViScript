@@ -8,7 +8,7 @@
 
 ## `v0.54.0` 新增内容（2026-12-26 发布）
 
-`v0.54.0` 是**架构与性能（标量字面量缓存 + `x = x + rhs` fast-path）**版本（`ST-1595`..`ST-1597`、`VD-1132`、`ADR-085`、无 API/ABI 变更、无 `vis migrate`）：`lit_cache` 与 `x = x + rhs` fast-path；VM 不变。发布二进制 A/B（interp 11 组）：`listbench47` 132→126 ms（−4.55%）、`showbench46` −1.15%（不宣称）、`opt-bench`/`mapbench` 0.00%。`API-STD = 665/35` 不变。详见 [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md)。
+`v0.54.0` 是**架构与性能（`x = x + rhs` fast-path）**版本（`ST-1595`..`ST-1597`、`VD-1132`、`ADR-085`、无 API/ABI 变更、无 `vis migrate`）：`HStmt::Assign` 的 `x = x + rhs` fast-path，VM 不变。发布二进制 A/B（interp 11 组）：`listbench47` 134→128 ms（−4.48%）、`opt-bench` 29→28 ms（−3.45%）、`showbench46`/`mapbench` 0.00%。`API-STD = 665/35` 不变。详见 [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md)。
 
 ## 历史：`v0.53.0`（2026-12-26 发布）
 

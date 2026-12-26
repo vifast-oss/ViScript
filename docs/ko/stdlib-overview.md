@@ -8,7 +8,7 @@
 
 ## `v0.54.0`의 새 기능(2026-12-26 릴리스)
 
-`v0.54.0`은 **아키텍처 & 성능(스칼라 리터럴 캐시 + `x = x + rhs` fast-path)** 릴리스(`ST-1595`..`ST-1597`, `VD-1132`, `ADR-085`, API/ABI 변경 없음, `vis migrate` 없음)입니다: `lit_cache` 및 `x = x + rhs` fast-path; VM 불변. 릴리스 바이너리 A/B(interp 11쌍): `listbench47` 132→126 ms(−4.55%), `showbench46` −1.15%(미주장), `opt-bench`/`mapbench` 0.00%. `API-STD = 665/35` 불변. 자세히: [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md).
+`v0.54.0`은 **아키텍처 & 성능(`x = x + rhs` fast-path)** 릴리스(`ST-1595`..`ST-1597`, `VD-1132`, `ADR-085`, API/ABI 변경 없음, `vis migrate` 없음)입니다: `HStmt::Assign`의 `x = x + rhs` fast-path, VM 불변. 릴리스 바이너리 A/B(interp 11쌍): `listbench47` 134→128 ms(−4.48%), `opt-bench` 29→28 ms(−3.45%), `showbench46`/`mapbench` 0.00%. `API-STD = 665/35` 불변. 자세히: [`../vi/nang-cap-0.53-len-0.54.md`](../vi/nang-cap-0.53-len-0.54.md).
 
 ## 역사: `v0.53.0`(2026-12-26 릴리스)
 

@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.54.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.53-len-0.54.md`](vi/nang-cap-0.53-len-0.54.md) | Hướng dẫn nâng cấp 0.53 → `v0.54.0` (2026-12-26, `VD-1132`; bản phát hành): cache literal vô hướng + fast path `x = x + rhs`, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.53-len-0.54.md`](vi/nang-cap-0.53-len-0.54.md) | Hướng dẫn nâng cấp 0.53 → `v0.54.0` (2026-12-26, `VD-1132`; bản phát hành): đường nhanh `x = x + rhs`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.52-len-0.53.md`](vi/nang-cap-0.52-len-0.53.md) | Hướng dẫn nâng cấp 0.52 → `v0.53.0` (2026-12-26, `VD-1130`; bản trước): kiến trúc & hiệu năng assign-var fast path + inline value-ops, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.51-len-0.52.md`](vi/nang-cap-0.51-len-0.52.md) | Hướng dẫn nâng cấp 0.51 → `v0.52.0` (2026-12-26, `VD-1128`; bản trước): kiến trúc & hiệu năng đường nhanh `int op int` trong `HExpr::Bin`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.50-len-0.51.md`](vi/nang-cap-0.50-len-0.51.md) | Hướng dẫn nâng cấp 0.50 → `v0.51.0` (2026-12-26, `VD-1126`; bản trước): kiến trúc & hiệu năng đường nhanh `assign_depth`, `API-STD = 665/35` không đổi; không breaking. |
