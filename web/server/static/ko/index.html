@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.44.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>아키텍처 & 성능 `stream_pull`</h3>
-        <p>`v0.44.0`은 `stream` pull 핫 패스 리팩터: `pull_ops(host, src, ops, span)`가 `split_last_mut`을 사용해 `enum Buoc`와 요소별 callback/`Rc` clone(`Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`) 제거; 지연 의미론/`ST-1409`/trap/reentry 유지. 릴리스 바이너리 A/B(`streambench` 2000회, `taskset -c 2`, 5쌍): VM `847 → 819 ms`(−3.31%), interp `1894 → 1840 ms`(−2.85%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(문자열 보간)</h3>
+        <p>`v0.45.0`은 문자열 보간 아키텍처 & 성능 최적화: `Value::show_into` 공개; interpreter frame/sync가 각 조각의 `format!`과 임시 `show()` 대신 `push_str`/`show_into`로 buffer에 직접 추가; Show byte-identical, VM `fast_interp` 불변. 릴리스 바이너리 A/B(2,000,000회 `"k{i}"`, `taskset -c 2`, 5쌍): interp `567 → 530 ms`(−6.53%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `pull_ops`는 callback을 직접 빌려 clone 없음; `stream_pull.rs` 축소(~634 → 563줄); 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 조각별 할당과 buffer 재복사 제거; 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.43→0.44`(아키텍처 & 성능), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.44→0.45`(보간 아키텍처 & 성능), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>stream unit 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`; A/B streambench는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-core` lib unit 207/207 + clippy `-D warnings`; 보간 A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

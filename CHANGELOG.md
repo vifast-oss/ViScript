@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.45.0)
+
+- **Kiến trúc & hiệu năng nội suy** (`ST-1568`/`VD-1114`, `ADR-076`): công khai `Value::show_into`, interpreter frame/sync nội suy chuỗi ghi trực tiếp vào buffer (`push_str`/`show_into`) thay `format!` mỗi mảnh và `v.show()` tạm; Show byte-identical, VM `fast_interp` không đổi; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release (vòng 2.000.000 `"k{i}"`, `taskset -c 2`, `--interp --time --no-cache --unlimited-budget`, 5 cặp): interp median `567 → 530 ms` (−6,53%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.44-len-0.45.md`.
+
 ## v0.44.0 — 2026-12-26
 
 Phát hành 0.44.0 (dòng `0.x`, **chỉ tag `v0.44.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng** refactor `stream_pull`, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1112`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option/T? + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.44.0+v044-2026-12-26-0.44-stream-pull-no-clone`, khoá cache ghim `6fb8150bac3a73131ef6203587b628a355581ea00a8ff4f0ac22955f9e1c0759`.

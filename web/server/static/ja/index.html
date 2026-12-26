@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.44.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス `stream_pull`</h3>
-        <p>`v0.44.0` は `stream` pull ホットパスをリファクタ：`pull_ops(host, src, ops, span)` が `split_last_mut` を使い、`enum Buoc` と各要素ごとの callback/`Rc` clone（`Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`）を除去；遅延意味論/`ST-1409`/trap/reentry は不変。リリースバイナリ A/B（`streambench` 2000 回、`taskset -c 2`、5 ペア）：VM `847 → 819 ms`（−3.31%）、interp `1894 → 1840 ms`（−2.85%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>アーキテクチャ & パフォーマンス（文字列補間）</h3>
+        <p>`v0.45.0` は文字列補間のアーキテクチャ & パフォーマンスを最適化：`Value::show_into` を公開；interpreter frame/sync が各片の `format!` と一時 `show()` の代わりに `push_str`/`show_into` で buffer へ直接追記；Show は byte-identical、VM `fast_interp` は不変。リリースバイナリ A/B（2,000,000 回 `"k{i}"`、`taskset -c 2`、5 ペア）：interp `567 → 530 ms`（−6.53%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；`pull_ops` は callback を直接借用し clone しない；`stream_pull.rs` は縮小（~634 → 563 行）；新しい上限なし、`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；各片ごとの割り当てと buffer 再コピーを除去；新しい上限なし、`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.43→0.44`（アーキテクチャ & パフォーマンス）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.44→0.45`（補間のアーキテクチャ & パフォーマンス）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>stream unit 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`；A/B streambench はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-core` lib unit 207/207 + clippy `-D warnings`；補間 A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>

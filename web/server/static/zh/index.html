@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.44.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>架构与性能 `stream_pull`</h3>
-        <p>`v0.44.0` 重构 `stream` pull 热路径：`pull_ops(host, src, ops, span)` 使用 `split_last_mut`，移除 `enum Buoc` 及每个元素上的 callback/`Rc` clone（`Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`）；惰性语义/`ST-1409`/trap/reentry 不变。发布二进制 A/B（`streambench` 2000 轮、`taskset -c 2`、5 组）：VM `847 → 819 ms`（−3.31%）、interp `1894 → 1840 ms`（−2.85%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>架构与性能（字符串插值）</h3>
+        <p>`v0.45.0` 优化字符串插值的架构与性能：公开 `Value::show_into`；interpreter frame/sync 使用 `push_str`/`show_into` 直接写入缓冲区，取代每段的 `format!` 和临时 `show()`；Show byte-identical，VM `fast_interp` 不变。发布二进制 A/B（2,000,000 轮 `"k{i}"`、`taskset -c 2`、5 组）：interp `567 → 530 ms`（−6.53%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；`pull_ops` 直接借用 callback 不 clone；`stream_pull.rs` 更精简（约 634 → 563 行）；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；消除每段分配与缓冲区重复拷贝；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.43→0.44`（架构与性能）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.44→0.45`（插值架构与性能）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>stream unit 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`；A/B streambench 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-core` lib unit 207/207 + clippy `-D warnings`；插值 A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.44.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Kiến trúc &amp; hiệu năng `stream_pull`</h3>
-        <p>`v0.44.0` refactor hot path kéo `stream`: tách `pull_ops(host, src, ops, span)` dùng `split_last_mut`, bỏ `enum Buoc` và clone callback/`Rc` mỗi phần tử ở `Map`/`Filter`/`FilterMap`/`TakeWhile`/`DropWhile`/`FlatMap`; giữ nguyên ngữ nghĩa lười/`ST-1409`/trap/reentry. A/B binary release (`streambench` 2000 vòng, `taskset -c 2`, 5 cặp): VM `847 → 819 ms` (−3,31%), interp `1894 → 1840 ms` (−2,85%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Kiến trúc &amp; hiệu năng nội suy</h3>
+        <p>`v0.45.0` tối ưu kiến trúc & hiệu năng nội suy chuỗi: công khai `Value::show_into`; interpreter frame/sync nối trực tiếp vào buffer bằng `push_str`/`show_into` thay `format!` mỗi mảnh và `show()` tạm; Show byte-identical, VM `fast_interp` không đổi. A/B binary release (vòng 2.000.000 `"k{i}"`, `taskset -c 2`, 5 cặp): interp `567 → 530 ms` (−6,53%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; `pull_ops` mượn callback trực tiếp không clone; file `stream_pull.rs` gọn hơn (~634 → 563 dòng); không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ cấp phát/sao chép lại buffer tích luỹ mỗi mảnh; không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.43→0.44` (kiến trúc & hiệu năng), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.44→0.45` (kiến trúc & hiệu năng nội suy), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit stream 6/6 + `vis-runtime` lib 500/500 + clippy `-D warnings`; đo A/B streambench bên ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-core` lib 207/207 + clippy `-D warnings`; đo A/B nội suy ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
