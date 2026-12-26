@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.51.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`xs[i] = v` 的 `assign_depth` fast-path</h3>
-        <p>`v0.51.0` 优化 interpreter：`xs[i] = v` 的基为 `Var(id)` 且 `sym_ty[id]` 为 `List(el)`/`Map(_, v)` 时直接取 `dep = opt_depth_ty`，否则保留 `assign_depth`；VM 不变。发布二进制 A/B（interp 5 组）：`listbench47` `167 → 152 ms`（−8.98%）、`showbench46` `536 → 535 ms`（−0.19%，噪声不宣称）、`opt-bench`/`mapbench` 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>`HExpr::Bin` 的 `int op int` fast-path</h3>
+        <p>`v0.52.0` 优化 interpreter：`eval.rs` 的 `HExpr::Bin` `_` 分支对 `(Int, Int)` 的 `Add`/`Sub`/`Mul` 通过 `checked_*` 直接返回 `Value::Int`，溢出/其他回退 `builtin::bin`；VM 不变。发布二进制 A/B（interp 5 组）：`listbench47` `150 → 139 ms`（−7.33%）、`opt-bench` `31 → 30 ms`（−3.23%）、`showbench46` `543 → 538 ms`（−0.92%，不宣称）、`mapbench` 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；省去已注解 `list[i]` 赋值的递归 `infer_ty`；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；基本 `int op int` 省去 `arith` 调用与 percent/size 检查；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.50→0.51`（`assign_depth` fast-path）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.51→0.52`（`int op int` fast-path）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>

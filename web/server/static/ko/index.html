@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.51.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>아키텍처 & 성능(`assign_depth` fast-path)</h3>
-        <p>`v0.51.0`은 interpreter 최적화: `xs[i] = v`의 기저가 `Var(id)`이고 `sym_ty[id]`가 `List(el)`/`Map(_, v)`이면 `dep = opt_depth_ty` 직접 사용, 그 외는 `assign_depth`; VM 불변. 릴리스 바이너리 A/B(interp 5쌍): `listbench47` `167 → 152 ms`(−8.98%), `showbench46` `536 → 535 ms`(−0.19%, 노이즈로 미주장), `opt-bench`/`mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(`HExpr::Bin`의 `int op int` fast-path)</h3>
+        <p>`v0.52.0`은 interpreter 최적화: `eval.rs`의 `HExpr::Bin` `_` 분기가 `(Int, Int)`의 `Add`/`Sub`/`Mul`을 `checked_*`로 직접 `Value::Int` 반환, 오버플로/그 외는 `builtin::bin`; VM 불변. 릴리스 바이너리 A/B(interp 5쌍): `listbench47` `150 → 139 ms`(−7.33%), `opt-bench` `31 → 30 ms`(−3.23%), `showbench46` `543 → 538 ms`(−0.92%, 미주장), `mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 주석된 `list[i]` 대입의 재귀 `infer_ty` 제거; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 기본 `int op int`에서 `arith` 호출과 percent/size 검사 생략; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.50→0.51`(`assign_depth` fast-path), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.51→0.52`(`int op int` fast-path), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>

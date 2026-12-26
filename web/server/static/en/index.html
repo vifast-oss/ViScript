@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.51.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>assign_depth fast path for xs[i] = v</h3>
-        <p>`v0.51.0` optimizes the interpreter: for `xs[i] = v` with a `Var(id)` base, reads `dep = opt_depth_ty` directly when `sym_ty[id]` is `List(el)`/`Map(_, v)`, otherwise keeps `assign_depth`; VM unchanged. A/B on release binary (5 interp pairs): `listbench47` `167 → 152 ms` (−8.98%), `showbench46` `536 → 535 ms` (−0.19%, noise, not claimed), `opt-bench`/`mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>int op int fast path for + - * in HExpr::Bin</h3>
+        <p>`v0.52.0` optimizes the interpreter: the `_` branch of `HExpr::Bin` returns `Value::Int` directly for `(Int, Int)` with `Add`/`Sub`/`Mul` via `checked_*`; overflow/other falls back to `builtin::bin`; VM unchanged. A/B on release binary (5 interp pairs): `listbench47` `150 → 139 ms` (−7.33%), `opt-bench` `31 → 30 ms` (−3.23%), `showbench46` `543 → 538 ms` (−0.92%, not claimed), `mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; drops recursive `infer_ty` on annotated `list[i]` assignments; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; drops the `arith` call and percent/size checks for basic `int op int`; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.50→0.51` (`assign_depth` fast path), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.51→0.52` (`int op int` fast path), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>

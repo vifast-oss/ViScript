@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.51.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス（`assign_depth` fast-path）</h3>
-        <p>`v0.51.0` は interpreter を最適化：`xs[i] = v` の基底が `Var(id)` のとき `sym_ty[id]` が `List(el)`/`Map(_, v)` なら `dep = opt_depth_ty` を直接取得、それ以外は `assign_depth`；VM 不変。リリースバイナリ A/B（interp 5 ペア）：`listbench47` `167 → 152 ms`（−8.98%）、`showbench46` `536 → 535 ms`（−0.19%、ノイズのため主張せず）、`opt-bench`/`mapbench` 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>アーキテクチャ & パフォーマンス（`HExpr::Bin` の `int op int` fast-path）</h3>
+        <p>`v0.52.0` は interpreter を最適化：`eval.rs` の `HExpr::Bin` の `_` 分岐が `(Int, Int)` の `Add`/`Sub`/`Mul` を `checked_*` で直接 `Value::Int` 返却、オーバーフロー/その他は `builtin::bin`；VM 不変。リリースバイナリ A/B（interp 5 ペア）：`listbench47` `150 → 139 ms`（−7.33%）、`opt-bench` `31 → 30 ms`（−3.23%）、`showbench46` `543 → 538 ms`（−0.92%、未主張）、`mapbench` 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；注釈済み `list[i]` 代入の再帰 `infer_ty` を省略；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；基本 `int op int` で `arith` 呼び出しと percent/size 検査を省略；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.50→0.51`（`assign_depth` fast-path）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.51→0.52`（`int op int` fast-path）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
