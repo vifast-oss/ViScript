@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1132`/`VD-1133`). **`v0.54.0` ĐÃ PHÁT HÀNH** (`b223cb13…` → `df22a8456`, web `build-20261227012221`): đường nhanh `x = x + rhs` trong `HStmt::Assign` (API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1132`/`VD-1134`). **`v0.54.0` ĐÃ PHÁT HÀNH** (`b223cb13…` → `df22a8456`, web `build-20261227012221`): đường nhanh `x = x + rhs` (API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%). **Đang phát triển `v0.55.0`** (`VD-1134`/`ADR-086`, `ST-1598..ST-1600`, API giữ `665/35`): bỏ `charge` khi ngân sách tắt. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -194,15 +194,19 @@
 
 ## 3.39. `v0.52.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1128`/`VD-1129`)
 
-- `int op int` trong `HExpr::Bin` (`ADR-083`), API `665/35`; A/B listbench47 −7,33%, opt-bench −3,23%; tag `c670ca5c…` → `530fc23f4`; Release 14 asset (`e1071aa1…`); web `build-20261226230933`.
+- `int op int` trong `HExpr::Bin` (`ADR-083`), API `665/35`; A/B listbench47 −7,33%, opt-bench −3,23%; tag `c670ca5c…` → `530fc23f4`.
 
 ## 3.40. `v0.53.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`/`VD-1131`)
 
-- Assign-var fast path + inline value-ops (`ADR-084`), API `665/35`; A/B listbench47 −5,67%, opt-bench −3,23%; tag `1edf0afa…` → `75f40c2dd`; Release 14 asset (`bd8323da…`); web `build-20261227001427`.
+- Assign-var fast path + inline value-ops (`ADR-084`), API `665/35`; A/B listbench47 −5,67%, opt-bench −3,23%; tag `1edf0afa…` → `75f40c2dd`.
 
 ## 3.41. `v0.54.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1132`/`VD-1133`)
 
-- Đường nhanh `x = x + rhs` (`ADR-085`), API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%, show/map 0,00%; tag `b223cb13…` → `df22a8456`; Release 14 asset (`322dc5b6…`); web `build-20261227012221`.
+- Đường nhanh `x = x + rhs` (`ADR-085`), API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%; tag `b223cb13…` → `df22a8456`.
+
+## 3.42. `v0.55.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1134`)
+
+- **(`ADR-086`)**: bỏ `fee::charge` khi ngân sách tắt; A/B listbench47 −2,33%, showbench46 −2,63%; API `665/35`; `ST-1598`..`ST-1600`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
