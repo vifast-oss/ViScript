@@ -4,6 +4,9 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[path = "bytes/st1559.rs"]
+mod st1559;
+
 fn chay(engine: &str) -> (i32, String, String) {
     let d = super::TamDir::moi("vis-bytes");
     let p: PathBuf = d.0.join("bytes.vis");

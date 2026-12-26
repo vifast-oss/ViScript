@@ -862,6 +862,9 @@ std_registry! {
     BytesRemoveSuffix => "bytes.remove_suffix": [Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
     BytesStripPrefix => "bytes.strip_prefix": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::Bytes),
     BytesStripSuffix => "bytes.strip_suffix": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::Bytes),
+    // ----- ST-1559 (0.42-1/VD-1108/ADR-073): bytes.chunks/windows (append cuối) -----
+    BytesChunks => "bytes.chunks": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    BytesWindows => "bytes.windows": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

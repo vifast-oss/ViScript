@@ -13,7 +13,6 @@ fn bytes_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> &'a [u8] {
         ),
     }
 }
-
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -637,6 +636,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         | StdId::BytesStripSuffix => {
             affix::goi(id, bytes_arg(args, 0, name), bytes_arg(args, 1, name))
         }
+        // ST-1559 (0.42-1/VD-1108/ADR-073): `bytes.chunks`/`bytes.windows` (slice::chunks/windows).
+        StdId::BytesChunks | StdId::BytesWindows => chunk_win::goi(name, id, args, span),
         // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitTerminator => {
             let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));
@@ -988,12 +989,11 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         _ => unreachable!("dispatch::bytes::goi chỉ nhận StdId::Bytes*"),
     }
 }
-
 mod affix;
 mod ascii_pred;
+mod chunk_win;
 mod ops;
 mod split_inclusive;
 mod split_terminator;
-
 #[cfg(test)]
 mod tests;
