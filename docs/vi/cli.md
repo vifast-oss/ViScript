@@ -9,7 +9,7 @@ nằm ở [`SPEC.md`](../SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo
 ## 0. Một phút làm quen
 
 ```sh
-vis --version            # vis 0.42.0
+vis --version            # vis 0.43.0
 vis run chao.vis         # chạy (mặc định VM + cache)
 vis check chao.vis       # chỉ kiểm cú pháp + kiểu
 vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa

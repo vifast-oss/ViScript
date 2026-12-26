@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.42.0`**（現在の公開リリース、2026-12-26） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.41.0" target="_blank" rel="noopener noreferrer"><code>v0.41.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.43.0`**（現在の公開リリース、2026-12-26） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.42.0" target="_blank" rel="noopener noreferrer"><code>v0.42.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -50,19 +50,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.42.0
-visup --version   # visup 0.42.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.43.0
+visup --version   # visup 0.43.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 拡張機能（任意）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.42.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.42.0</code></a> から `viscript-0.42.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.43.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.43.0</code></a> から `viscript-0.43.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
 
 ```sh
-code --install-extension viscript-0.42.0.vsix
+code --install-extension viscript-0.43.0.vsix
 ```
 
-> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.42.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.42.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
+> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.43.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.43.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
 
 ---
 ## 2. 60秒で使い始める
@@ -223,7 +223,7 @@ visup show                      # 現在使用中の vis バージョンを表�
 
 `visup` のデータは単一の `$VIS_HOME`（既定は `~/.vis`）に配置されます。プロジェクト単位のツールチェーンは `vis.toml` の `[toolchain] vis = "..."` で固定できます。詳細は [`docs/VISUP.md`](docs/VISUP.md) を参照してください。
 
-### セキュリティおよびリリース整合性（v0.42.0）
+### セキュリティおよびリリース整合性（v0.43.0）
 
 - `visup` の更新チャネル（`visup-channel2`）は Ed25519 署名付きマニフェスト（`channel-stable.json.sig`）を用います。`install` / `update` / `check` / `self update`（マニフェスト経路）は署名を検証し、署名が欠落または不正な場合は fail-closed で拒否します。`--allow-unsigned` はローカル／開発用チャネルに限り、明示指定した場合にのみ使用してください。
 - `visup self update --from-file/--url` では、明示的な鍵（`--key` または `VISUP_DIST_KEY`）が指定された場合、`.sig` の提示と Ed25519 検証が必須です。`visup update` / `self update` は既定でダウングレードを拒否し、意図的な場合に限り `--allow-downgrade` を指定します。
@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 665`、`main` は `v0.43.0` 向けに 35 モジュール 665 関数。履歴 `v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 665`、`v0.43.0` は 35 モジュール 665 関数。履歴 `v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.43.0`**（2026-12-26）は **`bytes.chunks_exact`/`bytes.rchunks`** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.43.0` のみタグ・`1.0.0` なし）：`std/bytes` にチャンク関数 2 つを追加 — `bytes.chunks_exact(data, size)`（`size <= 0` は関数名付き trap `VS0501`、空 ⇒ `[]`、`size > len` ⇒ `[]`、長さ `size` の連続チャンクを `floor(len/size)` 個返し末尾の余りを捨てる、Rust `slice::chunks_exact`）、`bytes.rchunks(data, size)`（`size <= 0` は `VS0501` trap、空 ⇒ `[]`、`size >= len` ⇒ `[data]`、右→左に分割し左端チャンクは短め可、Rust `slice::rchunks`）；`MAX_LIST_ELEMS`（10^7）超過は trap。バイト単位、`0x00`/`0x80..=0xFF` を含むバイナリ安全、非チャネル、新しい上限なし。不変条件：`API-STD 665` 関数 / **35 モジュール**（`665 = 273 Result + 70 Option + 322 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）、`rusqlite =0.37.0` 固定；履歴 `v0.42.0 = 663/35`（`chunks`/`windows`）、`v0.41.0 = 661/35`（`remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`）は維持。キャッシュラベル `0.43.0+v043-2026-12-26-0.43-bytes-chunks-exact-rchunks`。非目標：`std/bytes` の charset/Unicode 正規化なし、`chunks_exact`/`rchunks`/`rchunks_exact` の streaming/iterator なし；`base64` streaming なし；`std/compress` の streaming/zip archive/0..=9 外レベルなし；0.42 の非目標は維持；soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.42-len-0.43.md`](docs/vi/nang-cap-0.42-len-0.43.md)。
+> リリース注記：**`v0.43.0`**（2026-12-26）は **`bytes.chunks_exact`/`bytes.rchunks`** リリース（追加型・互換性破壊なし・**`vis migrate` なし**・`v0.43.0` のみタグ・`1.0.0` なし）：`std/bytes` にチャンク関数 2 つを追加 — `bytes.chunks_exact(data, size)`（`size <= 0` は関数名付き trap `VS0501`、空 ⇒ `[]`、`size > len` ⇒ `[]`、長さ `size` の連続チャンクを `floor(len/size)` 個返し末尾の余りを捨てる、Rust `slice::chunks_exact`）、`bytes.rchunks(data, size)`（`size <= 0` は `VS0501` trap、空 ⇒ `[]`、`size >= len` ⇒ `[data]`、右→左に分割し左端チャンクは短め可、Rust `slice::rchunks`）；`MAX_LIST_ELEMS`（10^7）超過は trap。バイト単位、`0x00`/`0x80..=0xFF` を含むバイナリ安全、非チャネル、新しい上限なし。不変条件：`API-STD 665` 関数 / **35 モジュール**（`665 = 273 Result + 70 Option + 322 非チャネル`）、`API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加なし（`regex-lite` と ADR-043 の `signal-hook-registry` は履歴/例外）、`rusqlite =0.37.0` 固定；履歴 `v0.42.0 = 663/35`（`chunks`/`windows`）、`v0.41.0 = 661/35`（`remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`）は維持。キャッシュラベル `0.43.0+v043-2026-12-26-0.43-bytes-chunks-exact-rchunks`、固定キー `ca32227ad34f799f76f2502443c76a153c8bdd2a93434e0f5dad41dcac1d3bbd`。非目標：`std/bytes` の charset/Unicode 正規化なし、`chunks_exact`/`rchunks`/`rchunks_exact` の streaming/iterator なし；`base64` streaming なし；`std/compress` の streaming/zip archive/0..=9 外レベルなし；0.42 の非目標は維持；soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.42-len-0.43.md`](docs/vi/nang-cap-0.42-len-0.43.md)。
 
 ---
 
@@ -543,9 +543,9 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) — 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV 区切り文字 TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicode スカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（ベトナム語のアクセント付き名称）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.42.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.43.0` の安定性契約（2026-12-25 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.42-len-0.43.md`](docs/vi/nang-cap-0.42-len-0.43.md) — 0.42 → 0.43.0 アップグレードガイド（2026-12-26、リリース候補。`bytes.chunks_exact`/`bytes.rchunks`、`API-STD 665/35`。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.42-len-0.43.md`](docs/vi/nang-cap-0.42-len-0.43.md) — 0.42 → 0.43.0 アップグレードガイド（2026-12-26、リリース。`bytes.chunks_exact`/`bytes.rchunks`、`API-STD 665/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.41-len-0.42.md`](docs/vi/nang-cap-0.41-len-0.42.md) — 0.41 → 0.42.0 アップグレードガイド（2026-12-26、前版。`bytes.chunks`/`bytes.windows`、`API-STD 663/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.40-len-0.41.md`](docs/vi/nang-cap-0.40-len-0.41.md) — 0.40 → 0.41.0 アップグレードガイド（2026-12-26、前版。`bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` バイナリ、`API-STD 661/35`。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.39-len-0.40.md`](docs/vi/nang-cap-0.39-len-0.40.md) — 0.39 → 0.40.0 アップグレードガイド（前版、2026-12-26。`bytes.is_empty`/`repeat`/`reverse` バイナリ、`API-STD 657/35`。追加型で互換性破壊なし）。
@@ -606,7 +606,7 @@ Windows では、本節の `sh` コマンドを **Git Bash** または **WSL** �
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` — メインワークスペースの Rust クレート 24 個（`0.42.0`、2026-12-25 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
+- `crates/` — メインワークスペースの Rust クレート 24 個（`0.43.0`、2026-12-25 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
 - `vis-host-wasm/` — WASI ランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` — 開発・リリース用ツール群（`vis`、`vis-dev`、`vis-release`、`vis-targets` など）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` — 仕様、例、テスト一式、VS Code 拡張機能。

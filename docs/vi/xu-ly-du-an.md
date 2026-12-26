@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống cách tổ chức một dự án ViScript, từ khởi tạo cây thư mục đến kiểm thử, đóng gói và phát hành. Mục tiêu là giúp người đọc thiết lập một cấu trúc dự án nhất quán, có thể kiểm chứng bằng công cụ dòng lệnh (`vis`) và phù hợp với các quy ước của hệ sinh thái ViScript phiên bản `0.42.0`.
+Tài liệu này trình bày một cách có hệ thống cách tổ chức một dự án ViScript, từ khởi tạo cây thư mục đến kiểm thử, đóng gói và phát hành. Mục tiêu là giúp người đọc thiết lập một cấu trúc dự án nhất quán, có thể kiểm chứng bằng công cụ dòng lệnh (`vis`) và phù hợp với các quy ước của hệ sinh thái ViScript phiên bản `0.43.0`.
 
 ## Phạm vi
 

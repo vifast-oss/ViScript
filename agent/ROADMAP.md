@@ -156,7 +156,7 @@
 
 - `bytes.chunks`/`bytes.windows` (`ADR-073`), `API-STD = 663/35`; tag `7ba9c386…` → `d253447fe`; Release 14 asset (`SHA256SUMS d6f64cd1…`); web `build-20261226115642`. Chi tiết `reports/R232-viscript.md`, `JOURNAL/2026-12-26-v0.42.0-release.md`.
 
-## 3.30. `v0.43.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1110`)
+## 3.30. `v0.43.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1110`)
 
 - **Phạm vi (`ADR-074`)**: additive `bytes.chunks_exact`/`bytes.rchunks`; `API-STD = 665/35`; `ST-1562` DONE (`665/35`), `ST-1563` tài liệu/guide `0.42→0.43`, `ST-1564` phát hành.
 

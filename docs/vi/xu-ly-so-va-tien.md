@@ -7,7 +7,7 @@ Tài liệu này trình bày một cách có hệ thống các quy ước về k
 
 ## Phạm vi
 
-Nội dung áp dụng cho ViScript phiên bản 0.42.0 và tập trung vào các thành phần sau:
+Nội dung áp dụng cho ViScript phiên bản 0.43.0 và tập trung vào các thành phần sau:
 
 - Các kiểu số cơ sở: `int`, `float`, `percent` và kiểu `size`.
 - Các phép toán số học, so sánh và quy tắc làm tròn liên quan.

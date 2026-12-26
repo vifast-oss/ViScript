@@ -9,13 +9,13 @@ Tài liệu này hướng dẫn xây dựng một dịch vụ ghi chú tối gi�
 
 - **Bao gồm**: một tiến trình máy chủ duy nhất; xử lý tuần tự từng yêu cầu (mô hình PA-A, theo `VD-766`); các thao tác CRUD cơ bản trên một bảng; kiểm chứng thủ công bằng `curl` và kịch bản kiểm thử shell tối giản.
 - **Không bao gồm**: xác thực/ủy quyền, kiểm soát truy cập đồng thời ở mức ứng dụng, connection pool, di trú lược đồ (migration) phiên bản hóa, phân trang, nén phản hồi, TLS đầu cuối tại tiến trình ứng dụng, và triển khai phân tán.
-- **Giả định phiên bản**: nội dung được viết cho ViScript `v0.42.0`. Các tên mô-đun và hàm sử dụng thuộc nhóm `std/*` như được minh họa.
+- **Giả định phiên bản**: nội dung được viết cho ViScript `v0.43.0`. Các tên mô-đun và hàm sử dụng thuộc nhóm `std/*` như được minh họa.
 
 ## Điều kiện tiên quyết
 
 Người đọc cần chuẩn bị các điều kiện sau:
 
-1. **Môi trường ViScript 0.42.0** đã cài đặt và chạy được các lệnh `vis new`, `vis check`, `vis run`.
+1. **Môi trường ViScript 0.43.0** đã cài đặt và chạy được các lệnh `vis new`, `vis check`, `vis run`.
 2. **Kiến thức nền**: cú pháp ViScript cơ bản, kiểu `Result`/`Option`, khớp mẫu (`match`), closure, và cách dùng mô-đun `std/http`, `std/json`, `std/map`, `std/sqlite`, `std/str`.
 3. **Công cụ kiểm thử thủ công**: `curl` (hoặc công cụ HTTP tương đương) để gửi yêu cầu.
 4. **Lưu ý về quyền thực thi**: khi cơ sở dữ liệu là tệp trên đĩa, chương trình cần chạy với `--no-strict-caps`. Chế độ strict-caps chặn thao tác mở journal/WAL của SQLite (mã lỗi `VS0604`), và `cap[Dir]` không đủ để khắc phục giới hạn này (xem [`xu-ly-sqlite.md`](xu-ly-sqlite.md) §6).

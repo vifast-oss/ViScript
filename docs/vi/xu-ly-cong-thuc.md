@@ -7,7 +7,7 @@ Tài liệu này hệ thống hóa một tập công thức lập trình ngắn,
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript **v0.42.0** và các API thuộc thư viện chuẩn (`std/*`) được minh họa trong các ví dụ.
+- Tài liệu áp dụng cho ViScript **v0.43.0** và các API thuộc thư viện chuẩn (`std/*`) được minh họa trong các ví dụ.
 - Nội dung tập trung vào các tác vụ thường gặp: đọc/ghi tệp, xử lý JSON/CSV, gọi HTTP, truy vấn SQLite, trích xuất bằng biểu thức chính quy, phân tích tham số dòng lệnh, đọc cấu hình, bất đồng bộ, kiểm thử, thao tác tập hợp, xử lý bytes/băm, và duyệt luồng lười.
 - Các ví dụ được thiết kế ở mức tối thiểu để minh họa công thức; chúng không thay thế đặc tả API đầy đủ của từng mô-đun.
 - Một số ví dụ cần quyền năng lực (capability) hoặc môi trường chạy phù hợp (ví dụ: tệp, mạng, dịch vụ HTTP giả lập cục bộ). Các ví dụ này có thể được kiểm tra tĩnh bằng `vis check`, nhưng việc thực thi phụ thuộc vào môi trường.
