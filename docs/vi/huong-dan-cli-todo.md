@@ -5,7 +5,7 @@ Tài liệu này trình bày cách xây dựng một chương trình dòng lện
 
 ## Mục tiêu
 
-- Minh họa cách tổ chức một CLI con (subcommand) trong ViScript v0.49.0 bằng khung dự án `vis new --template cli`.
+- Minh họa cách tổ chức một CLI con (subcommand) trong ViScript v0.50.0 bằng khung dự án `vis new --template cli`.
 - Minh họa mô hình hóa dữ liệu bằng `type ... derives Json` và cơ chế đọc/ghi dữ liệu JSON có kiểm soát kiểu.
 - Làm rõ quy ước mã thoát của chương trình (`proc.exit`) và cách xử lý lỗi đầu vào/tệp.
 - Cung cấp một ví dụ có thể chạy, kiểm chứng và mở rộng.
@@ -28,7 +28,7 @@ Ngoài phạm vi:
 
 ## Điều kiện tiên quyết
 
-- Bộ công cụ ViScript v0.49.0 đã được cài đặt và có thể chạy các lệnh `vis new`, `vis check`, `vis run`.
+- Bộ công cụ ViScript v0.50.0 đã được cài đặt và có thể chạy các lệnh `vis new`, `vis check`, `vis run`.
 - Kiến thức cơ bản về cấu trúc dự án ViScript và cách chạy chương trình với `vis run -- <args>`.
 - Nên đọc trước các tài liệu liên quan:
   - [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) (`args`, `env`, `io`, `proc`).

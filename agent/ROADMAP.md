@@ -184,7 +184,7 @@
 
 - Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`.
 
-## 3.37. `v0.50.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1124`)
+## 3.37. `v0.50.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1124`)
 
 - **Phạm vi (`ADR-081`)**: FNV cho `fns`/`lam_params`/`consts`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` + frame mutable; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1583` code/đo, `ST-1584` tài liệu, `ST-1585` phát hành.
 

@@ -115,7 +115,7 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v049-2026-12-26-0.49-interpreter-hot-path-index-tick"
+    "+v050-2026-12-26-0.50-fnv-internal-interp-maps"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -535,8 +535,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.49.0+"),
-            "PHIEN_BAN phải bắt đầu 0.49.0+"
+            PHIEN_BAN.starts_with("0.50.0+"),
+            "PHIEN_BAN phải bắt đầu 0.50.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -563,8 +563,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v049-2026-12-26-0.49-interpreter-hot-path-index-tick"),
-            "cache phải mang nhãn v0.49.0 + interpreter-hot-path-index-tick"
+            PHIEN_BAN.contains("v050-2026-12-26-0.50-fnv-internal-interp-maps"),
+            "cache phải mang nhãn v0.50.0 + fnv-internal-interp-maps"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -627,18 +627,12 @@ mod tests {
             k, "d12895f9b667564e2748225aec7b97fc7a2922c5d723ae6a264c5553062ad7c4",
             "ST-1416: cache sinh trước ST-1417 (Error kind/code) không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1444/VD-1040, 2026-12-20)**: bump `0.15.0` + nhãn `v015-2026-12-20-0.15-hardening-select-http-sync` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1480/VD-1056, 2026-12-25)**: bump `0.16.0` + nhãn `v016-2026-12-25-0.16-http-bytes-multipart-perf` ⇒ đổi khoá **có chủ ý** (VD-129).
-        // **SỬA KÈM LÝ DO (ST-1484/VD-1058, 2026-12-25)**: bump `0.17.0` + nhãn `v017-2026-12-25-0.17-http-request-bytes` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1488/VD-1060, 2026-12-25)**: bump `0.18.0` + nhãn `v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup` ⇒ đổi khoá **có chủ ý** (VD-129).
-        // **SỬA KÈM LÝ DO (ST-1492/VD-1062, 2026-12-25)**: bump `0.19.0` + nhãn `v019-2026-12-25-0.19-base64-url-bytes-hex-perf` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1495/VD-1064, 2026-12-25)**: bump `0.20.0` + nhãn
-        // `v020-2026-12-25-0.20-compress-deflate` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1498/VD-1066, 2026-12-25)**: bump `0.21.0` + nhãn
-        // `v021-2026-12-25-0.21-compress-encode-level` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1501/VD-1068, 2026-12-25)**: bump `0.22.0` + nhãn
-        // `v022-2026-12-25-0.22-base64-url-str` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1504/VD-1070, 2026-12-25)**: bump `0.23.0` + nhãn
-        // `v023-2026-12-25-0.23-bytes-split-replace` ⇒ đổi khoá **có chủ ý** (VD-129).
-        // **SỬA KÈM LÝ DO (ST-1507/VD-1072, 2026-12-25)**: bump `0.24.0` + nhãn
-        // `v024-2026-12-25-0.24-bytes-join-split-once` ⇒ đổi khoá **có chủ ý** (VD-129).
-        // **SỬA KÈM LÝ DO (ST-1510/VD-1074, 2026-12-25)**: bump `0.25.0` + nhãn
-        // `v025-2026-12-25-0.25-bytes-rsplit-replace-ends` ⇒ đổi khoá **có chủ ý** (VD-129).
-        // **SỬA KÈM LÝ DO (ST-1513/VD-1076, 2026-12-25)**: bump `0.26.0` + nhãn
+        // **SỬA KÈM LÝ DO (ST-1444/VD-1040, 2026-12-20)**: bump `0.15.0` + nhãn `v015-2026-12-20-0.15-hardening-select-http-sync` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1480/VD-1056, 2026-12-25)**: bump `0.16.0` + nhãn `v016-2026-12-25-0.16-http-bytes-multipart-perf` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1484/VD-1058, 2026-12-25)**: bump `0.17.0` + nhãn `v017-2026-12-25-0.17-http-request-bytes` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1488/VD-1060, 2026-12-25)**: bump `0.18.0` + nhãn `v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1492/VD-1062, 2026-12-25)**: bump `0.19.0` + nhãn `v019-2026-12-25-0.19-base64-url-bytes-hex-perf` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1495/VD-1064, 2026-12-25)**: bump `0.20.0` + nhãn `v020-2026-12-25-0.20-compress-deflate` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1498/VD-1066, 2026-12-25)**: bump `0.21.0` + nhãn
+        // `v021-2026-12-25-0.21-compress-encode-level` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1501/VD-1068, 2026-12-25)**: bump `0.22.0` + nhãn `v022-2026-12-25-0.22-base64-url-str` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1504/VD-1070, 2026-12-25)**: bump `0.23.0` + nhãn
+        // `v023-2026-12-25-0.23-bytes-split-replace` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1507/VD-1072, 2026-12-25)**: bump `0.24.0` + nhãn
+        // `v024-2026-12-25-0.24-bytes-join-split-once` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1510/VD-1074, 2026-12-25)**: bump `0.25.0` + nhãn
+        // `v025-2026-12-25-0.25-bytes-rsplit-replace-ends` ⇒ đổi khoá **có chủ ý** (VD-129). **SỬA KÈM LÝ DO (ST-1513/VD-1076, 2026-12-25)**: bump `0.26.0` + nhãn
         // `v026-2026-12-25-0.26-bytes-trim-start-end` ⇒ đổi khoá **có chủ ý** (VD-129).
         // **SỬA KÈM LÝ DO (ST-1516/VD-1078, 2026-12-25)**: bump `0.27.0` + nhãn
         // `v027-2026-12-25-0.27-bytes-find-count` ⇒ đổi khoá **có chủ ý** (VD-129).
@@ -826,8 +820,14 @@ mod tests {
             k, "6a82f96087a9d329f28c3acea3880ef2c27a0229df414f0e7325e4bc87713425",
             "v0.48.0: cache sinh trước bump v0.49.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1585/VD-1124, 2026-12-26)**: bump `0.50.0` + nhãn
+        // `v050-2026-12-26-0.50-fnv-internal-interp-maps` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "f434f4ea5c5213f1b642cbb6835e971f601e78f5c1cc37d716823f2f12367756",
+            "v0.49.0: cache sinh trước bump v0.50.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "dfe0f82d874ceb7f2cac131ec695bc7d671c1fc50c0ae8fc1c359a9cdd3ac18d",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

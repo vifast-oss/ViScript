@@ -7,7 +7,7 @@ Tài liệu này cung cấp một bản tra cứu nhanh cho các cấu trúc cú
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript v0.49.0.
+- Tài liệu áp dụng cho ViScript v0.50.0.
 - Nội dung bao quát các chủ điểm nhập môn: biến và kiểu, hàm và lambda, vòng lặp, record/enum, so khớp mẫu (`match`), xử lý lỗi với `Result`/`Option`, mô-đun, quyền truy cập (`cap`) và kiểm thử (`test`).
 - Các ví dụ được thiết kế để chạy trực tiếp với công cụ dòng lệnh `vis`; bảng đối chiếu chi tiết hơn giữa Python, Rust và TypeScript/JavaScript nằm ở tài liệu tham chiếu cuối trang.
 - Tài liệu này không nhằm thay thế đặc tả ngôn ngữ hay hướng dẫn nhập môn đầy đủ; nó ưu tiên khả năng tra cứu nhanh.
