@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.54.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh x = x + rhs trong HStmt::Assign</h3>
-        <p>`v0.54.0` tối ưu interpreter: fast path `x = x + rhs` trong `HStmt::Assign` (nhận dạng `Bin Add(Var(id), rhs)`, giữ thứ tự `vao_expr(Bin)` → `vao_expr(lhs)` → nạp ô → eval RHS → `checked_add`/fallback `builtin::bin` → charge → quyền ghi → chèn → `ghi_ngoai`); VM không đổi. A/B binary release (11 cặp interp): `listbench47` `134 → 128 ms` (−4,48%), `opt-bench` `29 → 28 ms` (−3,45%), `showbench46`/`mapbench` 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Bỏ charge khi ngân sách tắt</h3>
+        <p>`v0.55.0` tối ưu interpreter: thêm `fee::budget_enabled()`, `Interp` chụp `budget_on` lúc dựng và `Interp::charge` trả `None` ngay khi `!budget_on && worker_budget.is_none()` (giữ worker lease/test-hook ngân sách); VM không đổi. A/B binary release (11 cặp interp, `--unlimited-budget`): `listbench47` `129 → 126 ms` (−2,33%), `showbench46` `532 → 518 ms` (−2,63%), `opt-bench`/`mapbench` 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bớt một lần tra env/clone cho `x = x + rhs`; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ truy cập thread-local `BUDGET_ON` mỗi nút/stmt khi ngân sách tắt; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.53→0.54` (`x = x + rhs`), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.54→0.55` (bỏ `charge` khi ngân sách tắt), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings` + `cli_it` 780/780; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
