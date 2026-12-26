@@ -90,7 +90,19 @@ pub(crate) fn snapshot_top(
 
 /// Safe point huỷ hợp tác: kiểm mỗi 1.024 bước đánh giá; `None` ở runtime thường.
 impl Interp<'_> {
+    /// **ST-1604 (v0.57.0)**: đường nhanh inline kiểm bit bước (giống hệt guard đầu
+    /// `vis_runtime::worker::worker_tick`) để tránh gọi hàm mỗi câu lệnh/biểu thức khi
+    /// không phải mốc 1.024; mốc thật đi `worker_tick_cham`.
+    #[inline]
     pub(crate) fn worker_tick(&mut self, span: Span) -> Option<Abort> {
+        if self.steps & 1023 != 0 {
+            return None;
+        }
+        self.worker_tick_cham(span)
+    }
+
+    #[inline(never)]
+    fn worker_tick_cham(&mut self, span: Span) -> Option<Abort> {
         vis_runtime::worker::worker_tick(
             self.steps,
             self.worker_cancel.as_deref(),
