@@ -200,7 +200,7 @@
 
 - Assign-var fast path + inline value-ops (`ADR-084`), API `665/35`; A/B listbench47 −5,67%, opt-bench −3,23%; tag `1edf0afa…` → `75f40c2dd`; Release 14 asset (`bd8323da…`); web `build-20261227001427`.
 
-## 3.41. `v0.54.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1132`)
+## 3.41. `v0.54.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1132`)
 
 - **(`ADR-085`)**: cache literal vô hướng + `x = x + rhs`; A/B listbench47 −4,55%, opt/map 0,00%; API `665/35`; `ST-1595` code, `ST-1596` docs, `ST-1597` release.
 

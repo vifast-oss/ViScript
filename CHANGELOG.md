@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.54.0)
+## v0.54.0 — 2026-12-26
 
-- **Cache literal vô hướng + đường nhanh `x = x + rhs`** (`ST-1595`/`VD-1132`, `ADR-085`): `lit_cache: FnvMap<usize, Value>` theo địa chỉ HIR cho `Int/Float/Bool/Char/Size/Duration/Percent` (Str/Bytes/Path giữ giải mã mỗi lần); fast path `x = x + rhs` trong `HStmt::Assign` giữ thứ tự `vao_expr(Bin)` → `vao_expr(lhs)` → nạp ô → eval RHS → `checked_add`/fallback `builtin::bin` → charge → quyền ghi → chèn → `ghi_ngoai`; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 11 cặp interp: `listbench47` `132→126 ms` (−4,55%), `showbench46` −1,15% (không tuyên bố), `opt-bench`/`mapbench` 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.53-len-0.54.md`.
+Phát hành 0.54.0 (dòng `0.x`, **chỉ tag `v0.54.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng cache literal vô hướng + đường nhanh `x = x + rhs`**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1132`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.54.0+v054-2026-12-26-0.54-lit-cache-assign-add`, khoá cache ghim `238cd5d3f13c3acb41629632e9bf2d32f641c78d8f194bc0e4fe7e2f666dbe6c`.
+
+**Thay đổi chính so với v0.53.0**
+
+- **Cache literal vô hướng + đường nhanh `x = x + rhs`** (`ST-1595`/`ST-1596`, `VD-1132`, `ADR-085`): `lit_cache: FnvMap<usize, Value>` theo địa chỉ HIR cho `Int/Float/Bool/Char/Size/Duration/Percent` (Str/Bytes/Path giữ giải mã mỗi lần); fast path `x = x + rhs` trong `HStmt::Assign` giữ thứ tự `vao_expr(Bin)` → `vao_expr(lhs)` → nạp ô → eval RHS → `checked_add`/fallback `builtin::bin` → charge → quyền ghi → chèn → `ghi_ngoai`; VM không đổi; **không đổi API** (`API-STD = 665/35`); đo A/B binary release 11 cặp interp: `listbench47` `132→126 ms` (−4,55%), `showbench46` −1,15% (không tuyên bố), `opt-bench`/`mapbench` 0,00%, stdout khớp; tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.53-len-0.54.md`.
+
+**Giới hạn / non-goal trung thực của v0.54.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa cache literal chuỗi/bytes/path; chưa mở rộng đường nhanh `-`/`*`/`Div`/`Rem`/float/percent/field/JSON parser/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.53.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.53-len-0.54.md`](docs/vi/nang-cap-0.53-len-0.54.md).
 
 ## v0.53.0 — 2026-12-26
 

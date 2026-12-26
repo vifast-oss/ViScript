@@ -8,7 +8,7 @@
 ## 0. 1分で把握する
 
 ```sh
-vis --version            # vis 0.53.0
+vis --version            # vis 0.54.0
 vis run chao.vis         # 実行（既定は VM + キャッシュ）
 vis check chao.vis       # 構文検査と型検査のみ
 vis fmt --check chao.vis # CI: 整形済みかを検証

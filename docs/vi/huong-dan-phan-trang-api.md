@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một quy trình tham chiếu để truy vấn các API HTTP có phân trang trong ViScript v0.53.0, với các yêu cầu kỹ thuật sau:
+Tài liệu này trình bày một quy trình tham chiếu để truy vấn các API HTTP có phân trang trong ViScript v0.54.0, với các yêu cầu kỹ thuật sau:
 
 - Dừng vòng lặp dựa trên tín hiệu dữ liệu (hết trang), không dựa trên số trang ước lượng trước.
 - Áp dụng trần cứng (upper bound) để ngăn vòng lặp vô hạn khi máy chủ phản hồi bất thường.
@@ -26,7 +26,7 @@ Ngoài phạm vi: xác thực/phân quyền, chữ ký yêu cầu, chiến lư�
 
 ## Điều kiện tiên quyết
 
-- Môi trường có ViScript v0.53.0 và lệnh `vis` khả dụng.
+- Môi trường có ViScript v0.54.0 và lệnh `vis` khả dụng.
 - Nắm được cú pháp cơ bản: `use`, `match`, `Result`/`Option`, vòng lặp `while/for`.
 - Hiểu cách xử lý lỗi của `std/http` và cách bóc tách JSON bằng `std/json`.
 - Ví dụ mạng trong tài liệu chạy với `--no-strict-caps` (phù hợp môi trường thử nghiệm cục bộ). Khi triển khai thực tế, cần cấu hình capability mạng theo chính sách hệ thống.

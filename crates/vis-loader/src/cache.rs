@@ -58,20 +58,10 @@ use std::path::{Path, PathBuf};
 // (`[]`/`{}`/`None`), nối expect qua with/try/ref/lambda và điền kiểu tĩnh cho biến
 // bind pattern ⇒ bytecode cũ (tên rỗng ở các vị trí này) không được tái dùng; nhãn
 // thêm hậu tố `lata`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, chuẩn hoá tên dispatch)**: tên hàm impl cho enum suy từ
-// bảng theo EnumId và cho generic suy từ tên gốc thay vì `enum#<id>`/`Hop[T]` ⇒ tên
-// hàm trong bytecode cũ (khóa tra dyn trượt) không được tái dùng; nhãn thêm hậu tố
-// `dispatch`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, trait mặc định qua dyn)**: tầng hạ tổng hợp wrapper
-// impl từ thân mặc định của trait ⇒ bytecode có thêm hàm mới; nhãn thêm hậu tố
-// `traitdefault`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, dynlit VD-241 + wrapper nguyên thủy)**: kiểu trường
-// của bản ghi ẩn danh chốt theo kiểu tĩnh đã suy thay vì `{error}`, và wrapper mặc
-// định đăng ký cho cả kiểu nguyên thủy ⇒ tên bản ghi/hàm trong bytecode cũ không
-// được tái dùng; nhãn thêm hậu tố `vd241`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, Show nhất quán)**: thân `derives Show` đổi dạng in
-// sang có tên kiểu ⇒ bytecode cũ chứa thân derive cũ không được tái dùng; nhãn
-// thêm hậu tố `show`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, chuẩn hoá tên dispatch)**: tên hàm impl cho enum suy từ bảng theo EnumId và cho generic suy từ tên gốc thay vì `enum#<id>`/`Hop[T]` ⇒ tên hàm trong bytecode cũ (khóa tra dyn trượt) không được tái dùng; nhãn thêm hậu tố `dispatch`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, trait mặc định qua dyn)**: tầng hạ tổng hợp wrapper impl từ thân mặc định của trait ⇒ bytecode có thêm hàm mới; nhãn thêm hậu tố `traitdefault`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, dynlit VD-241 + wrapper nguyên thủy)**: kiểu trường của bản ghi ẩn danh chốt theo kiểu tĩnh đã suy thay vì `{error}`, và wrapper mặc định đăng ký cho cả kiểu nguyên thủy ⇒ tên bản ghi/hàm trong bytecode cũ không được tái dùng; nhãn thêm hậu tố `vd241`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, Show nhất quán)**: thân `derives Show` đổi dạng in sang có tên kiểu ⇒ bytecode cũ chứa thân derive cũ không được tái dùng; nhãn thêm hậu tố `show`. `VERSION` VBC1 giữ 2.
 // **SỬA KÈM LÝ DO (2026-12-11, B′ ghi ngược id)**: tyck ghi bảng literal→id đích và codegen/interp dựng bản ghi theo bảng ⇒ bytecode cũ với tên rỗng ở các điểm ép thành công không được tái dùng; nhãn thêm hậu tố `bprime`. `VERSION` VBC1 giữ 2.
 // **SỬA KÈM LÝ DO (2026-12-11, int→float runtime #227)**: tầng hạ phát literal `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
 // **v0.5.1 (2026-12-14)**: bump `CARGO_PKG_VERSION` 0.5.0 → 0.5.1 + nhãn
@@ -95,9 +85,10 @@ use std::path::{Path, PathBuf};
 // **ST-1588/VD-1126 (2026-12-26)**: bump `0.51.0` + nhãn assign-depth-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1591/VD-1128 (2026-12-26)**: bump `0.52.0` + nhãn int-binop-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1594/VD-1130 (2026-12-26)**: bump `0.53.0` + nhãn assign-var-fast-path-inline ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1597/VD-1132 (2026-12-26)**: bump `0.54.0` + nhãn lit-cache-assign-add ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v053-2026-12-26-0.53-assign-var-fast-path-inline"
+    "+v054-2026-12-26-0.54-lit-cache-assign-add"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -517,8 +508,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.53.0+"),
-            "PHIEN_BAN phải bắt đầu 0.53.0+"
+            PHIEN_BAN.starts_with("0.54.0+"),
+            "PHIEN_BAN phải bắt đầu 0.54.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -545,8 +536,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v053-2026-12-26-0.53-assign-var-fast-path-inline"),
-            "cache phải mang nhãn v0.53.0 + assign-var-fast-path-inline"
+            PHIEN_BAN.contains("v054-2026-12-26-0.54-lit-cache-assign-add"),
+            "cache phải mang nhãn v0.54.0 + lit-cache-assign-add"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -826,8 +817,14 @@ mod tests {
             k, "c45e21515379058499a257e588a21aeb9ea517ffc992a20db10c1c316dc95d42",
             "v0.52.0: cache sinh trước bump v0.53.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1597/VD-1132, 2026-12-26)**: bump `0.54.0` + nhãn
+        // `v054-2026-12-26-0.54-lit-cache-assign-add` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "372d01d423d8933885c4033abcd17aa62939541a9b41c4fae5b1a7112355af3a",
+            "v0.53.0: cache sinh trước bump v0.54.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "238cd5d3f13c3acb41629632e9bf2d32f641c78d8f194bc0e4fe7e2f666dbe6c",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
