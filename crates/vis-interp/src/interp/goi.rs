@@ -5,8 +5,6 @@
 //! Đây là **mô-đun con** của `interp` nên vẫn thấy `Interp`/`Closure`/`HFn` + `MAX_CALL_DEPTH`
 //! như trước; `interp.rs` chỉ còn phần câu lệnh/biểu thức.
 
-use std::collections::HashMap;
-
 use vis_hir::hir::*;
 use vis_hir::ty::Type;
 use vis_hir::Symbols;
@@ -416,15 +414,17 @@ pub(crate) fn opt_depth_ty(t: &vis_hir::Type) -> usize {
 }
 
 /// **VD-260** — `sym` hàm/phương thức → kiểu trả về (đủ để suy lớp Option của lời gọi).
-pub(crate) fn collect_fn_rets(fns: &HashMap<u32, &HFn>) -> HashMap<u32, Type> {
+pub(crate) fn collect_fn_rets(
+    fns: &crate::interp::FnvMap<u32, &HFn>,
+) -> crate::interp::FnvMap<u32, Type> {
     fns.iter().map(|(sym, f)| (*sym, f.ret.clone())).collect()
 }
 
 fn bind_cond_let(
     c: &HCond,
-    sym: &mut HashMap<u32, Type>,
+    sym: &mut crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) {
     if let HCond::Let { pat, value, .. } = c {
@@ -440,9 +440,9 @@ fn bind_cond_let(
 /// (Tuple/List/Record/Ctor/Or) — trước đây chỉ `Bind` trần nên biến bind trong pattern mất kiểu.
 fn walk_stmts(
     sts: &[HStmt],
-    sym: &mut HashMap<u32, Type>,
+    sym: &mut crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) {
     for s in sts {
@@ -524,10 +524,10 @@ pub(crate) fn collect_sym_tys(
     hir: &Hir,
     symbols: &Symbols,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
-) -> HashMap<u32, Type> {
-    let mut m: HashMap<u32, Type> = symbols
+) -> crate::interp::FnvMap<u32, Type> {
+    let mut m: crate::interp::FnvMap<u32, Type> = symbols
         .syms
         .iter()
         .enumerate()
@@ -566,9 +566,9 @@ pub(crate) fn collect_sym_tys(
 /// `if`/`match` lồng); dùng để nâng nhánh `if`/`match` lệch lớp. Không đoán kiểu biến.
 fn do_bieu_thuc(
     e: &HExpr,
-    sym_ty: &HashMap<u32, Type>,
+    sym_ty: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> usize {
     match e {
@@ -634,9 +634,9 @@ fn do_bieu_thuc(
 /// (kết thúc `return`/`break`/`continue`).
 fn do_than(
     stmts: &[HStmt],
-    sym_ty: &HashMap<u32, Type>,
+    sym_ty: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Option<usize> {
     match stmts.last()? {
@@ -658,9 +658,9 @@ pub(crate) fn do_if(
     then: &[HStmt],
     elifs: &[(HCond, Vec<HStmt>)],
     else_: Option<&[HStmt]>,
-    sym_ty: &HashMap<u32, Type>,
+    sym_ty: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> (usize, usize) {
     let Some(else_) = else_ else {
@@ -686,9 +686,9 @@ pub(crate) fn do_if(
 /// **VD-258** — `(min, max)` lớp `Option` của các nhánh `match`.
 pub(crate) fn do_match(
     arms: &[HArm],
-    sym_ty: &HashMap<u32, Type>,
+    sym_ty: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> (usize, usize) {
     let ds: Vec<usize> = arms
@@ -784,7 +784,7 @@ mod tests {
         }
         assert!(found, "phải đổi được lời gọi `r.io()` thành callee Field");
         let mret = vis_hir::MethodRet::from_hir_voi_bang(&h.hir, &h.types);
-        let fn_rets = HashMap::new(); // cố ý rỗng: chỉ bảng phương thức quyết định
+        let fn_rets: crate::interp::FnvMap<u32, vis_hir::ty::Type> = Default::default(); // cố ý rỗng: chỉ bảng phương thức quyết định
         let sym = collect_sym_tys(&h.hir, &h.symbols, &h.types, &fn_rets, &mret);
         let got = h
             .hir

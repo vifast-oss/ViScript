@@ -34,9 +34,9 @@ pub(crate) fn chon_kieu(a: &mut Type, s: Type) {
 pub(crate) fn tuple_ty_suy(
     items: &[HExpr],
     ty: &Type,
-    sym: &HashMap<u32, Type>,
+    sym: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Type {
     let Type::TypeRef { name, args } = ty else {
@@ -69,9 +69,9 @@ pub(crate) fn tuple_ty_suy(
 /// không biết ⇒ không nâng. `types` cho field bản ghi, `fn_rets` cho lời gọi hàm.
 pub(crate) fn infer_ty(
     e: &HExpr,
-    sym: &HashMap<u32, Type>,
+    sym: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Option<Type> {
     match e {
@@ -250,7 +250,12 @@ pub(crate) fn infer_ty(
 /// **VD-264** — gán kiểu đệ quy cho biến trong pattern (mirror codegen `bind_pat_ty`):
 /// `Bind`, `Or`, `List`/`Rest`, `Tuple`, `Record`, `Ctor` (Option/Result + enum). Trước đây chỉ
 /// `HPat::Bind` trần của `let`/`for` được gán ⇒ biến bind trong arm `match`/`if let` mất kiểu.
-pub(crate) fn bind_pat_ty(p: &HPat, ty: &Type, sym: &mut HashMap<u32, Type>, types: &TypeTable) {
+pub(crate) fn bind_pat_ty(
+    p: &HPat,
+    ty: &Type,
+    sym: &mut crate::interp::FnvMap<u32, Type>,
+    types: &TypeTable,
+) {
     match p {
         HPat::Bind { sym: id, .. } => {
             sym.insert(*id, ty.clone());
@@ -329,9 +334,9 @@ pub(crate) fn ctor_arg_ty(ten: &str, i: usize, subj: &Type, types: &TypeTable) -
 /// **VD-260** — kiểu của giá trị cuối một khối (`None` = khối không cho giá trị).
 pub(crate) fn infer_than(
     sts: &[HStmt],
-    sym: &HashMap<u32, Type>,
+    sym: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Option<Type> {
     match sts.last()? {
@@ -373,9 +378,9 @@ pub(crate) fn infer_if(
     then: &[HStmt],
     elifs: &[(HCond, Vec<HStmt>)],
     else_: Option<&[HStmt]>,
-    sym: &HashMap<u32, Type>,
+    sym: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Option<Type> {
     let else_ = else_?;
@@ -393,9 +398,9 @@ pub(crate) fn infer_if(
 
 pub(crate) fn infer_match(
     arms: &[HArm],
-    sym: &HashMap<u32, Type>,
+    sym: &crate::interp::FnvMap<u32, Type>,
     types: &TypeTable,
-    fn_rets: &HashMap<u32, Type>,
+    fn_rets: &crate::interp::FnvMap<u32, Type>,
     mret: &MethodRet,
 ) -> Option<Type> {
     let ds: Vec<Type> = arms

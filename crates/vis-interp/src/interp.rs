@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::hash::BuildHasherDefault;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -31,24 +32,29 @@ pub use core_types::*;
 pub(crate) use vis_runtime::lit::{builtin_name, MAX_CALL_DEPTH};
 pub use vis_runtime::lit::{dinh_dang, lit_value};
 
+/// **ST-1583 (v0.50.0)** — băm FNV cho các bảng ký hiệu nội bộ của interpreter (cùng FNV-1a
+/// với `EnvMap`); khoá là `sym`/vị trí nguồn, không cần kháng HashDoS.
+pub(crate) type FnvMap<K, V> = HashMap<K, V, BuildHasherDefault<vis_core::value::Fnv>>;
+pub(crate) type FnvSet<T> = HashSet<T, BuildHasherDefault<vis_core::value::Fnv>>;
+
 /// **VD-267** — khoá cache tên enum theo vị trí nguồn `(file, start, end)`.
 type EnumTagKey = (u16, usize, usize);
 /// **VD-267** — cặp `(tên enum, tên biến thể)` đã nội bộ hoá.
 type EnumTag = (Name, Name);
 
 pub(crate) struct Interp<'a> {
-    pub(crate) fns: HashMap<u32, &'a HFn>,
+    pub(crate) fns: FnvMap<u32, &'a HFn>,
     /// **ST-844c2 (ADR-022 §4)**: `sym` của `let/var f = fn…` → tham số lambda.
-    pub(crate) lam_params: HashMap<u32, Vec<vis_hir::HParam>>,
+    pub(crate) lam_params: FnvMap<u32, Vec<vis_hir::HParam>>,
     /// **ST-812**: lưu cả `HConst` (có `ty`) để lift `Option` khi dựng giá trị hằng.
-    consts: HashMap<u32, &'a HConst>,
+    consts: FnvMap<u32, &'a HConst>,
     /// **ST-314a (hậu-kiểm 2026-11-26)**: thứ tự **khai báo** của `const` — nạp theo phụ thuộc,
     /// không theo thứ tự `HashMap` (trước đây tham chiếu `const` về phía trước lúc được lúc lỗi).
     const_order: Vec<(u32, Span)>,
     /// **ST-314a**: các `const` đang được đánh giá — bắt chu trình, không đệ quy vô hạn.
-    const_dang: HashSet<u32>,
+    const_dang: FnvSet<u32>,
     /// `enum`/`type` khai trong tệp: `sym → (tên, là_enum)` để `E.A`/`User(...)` có "thẻ kiểu".
-    pub(crate) tags: HashMap<u32, (String, bool)>,
+    pub(crate) tags: FnvMap<u32, (String, bool)>,
     main: Option<&'a HFn>,
     stmts: &'a [HStmt],
     pub(crate) env: Env,
@@ -63,17 +69,17 @@ pub(crate) struct Interp<'a> {
     closure_dong: u32,
     /// **VD-260** — kiểu tĩnh suy từ annot + initializer (mirror codegen `collect_sym_tys`);
     /// dùng cho đích gán `var`/field/index và nâng nhánh `if`/`match`.
-    pub(crate) sym_ty: HashMap<u32, vis_hir::Type>,
+    pub(crate) sym_ty: FnvMap<u32, vis_hir::Type>,
     /// **ST-1293 (VD-950, 0.12-2)** — bảng tra O(1) `sym` kiểu `str` (đúng `Type::Str`, không
     /// gồm Optional) cho cổng fast-path nối chuỗi tại chỗ của interp; tránh tra `HashMap
     /// sym_ty` trên mọi câu lệnh gán của vòng lặp số (`j = j + p`).
     str_syms: Vec<bool>,
     /// **VD-260** — `sym` hàm/phương thức → kiểu trả về (suy lớp Option của lời gọi).
-    pub(crate) fn_rets: HashMap<u32, vis_hir::Type>,
+    pub(crate) fn_rets: FnvMap<u32, vis_hir::Type>,
     /// **VD-265** — bảng kiểu trả của phương thức người dùng theo kiểu nhận + tên (cho lời gọi
     /// còn dạng `HExpr::Field` và cho thay generic ở instantiation).
     pub(crate) mret: vis_hir::MethodRet,
-    pub(crate) mutable: HashSet<u32>,
+    pub(crate) mutable: FnvSet<u32>,
     pub(crate) out: String,
     pub steps: usize,
     /// **ST-1390 (ADR-040)**: đang thu thập hồ sơ lời gọi hàm (`vis run --profile <tệp>`).
@@ -115,9 +121,9 @@ pub(crate) struct Interp<'a> {
     /// sau chỉ clone `Name` (refcount). Khoá theo vị trí nguồn nên không phình khi HIR bị clone
     /// (closure tạo trong vòng lặp vẫn dùng chung span); nội dung được **xác minh** trước khi
     /// dùng để hai literal khác nhau lỡ trùng span không bao giờ nhận nhầm tên.
-    enum_tags: RefCell<HashMap<EnumTagKey, EnumTag>>,
+    enum_tags: RefCell<FnvMap<EnumTagKey, EnumTag>>,
     /// **B′**: `(file, start, end)` của span literal → `RecId` đích do tyck ghi ngược.
-    rec_ghi: HashMap<(u16, usize, usize), u32>,
+    rec_ghi: FnvMap<(u16, usize, usize), u32>,
     pub(crate) symbols: &'a Symbols,
     /// Host chương trình ngoài (ST-27); `None` ⇒ `VS0604` — interp **không** biết OS.
     pub(crate) ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
@@ -143,10 +149,10 @@ pub(crate) struct Interp<'a> {
 
 impl<'a> Interp<'a> {
     pub(crate) fn new(hir: &'a Hir, symbols: &'a Symbols, types: &'a TypeTable) -> Self {
-        let mut fns = HashMap::new();
-        let mut consts = HashMap::new();
+        let mut fns = FnvMap::default();
+        let mut consts = FnvMap::default();
         let mut const_order = Vec::new();
-        let mut tags = HashMap::new();
+        let mut tags = FnvMap::default();
         let mut main = None;
         let ten_noi_bo = vis_hir::TenNoiBo::tu_hir(hir);
         for item in &hir.items {
@@ -195,11 +201,11 @@ impl<'a> Interp<'a> {
         }
         let env: Env = Rc::new(RefCell::new(Default::default()));
         Self {
-            lam_params: vis_hir::lambda_params::gom(hir),
+            lam_params: vis_hir::lambda_params::gom(hir).into_iter().collect(),
             fns,
             consts,
             const_order,
-            const_dang: HashSet::new(),
+            const_dang: FnvSet::default(),
             tags,
             main,
             stmts: &hir.stmts,
@@ -211,7 +217,7 @@ impl<'a> Interp<'a> {
             str_syms,
             fn_rets,
             mret,
-            mutable: HashSet::new(),
+            mutable: FnvSet::default(),
             out: String::new(),
             steps: 0,
             profile_on: vis_core::profile::dang_thu_goi(),
@@ -229,8 +235,8 @@ impl<'a> Interp<'a> {
             depth: 0,
             types,
             ten_noi_bo,
-            enum_tags: RefCell::new(HashMap::new()),
-            rec_ghi: HashMap::new(),
+            enum_tags: RefCell::new(FnvMap::default()),
+            rec_ghi: FnvMap::default(),
             symbols,
             ngoai: None,
             fs: None,
@@ -550,7 +556,7 @@ impl<'a> Interp<'a> {
         &mut self,
         bang: &std::collections::HashMap<(u16, usize, usize), u32>,
     ) {
-        self.rec_ghi = bang.clone();
+        self.rec_ghi = bang.iter().map(|(k, v)| (*k, *v)).collect();
     }
 
     /// Tên kiểu + id hiệu lực cho một nút bản ghi tại `span`: ưu tiên id trong bảng

@@ -15,7 +15,7 @@ pub(super) fn khoi_tao_bien_cap_tep_frame<'a>(
     it: &mut Interp<'a>,
     hir: &vis_hir::hir::Hir,
     globals: &Env,
-    mutable: &Rc<RefCell<HashSet<u32>>>,
+    mutable: &Rc<RefCell<crate::interp::FnvSet<u32>>>,
 ) -> Option<Trap> {
     it.env = globals.clone();
     // **ST-320b (#212)**: `env_module` phải trỏ cùng `globals` — nếu không, giá trị hàm tên
@@ -43,7 +43,7 @@ pub(super) fn env_for_params<'a>(
     positional: &[Value],
     named: &[(String, Value)],
     globals: &Env,
-    mutable: &Rc<RefCell<HashSet<u32>>>,
+    mutable: &Rc<RefCell<crate::interp::FnvSet<u32>>>,
     ten: &str,
     span: Span,
 ) -> R<Env> {

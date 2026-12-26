@@ -17,7 +17,7 @@
 //! trước khi đẩy operand — không fallback âm thầm sang đường đồng bộ.
 
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use vis_hir::hir::*;
@@ -87,7 +87,7 @@ mod tests {
                 frame_body: std::cell::OnceCell::new(),
             }))
         };
-        let mut frame = IFrame::expr_frame(&env, Rc::new(RefCell::new(HashSet::new())));
+        let mut frame = IFrame::expr_frame(&env, Rc::new(RefCell::new(Default::default())));
         call_value(
             &mut it,
             &mut frame,
@@ -142,7 +142,7 @@ mod tests {
         let env: Env = Rc::new(RefCell::new(Default::default()));
         env.borrow_mut()
             .insert(u32::MAX, Value::list(vec![Value::Str("argv".into())]));
-        let mut frame = IFrame::expr_frame(&env, Rc::new(RefCell::new(HashSet::new())));
+        let mut frame = IFrame::expr_frame(&env, Rc::new(RefCell::new(Default::default())));
         let e = HExpr::Var {
             name: "khong_ton_tai".into(),
             sym: None,

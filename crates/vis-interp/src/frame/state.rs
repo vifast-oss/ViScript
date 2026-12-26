@@ -79,7 +79,7 @@ pub struct IFrame<'a> {
     pub(super) calls: Vec<CallFrame<'a>>,
     pub(super) vals: Vec<Value>,
     /// Tập `var` dùng chung toàn chương trình (khớp `Interp.mutable` — closure thấy `var` của ngoài).
-    pub(super) mutable: Rc<RefCell<HashSet<u32>>>,
+    pub(super) mutable: Rc<RefCell<crate::interp::FnvSet<u32>>>,
     /// **VD-258**: env cấp tệp (const/hằng) — hàm tên phải thấy như interp thật.
     pub(super) globals: Env,
     /// **ST-1416**: đang gỡ trap (chạy defer LIFO) — `None` ở đường thường.
@@ -98,7 +98,7 @@ impl<'a> IFrame<'a> {
         body: &'a [HStmt],
         env: Env,
         globals: &Env,
-        mutable: Rc<RefCell<HashSet<u32>>>,
+        mutable: Rc<RefCell<crate::interp::FnvSet<u32>>>,
     ) -> Self {
         Self::new_than(ThanBody::Stmts(body), 0, env, globals, mutable, false)
     }
@@ -109,7 +109,7 @@ impl<'a> IFrame<'a> {
         ret_depth: usize,
         env: Env,
         globals: &Env,
-        mutable: Rc<RefCell<HashSet<u32>>>,
+        mutable: Rc<RefCell<crate::interp::FnvSet<u32>>>,
         by_value: bool,
     ) -> Self {
         let work = match body {
@@ -139,7 +139,7 @@ impl<'a> IFrame<'a> {
     }
 
     /// Khung phụ dùng để đánh giá một biểu thức đơn (default của tham số / hằng).
-    pub(super) fn expr_frame(env: &Env, mutable: Rc<RefCell<HashSet<u32>>>) -> Self {
+    pub(super) fn expr_frame(env: &Env, mutable: Rc<RefCell<crate::interp::FnvSet<u32>>>) -> Self {
         Self {
             calls: vec![CallFrame {
                 env: env.clone(),

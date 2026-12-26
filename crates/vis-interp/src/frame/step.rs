@@ -26,7 +26,7 @@ pub(super) fn eval_expr_in<'a>(
     it: &mut Interp<'a>,
     e: &'a HExpr,
     env: &Env,
-    mutable: &Rc<RefCell<HashSet<u32>>>,
+    mutable: &Rc<RefCell<crate::interp::FnvSet<u32>>>,
 ) -> R<Value> {
     let mut f = IFrame::expr_frame(env, mutable.clone());
     // `Eval` đẩy giá trị vào `vals`; `SetLast` chuyển nó vào `last` để khi khung kết

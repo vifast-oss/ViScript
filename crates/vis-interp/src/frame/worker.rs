@@ -41,7 +41,8 @@ pub(crate) fn run_frame_driver<'a>(
     // `call_closure`) ghi thẳng globals mà không đi qua `DongBo::ghi`, làm cache frame
     // (clone của globals) giữ ô cũ. Mọi lát `buoc_frame_dong_bo` nhả sổ này vào dirty.
     it.frame_ghi_ngoai = Some(Vec::new());
-    let mutable: Rc<RefCell<HashSet<u32>>> = Rc::new(RefCell::new(HashSet::new()));
+    let mutable: Rc<RefCell<crate::interp::FnvSet<u32>>> =
+        Rc::new(RefCell::new(Default::default()));
     let consts: Vec<(u32, &'a HExpr, &'a vis_hir::Type)> = hir
         .items
         .iter()
@@ -528,7 +529,7 @@ fn build_task_frame<'a>(
     it: &mut Interp<'a>,
     id: u32,
     globals: &Env,
-    mutable: &Rc<RefCell<HashSet<u32>>>,
+    mutable: &Rc<RefCell<crate::interp::FnvSet<u32>>>,
 ) -> R<Option<(ThanBody<'a>, Env, usize, bool)>> {
     let (than, ham, args, span, ten) = {
         let s = it.sched.borrow();
