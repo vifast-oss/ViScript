@@ -10,7 +10,6 @@ use vis_syntax::Span;
 use super::method::{stream_next, stream_next_rc};
 use super::{trap_dich, Host};
 use crate::codes::RT;
-use std::rc::Rc;
 
 /// Kéo 1 phần tử từ nguồn stream. Lỗi giữa luồng là trap `VS0501` tại `span` của lần kéo.
 pub(super) fn stream_pull(
@@ -337,219 +336,139 @@ fn uoc_luong_stream(st: &VisStream) -> Option<usize> {
     uoc_luong_ops(&st.src, &st.ops)
 }
 
-/// Bản rút gọn của `StreamOp` cho một bước kéo: clone `Value` callback (Rc/builtin nhẹ)
-/// hoặc chép cờ đếm, tách khỏi borrow `st` để gọi đệ quy `stream_pull_ops` an toàn borrow.
-enum Buoc {
-    Map(Value),
-    FilterMap(Value),
-    Filter(Value),
-    Take(usize),
-    Skip(usize),
-    TakeWhile(Value, bool),
-    DropWhile(Value, bool),
-    Enumerate(i64),
-}
-
-/// **ST-1386 (0.13-3b/ADR-036)** — kéo phần tử sau `k` op đầu của pipeline (ops[0..k]).
+/// Kéo một phần tử từ pipeline `src` + `ops` (đã cắt đúng tiền tố cần áp).
 ///
-/// `k == 0` là nguồn thô (`StreamSrc`); `k >= 1` áp `ops[k-1]` lên dòng `ops[0..k-1]`.
-/// Toán tử có trạng thái (`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`,
-/// `zip`) giữ trạng thái ngay trong `StreamOp` và chỉ kéo thêm upstream khi thật cần —
-/// không vật chất hoá cả stream, chuỗi op lồng nhau đi đúng thứ tự đăng ký.
-pub(super) fn stream_pull_ops(
+/// **ST-1565 (0.44-1/VD-1112/ADR-075)**: bỏ `enum Buoc` + clone `Value` callback mỗi phần tử; tách
+/// borrow `ops.split_last_mut()` để op cuối giữ callback mượn trực tiếp còn upstream là
+/// lát cắt rời `&mut [StreamOp]`, gọi đệ quy an toàn borrow mà không nhân bản callback.
+fn pull_ops(
     host: &mut dyn Host,
-    st: &mut VisStream,
-    k: usize,
+    src: &mut StreamSrc,
+    ops: &mut [StreamOp],
     span: Span,
 ) -> R<Option<Value>> {
-    if k == 0 {
-        if st.done {
-            return Ok(None);
-        }
-        return stream_pull(host, &mut st.src, span);
-    }
-    let idx = k - 1;
+    let Some((op, upstream)) = ops.split_last_mut() else {
+        return stream_pull(host, src, span);
+    };
     loop {
-        // `chain`: kéo hết upstream rồi chuyển sang bản sao `other` (không mượn chồng).
-        if matches!(&st.ops[idx], StreamOp::Chain { .. }) {
-            let upstream_done = match &st.ops[idx] {
-                StreamOp::Chain { upstream_done, .. } => *upstream_done,
-                _ => false,
-            };
-            if !upstream_done {
-                if let Some(v) = stream_pull_ops(host, st, idx, span)? {
-                    return Ok(Some(v));
-                }
-                if let StreamOp::Chain { upstream_done, .. } = &mut st.ops[idx] {
+        match op {
+            StreamOp::Chain {
+                other,
+                upstream_done,
+            } => {
+                if !*upstream_done {
+                    if let Some(v) = pull_ops(host, src, &mut *upstream, span)? {
+                        return Ok(Some(v));
+                    }
                     *upstream_done = true;
                 }
+                return stream_next(host, other, span);
             }
-            return match &mut st.ops[idx] {
-                StreamOp::Chain { other, .. } => stream_next(host, other, span),
-                _ => unreachable!(),
-            };
-        }
-        // `zip`: kéo một cặp từ hai phía, dừng ở phía ngắn hơn.
-        if matches!(&st.ops[idx], StreamOp::Zip { .. }) {
-            let da_done = match &st.ops[idx] {
-                StreamOp::Zip { done, .. } => *done,
-                _ => false,
-            };
-            if da_done {
-                return Ok(None);
-            }
-            // **ST-1409**: kéo phía **ngắn hơn** trước nếu ước lượng được (Range/List/Set +
-            // Take/Skip/Chain/Zip…). Nhờ vậy khi phía ngắn cạn, phía dài không bị kéo thừa
-            // phần tử (vd `stream(0..1e9).zip([10,20])` chỉ kéo trái 2 lần). Không đoán được
-            // thì giữ thứ tự cũ (trái trước) — trường hợp đó vẫn có thể kéo thừa 1 phần tử.
-            let pull_b_truoc = {
-                let trai = uoc_luong_ops(&st.src, &st.ops[..idx]);
-                let phai = match &st.ops[idx] {
-                    StreamOp::Zip { other, .. } => uoc_luong_stream(other),
-                    _ => None,
-                };
-                match (trai, phai) {
-                    (Some(l), Some(r)) => r < l,
-                    (None, Some(_)) => true,
-                    _ => false,
+            StreamOp::Zip { other, done } => {
+                if *done {
+                    return Ok(None);
                 }
-            };
-            if pull_b_truoc {
-                let b_opt = match &mut st.ops[idx] {
-                    StreamOp::Zip { other, .. } => stream_next(host, other, span)?,
-                    _ => unreachable!(),
-                };
-                let Some(b) = b_opt else {
-                    if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
-                        *done = true;
+                // **ST-1409**: kéo phía **ngắn hơn** trước nếu ước lượng được.
+                let pull_b_truoc = {
+                    let trai = uoc_luong_ops(src, upstream);
+                    let phai = uoc_luong_stream(other);
+                    match (trai, phai) {
+                        (Some(l), Some(r)) => r < l,
+                        (None, Some(_)) => true,
+                        _ => false,
                     }
+                };
+                if pull_b_truoc {
+                    let Some(b) = stream_next(host, other, span)? else {
+                        *done = true;
+                        return Ok(None);
+                    };
+                    let Some(a) = pull_ops(host, src, &mut *upstream, span)? else {
+                        *done = true;
+                        return Ok(None);
+                    };
+                    return Ok(Some(Value::list(vec![a, b])));
+                }
+                let Some(a) = pull_ops(host, src, &mut *upstream, span)? else {
+                    *done = true;
                     return Ok(None);
                 };
-                let Some(a) = stream_pull_ops(host, st, idx, span)? else {
-                    if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
-                        *done = true;
-                    }
+                let Some(b) = stream_next(host, other, span)? else {
+                    *done = true;
                     return Ok(None);
                 };
                 return Ok(Some(Value::list(vec![a, b])));
             }
-            let Some(a) = stream_pull_ops(host, st, idx, span)? else {
-                if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
-                    *done = true;
+            // `flat_map`: phát hết list hiện tại (hoặc stream con đang mở) rồi mới kéo/phân rã
+            // phần tử kế tiếp. **ST-1423**: callback trả `stream[U]` được bung lười từng phần tử.
+            StreamOp::FlatMap {
+                f,
+                cur,
+                idx: ci,
+                inner,
+            } => {
+                if *ci < cur.len() {
+                    let v = cur[*ci].clone();
+                    *ci += 1;
+                    return Ok(Some(v));
                 }
-                return Ok(None);
-            };
-            let b_opt = match &mut st.ops[idx] {
-                StreamOp::Zip { other, .. } => stream_next(host, other, span)?,
-                _ => unreachable!(),
-            };
-            let Some(b) = b_opt else {
-                if let StreamOp::Zip { done, .. } = &mut st.ops[idx] {
-                    *done = true;
-                }
-                return Ok(None);
-            };
-            return Ok(Some(Value::list(vec![a, b])));
-        }
-        // `flat_map`: phát hết list hiện tại (hoặc stream con đang mở) rồi mới kéo/phân rã
-        // phần tử kế tiếp. **ST-1423**: callback trả `stream[U]` được bung lười từng phần tử.
-        if matches!(&st.ops[idx], StreamOp::FlatMap { .. }) {
-            let (f, cur, cur_idx, inner) = match &st.ops[idx] {
-                StreamOp::FlatMap {
-                    f,
-                    cur,
-                    idx: ci,
-                    inner,
-                } => (f.clone(), Rc::clone(cur), *ci, inner.clone()),
-                _ => unreachable!(),
-            };
-            if cur_idx < cur.len() {
-                let v = cur[cur_idx].clone();
-                if let StreamOp::FlatMap { idx: ci, .. } = &mut st.ops[idx] {
-                    *ci = cur_idx + 1;
-                }
-                return Ok(Some(v));
-            }
-            if let Some(Value::Stream(rc)) = inner {
-                match stream_next_rc(host, &rc, span)? {
-                    Some(v) => return Ok(Some(v)),
-                    None => {
-                        if let StreamOp::FlatMap { inner: slot, .. } = &mut st.ops[idx] {
-                            *slot = None;
+                if let Some(Value::Stream(rc)) = inner {
+                    match stream_next_rc(host, rc, span)? {
+                        Some(v) => return Ok(Some(v)),
+                        None => {
+                            *inner = None;
+                            continue;
                         }
-                        continue;
                     }
                 }
-            }
-            let Some(x) = stream_pull_ops(host, st, idx, span)? else {
-                return Ok(None);
-            };
-            let y = host.call_1(&f, x, span)?;
-            match y {
-                Value::List(items) => {
-                    if let StreamOp::FlatMap {
-                        cur: c, idx: ci, ..
-                    } = &mut st.ops[idx]
-                    {
-                        *c = items;
+                let Some(x) = pull_ops(host, src, &mut *upstream, span)? else {
+                    return Ok(None);
+                };
+                let y = host.call_1(f, x, span)?;
+                match y {
+                    Value::List(items) => {
+                        *cur = items;
                         *ci = 0;
                     }
-                }
-                Value::Stream(rc) => {
-                    if let StreamOp::FlatMap { inner: slot, .. } = &mut st.ops[idx] {
-                        *slot = Some(Value::Stream(rc));
+                    Value::Stream(rc) => {
+                        *inner = Some(Value::Stream(rc));
+                    }
+                    other => {
+                        return Err(trap_dich(
+                            RT,
+                            format!(
+                                "`flat_map` cần hàm trả `list` hoặc `stream`, được `{}`",
+                                other.show()
+                            ),
+                            span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["stream_flat_map".to_string(), other.show()],
+                        ))
                     }
                 }
-                other => {
-                    return Err(trap_dich(
-                        RT,
-                        format!(
-                            "`flat_map` cần hàm trả `list` hoặc `stream`, được `{}`",
-                            other.show()
-                        ),
-                        span,
-                        vis_diag::MsgId::CallbackReturn,
-                        ["stream_flat_map".to_string(), other.show()],
-                    ))
-                }
+                continue;
             }
-            continue;
-        }
-        let buoc = match &st.ops[idx] {
-            StreamOp::Map(f) => Buoc::Map(f.clone()),
-            StreamOp::FilterMap(f) => Buoc::FilterMap(f.clone()),
-            StreamOp::Filter(f) => Buoc::Filter(f.clone()),
-            StreamOp::Take { left } => Buoc::Take(*left),
-            StreamOp::Skip { left } => Buoc::Skip(*left),
-            StreamOp::TakeWhile { f, stopped } => Buoc::TakeWhile(f.clone(), *stopped),
-            StreamOp::DropWhile { f, dropping } => Buoc::DropWhile(f.clone(), *dropping),
-            StreamOp::Enumerate { next } => Buoc::Enumerate(*next),
-            StreamOp::FlatMap { .. } | StreamOp::Chain { .. } | StreamOp::Zip { .. } => {
-                unreachable!()
-            }
-        };
-        match buoc {
-            Buoc::Map(f) => {
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+            StreamOp::Map(f) => {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                return host.call_1(&f, v, span).map(Some);
+                return host.call_1(f, v, span).map(Some);
             }
-            Buoc::Filter(f) => {
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+            StreamOp::Filter(f) => {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                let keep = host.call_1(&f, v.clone(), span)?;
+                let keep = host.call_1(f, v.clone(), span)?;
                 if keep.truthy(span)? {
                     return Ok(Some(v));
                 }
                 continue;
             }
-            Buoc::FilterMap(f) => {
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+            StreamOp::FilterMap(f) => {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                let kq = host.call_1(&f, v, span)?;
+                let kq = host.call_1(f, v, span)?;
                 if let Some(payload) = kq.opt_payload() {
                     return Ok(Some(payload.clone()));
                 }
@@ -564,71 +483,80 @@ pub(super) fn stream_pull_ops(
                     ["filter_map".to_string(), kq.show()],
                 ));
             }
-            Buoc::Skip(left) => {
-                if left == 0 {
-                    return stream_pull_ops(host, st, idx, span);
+            StreamOp::Skip { left } => {
+                if *left == 0 {
+                    return pull_ops(host, src, &mut *upstream, span);
                 }
-                let Some(_) = stream_pull_ops(host, st, idx, span)? else {
+                let Some(_) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                if let StreamOp::Skip { left } = &mut st.ops[idx] {
-                    *left -= 1;
-                }
+                *left -= 1;
                 continue;
             }
-            Buoc::Take(left) => {
-                if left == 0 {
+            StreamOp::Take { left } => {
+                if *left == 0 {
                     return Ok(None);
                 }
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                if let StreamOp::Take { left } = &mut st.ops[idx] {
-                    *left = left.saturating_sub(1);
-                }
+                *left = left.saturating_sub(1);
                 return Ok(Some(v));
             }
-            Buoc::TakeWhile(f, stopped) => {
-                if stopped {
+            StreamOp::TakeWhile { f, stopped } => {
+                if *stopped {
                     return Ok(None);
                 }
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                let keep = host.call_1(&f, v.clone(), span)?;
+                let keep = host.call_1(f, v.clone(), span)?;
                 if keep.truthy(span)? {
                     return Ok(Some(v));
                 }
-                if let StreamOp::TakeWhile { stopped, .. } = &mut st.ops[idx] {
-                    *stopped = true;
-                }
+                *stopped = true;
                 return Ok(None);
             }
-            Buoc::DropWhile(f, dropping) => {
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+            StreamOp::DropWhile { f, dropping } => {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                if !dropping {
+                if !*dropping {
                     return Ok(Some(v));
                 }
-                let keep_drop = host.call_1(&f, v.clone(), span)?;
+                let keep_drop = host.call_1(f, v.clone(), span)?;
                 if !keep_drop.truthy(span)? {
-                    if let StreamOp::DropWhile { dropping, .. } = &mut st.ops[idx] {
-                        *dropping = false;
-                    }
+                    *dropping = false;
                     return Ok(Some(v));
                 }
                 continue;
             }
-            Buoc::Enumerate(next) => {
-                let Some(v) = stream_pull_ops(host, st, idx, span)? else {
+            StreamOp::Enumerate { next } => {
+                let Some(v) = pull_ops(host, src, &mut *upstream, span)? else {
                     return Ok(None);
                 };
-                if let StreamOp::Enumerate { next: n } = &mut st.ops[idx] {
-                    *n = n.saturating_add(1);
-                }
-                return Ok(Some(Value::list(vec![Value::Int(next), v])));
+                let i = *next;
+                *next = next.saturating_add(1);
+                return Ok(Some(Value::list(vec![Value::Int(i), v])));
             }
         }
     }
+}
+
+/// **ST-1386 (0.13-3b/ADR-036)** — kéo phần tử sau `k` op đầu của pipeline (ops[0..k]).
+///
+/// `k == 0` là nguồn thô (`StreamSrc`); `k >= 1` áp `ops[k-1]` lên dòng `ops[0..k-1]`.
+/// Toán tử có trạng thái (`flat_map`, `take_while`, `drop_while`, `enumerate`, `chain`,
+/// `zip`) giữ trạng thái ngay trong `StreamOp` và chỉ kéo thêm upstream khi thật cần —
+/// không vật chất hoá cả stream, chuỗi op lồng nhau đi đúng thứ tự đăng ký.
+pub(super) fn stream_pull_ops(
+    host: &mut dyn Host,
+    st: &mut VisStream,
+    k: usize,
+    span: Span,
+) -> R<Option<Value>> {
+    if k == 0 && st.done {
+        return Ok(None);
+    }
+    pull_ops(host, &mut st.src, &mut st.ops[..k], span)
 }
