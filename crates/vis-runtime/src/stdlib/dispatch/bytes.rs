@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`).
-//! `slice` kiểu Python nửa mở `[start, end)`, clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt; `hex` chữ thường.
+//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`). `slice` kiểu Python nửa mở `[start, end)`, clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt; `hex` chữ thường.
 
 use super::super::*;
 
@@ -631,6 +630,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::BytesIsEmpty | StdId::BytesRepeat | StdId::BytesReverse => {
             ops::goi(name, id, args, span)
         }
+        // ST-1556 (0.41-1/VD-1106/ADR-072): `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`.
+        StdId::BytesRemovePrefix
+        | StdId::BytesRemoveSuffix
+        | StdId::BytesStripPrefix
+        | StdId::BytesStripSuffix => {
+            affix::goi(id, bytes_arg(args, 0, name), bytes_arg(args, 1, name))
+        }
         // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitTerminator => {
             let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));
@@ -642,8 +648,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let sep = bytes_arg(args, 1, name);
             split_inclusive::goi(name, data, sep, span)
         }
-        // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần, trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`;
-        // `n == 0` ⇒ `[]`; `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::rsplitn`.
+        // ST-1538 (0.35-1/VD-1094/ADR-066): `bytes.rsplitn` — tách phải→trái tối đa `n` phần, trả theo thứ tự phải→trái (Rust `str::rsplitn` trên byte); `n < 0` trap `VS0501`; `n == 0` ⇒ `[]`; `n == 1` ⇒ `[data]`; `sep` rỗng theo bảng Rust `str::rsplitn`.
         StdId::BytesRsplitn => {
             let data = bytes_arg(args, 0, name);
             let sep = bytes_arg(args, 1, name);
@@ -707,8 +712,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             out.push(Value::Bytes(data[..end].to_vec()));
             Ok(Value::list(out))
         }
-        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo
-        // bảng Rust `replacen` trên đơn vị byte; trần `MAX_BYTES` như `bytes.replace`.
+        // ST-1523 (0.30-1/VD-1084/ADR-061): `bytes.replace_n` — thay tối đa `n` lần khớp không chồng đầu tiên trái→phải; `n < 0` trap `VS0501`; `n == 0` ⇒ bản sao; `old` rỗng theo bảng Rust `replacen` trên đơn vị byte; trần `MAX_BYTES` như `bytes.replace`.
         StdId::BytesReplaceN => {
             let data = bytes_arg(args, 0, name);
             let old = bytes_arg(args, 1, name);
@@ -826,8 +830,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 && data[data.len() - suffix.len()..].eq_ignore_ascii_case(suffix);
             Ok(Value::Bool(ok))
         }
-        // ST-1532 (0.33-1/VD-1090/ADR-064): tìm lần khớp đầu tiên không phân biệt hoa-thường ASCII;
-        // needle rỗng ⇒ Some(0); không khớp/dài hơn ⇒ None; không cấp phát.
+        // ST-1532 (0.33-1/VD-1090/ADR-064): tìm lần khớp đầu tiên không phân biệt hoa-thường ASCII; needle rỗng ⇒ Some(0); không khớp/dài hơn ⇒ None; không cấp phát.
         StdId::BytesFindIgnoreAsciiCase => {
             let data = bytes_arg(args, 0, name);
             let needle = bytes_arg(args, 1, name);
@@ -852,8 +855,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .any(|w| w.eq_ignore_ascii_case(needle)));
             Ok(Value::Bool(ok))
         }
-        // ST-1535 (0.34-1/VD-1092/ADR-065): đếm lần khớp không chồng trái→phải theo
-        // eq_ignore_ascii_case; needle rỗng ⇒ len(data)+1 (b"" ⇒ 1); không cấp phát.
+        // ST-1535 (0.34-1/VD-1092/ADR-065): đếm lần khớp không chồng trái→phải theo eq_ignore_ascii_case; needle rỗng ⇒ len(data)+1 (b"" ⇒ 1); không cấp phát.
         StdId::BytesCountIgnoreAsciiCase => {
             let data = bytes_arg(args, 0, name);
             let needle = bytes_arg(args, 1, name);
@@ -969,8 +971,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     out[start..end].copy_from_slice(&w);
                 }
                 _ => {
-                    // **ST-1137**: Value::Int âm không được bọc thành u64 khổng lồ; đồng bộ
-                    // với u16/u32 ở trên (trả Err dữ liệu ngoài miền).
+                    // **ST-1137**: Value::Int âm không được bọc thành u64 khổng lồ; đồng bộ với u16/u32 ở trên (trả Err dữ liệu ngoài miền).
                     let Ok(n) = u64::try_from(*v) else {
                         return err(format!("`{name}`: giá trị {v} ngoài miền không âm (u64)"));
                     };
@@ -988,6 +989,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     }
 }
 
+mod affix;
 mod ascii_pred;
 mod ops;
 mod split_inclusive;

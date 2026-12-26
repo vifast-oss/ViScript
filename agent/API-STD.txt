@@ -68,6 +68,8 @@ bytes.read_u32_be	(bytes, int) -> int?
 bytes.read_u32_le	(bytes, int) -> int?
 bytes.read_u64_be	(bytes, int) -> int?
 bytes.read_u64_le	(bytes, int) -> int?
+bytes.remove_prefix	(bytes, bytes) -> bytes
+bytes.remove_suffix	(bytes, bytes) -> bytes
 bytes.repeat	(bytes, int) -> bytes
 bytes.replace	(bytes, bytes, bytes) -> bytes
 bytes.replace_first	(bytes, bytes, bytes) -> bytes
@@ -85,6 +87,8 @@ bytes.split_terminator	(bytes, bytes) -> list[bytes]
 bytes.splitn	(bytes, bytes, int) -> list[bytes]
 bytes.starts_with	(bytes, bytes) -> bool
 bytes.starts_with_ignore_ascii_case	(bytes, bytes) -> bool
+bytes.strip_prefix	(bytes, bytes) -> bytes?
+bytes.strip_suffix	(bytes, bytes) -> bytes?
 bytes.to_ascii_lowercase	(bytes) -> bytes
 bytes.to_ascii_uppercase	(bytes) -> bytes
 bytes.to_str	(bytes) -> Result[str, Error]

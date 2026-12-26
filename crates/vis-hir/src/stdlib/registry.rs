@@ -857,6 +857,11 @@ std_registry! {
     BytesIsEmpty => "bytes.is_empty": [Ty::Bytes] -> Ty::Bool,
     BytesRepeat => "bytes.repeat": [Ty::Bytes, Ty::Int] -> Ty::Bytes,
     BytesReverse => "bytes.reverse": [Ty::Bytes] -> Ty::Bytes,
+    // ----- ST-1556 (0.41-1/VD-1106/ADR-072): bytes.remove_prefix/remove_suffix/strip_prefix/strip_suffix (append cuối) -----
+    BytesRemovePrefix => "bytes.remove_prefix": [Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
+    BytesRemoveSuffix => "bytes.remove_suffix": [Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
+    BytesStripPrefix => "bytes.strip_prefix": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::Bytes),
+    BytesStripSuffix => "bytes.strip_suffix": [Ty::Bytes, Ty::Bytes] -> Ty::Opt(&Ty::Bytes),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -1340,6 +1340,69 @@ fn main():
     }
 }
 
+/// **ST-1556 (0.41-1/VD-1106/ADR-072)** — E2E `bytes.remove_prefix`/`remove_suffix`/
+/// `strip_prefix`/`strip_suffix`: khớp/không khớp/rỗng/data rỗng/nhị phân; parity interp ≡ VM.
+#[test]
+fn st1556_bytes_affix_parity() {
+    let d = super::TamDir::moi("vis-st1556-bytes-affix");
+    let p: PathBuf = d.0.join("affix.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+
+fn main():
+    print(bytes.hex(bytes.remove_prefix(b"abcdef", b"ab")))
+    print(bytes.hex(bytes.remove_prefix(b"abcdef", b"zz")))
+    print(bytes.hex(bytes.remove_prefix(b"abcdef", b"")))
+    print(bytes.hex(bytes.remove_suffix(b"abcdef", b"ef")))
+    print(bytes.hex(bytes.remove_suffix(b"abcdef", b"zz")))
+    match bytes.strip_prefix(b"abcdef", b"ab"):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+    match bytes.strip_prefix(b"abcdef", b"zz"):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+    match bytes.strip_suffix(b"abcdef", b"ef"):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+    match bytes.strip_suffix(b"abcdef", b""):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+    match bytes.strip_prefix(b"", b""):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+    match bytes.strip_suffix(b"\x00\xff", b"\xff"):
+        Some(x): print(bytes.hex(x))
+        None: print("none")
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "63646566\n616263646566\n616263646566\n61626364\n616263646566\n63646566\nnone\n61626364\n616263646566\n\n00\n"
+    );
+}
+
 /// **ST-1538** — `n < 0` là trap `VS0501` nêu `bytes.rsplitn`, exit 101 ở cả hai engine.
 #[test]
 fn st1538_bytes_rsplitn_trap() {
