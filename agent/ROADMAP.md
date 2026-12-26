@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1118`/`VD-1120`/`VD-1121`). **`v0.48.0` ĐÃ PHÁT HÀNH** (`edd1e58f…` → `fec328b66`, web `build-20261226192305`): kiến trúc & hiệu năng fast-path ngân sách tắt + `#[inline]` `charge` (API `665/35` không đổi; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1120`/`VD-1122`). **`v0.48.0` ĐÃ PHÁT HÀNH** (`edd1e58f…` → `fec328b66`, web `build-20261226192305`): kiến trúc & hiệu năng fast-path ngân sách tắt + `#[inline]` `charge` (API `665/35` không đổi; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%). **Đang phát triển `v0.49.0`** (`VD-1122`/`ADR-080`, `ST-1580..ST-1582`, API giữ `665/35`): worker_tick guard + index nhanh interpreter. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -14,7 +14,7 @@
 
 ## 3. `v0.13.0` — ĐÃ PHÁT HÀNH (2026-12-19, `VD-1006`/`VD-1007`/`VD-1008`, chỉ tag `0.13.0`)
 
-- **Đã triển khai (`ST-1369..ST-1391`)**: `ref[T]`/`weak[T]` thật bằng ô nhớ heap + borrow động (bỏ identity cũ — breaking); `defer` LIFO lexical; derives `Default`/`Ord`/`Hash`; stream adapter lười/tiêu thụ (12 phương thức mới, tổng 20, method lõi 97); `std/text`, `std/compress`, `std/coll`, `std/testing`, `std/shell`, `std/time` RFC3339 + IANA/DST qua `zone_offset`/`format_rfc3339_zone`, `std/net` UDP/DNS, `std/crypto.blake3*`, `std/toml` offset date-time; `vis lint` L001..L005; `vis test` JUnit + snapshot `.snap`/`--update-snapshots`; `vis check --format text|json|sarif`; `vis run --profile <path>`; REPL sửa trạng thái/`:load`/không tự chạy `fn main`/top-level `await`; LSP tách `goi_y.rs` + auto-import `use std/<module>`; cưỡng chế `cap[Env]`/`cap[Term]`; plugin ABI v3 (thương lượng v1/v2/v3, `timeout_ms` thực thi, `memory_max` kiểm tĩnh, `fuel` parse/validate); tài liệu 5 ngữ/upgrade guide/web tĩnh; bump `0.13.0` + cache key `52e4fdc7…`.
+- **Đã triển khai (`ST-1369..ST-1391`)**: `ref[T]`/`weak[T]` thật (ô heap + borrow động), `defer` LIFO lexical, derives `Default`/`Ord`/`Hash`, stream adapter lười 12 phương thức, `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`, `Future`/`Task` nền; chi tiết lịch sử archive/`R193..R200`.
 - **Non-goal/giới hạn trung thực**: chưa có `Future[T]` lười/`Task[T]` redesign, trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`/cú pháp `select {}`/`std/sync`, kiểu hạng nhất `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, ViShell job control, debugger DAP/coverage lcov; `ref` chưa tích hợp `CycleTracker`; `defer` chưa chạy trên trap/`pending`; `flat_map` chỉ nhận callback trả list; derives chưa `#[default]`; plugin ABI v3 chưa bytes streaming/fuel runtime. **Chưa chạy soak 24h/fuzz 8h** — không tuyên bố hoàn tất đóng băng dài hạn. Chi tiết: `docs/SPEC.md` §12, `docs/COMPATIBILITY.md`, `docs/vi/nang-cap-0.12-len-0.13.md`, `CHANGELOG.md`.
 - **Phát hành (xong `VD-1009`)**: tag annotated `v0.13.0` object `e5a06bb5…` trỏ `66a4dc9d3`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `3bb340a7…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219165311` + live check 5 ngữ/reference 502/wasm `3f278042…`/`/healthz` PASS; chi tiết `reports/R203-viscript.md`, `JOURNAL/2026-12-19-v0.13.0-release.md`.
 - **Cổng Pre-Freeze trên commit chốt `66a4dc9d3`**: local `gate --fast`/diff 100k/clippy/targets/--wasm/web-build/browser QA/soak 10/10 904s/fuzz ngắn PASS; 3-OS native full macOS `mps` (`gate-macos-full4.log` `3c43d57b…`), Windows `psvn` (`gate-windows-full3.log` `f9946ddf…`), Linux local PASS; ghi nhận sửa lỗi Pre-Freeze (`a80fdaa33`, `9fe0bef5b`, `a92ed0a1c`, `66a4dc9d3`, `fb598e630`).
@@ -179,6 +179,10 @@
 ## 3.35. `v0.48.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`/`VD-1121`)
 
 - Fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `charge`; `ADR-079`), API giữ `665/35`; A/B interp `--unlimited-budget` listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%; tag `edd1e58f…` → `fec328b66`; Release 14 asset (`SHA256SUMS 12cdeb21…`); web `build-20261226192305`. Chi tiết `R238`, journal 0.48.
+
+## 3.36. `v0.49.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1122`)
+
+- **Phạm vi (`ADR-080`)**: `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` đường nhanh `List`/`Bytes`/`Map` trong biên; A/B interp: listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1580` code/đo, `ST-1581` tài liệu, `ST-1582` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
