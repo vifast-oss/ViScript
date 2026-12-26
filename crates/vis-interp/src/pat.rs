@@ -161,13 +161,12 @@ impl<'a> Interp<'a> {
 mod s173_tests {
     use super::*;
     use std::cell::RefCell;
-    use std::collections::HashMap;
     use std::rc::Rc;
     use vis_hir::{Lit, LitKind};
     use vis_syntax::Span;
 
     fn env() -> Env {
-        Rc::new(RefCell::new(HashMap::new()))
+        Rc::new(RefCell::new(Default::default()))
     }
     fn s() -> Span {
         Span::default()

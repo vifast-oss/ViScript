@@ -98,7 +98,7 @@ pub fn run_voi_env(
 /// Gom binding cấp tệp của `pat` có giá trị trong `env` (đệ quy pattern).
 fn gom_pat_ten(
     pat: &vis_hir::hir::HPat,
-    env: &std::collections::HashMap<u32, Value>,
+    env: &vis_core::value::EnvMap,
     out: &mut std::collections::HashMap<String, Value>,
 ) {
     use vis_hir::hir::HPat;
@@ -169,12 +169,12 @@ fn gom_env_theo_ten(
 fn nap_env_theo_ten(
     hir: &Hir,
     ten: &std::collections::HashMap<String, Value>,
-) -> std::collections::HashMap<u32, Value> {
+) -> vis_core::value::EnvMap {
     use vis_hir::hir::{HItem, HStmt};
     fn nap_pat(
         pat: &vis_hir::hir::HPat,
         ten: &std::collections::HashMap<String, Value>,
-        out: &mut std::collections::HashMap<u32, Value>,
+        out: &mut vis_core::value::EnvMap,
     ) {
         use vis_hir::hir::HPat;
         match pat {
@@ -210,7 +210,7 @@ fn nap_env_theo_ten(
             HPat::Wild { .. } | HPat::Lit { .. } | HPat::Rest { .. } => {}
         }
     }
-    let mut out = std::collections::HashMap::new();
+    let mut out = vis_core::value::EnvMap::default();
     for s in &hir.stmts {
         match s {
             HStmt::Let { pat, .. } => nap_pat(pat, ten, &mut out),

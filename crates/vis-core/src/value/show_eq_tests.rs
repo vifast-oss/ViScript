@@ -434,7 +434,7 @@ fn st960_show_luoi_byte_exact() {
                 params: vec![],
                 param_depths: vec![],
                 body: vis_hir::hir::HBody::Stmts(vec![]),
-                env: std::rc::Rc::new(std::cell::RefCell::new(std::collections::HashMap::new())),
+                env: std::rc::Rc::new(std::cell::RefCell::new(Default::default())),
                 ret_depth: 0,
                 frame_body: std::cell::OnceCell::new(),
             })),

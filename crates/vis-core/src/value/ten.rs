@@ -15,7 +15,8 @@ use super::{EnumArgs, Value, VisMap};
 /// **VD-267** — FNV-1a cho bảng tên. Tên enum/biến thể rất ngắn; SipHash mặc định đắt gấp
 /// nhiều lần trong vòng lặp nóng. Không cần kháng HashDoS: số tên bị chặn bởi kích thước mã
 /// nguồn, không phải dữ liệu người dùng.
-pub(crate) struct Fnv(u64);
+#[doc(hidden)]
+pub struct Fnv(u64);
 
 impl Default for Fnv {
     fn default() -> Self {

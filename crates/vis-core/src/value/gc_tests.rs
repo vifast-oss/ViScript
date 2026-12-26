@@ -4,7 +4,7 @@ use crate::value::{Closure, Value, VisList, VisRecord};
 use vis_hir::hir::HBody;
 
 fn mk_env() -> Env {
-    Rc::new(RefCell::new(HashMap::new()))
+    Rc::new(RefCell::new(super::EnvMap::default()))
 }
 
 fn mk_closure(env: Env) -> Value {

@@ -297,7 +297,7 @@ pub(super) enum Work<'a> {
         idx: usize,
         subj: Value,
         stmt_mode: bool,
-        snapshot: HashMap<u32, Value>,
+        snapshot: vis_core::value::EnvMap,
         span: Span,
     },
     /// Gọi hàm/builtin tên sau khi đối số đã eval (`names` = tên đối số theo thứ tự).

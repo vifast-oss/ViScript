@@ -193,7 +193,7 @@ impl<'a> Interp<'a> {
                 }
             }
         }
-        let env: Env = Rc::new(RefCell::new(HashMap::new()));
+        let env: Env = Rc::new(RefCell::new(Default::default()));
         Self {
             lam_params: vis_hir::lambda_params::gom(hir),
             fns,

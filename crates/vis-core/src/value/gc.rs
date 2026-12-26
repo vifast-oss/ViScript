@@ -9,13 +9,13 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::{Rc, Weak};
 
 use super::runtime::Chan;
-use super::Env;
 use super::Value;
 use super::VisRef;
+use super::{Env, EnvMap};
 
 #[derive(Clone)]
 enum TrackedNode {
-    Env(Weak<RefCell<HashMap<u32, Value>>>),
+    Env(Weak<RefCell<EnvMap>>),
     Chan(Weak<RefCell<Chan>>),
     /// **ST-1425 (VD-1022)** — ô nhớ `ref[T]` (`Rc<VisRef>`) để thu hồi vòng `ref` thuần.
     Ref(Weak<VisRef>),
@@ -47,7 +47,7 @@ impl TrackedNode {
 
 #[derive(Clone)]
 enum StrongNode {
-    Env(Rc<RefCell<HashMap<u32, Value>>>),
+    Env(Rc<RefCell<EnvMap>>),
     Chan(Rc<RefCell<Chan>>),
     Ref(Rc<VisRef>),
 }

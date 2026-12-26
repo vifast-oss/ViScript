@@ -17,6 +17,7 @@
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
+use std::hash::BuildHasherDefault;
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
@@ -56,7 +57,7 @@ pub(crate) use lit::{
 };
 /// **ST-783**: luật hiển thị `char` dùng chung cho mọi máy (kể cả fast-path nội suy của VM).
 pub use lit::{show_char, show_char_into};
-pub(crate) use ten::Fnv;
+pub use ten::Fnv;
 use ten::{EMPTY_MAP, NONE_VALUE, TAGS};
 
 thread_local! {
@@ -78,7 +79,8 @@ pub fn frame_body_builds_reset_for_test() {
 
 /// Môi trường: **một** bảng `sym → giá trị` (ST-11 cấp `sym` duy nhất cho mọi khai báo nên
 /// shadowing tự nhiên đúng); closure giữ `Rc` để bắt môi trường.
-pub type Env = Rc<RefCell<HashMap<u32, Value>>>;
+pub type EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>;
+pub type Env = Rc<RefCell<EnvMap>>;
 
 /// **VD-263 + VD-265** — giá trị binder `else e` của `let … else` khi pattern không khớp.
 ///

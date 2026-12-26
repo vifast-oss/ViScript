@@ -74,7 +74,7 @@ mod tests {
         let types = vis_hir::TypeTable::default();
         let mut it = Interp::new(&hir, &symbols, &types);
 
-        let env: Env = Rc::new(RefCell::new(HashMap::new()));
+        let env: Env = Rc::new(RefCell::new(Default::default()));
         env.borrow_mut().insert(99, Value::Int(0)); // biến bắt tượng trưng
         let mk = || {
             Value::Fn(Rc::new(crate::value::Closure {
@@ -139,7 +139,7 @@ mod tests {
         let symbols = vis_hir::Symbols::default();
         let types = vis_hir::TypeTable::default();
         let mut it = Interp::new(&hir, &symbols, &types);
-        let env: Env = Rc::new(RefCell::new(HashMap::new()));
+        let env: Env = Rc::new(RefCell::new(Default::default()));
         env.borrow_mut()
             .insert(u32::MAX, Value::list(vec![Value::Str("argv".into())]));
         let mut frame = IFrame::expr_frame(&env, Rc::new(RefCell::new(HashSet::new())));
