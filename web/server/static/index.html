@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.48.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Fast-path ngân sách tắt + inline charge</h3>
-        <p>`v0.48.0` tối ưu kiến trúc & hiệu năng interpreter: thêm `thread_local! BUDGET_ON: Cell<bool>` đồng bộ `Budget.enabled`; `fee::charge` trả `None` không `borrow_mut` khi ngân sách tắt (`--unlimited-budget`/test-hook tắt); `#[inline]` cho `fee::charge`/`Interp::charge`; đường bật/quota/trace giữ nguyên. A/B binary release (5 cặp interp `--unlimited-budget`): `listbench47` `220 → 189 ms` (−14,09%), `showbench46` `671 → 582 ms` (−13,26%), `opt-bench` `39 → 34 ms` (−12,82%), stdout khớp; ngân sách mặc định không hồi quy (trong nhiễu). **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nóng interpreter: worker_tick guard + index nhanh</h3>
+        <p>`v0.49.0` tối ưu đường nóng interpreter: `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` có đường nhanh `List`/`Bytes`/`Map` trong biên, còn lại rơi về `index_of` giữ trap byte-exact. A/B binary release (5 cặp interp): `listbench47` `193 → 183 ms` (−5,18%), `showbench46` `584 → 545 ms` (−6,68%), `opt-bench` `35 → 32 ms` (−8,57%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ `borrow_mut` khỏi `charge` khi ngân sách tắt; không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ gọi `worker_tick` mỗi nút biểu thức và bỏ `chi_so` đầy đủ cho index thường gặp; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.47→0.48` (fast-path ngân sách tắt), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.48→0.49` (đường nóng interpreter), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-runtime` lib 500/500 + `vis-interp` lib 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

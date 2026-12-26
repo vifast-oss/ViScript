@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.48.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>아키텍처 & 성능(비활성 예산 fast-path + inline charge)</h3>
-        <p>`v0.48.0`은 interpreter 아키텍처 & 성능 최적화: `thread_local! BUDGET_ON: Cell<bool>`를 `Budget.enabled`와 동기화 추가; 예산 꺼짐(`--unlimited-budget`/test hook 꺼짐) 시 `fee::charge`가 `borrow_mut` 없이 `None` 반환; `fee::charge`/`Interp::charge`에 `#[inline]`; 활성 예산/quota/trace 불변. 릴리스 바이너리 A/B(interp 5쌍, `--unlimited-budget`): `listbench47` `220 → 189 ms`(−14.09%), `showbench46` `671 → 582 ms`(−13.26%), `opt-bench` `39 → 34 ms`(−12.82%), stdout 일치; 기본 예산은 노이즈 내 회귀 없음. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(interpreter 핫패스)</h3>
+        <p>`v0.49.0`은 interpreter 핫패스 최적화: `vao_expr`는 `steps & 1023 == 0`일 때만 `worker_tick` 호출; `HExpr::Index`는 범위 내 `List`/`Bytes`/`Map` 빠른 경로, 그 외는 `index_of`로 trap byte-exact 유지. 릴리스 바이너리 A/B(interp 5쌍): `listbench47` `193 → 183 ms`(−5.18%), `showbench46` `584 → 545 ms`(−6.68%), `opt-bench` `35 → 32 ms`(−8.57%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 예산 꺼짐 시 `charge`에서 `borrow_mut` 제거; 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 식별 `worker_tick` 호출과 일반 index의 전체 `chi_so` 생략; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.47→0.48`(비활성 예산 fast-path), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.48→0.49`(interpreter 핫패스), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-runtime` lib unit 500/500 + `vis-interp` lib 10/10 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

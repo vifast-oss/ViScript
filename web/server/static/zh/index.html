@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.48.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>禁用预算 fast-path 与 inline charge</h3>
-        <p>`v0.48.0` 优化 interpreter 架构与性能：新增与 `Budget.enabled` 同步的 `thread_local! BUDGET_ON: Cell<bool>`；预算关闭（`--unlimited-budget`/test hook 关闭）时 `fee::charge` 无需 `borrow_mut` 返回 `None`；`fee::charge`/`Interp::charge` 加 `#[inline]`；启用预算/quota/trace 不变。发布二进制 A/B（interp 5 组、`--unlimited-budget`）：`listbench47` `220 → 189 ms`（−14.09%）、`showbench46` `671 → 582 ms`（−13.26%）、`opt-bench` `39 → 34 ms`（−12.82%），stdout 一致；默认预算在噪声内无回退。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>Interpreter 热路径：worker_tick 守卫与快速索引</h3>
+        <p>`v0.49.0` 优化 interpreter 热路径：`vao_expr` 仅在 `steps & 1023 == 0` 时调用 `worker_tick`；`HExpr::Index` 对界内 `List`/`Bytes`/`Map` 走快速路径，其余回退 `index_of` 保持 trap 逐字节一致。发布二进制 A/B（interp 5 组）：`listbench47` `193 → 183 ms`（−5.18%）、`showbench46` `584 → 545 ms`（−6.68%）、`opt-bench` `35 → 32 ms`（−8.57%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；预算关闭时移除 `charge` 中的 `borrow_mut`；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；省去每个表达式的 `worker_tick` 调用与常见索引的完整 `chi_so`；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.47→0.48`（禁用预算 fast-path）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.48→0.49`（interpreter 热路径）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-runtime` lib unit 500/500 + `vis-interp` lib 10/10 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 10/10 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>
