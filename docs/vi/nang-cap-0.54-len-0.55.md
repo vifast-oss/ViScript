@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.54.0` lên `v0.55.0` (bản chuẩn bị phát hành 2026-12-26) — bỏ `charge` khi ngân sách tắt
+# Nâng cấp từ `v0.54.0` lên `v0.55.0` (bản phát hành 2026-12-26) — bỏ `charge` khi ngân sách tắt
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.55.0`** (2026-12-26, `VD-1134`, `ST-1598`..`ST-1600`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.55.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.54.0`. Bản phát hành công khai trước là `v0.54.0` (2026-12-26, `VD-1056`/`VD-1132`/`VD-1133`).
+> **Trạng thái**: **bản phát hành `v0.55.0`** (2026-12-26, `VD-1134`, `ST-1598`..`ST-1600`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.55.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.54.0`. Bản phát hành công khai trước là `v0.54.0` (2026-12-26, `VD-1056`/`VD-1132`/`VD-1133`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

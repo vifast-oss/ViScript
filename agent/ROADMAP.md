@@ -204,7 +204,7 @@
 
 - Đường nhanh `x = x + rhs` (`ADR-085`), API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%; tag `b223cb13…` → `df22a8456`.
 
-## 3.42. `v0.55.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1134`)
+## 3.42. `v0.55.0` — CHUẨN BỊ (2026-12-26, `VD-1056`/`VD-1134`)
 
 - **(ADR-086)**: bỏ charge khi tắt ngân sách; A/B listbench47 −2,33%, showbench −2,63%; API `665/35`.
 
