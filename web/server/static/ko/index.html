@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.46.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>아키텍처 & 성능(`Show`/JSON 포맷)</h3>
-        <p>`v0.46.0`은 `Show`/JSON 포맷 최적화: `Value::show_into`가 char/float/size/duration/percent/bytes를 `show_*_into`로 buffer에 직접 기록, `json::float_json_into` + `Enc::so_float` 직접 기록, VM `fast_interp`는 `show_char_into`/`show_into` 사용; Show/JSON byte-identical. 릴리스 바이너리 A/B(5쌍): `showbench` VM `527 → 420 ms`(−20.30%)/interp `811 → 726 ms`(−10.48%), `jsonfloatbench` VM `173 → 147 ms`(−15.03%)/interp `270 → 232 ms`(−14.07%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>아키텍처 & 성능(interpreter `EnvMap` FNV 해시)</h3>
+        <p>`v0.47.0`은 interpreter 아키텍처 & 성능 최적화: `EnvMap`을 `HashMap<u32, Value, BuildHasherDefault<Fnv>>`로 변경(기존 FNV-1a, 새 의존성 없음), `Env = Rc<RefCell<EnvMap>>`, `Env` 생성/GC/test 갱신; 의미론 불변, VM 불변. 릴리스 바이너리 A/B(interp 5쌍): `listbench47` `251 → 220 ms`(−12.35%), `listbench_orig` `24 → 21 ms`(−12.50%), `showbench46` `730 → 667 ms`(−8.63%), `jsonfloatbench46` `231 → 225 ms`(−2.60%), `opt-bench` `42 → 40 ms`(−4.76%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; float/percent/bytes/size/duration/char와 JSON float의 임시 `String` 제거; 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; interpreter 심볼 조회에서 SipHash/RandomState 제거; 새 상한 없음, `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.45→0.46`(임시 할당 없는 `Show`/JSON 포맷), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**(`273 Result + 70 Option + 322 비채널`), 5개 언어 reference 665 유지, 5개 언어 docs + 업그레이드 안내 `0.46→0.47`(interpreter `EnvMap` FNV 해시), SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-core` lib unit 208/208 + `vis-vm` lib 49/49 + `vis-interp` lib 10/10 + clippy `-D warnings`; 포맷 A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-core` lib unit 208/208 + `vis-interp` lib 10/10 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

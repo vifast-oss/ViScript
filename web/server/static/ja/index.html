@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.46.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス（`Show`/JSON フォーマット）</h3>
-        <p>`v0.46.0` は `Show`/JSON フォーマットを最適化：`Value::show_into` が char/float/size/duration/percent/bytes を `show_*_into` で buffer へ直接書き込み、`json::float_json_into` + `Enc::so_float` が直接書き込み、VM `fast_interp` は `show_char_into`/`show_into` を使用；Show/JSON は byte-identical。リリースバイナリ A/B（5 ペア）：`showbench` VM `527 → 420 ms`（−20.30%）/interp `811 → 726 ms`（−10.48%）、`jsonfloatbench` VM `173 → 147 ms`（−15.03%）/interp `270 → 232 ms`（−14.07%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>アーキテクチャ & パフォーマンス（interpreter `EnvMap` の FNV ハッシュ）</h3>
+        <p>`v0.47.0` は interpreter のアーキテクチャ & パフォーマンスを最適化：`EnvMap` を `HashMap<u32, Value, BuildHasherDefault<Fnv>>` に変更（既存 FNV-1a、新しい依存なし）、`Env = Rc<RefCell<EnvMap>>`、`Env` 構築/GC/test を更新；意味論不変、VM 不変。リリースバイナリ A/B（interp 5 ペア）：`listbench47` `251 → 220 ms`（−12.35%）、`listbench_orig` `24 → 21 ms`（−12.50%）、`showbench46` `730 → 667 ms`（−8.63%）、`jsonfloatbench46` `231 → 225 ms`（−2.60%）、`opt-bench` `42 → 40 ms`（−4.76%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；float/percent/bytes/size/duration/char と JSON float の一時 `String` を除去；新しい上限なし、`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；interpreter のシンボル検索から SipHash/RandomState を除去；新しい上限なし、`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.45→0.46`（一時割り当てなしの `Show`/JSON フォーマット）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.46→0.47`（interpreter `EnvMap` の FNV ハッシュ）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>`vis-core` lib unit 208/208 + `vis-vm` lib 49/49 + `vis-interp` lib 10/10 + clippy `-D warnings`；フォーマット A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-core` lib unit 208/208 + `vis-interp` lib 10/10 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>
