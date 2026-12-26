@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.53.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>单变量赋值 fast-path + `#[inline]` value-ops</h3>
-        <p>`v0.53.0` 优化 interpreter：`HStmt::Assign` 对 `Var(id)` `Set`（非 `Opt`、RHS 非 `Call`）fast-path 与 `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`；VM 不变。发布二进制 A/B（interp 9 组）：`listbench47` `141 → 133 ms`（−5.67%）、`opt-bench` `31 → 30 ms`（−3.23%）、`showbench46` −3.31%（不宣称）、`mapbench` 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>标量字面量缓存 + `x = x + rhs` fast-path</h3>
+        <p>`v0.54.0` 优化 interpreter：以 HIR 地址为键的 `lit_cache`（标量字面量）与 `HStmt::Assign` 的 `x = x + rhs` fast-path；VM 不变。发布二进制 A/B（interp 11 组）：`listbench47` `132 → 126 ms`（−4.55%）、`showbench46` −1.15%（不宣称）、`opt-bench`/`mapbench` 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；省去简单赋值的多余 `lvalue_get` 克隆并内联热 value-ops；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；省去标量字面量重复解码及 `x = x + rhs` 的一次 env 查询/克隆；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.52→0.53`（assign-var fast-path + inline value-ops）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.53→0.54`（literal cache + `x = x + rhs`）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>

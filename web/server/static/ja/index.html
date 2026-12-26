@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.53.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>アーキテクチャ & パフォーマンス（単純 `var` 代入 fast-path + `#[inline]` value-ops）</h3>
-        <p>`v0.53.0` は interpreter を最適化：`HStmt::Assign` の `Var(id)` `Set`（`Opt` でなく RHS `Call` でもない）fast-path と `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`；VM 不変。リリースバイナリ A/B（interp 9 ペア）：`listbench47` `141 → 133 ms`（−5.67%）、`opt-bench` `31 → 30 ms`（−3.23%）、`showbench46` −3.31%（変動大のため主張せず）、`mapbench` 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>スカラーリテラルキャッシュ + `x = x + rhs` fast-path</h3>
+        <p>`v0.54.0` は interpreter を最適化：HIR アドレスをキーとする `lit_cache`（スカラーリテラル）と `HStmt::Assign` の `x = x + rhs` fast-path；VM 不変。リリースバイナリ A/B（interp 11 ペア）：`listbench47` `132 → 126 ms`（−4.55%）、`showbench46` −1.15%（未主張）、`opt-bench`/`mapbench` 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；単純代入の余分な `lvalue_get` clone を省略し value-ops を inline；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；スカラーリテラルの再デコードと `x = x + rhs` の env 参照/clone 1 回を省略；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.52→0.53`（assign-var fast-path + inline value-ops）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**（`273 Result + 70 Option + 322 非チャネル`）、5 言語 reference は 665 のまま、5 言語 docs + アップグレードガイド `0.53→0.54`（literal cache + `x = x + rhs`）、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>

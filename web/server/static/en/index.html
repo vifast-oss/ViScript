@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.53.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>single var assignment fast path + inline value-ops</h3>
-        <p>`v0.53.0` optimizes the interpreter: `HStmt::Assign` fast path for `Var(id)` `Set` (not `Opt`, RHS not `Call`) keeps existing → eval → charge → write permission → insert → `ghi_ngoai`, plus `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`; VM unchanged. A/B on release binary (9 interp pairs): `listbench47` `141 → 133 ms` (−5.67%), `opt-bench` `31 → 30 ms` (−3.23%), `showbench46` −3.31% (not claimed), `mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>scalar literal cache + x = x + rhs fast path</h3>
+        <p>`v0.54.0` optimizes the interpreter: `lit_cache` keyed by HIR address for scalar literals (`Int`/`Float`/`Bool`/`Char`/`Size`/`Duration`/`Percent`; Str/Bytes/Path still decoded each time) + `HStmt::Assign` fast path `x = x + rhs`; VM unchanged. A/B on release binary (11 interp pairs): `listbench47` `132 → 126 ms` (−4.55%), `showbench46` −1.15% (not claimed), `opt-bench`/`mapbench` 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; drops the extra `lvalue_get` clone for simple assignment and inlines hot value-ops; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; drops repeated scalar literal decoding and one env lookup/clone for `x = x + rhs`; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.52→0.53` (assign-var fast path + inline value-ops), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.53→0.54` (literal cache + `x = x + rhs`), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
