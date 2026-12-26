@@ -72,13 +72,8 @@ use std::path::{Path, PathBuf};
 // **SỬA KÈM LÝ DO (2026-12-11, Show nhất quán)**: thân `derives Show` đổi dạng in
 // sang có tên kiểu ⇒ bytecode cũ chứa thân derive cũ không được tái dùng; nhãn
 // thêm hậu tố `show`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, B′ ghi ngược id)**: tyck ghi bảng literal→id đích và
-// codegen/interp dựng bản ghi theo bảng ⇒ bytecode cũ với tên rỗng ở các điểm ép
-// thành công không được tái dùng; nhãn thêm hậu tố `bprime`. `VERSION` VBC1 giữ 2.
-// **SỬA KÈM LÝ DO (2026-12-11, int→float runtime #227)**: tầng hạ phát literal
-// `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass
-// list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó
-// không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, B′ ghi ngược id)**: tyck ghi bảng literal→id đích và codegen/interp dựng bản ghi theo bảng ⇒ bytecode cũ với tên rỗng ở các điểm ép thành công không được tái dùng; nhãn thêm hậu tố `bprime`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, int→float runtime #227)**: tầng hạ phát literal `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
 // **v0.5.1 (2026-12-14)**: bump `CARGO_PKG_VERSION` 0.5.0 → 0.5.1 + nhãn
 // `v051-2026-12-14-web-admin-cleanurls` ⇒ cache 0.5.0 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng và API-STD/API-CODES **không đổi**.
@@ -93,17 +88,16 @@ use std::path::{Path, PathBuf};
 // **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).
 // **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 // **SỬA KÈM LÝ DO (ST-1214, 2026-12-16)**: xoá `path.is_abs` (chỉ còn `path.is_absolute`) ⇒ bytecode cũ có thể gọi tên đã xoá; nhãn buộc cache cũ tự vô hiệu (`-st1214pathabs`).
-// **SỬA KÈM LÝ DO (đổi tên builtin nội bộ `std.*` → `std/*`, 2026-12-16)**: tên đầy đủ trong
-// HIR/bytecode đổi từ `std.list.reduce` sang `std/list.reduce` ⇒ cache cũ chứa hằng tên cũ
-// không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
+// **SỬA KÈM LÝ DO (đổi tên builtin nội bộ `std.*` → `std/*`, 2026-12-16)**: tên đầy đủ trong HIR/bytecode đổi từ `std.list.reduce` sang `std/list.reduce` ⇒ cache cũ chứa hằng tên cũ không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 // **ST-1480/VD-1056 (2026-12-25)**: bump `0.16.0` + nhãn http-bytes/multipart/perf ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **Bản 0.17.0..0.34.0 (ST-1484..ST-1537/VD-1058..VD-1092, 2026-12-25)**: bump `0.17.0` → `0.34.0` lần lượt theo nhãn http-request-bytes/perf → http-get-resp-bytes/base64-lookup → base64-url-bytes/hex-perf → compress-deflate → compress-encode-level → base64-url-str → bytes-split-replace → bytes-join-split-once → bytes-rsplit-replace-ends → bytes-trim-start-end → bytes-find-count → bytes-trim-matches → bytes-trim-ascii → bytes-splitn-replace-n → bytes-ascii-case → bytes-ignore-case-ends → bytes-find-ignore-case → bytes-count-ignore-case ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1540/VD-1094 (2026-12-25)**: bump `0.35.0` + nhãn bytes-rsplitn ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1588/VD-1126 (2026-12-26)**: bump `0.51.0` + nhãn assign-depth-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1591/VD-1128 (2026-12-26)**: bump `0.52.0` + nhãn int-binop-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1594/VD-1130 (2026-12-26)**: bump `0.53.0` + nhãn assign-var-fast-path-inline ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v052-2026-12-26-0.52-int-binop-fast-path"
+    "+v053-2026-12-26-0.53-assign-var-fast-path-inline"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -523,8 +517,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.52.0+"),
-            "PHIEN_BAN phải bắt đầu 0.52.0+"
+            PHIEN_BAN.starts_with("0.53.0+"),
+            "PHIEN_BAN phải bắt đầu 0.53.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -551,8 +545,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v052-2026-12-26-0.52-int-binop-fast-path"),
-            "cache phải mang nhãn v0.52.0 + int-binop-fast-path"
+            PHIEN_BAN.contains("v053-2026-12-26-0.53-assign-var-fast-path-inline"),
+            "cache phải mang nhãn v0.53.0 + assign-var-fast-path-inline"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -826,8 +820,14 @@ mod tests {
             k, "21e24e6385d49a57723da9ec381676063ec73945e4e26fbf9ee11f8e50c747bf",
             "v0.51.0: cache sinh trước bump v0.52.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1594/VD-1130, 2026-12-26)**: bump `0.53.0` + nhãn
+        // `v053-2026-12-26-0.53-assign-var-fast-path-inline` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "c45e21515379058499a257e588a21aeb9ea517ffc992a20db10c1c316dc95d42",
+            "v0.52.0: cache sinh trước bump v0.53.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "372d01d423d8933885c4033abcd17aa62939541a9b41c4fae5b1a7112355af3a",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

@@ -12,7 +12,7 @@ Tài liệu này trình bày mô hình xử lý lỗi của ViScript ở mức n
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.52.0 và tập trung vào các cơ chế xử lý lỗi ở mức ngôn ngữ cốt lõi:
+Tài liệu áp dụng cho ViScript v0.53.0 và tập trung vào các cơ chế xử lý lỗi ở mức ngôn ngữ cốt lõi:
 
 - kiểu `T?` (`Option`) và `Result[T, E]`;
 - đối sánh mẫu (`match`) với `Some`/`None`/`Ok`/`Err`;

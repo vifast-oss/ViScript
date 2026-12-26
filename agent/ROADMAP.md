@@ -196,7 +196,7 @@
 
 - Đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin` (`ADR-083`), API giữ `665/35`; A/B interp listbench47 −7,33%, opt-bench −3,23%, showbench46 −0,92% (không tuyên bố), mapbench 0,00%; tag `c670ca5c…` → `530fc23f4`; Release 14 asset (`SHA256SUMS e1071aa1…`); web `build-20261226230933`.
 
-## 3.40. `v0.53.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1130`)
+## 3.40. `v0.53.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`)
 
 - **Phạm vi (`ADR-084`)**: fast path gán var đơn trong `HStmt::Assign` + `#[inline]` `gan_chi_so`/`doc_chi_so`/`dat`/`chi_so`; A/B interp listbench47 141→133 ms (−5,67%), opt-bench 31→30 ms (−3,23%), showbench46 −3,31% (không tuyên bố), mapbench 0,00%; API giữ `665/35`; `ST-1592` code/đo, `ST-1593` tài liệu, `ST-1594` phát hành.
 
