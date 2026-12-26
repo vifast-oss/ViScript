@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.61.0 — 2026-12-26
+
+- **Ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`)** (`ST-1616`/`VD-1146`, `ADR-092`): đích `Index` trên `list[T]`/`map[K,V]` đã biết gọi `gan_chi_so` trực tiếp trên `env.get_mut(id)` một lần sau eval index/RHS + charge (không clone `cu`, không `tach_o`/`ghi_o`), giữ `kiem_ghi_duoc`/`ghi_ngoai` và CoW alias; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `listbench47` `125→117 ms` (−6,40%), `showbench46` `446→422 ms` (−5,38%), `opt-bench`/`mapbench` `23→24 ms` (+4,35%, 1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.60-len-0.61.md`.
+
 ## v0.60.0 — 2026-12-26
 
 - **Ước lượng sức chứa O(1) cho `HExpr::Interp`** (`ST-1613`/`VD-1144`, `ADR-091`): dùng `String::with_capacity(parts.len() * 8)` thay vì quét `parts` mỗi lần chạy; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 11 cặp interp: `showbench46` `472→428 ms` (−9,32%), `listbench47` `116→117 ms` (+0,86% nhiễu), `opt-bench`/`mapbench` 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.59-len-0.60.md`.

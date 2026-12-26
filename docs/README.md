@@ -3,8 +3,8 @@
 
 **Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-- Phiên bản tài liệu hiện hành: `v0.60.0` (2026-12-26).
-- **Chiến lược ngôn ngữ (0.60.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
+- Phiên bản tài liệu hiện hành: `v0.61.0` (2026-12-26).
+- **Chiến lược ngôn ngữ (0.61.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
 ## 1. Phạm vi
 
@@ -28,9 +28,10 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.60.0` (2026-12-26; SemVer `0.x`). |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.61.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.59-len-0.60.md`](vi/nang-cap-0.59-len-0.60.md) | Hướng dẫn nâng cấp 0.59 → `v0.60.0` (2026-12-26, `VD-1144`; bản phát hành): ước lượng sức chứa O(1) `HExpr::Interp`, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.60-len-0.61.md`](vi/nang-cap-0.60-len-0.61.md) | Hướng dẫn nâng cấp 0.60 → `v0.61.0` (2026-12-26, `VD-1146`; bản phát hành): ghi trực tiếp ô env `xs[i]=v` (`list`/`map`), `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.59-len-0.60.md`](vi/nang-cap-0.59-len-0.60.md) | Hướng dẫn nâng cấp 0.59 → `v0.60.0` (2026-12-26, `VD-1144`; bản trước): ước lượng sức chứa O(1) `HExpr::Interp`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.58-len-0.59.md`](vi/nang-cap-0.58-len-0.59.md) | Hướng dẫn nâng cấp 0.58 → `v0.59.0` (2026-12-26, `VD-1142`; bản trước): fast path so sánh + `%` int trong `HExpr::Bin`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.57-len-0.58.md`](vi/nang-cap-0.57-len-0.58.md) | Hướng dẫn nâng cấp 0.57 → `v0.58.0` (2026-12-26, `VD-1140`; bản trước): cấp phát sẵn bộ đệm `HExpr::Interp`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.56-len-0.57.md`](vi/nang-cap-0.56-len-0.57.md) | Hướng dẫn nâng cấp 0.56 → `v0.57.0` (2026-12-26, `VD-1138`; bản trước): guard `worker_tick` inline + `worker_tick_cham`, `API-STD = 665/35` không đổi; không breaking. |
@@ -94,7 +95,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 665 hàm / 35 module tại `v0.60.0` (2026-12-26; không đổi API; lịch sử v0.59.0 665/35; lịch sử v0.58.0 665/35; lịch sử v0.57.0 665/35; lịch sử v0.56.0 665/35; lịch sử v0.55.0 665/35; lịch sử v0.54.0 665/35; lịch sử v0.53.0 665/35; lịch sử v0.52.0 665/35; lịch sử v0.51.0 665/35; lịch sử v0.50.0 665/35; lịch sử v0.49.0 665/35; lịch sử v0.48.0 665/35; lịch sử v0.47.0 665/35; lịch sử v0.46.0 665/35; lịch sử v0.45.0 665/35; lịch sử v0.44.0 665/35; lịch sử v0.43.0 665/35; lịch sử v0.42.0 663/35; lịch sử v0.41.0 661/35; lịch sử v0.40.0 657/35; lịch sử v0.39.0 654/35; lịch sử v0.38.0 648/35; lịch sử v0.37.0 643/35; lịch sử v0.36.0 642/35; lịch sử v0.35.0 641/35; lịch sử v0.34.0 640/35; lịch sử v0.33.0 639/35; lịch sử v0.32.0 637/35; lịch sử v0.31.0 635/35; lịch sử v0.30.0 632/35; lịch sử v0.29.0 630/35; lịch sử v0.28.0 627/35; lịch sử v0.27.0 624/35; lịch sử v0.26.0 621/35; lịch sử v0.25.0 618/35; lịch sử v0.24.0 615/35; lịch sử v0.23.0 612/35; lịch sử v0.22.0 610/35; lịch sử v0.21.0 608/35, v0.20.0 605/35, v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 35 module thư viện chuẩn: 665 hàm / 35 module tại `v0.61.0` (2026-12-26; không đổi API; lịch sử v0.60.0 665/35; lịch sử v0.59.0 665/35; lịch sử v0.58.0 665/35; lịch sử v0.57.0 665/35; lịch sử v0.56.0 665/35; lịch sử v0.55.0 665/35; lịch sử v0.54.0 665/35; lịch sử v0.53.0 665/35; lịch sử v0.52.0 665/35; lịch sử v0.51.0 665/35; lịch sử v0.50.0 665/35; lịch sử v0.49.0 665/35; lịch sử v0.48.0 665/35; lịch sử v0.47.0 665/35; lịch sử v0.46.0 665/35; lịch sử v0.45.0 665/35; lịch sử v0.44.0 665/35; lịch sử v0.43.0 665/35; lịch sử v0.42.0 663/35; lịch sử v0.41.0 661/35; lịch sử v0.40.0 657/35; lịch sử v0.39.0 654/35; lịch sử v0.38.0 648/35; lịch sử v0.37.0 643/35; lịch sử v0.36.0 642/35; lịch sử v0.35.0 641/35; lịch sử v0.34.0 640/35; lịch sử v0.33.0 639/35; lịch sử v0.32.0 637/35; lịch sử v0.31.0 635/35; lịch sử v0.30.0 632/35; lịch sử v0.29.0 630/35; lịch sử v0.28.0 627/35; lịch sử v0.27.0 624/35; lịch sử v0.26.0 621/35; lịch sử v0.25.0 618/35; lịch sử v0.24.0 615/35; lịch sử v0.23.0 612/35; lịch sử v0.22.0 610/35; lịch sử v0.21.0 608/35, v0.20.0 605/35, v0.19.0 603/35, v0.18.0 601/35; lịch sử v0.17.0 599/35, v0.16.0 597/35, v0.15.0 594/35, v0.14.0 565/34, v0.13.0 502/34, v0.12.0 461/29) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian: 7 kiểu hạng nhất `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, IANA/DST gap-fold, RFC 3339/ISO-8601, epoch UTC, duration, monotonic. |
