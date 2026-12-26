@@ -370,7 +370,13 @@ impl<'a> Interp<'a> {
                         HExpr::Index { base, index, .. } => {
                             if let HExpr::Var { sym: Some(id), .. } = &**base {
                                 let cu = self.doc_o(*id, target.span())?;
-                                let dep = self.assign_depth(target, &cu); // ST-248: đích phần tử Opt
+                                // **ST-1586 (v0.51.0)**: đường nhanh đích `xs[i]` khi `xs` có kiểu
+                                // `list[T]`/`map[K,V]` đã biết — bỏ `infer_ty` đệ quy mỗi vòng.
+                                let dep = match self.sym_ty.get(id) {
+                                    Some(vis_hir::Type::List(el)) => opt_depth_ty(el),
+                                    Some(vis_hir::Type::Map(_, v)) => opt_depth_ty(v),
+                                    _ => self.assign_depth(target, &cu),
+                                }; // ST-248: đích phần tử Opt
                                 let i = self.eval(index)?;
                                 let rhs = crate::lift::lift_opt(self.eval(value)?, dep);
                                 if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, *span)
