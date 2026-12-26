@@ -7,6 +7,7 @@
 
 use std::hash::{BuildHasherDefault, Hasher};
 
+use super::lit::ghi_so_nguyen;
 use super::*;
 
 fn show_time(t: &TimeValue, out: &mut String) {
@@ -49,14 +50,14 @@ impl Value {
         match self {
             Value::Unit => out.push_str("()"),
             Value::Int(i) => ghi_so_nguyen(out, *i),
-            Value::Float(f) => out.push_str(&show_float(*f)),
-            Value::Size(n) => out.push_str(&show_size(*n)),
-            Value::Duration(n) => out.push_str(&show_duration(*n)),
-            Value::Percent(r) => out.push_str(&show_percent(*r)),
+            Value::Float(f) => show_float_into(*f, out),
+            Value::Size(n) => show_size_into(*n, out),
+            Value::Duration(n) => show_duration_into(*n, out),
+            Value::Percent(r) => show_percent_into(*r, out),
             Value::Str(s) => out.push_str(s),
             Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-            Value::Bytes(b) => out.push_str(&show_bytes(b)),
-            Value::Char(c) => out.push_str(&show_char(*c)),
+            Value::Bytes(b) => show_bytes_into(b, out),
+            Value::Char(c) => show_char_into(*c, out),
             Value::Path(p) => out.push_str(p),
             Value::Time(t) => show_time(t, out),
             Value::List(xs) => {
@@ -677,30 +678,6 @@ fn show_map_key_into(k: &Value, out: &mut String) {
             out.push('"');
         }
         other => other.show_into(out),
-    }
-}
-
-/// **ST-960** — ghi số nguyên thập phân vào buffer đích; thuật toán sao từ
-/// `json/encode.rs` (`so_nguyen`, ST-858): buffer stack 21 byte, `unsigned_abs` cho `i64::MIN`.
-fn ghi_so_nguyen(out: &mut String, n: i64) {
-    let mut buf = [0u8; 21];
-    let mut i = buf.len();
-    let am = n < 0;
-    let mut x = n.unsigned_abs();
-    loop {
-        i -= 1;
-        buf[i] = b'0' + (x % 10) as u8;
-        x /= 10;
-        if x == 0 {
-            break;
-        }
-    }
-    if am {
-        i -= 1;
-        buf[i] = b'-';
-    }
-    if let Ok(s) = std::str::from_utf8(&buf[i..]) {
-        out.push_str(s);
     }
 }
 

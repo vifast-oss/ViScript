@@ -3,37 +3,65 @@
 //! — tách khỏi `mod.rs` ở `ST-317b` (thuần move, 0 đổi ngữ nghĩa). `show_eq.rs` vẫn dùng các
 //! helper này qua glob `super::*` (mod.rs re-export nội bộ).
 
+/// **ST-1571 (v0.46.0)** — ghi số nguyên không dấu vào buffer đích (không qua `core::fmt`).
+/// Dùng chung cho `Show` số nguyên/`size`/`duration`/`percent` để bỏ cấp phát `String` tạm.
+pub(super) fn ghi_so_u64(out: &mut String, n: u64) {
+    let mut buf = [0u8; 20];
+    let mut i = buf.len();
+    let mut x = n;
+    loop {
+        i -= 1;
+        buf[i] = b'0' + (x % 10) as u8;
+        x /= 10;
+        if x == 0 {
+            break;
+        }
+    }
+    out.push_str(std::str::from_utf8(&buf[i..]).expect("chữ số ASCII luôn là UTF-8 hợp lệ"));
+}
+
+/// Ghi số nguyên có dấu vào buffer đích, byte-identical `Display for i64` (kể cả `i64::MIN`).
+pub(super) fn ghi_so_nguyen(out: &mut String, n: i64) {
+    if n < 0 {
+        out.push('-');
+    }
+    ghi_so_u64(out, n.unsigned_abs());
+}
+
 /// `char` phải **escape** ký tự điều khiển (`'\n'` in ra `'\\n'`, không phải xuống dòng thật).
 ///
 /// **ST-783**: `pub` để fast-path nội suy của VM (`fast_interp`) dùng **cùng** luật hiển thị với
 /// đường chậm — trước đây VM đẩy ký tự trần (`A x B`) còn interp in `A 'x' B`.
 pub fn show_char(c: char) -> String {
-    let mut s = String::from("'");
-    match c {
-        '\n' => s.push_str("\\n"),
-        '\t' => s.push_str("\\t"),
-        '\r' => s.push_str("\\r"),
-        '\0' => s.push_str("\\0"),
-        '\\' => s.push_str("\\\\"),
-        '\'' => s.push_str("\\'"),
-        other => s.push(other),
-    }
-    s.push('\'');
+    let mut s = String::with_capacity(4);
+    show_char_into(c, &mut s);
     s
 }
 
+/// **ST-1571** — ghi trực tiếp `Show` của `char` vào buffer (không cấp phát tạm).
+pub fn show_char_into(c: char, out: &mut String) {
+    out.push('\'');
+    match c {
+        '\n' => out.push_str("\\n"),
+        '\t' => out.push_str("\\t"),
+        '\r' => out.push_str("\\r"),
+        '\0' => out.push_str("\\0"),
+        '\\' => out.push_str("\\\\"),
+        '\'' => out.push_str("\\'"),
+        other => out.push(other),
+    }
+    out.push('\'');
+}
+
 /// `float`: dùng `Display` (Rust in `1` cho `1.0`, `1.5` cho `1.5`).
-pub(crate) fn show_float(f: f64) -> String {
+pub(crate) fn show_float_into(f: f64, out: &mut String) {
     if f.is_nan() {
-        "NaN".into()
+        out.push_str("NaN");
     } else if f.is_infinite() {
-        if f > 0.0 {
-            "inf".into()
-        } else {
-            "-inf".into()
-        }
+        out.push_str(if f > 0.0 { "inf" } else { "-inf" });
     } else {
-        format!("{f}")
+        use std::fmt::Write as _;
+        let _ = write!(out, "{f}");
     }
 }
 
@@ -54,11 +82,11 @@ const SIZE_UNITS: [(&str, i64); 5] = [
     ("b", 1),
 ];
 
-pub(crate) fn show_size(n: i64) -> String {
+pub(crate) fn show_size_into(n: i64, out: &mut String) {
     if n == 0 {
-        return "0b".into();
+        out.push_str("0b");
+        return;
     }
-    let mut out = String::new();
     if n < 0 {
         out.push('-');
     }
@@ -76,17 +104,20 @@ pub(crate) fn show_size(n: i64) -> String {
                 nguyen += 1;
                 le = 0;
             }
-            out.push_str(&nguyen.to_string());
+            ghi_so_u64(out, nguyen);
             if le != 0 {
-                let mut s = format!("{le:02}");
-                while s.ends_with('0') {
-                    s.pop();
-                }
                 out.push('.');
-                out.push_str(&s);
+                let tens = (le / 10) as u8;
+                let ones = (le % 10) as u8;
+                if ones == 0 {
+                    out.push((b'0' + tens) as char);
+                } else {
+                    out.push((b'0' + tens) as char);
+                    out.push((b'0' + ones) as char);
+                }
             }
             out.push_str(unit);
-            return out;
+            return;
         }
     }
     unreachable!("bảng SIZE_UNITS phải có đơn vị `b` = 1")
@@ -109,11 +140,11 @@ const DUR_UNITS: [(&str, i64); 8] = [
     ("ns", 1),
 ];
 
-pub(crate) fn show_duration(n: i64) -> String {
+pub(crate) fn show_duration_into(n: i64, out: &mut String) {
     if n == 0 {
-        return "0ns".into();
+        out.push_str("0ns");
+        return;
     }
-    let mut out = String::new();
     if n < 0 {
         out.push('-');
     }
@@ -122,13 +153,12 @@ pub(crate) fn show_duration(n: i64) -> String {
         let factor = factor as u64;
         let phan = am / factor;
         if phan > 0 {
-            out.push_str(&phan.to_string());
+            ghi_so_u64(out, phan);
             out.push_str(unit);
             am %= factor;
         }
     }
     debug_assert_eq!(am, 0, "đơn vị `ns` phải hấp thụ phần dư");
-    out
 }
 
 /// **ST-240 / VD-243 (#172)**: `2^63` — `i64::MAX as f64` (Rust làm tròn lên). `show_percent`
@@ -147,28 +177,33 @@ pub fn pct_hop_le(ratio: f64) -> bool {
     (-PCT_GIOI_I64..=PCT_GIOI_I64).contains(&pct)
 }
 
-pub(crate) fn show_percent(r: f64) -> String {
+pub(crate) fn show_percent_into(r: f64, out: &mut String) {
     let p = r * 100.0;
     if (p - p.round()).abs() < 1e-9 && (-PCT_GIOI_I64..=PCT_GIOI_I64).contains(&p) {
-        format!("{}pct", p.round() as i64)
+        ghi_so_nguyen(out, p.round() as i64);
+        out.push_str("pct");
     } else {
         // Phòng thủ: giá trị lọt qua (bytecode tay, test nội bộ) thì in dạng float thật,
         // **không** bão hoà thành `9223372036854775807pct`.
-        format!("{p}pct")
+        show_float_into(p, out);
+        out.push_str("pct");
     }
 }
 
-pub(crate) fn show_bytes(b: &[u8]) -> String {
-    let mut s = String::from("b\"");
+pub(crate) fn show_bytes_into(b: &[u8], out: &mut String) {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    out.reserve(b.len() + 3);
+    out.push_str("b\"");
     for &x in b {
         if (0x20..=0x7e).contains(&x) && x != b'"' && x != b'\\' {
-            s.push(x as char);
+            out.push(x as char);
         } else {
-            s.push_str(&format!("\\x{x:02x}"));
+            out.push_str("\\x");
+            out.push(HEX[(x >> 4) as usize] as char);
+            out.push(HEX[(x & 0x0f) as usize] as char);
         }
     }
-    s.push('"');
-    s
+    out.push('"');
 }
 
 /// Đọc literal `int` (thập phân, `0x`/`0b`/`0o`, cho phép `_`, dấu `-`/`+`) — tách khỏi
@@ -406,18 +441,24 @@ mod tests_show_char {
 
 #[cfg(test)]
 mod tests_show_bytes {
-    use super::show_bytes;
+    use super::show_bytes_into;
+
+    fn show_bytes_(bs: &[u8]) -> String {
+        let mut out = String::new();
+        show_bytes_into(bs, &mut out);
+        out
+    }
 
     #[test]
     fn st899_show_bytes_literal_doc_lai_duoc() {
         let bs = b"a\n\t\"\\\x00\x7f\xff";
-        let s = show_bytes(bs);
+        let s = show_bytes_(bs);
         assert_eq!(s, "b\"a\\x0a\\x09\\x22\\x5c\\x00\\x7f\\xff\"");
         assert_eq!(
             vis_syntax::lit::decode_bytes(&s).expect("literal bytes phải đọc lại được"),
             bs,
             "repr bytes phải roundtrip qua lexer"
         );
-        assert_eq!(show_bytes(b"abc XYZ~"), "b\"abc XYZ~\"");
+        assert_eq!(show_bytes_(b"abc XYZ~"), "b\"abc XYZ~\"");
     }
 }

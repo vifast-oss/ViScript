@@ -618,20 +618,33 @@ pub fn zero_dau(s: &str) -> Option<usize> {
 /// xong decode lại **hỏng**. Khi chuỗi quá dài, dùng dạng khoa học `{:e}` (luôn có `e` ⇒ vẫn giữ
 /// dấu float và round-trip qua decoder).
 pub fn float_json(f: f64) -> String {
+    let mut out = String::with_capacity(24);
+    float_json_into(f, &mut out);
+    out
+}
+
+/// **ST-1571 (v0.46.0)** — ghi trực tiếp số thực dạng JSON vào buffer đích, tránh `String` tạm
+/// (`format!` cũ). Byte-identical với `float_json`: hữu hạn dùng `Display`, chuỗi > 96 B dùng
+/// dạng khoa học `{:e}`, thêm `.0` khi thiếu dấu thập phân/mũ; không hữu hạn ⇒ `null`.
+pub fn float_json_into(f: f64, out: &mut String) {
     if !f.is_finite() {
-        return "null".to_string();
+        out.push_str("null");
+        return;
     }
-    let s = format!("{f}");
-    if s.len() > 96 {
-        let e = format!("{f:e}");
-        if e.contains('e') || e.contains('E') {
-            return e;
-        }
+    use std::fmt::Write as _;
+    let start = out.len();
+    let _ = write!(out, "{f}");
+    if out.len() - start > 96 {
+        out.truncate(start);
+        let _ = write!(out, "{f:e}");
+        return;
     }
-    if s.contains('.') || s.contains('e') || s.contains('E') {
-        s
-    } else {
-        format!("{s}.0")
+    let can_them = {
+        let s = &out[start..];
+        !s.contains('.') && !s.contains('e') && !s.contains('E')
+    };
+    if can_them {
+        out.push_str(".0");
     }
 }
 
@@ -721,6 +734,21 @@ mod tests {
             decode_strict_boc(r#"{"a":"x\"01","b":01}"#).unwrap_err(),
             "JSON không hợp lệ ở byte 17: số có số 0 đầu"
         );
+    }
+
+    /// **ST-1571**: `float_json_into` ghi nối đúng sau tiền tố có sẵn, cắt đúng đoạn dài > 96 B
+    /// (dạng khoa học) và byte-identical `float_json` cho các biên.
+    #[test]
+    fn float_json_into_ghi_noi_va_cat_dung_tien_to() {
+        assert_eq!(float_json(1.0), "1.0");
+        assert_eq!(float_json(-0.0), "-0.0");
+        assert_eq!(float_json(f64::NAN), "null");
+        assert_eq!(float_json(f64::from_bits(1)), "5e-324");
+        let mut out = String::from("pre:");
+        float_json_into(f64::from_bits(1), &mut out);
+        assert_eq!(out, "pre:5e-324");
+        float_json_into(1.5, &mut out);
+        assert_eq!(out, "pre:5e-3241.5");
     }
 
     #[test]

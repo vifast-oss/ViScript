@@ -114,9 +114,10 @@ pub(super) fn fast_interp(st: &mut Vec<Value>, st_base: usize, n: usize) -> Opti
             Value::Bool(b) => s.push_str(if *b { "true" } else { "false" }),
             // **ST-783**: cùng luật `show_char` với đường chậm — `"A{c}B"` in `A 'x' B` ở **cả**
             // interp và VM (trước đây fast-path đẩy ký tự trần nên VM in `AxB`).
-            Value::Char(c) => s.push_str(&vis_core::value::show_char(*c)),
+            // **ST-1571**: ghi trực tiếp vào buffer, không tạo `String` tạm cho `Char`/`other`.
+            Value::Char(c) => vis_core::value::show_char_into(*c, &mut s),
             Value::Path(x) => s.push_str(x),
-            other => s.push_str(&other.show()),
+            other => other.show_into(&mut s),
         }
     }
     st.truncate(start);

@@ -51,9 +51,11 @@ pub use sync::{
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.
+pub(crate) use lit::{
+    show_bytes_into, show_duration_into, show_float_into, show_percent_into, show_size_into,
+};
 /// **ST-783**: luật hiển thị `char` dùng chung cho mọi máy (kể cả fast-path nội suy của VM).
-pub use lit::show_char;
-pub(crate) use lit::{show_bytes, show_duration, show_float, show_percent, show_size};
+pub use lit::{show_char, show_char_into};
 pub(crate) use ten::Fnv;
 use ten::{EMPTY_MAP, NONE_VALUE, TAGS};
 

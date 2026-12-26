@@ -87,7 +87,7 @@ impl Enc<'_> {
 
     fn so_float(&mut self, f: f64) -> Result<(), &'static str> {
         if f.is_finite() {
-            self.out.push_str(&crate::json::float_json(f));
+            crate::json::float_json_into(f, self.out);
             return Ok(());
         }
         if self.strict {
