@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">学习 23 课导览</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>663 个函数</dt><dd>标准库</dd></div>
+        <div><dt>665 个函数</dt><dd>标准库</dd></div>
         <div><dt>35 个模块</dt><dd>公开 API</dd></div>
         <div><dt>0 unsafe</dt><dd>核心之内</dd></div>
         <div><dt>v0.42.0</dt><dd>3 个操作系统</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>类型中的单位 + 庞大的标准库</h3>
-        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、663 个函数</strong>，属于公开 API。</p>
+        <p>容量与时长是类型的一部分：<code>1kb + 1kib</code> 得到 <code>2.02kb</code>。标准库涵盖 <strong>35 个模块、665 个函数</strong>，属于公开 API。</p>
       </article>
       <article>
         <h3>轻量并发 + 本地 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.42.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`bytes.chunks`</h3>
-        <p>2 个定长分块/滑动窗口操作：`chunks(data, size)`（`size <= 0` 触发带函数名的 trap `VS0501`；空 ⇒ `[]`；`size >= len` ⇒ `[data]`；长度 `size` 的连续块，最后一块可更短；与 Rust `slice::chunks` 一致）、`windows(data, size)`（`size <= 0` 触发 `VS0501` trap；`size > len` ⇒ `[]`；从左到右重叠窗口；与 Rust `slice::windows` 一致）；超过 `MAX_LIST_ELEMS` 触发 trap；字节单位、二进制安全、无新增上限。</p>
+        <h3>`bytes.chunks_exact`</h3>
+        <p>2 个分块操作：`chunks_exact(data, size)`（`size <= 0` 触发带函数名的 trap `VS0501`；空 ⇒ `[]`；`size > len` ⇒ `[]`；返回 `floor(len/size)` 个长度恰为 `size` 的连续块并丢弃末尾余数；与 Rust `slice::chunks_exact` 一致）、`rchunks(data, size)`（`size <= 0` 触发 `VS0501` trap；空 ⇒ `[]`；`size >= len` ⇒ `[data]`；从右向左切分且最左块可更短；与 Rust `slice::rchunks` 一致）；超过 `MAX_LIST_ELEMS` 触发 trap；字节单位、二进制安全、无新增上限。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>除 `MAX_LIST_ELEMS` 外无新增上限、无新增 Cargo 依赖；分配列表前检查 `size <= 0` 与上限；`chunks`/`windows` 返回各部分副本，非通道；含 `0x00`/`0x80..=0xFF` 的二进制安全。</p>
+        <p>除 `MAX_LIST_ELEMS` 外无新增上限、无新增 Cargo 依赖；分配列表前检查 `size <= 0` 与上限；`chunks_exact`/`rchunks` 返回各部分副本，非通道；含 `0x00`/`0x80..=0xFF` 的二进制安全。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 663/35`（本次 +2 个函数、`273 Result + 70 Option + 320 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.41→0.42`；增量，无 `vis migrate`。</p>
+        <p>`API-STD = 665/35`（本次 +2 个函数、`273 Result + 70 Option + 322 非通道`）、5 语言 reference/docs、SPEC/COMPATIBILITY/CHANGELOG、升级指南 `0.42→0.43`；增量，无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>chunks/windows unit（`size<=0` 触发 `VS0501` trap、空、size=1/len/>len、整除/余数、重叠、二进制 `0x00`/`0xFF`、超 `MAX_LIST_ELEMS` trap）+ E2E parity interp≡VM + trap；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>chunks_exact/rchunks unit（`size<=0` 触发 `VS0501` trap、空、`size>len`、丢弃末尾余数、右→左、二进制 `0x00`/`0xFF`、超 `MAX_LIST_ELEMS` trap）+ E2E parity interp≡VM + trap；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

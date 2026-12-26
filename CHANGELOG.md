@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.43.0)
+
+- **`bytes.chunks_exact`/`bytes.rchunks`** (`ST-1562`/`VD-1110`, `ADR-074`): thêm 2 hàm chia khối vào `std/bytes` — `chunks_exact(data, size) -> list[bytes]` (`size <= 0` trap `VS0501` nêu tên hàm; rỗng ⇒ `[]`; `size > len` ⇒ `[]`; `floor(len/size)` khối liên tiếp dài đúng `size`, bỏ dư cuối; đúng `slice::chunks_exact`), `rchunks(data, size) -> list[bytes]` (`size <= 0` trap `VS0501`; rỗng ⇒ `[]`; `size >= len` ⇒ `[data]`; chia phải→trái, khối đầu bên trái có thể ngắn hơn; đúng `slice::rchunks`); vượt `MAX_LIST_ELEMS` trap; byte nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 665/35` (`665 = 273 Result + 70 Option + 322 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.42-len-0.43.md`.
+
 ## v0.42.0 — 2026-12-26
 
 Phát hành 0.42.0 (dòng `0.x`, **chỉ tag `v0.42.0`, không phải `1.0.0`**; bản **`bytes.chunks`/`bytes.windows`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1108`). Bất biến: `API-STD = 663` hàm / **35 module** (`663 = 273 Result + 70 Option/T? + 320 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.42.0+v042-2026-12-26-0.42-bytes-chunks-windows`, khoá cache ghim `8a1640d9d989f3e659eed61085e8da9326a67f2a0d8d1c46daab9f0758f2e329`.

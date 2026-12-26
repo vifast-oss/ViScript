@@ -112,7 +112,7 @@
         <a class="btn btn--ghost" href="./guide/tour">23개 레슨 투어 배우기</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>663개 함수</dt><dd>표준 라이브러리</dd></div>
+        <div><dt>665개 함수</dt><dd>표준 라이브러리</dd></div>
         <div><dt>35개 모듈</dt><dd>공개 API</dd></div>
         <div><dt>0 unsafe</dt><dd>코어 내</dd></div>
         <div><dt>v0.42.0</dt><dd>3개 운영체제</dd></div>
@@ -159,7 +159,7 @@ fn main():
       </article>
       <article>
         <h3>타입 속 단위 + 방대한 표준 라이브러리</h3>
-        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 663개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
+        <p>용량과 지속 시간은 타입의 일부입니다: <code>1kb + 1kib</code>는 <code>2.02kb</code>가 됩니다. 표준 라이브러리는 <strong>35개 모듈, 665개 함수</strong>에 달하며 공개 API에 포함되어 있습니다.</p>
       </article>
       <article>
         <h3>가벼운 동시성 + 로컬 WASM</h3>
@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.42.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`bytes.chunks`</h3>
-        <p>고정 크기 청크/슬라이딩 창 2개 연산: `chunks(data, size)`(`size <= 0`은 함수명 포함 trap `VS0501`, 빈 ⇒ `[]`, `size >= len` ⇒ `[data]`, 길이 `size` 연속 청크이고 마지막은 짧을 수 있음, Rust `slice::chunks`), `windows(data, size)`(`size <= 0`은 `VS0501` trap, `size > len` ⇒ `[]`, 왼쪽→오른쪽 겹치는 창, Rust `slice::windows`); `MAX_LIST_ELEMS` 초과 ⇒ trap; 바이트 단위, 바이너리 안전, 새 상한 없음.</p>
+        <h3>`bytes.chunks_exact`</h3>
+        <p>청크 2개 연산: `chunks_exact(data, size)`(`size <= 0`은 함수명 포함 trap `VS0501`, 빈 ⇒ `[]`, `size > len` ⇒ `[]`, 길이 `size`의 연속 청크 `floor(len/size)`개 반환 후 끝 나머지 버림, Rust `slice::chunks_exact`), `rchunks(data, size)`(`size <= 0`은 `VS0501` trap, 빈 ⇒ `[]`, `size >= len` ⇒ `[data]`, 오른쪽→왼쪽 분할이며 왼쪽 끝 청크는 짧을 수 있음, Rust `slice::rchunks`); `MAX_LIST_ELEMS` 초과 ⇒ trap; 바이트 단위, 바이너리 안전, 새 상한 없음.</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`MAX_LIST_ELEMS` 외 새 상한 없음, 새 Cargo 의존성 없음; 목록 할당 전 `size <= 0`과 상한 검사; `chunks`/`windows`는 각 부분 복사본을 반환하며 비채널; `0x00`/`0x80..=0xFF` 포함 바이너리 안전.</p>
+        <p>`MAX_LIST_ELEMS` 외 새 상한 없음, 새 Cargo 의존성 없음; 목록 할당 전 `size <= 0`과 상한 검사; `chunks_exact`/`rchunks`는 각 부분 복사본을 반환하며 비채널; `0x00`/`0x80..=0xFF` 포함 바이너리 안전.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 663/35`(이번 +2개 함수, `273 Result + 70 Option + 320 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.41→0.42`; 추가형, `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35`(이번 +2개 함수, `273 Result + 70 Option + 322 비채널`), 5개 언어 reference/docs, SPEC/COMPATIBILITY/CHANGELOG, 업그레이드 안내 `0.42→0.43`; 추가형, `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>chunks/windows 단위 테스트(`size<=0` `VS0501` trap, 빈 값, size=1/len/>len, 나누어떨어짐/나머지, 겹침, 바이너리 `0x00`/`0xFF`, `MAX_LIST_ELEMS` 초과 trap) + E2E parity interp≡VM + trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>chunks_exact/rchunks 단위 테스트(`size<=0` `VS0501` trap, 빈 값, `size>len`, 끝 나머지 버림, 오른쪽→왼쪽, 바이너리 `0x00`/`0xFF`, `MAX_LIST_ELEMS` 초과 trap) + E2E parity interp≡VM + trap; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>
