@@ -184,14 +184,6 @@
 
 - Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`.
 
-## 3.37. `v0.50.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1124`/`VD-1125`)
-
-- Băm FNV cho `fns`/`lam_params`/`consts`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` + frame `mutable` (`ADR-081`), API giữ `665/35`; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%; tag `2960c848…` → `9be3882f3`; Release 14 asset (`SHA256SUMS bcb4d096…`); web `build-20261226212251`.
-
-## 3.38. `v0.51.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1126`/`VD-1127`)
-
-- Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
-
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
 - Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`; Release `2af726f7…`.
