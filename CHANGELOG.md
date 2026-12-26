@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.57.0 — 2026-12-26
+
+- **Guard `worker_tick` inline + `worker_tick_cham`** (`ST-1604`/`VD-1138`, `ADR-088`): `Interp::worker_tick` `#[inline]` trả `None` khi `steps & 1023 != 0`, chỉ mốc 1.024 gọi `worker_tick_cham` `#[inline(never)]` chứa nguyên `vis_runtime::worker::worker_tick`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 11 cặp interp: `listbench47` `130→128 ms` (−1,54%), `showbench46` `501→477 ms` (−4,79%), `opt-bench` `27→26 ms` (−3,70%), `mapbench` `25→25 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.56-len-0.57.md`.
+
 ## v0.56.0 — 2026-12-26
 
 Phát hành 0.56.0 (dòng `0.x`, **chỉ tag `v0.56.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng tách `charge` inline fast path + `charge_cham`**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1136`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.56.0+v056-2026-12-26-0.56-charge-fastpath-inline-split`, khoá cache ghim `3c13a22ac1fec965bc89fda820157666a6b8acf2733280e80ae41720ee14ed84`.
