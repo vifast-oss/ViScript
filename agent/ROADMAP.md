@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1142`/`VD-1143`). **`v0.59.0` ĐÃ PHÁT HÀNH** (`e8fdf5cb…` → `808889eb1`, web `build-20261227061229`): đường nhanh so sánh `int op int` + `%` không âm (API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1142`/`VD-1144`). **`v0.59.0` ĐÃ PHÁT HÀNH** (`e8fdf5cb…` → `808889eb1`, web `build-20261227061229`): fast path so sánh + `%` int (API `665/35`; A/B opt −4,00%, map −8,00%). **Đang phát triển `v0.60.0`** (`VD-1144`/`ADR-091`, `ST-1613..ST-1615`, API giữ `665/35`): ước lượng sức chứa O(1) `HExpr::Interp`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -203,6 +203,10 @@
 ## 3.46. `v0.59.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1142`/`VD-1143`)
 
 - Fast path so sánh `int op int` + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`; Release `05209156…`.
+
+## 3.47. `v0.60.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1144`)
+
+- **(`ADR-091`)**: ước lượng sức chứa O(1) `HExpr::Interp` (`parts.len()*8`); A/B show −9,32%, list +0,86% nhiễu, opt/map 0,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
