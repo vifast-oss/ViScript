@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1105` · **`v0.40.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1104`/`VD-1105`) · `v0.39.0` bản trước (2026-12-25, tag `v0.39.0` → `764b48e46`) · API-STD 657/35 module · `1953` QUEUE (cuối `ST-1555` DONE) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1106` · **`v0.40.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1104`/`VD-1105`) · `v0.39.0` bản trước (2026-12-25, tag `v0.39.0` → `764b48e46`) · API-STD 657/35 module · `1956` QUEUE (cuối `ST-1558` READY) · **đang phát triển `v0.41.0`** (`VD-1106`/`ADR-072`: `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix`, dự kiến 661/35) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -50,7 +50,7 @@
 | `ST-1288` tách sổ/tooling | BLOCKED (backlog nội bộ) | `QUEUE.md`/`VD-950` |
 | Soak 24h / fuzz 8h | CHƯA CHẠY — chỉ soak 10 vòng + fuzz ngắn mỗi bản | không tuyên bố hoàn tất đóng băng dài hạn; để dành mốc `1.0.0` |
 | `v0.15.0` phát hành | **ĐÃ PHÁT HÀNH** (`VD-1040`/`VD-1041`, 2026-12-21): tag `v0.15.0` object `73dae300…` → `630257399`, Release `Latest` 14 asset (`SHA256SUMS` `2931f1fa…`), web `build-20261221125458`, live check PASS | `JOURNAL/2026-12-21-v0.15.0-release.md`; `/home/ps/vislogs/release-v0.15.0/` |
-| Kế hoạch `0.x`+ | ĐANG TRIỂN KHAI TIẾP (`VD-1056`) — chuỗi phát hành `0.x` tăng dần tới 10:00 JST thứ Hai 2026-12-28; bản kế tiếp `v0.41.0` nếu còn thời gian | `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md` |
+| Kế hoạch `0.x`+ | ĐANG TRIỂN KHAI TIẾP (`VD-1056`) — chuỗi phát hành `0.x` tăng dần tới 10:00 JST thứ Hai 2026-12-28; **đang phát triển `v0.41.0`** (`VD-1106`/`ADR-072`, dự kiến `661/35`) | `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md` |
 | `0.15-0c` prep | DONE `ST-1397` — dọn thư mục tạm test `h2_async_spike`, baseline 10/10 vòng `cargo test --workspace` rc=0 (TMPDIR ngoài tmpfs); còn helper dùng chung/drop test | `JOURNAL/2026-12-19-kiem-ke-015.md` §7; `/home/ps/vislogs/prep-015-workspace-10x-lan2.log` |
 | `0.15-2D` profile | DONE `ST-1398` — `vis run --profile` đếm đủ worker/async task/`async fn main` (VM + interp, workers 1/2) | `04cd0b527`; `crates/vis-cli/tests/cli_it/vis_run_profile.rs`; `crates/vis-core/src/profile.rs` |
 | `0.15-4B` REPL | DONE `ST-1399` — giữ `use`/`from` qua lượt, chẩn đoán có `line:col` (text + viterm), `:doc <module>` | `JOURNAL/2026-12-19-015-trien-khai.md`; `crates/vis-cli/src/repl.rs`; `repl_term` 19/19 |
