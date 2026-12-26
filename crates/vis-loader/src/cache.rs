@@ -85,10 +85,10 @@ use std::path::{Path, PathBuf};
 // **ST-1588/VD-1126 (2026-12-26)**: bump `0.51.0` + nhãn assign-depth-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1591/VD-1128 (2026-12-26)**: bump `0.52.0` + nhãn int-binop-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1594/VD-1130 (2026-12-26)**: bump `0.53.0` + nhãn assign-var-fast-path-inline ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1597/VD-1132 (2026-12-26)**: bump `0.54.0` + nhãn lit-cache-assign-add ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1597/VD-1132 (2026-12-26)**: bump `0.54.0` + nhãn assign-add-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v054-2026-12-26-0.54-lit-cache-assign-add"
+    "+v054-2026-12-26-0.54-assign-add-fast-path"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -536,8 +536,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v054-2026-12-26-0.54-lit-cache-assign-add"),
-            "cache phải mang nhãn v0.54.0 + lit-cache-assign-add"
+            PHIEN_BAN.contains("v054-2026-12-26-0.54-assign-add-fast-path"),
+            "cache phải mang nhãn v0.54.0 + assign-add-fast-path"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -818,13 +818,13 @@ mod tests {
             "v0.52.0: cache sinh trước bump v0.53.0 không được tái dùng"
         );
         // **SỬA KÈM LÝ DO (ST-1597/VD-1132, 2026-12-26)**: bump `0.54.0` + nhãn
-        // `v054-2026-12-26-0.54-lit-cache-assign-add` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // `v054-2026-12-26-0.54-assign-add-fast-path` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "372d01d423d8933885c4033abcd17aa62939541a9b41c4fae5b1a7112355af3a",
             "v0.53.0: cache sinh trước bump v0.54.0 không được tái dùng"
         );
         assert_eq!(
-            k, "238cd5d3f13c3acb41629632e9bf2d32f641c78d8f194bc0e4fe7e2f666dbe6c",
+            k, "26b25f47b6fcbe8d77b9339a6617ccc57b811e52d032def6a80177f07dae812f",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
