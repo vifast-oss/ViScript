@@ -174,10 +174,12 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             }
             match &parts[idx] {
                 InterpPart::Str(s) => {
+                    let mut out = out;
+                    out.push_str(s);
                     frame.cur().work.push(Work::InterpParts {
                         parts,
                         idx: idx + 1,
-                        out: format!("{out}{s}"),
+                        out,
                         span,
                     });
                 }
@@ -212,14 +214,15 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             span,
         } => {
             let v = frame.pop_val()?;
-            let piece = match spec {
-                Some(s) => crate::interp::dinh_dang(&v, &s, span)?,
-                None => v.show(),
-            };
+            let mut out = out;
+            match spec {
+                Some(s) => out.push_str(&crate::interp::dinh_dang(&v, &s, span)?),
+                None => v.show_into(&mut out),
+            }
             frame.cur().work.push(Work::InterpParts {
                 parts,
                 idx: idx + 1,
-                out: format!("{out}{piece}"),
+                out,
                 span,
             });
             Ok(())

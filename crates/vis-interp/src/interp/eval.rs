@@ -591,7 +591,7 @@ impl<'a> Interp<'a> {
                         vis_hir::InterpPart::Str(t) => out.push_str(t),
                         vis_hir::InterpPart::Expr(e) => {
                             let v = self.eval(e)?;
-                            out.push_str(&v.show());
+                            v.show_into(&mut out);
                         }
                         // **R6c (VD-178)**: `{expr:spec}` — định dạng lúc chạy.
                         vis_hir::InterpPart::ExprSpec { expr, spec } => {

@@ -45,7 +45,7 @@ impl Value {
 
     /// **ST-960** — ghi trực tiếp biểu diễn `Show` vào buffer đích (byte-identical với bản
     /// cũ, bỏ `Vec<String>`/`format!` từng cấp); xem corpus byte-exact trong `tests_st928`.
-    fn show_into(&self, out: &mut String) {
+    pub fn show_into(&self, out: &mut String) {
         match self {
             Value::Unit => out.push_str("()"),
             Value::Int(i) => ghi_so_nguyen(out, *i),
