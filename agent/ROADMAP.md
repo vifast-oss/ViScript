@@ -1,10 +1,10 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1124`/`VD-1126`). **`v0.50.0` ĐÃ PHÁT HÀNH** (`2960c848…` → `9be3882f3`, web `build-20261226212251`): kiến trúc & hiệu năng băm FNV bảng ký hiệu nội bộ interpreter (API `665/35` không đổi; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%). **Đang phát triển `v0.51.0`** (`VD-1126`/`ADR-082`, `ST-1586..ST-1588`, API giữ `665/35`): assign_depth nhanh cho gán `xs[i] = v`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1126`/`VD-1127`). **`v0.51.0` ĐÃ PHÁT HÀNH** (`676348f3…` → `92376420f`, web `build-20261226221507`): kiến trúc & hiệu năng đường nhanh `assign_depth` cho gán `xs[i] = v` (API `665/35` không đổi; A/B interp listbench47 −8,98%, showbench46 −0,19% nhiễu, opt-bench/mapbench 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
-- **Bất biến**: `main` (`v0.51.0`) có `API-STD = 665/35` (`665 = 273 Result + 70 Option + 322 không kênh`; `v0.50.0`/`v0.49.0`/`v0.48.0`/`v0.47.0`/`v0.46.0`/`v0.45.0`/`v0.44.0`/`v0.43.0`: 665/35; `v0.42.0`: 663/35; `v0.41.0`: 661/35; `v0.40.0`: 657/35; `v0.39.0`: 654/35; lịch sử cũ xem `agent/archive/`), `API-CODES = 59`, catalog `MsgId` 631 mẫu 5 ngữ, `VBC1 MAGIC=VBC1` + `VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V3 = 3` (nhận V1/V2/V3), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ lịch sử `regex-lite` + `signal-hook-registry` theo `ADR-043`), `R8 ≤ 40` (hiện 37/40), R1 cứng 1500 dòng/tệp, **0 tệp >1.000** dòng trong `crates/*/src` (max 999 dòng `crates/vis-loader/src/cache.rs`; `repl.rs` 975 dòng), không `vis migrate`, không tag `1.0.0`.
+- **Bất biến**: `main` (`v0.51.0`) có `API-STD = 665/35` (`665 = 273 Result + 70 Option + 322 không kênh`; `v0.50.0`/`v0.49.0`/`v0.48.0`/`v0.47.0`/`v0.46.0`/`v0.45.0`/`v0.44.0`/`v0.43.0`: 665/35; `v0.42.0`: 663/35; `v0.41.0`: 661/35; `v0.40.0`: 657/35; `v0.39.0`: 654/35; lịch sử cũ xem `agent/archive/`), `API-CODES = 59`, catalog `MsgId` 631 mẫu 5 ngữ, `VBC1 MAGIC=VBC1` + `VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V3 = 3` (nhận V1/V2/V3), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ lịch sử `regex-lite` + `signal-hook-registry` theo `ADR-043`), `R8 ≤ 40` (hiện 37/40), R1 cứng 1500 dòng/tệp, **0 tệp >1.000** dòng trong `crates/*/src` (max 999 dòng `crates/vis-runtime/src/stdlib/dispatch/bytes.rs`), không `vis migrate`, không tag `1.0.0`.
 - **Quy trình**: Agent 0 (Architect, chat-only handoff một tệp) + Agent 2 (Builder); Agent 1 đã nghỉ; `antigravity-planner`/`agy` không phải Agent 0, mặc định `gemini-helium-xhigh` (`VD-1002`), chỉ tham khảo. Commit tiếng Việt có dấu, tách `[ST-###]`/`[ST-00]`; nhánh `plan/<việc>`, merge `--ff-only`, xoá nhánh. Không sửa `agent/archive/**` (`VD-142`); không retag `v0.1.0..v0.14.0` (sau phát hành `v0.14.0`).
 - **Phát hành**: Pre-Freeze (`gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-targets`/`--wasm`, 3-OS native full `ps`/`mps`/`psvn`, web-build/docs/state/report/web-sync, soak 10 vòng, fuzz parser/lex ngắn, browser QA, staging/asset ký Ed25519). **Không tuyên bố soak 24h/fuzz 8h khi chưa thực sự chạy** — hai bộ dài này để dành cho mốc `1.0.0` (không dùng trong chuỗi `0.x`).
 
@@ -188,9 +188,9 @@
 
 - Băm FNV cho `fns`/`lam_params`/`consts`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` + frame `mutable` (`ADR-081`), API giữ `665/35`; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%; tag `2960c848…` → `9be3882f3`; Release 14 asset (`SHA256SUMS bcb4d096…`); web `build-20261226212251`.
 
-## 3.38. `v0.51.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1126`)
+## 3.38. `v0.51.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1126`/`VD-1127`)
 
-- **Phạm vi (`ADR-082`)**: nhánh `xs[i] = v` gốc `Var` lấy `dep = opt_depth_ty` trực tiếp từ `sym_ty` (`List(el)`/`Map(_,v)`), bỏ `infer_ty` mỗi vòng; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; **không đổi API** (`API-STD = 665/35`); `ST-1586` code/đo, `ST-1587` tài liệu, `ST-1588` phát hành.
+- Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

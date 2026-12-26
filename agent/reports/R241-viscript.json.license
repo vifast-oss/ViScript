@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R241 — ViScript, vòng 241 (v0.51.0: kiến trúc & hiệu năng đường nhanh assign_depth cho gán xs[i] = v, phát hành 2026-12-26)
