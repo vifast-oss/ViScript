@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1120`/`VD-1122`/`VD-1123`). **`v0.49.0` ĐÃ PHÁT HÀNH** (`5cb80961…` → `882fb399c`, web `build-20261226202148`): kiến trúc & hiệu năng đường nóng interpreter: `worker_tick` guard + `HExpr::Index` nhanh (API `665/35` không đổi; A/B interp: listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1122`/`VD-1124`). **`v0.49.0` ĐÃ PHÁT HÀNH** (`5cb80961…` → `882fb399c`, web `build-20261226202148`): kiến trúc & hiệu năng đường nóng interpreter (`worker_tick` guard + index nhanh; API `665/35` không đổi). **Đang phát triển `v0.50.0`** (`VD-1124`/`ADR-081`, `ST-1583..ST-1585`, API giữ `665/35`): băm FNV cho bảng ký hiệu nội bộ interpreter. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -182,7 +182,11 @@
 
 ## 3.36. `v0.49.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`/`VD-1123`)
 
-- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; A/B interp listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`. Chi tiết `R239`, journal 0.49.
+- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`.
+
+## 3.37. `v0.50.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1124`)
+
+- **Phạm vi (`ADR-081`)**: FNV cho `fns`/`lam_params`/`consts`/`tags`/`sym_ty`/`fn_rets`/`mutable`/`enum_tags`/`rec_ghi` + frame mutable; A/B interp listbench47 −6,67%, opt-bench −3,12%, mapbench −3,57%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1583` code/đo, `ST-1584` tài liệu, `ST-1585` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
