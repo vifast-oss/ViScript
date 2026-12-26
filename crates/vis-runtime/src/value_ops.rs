@@ -181,6 +181,7 @@ pub fn doc_truong(b: Value, name: &str, span: Span) -> R<Value> {
 }
 
 /// Đọc chỉ số — **cùng mã/thông điệp** `VS0503` cho cả hai engine.
+#[inline]
 pub fn chi_so(base: &Value, idx: &Value, span: Span) -> R<Value> {
     match (base, idx) {
         (Value::List(xs), Value::Int(i)) => {
@@ -250,6 +251,7 @@ pub fn chi_so_opt(base: &Value, idx: &Value) -> Value {
 }
 
 /// `x[i] = v` — sửa **tại chỗ**; list phải trong phạm vi, map thêm/cập nhật **last-wins**.
+#[inline]
 pub fn dat(base: &mut Value, idx: &Value, v: Value, span: Span) -> R<()> {
     match (base, idx) {
         (Value::List(xs), Value::Int(i)) => {

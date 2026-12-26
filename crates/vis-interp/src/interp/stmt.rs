@@ -432,6 +432,34 @@ impl<'a> Interp<'a> {
                         return Ok(Ctrl::Normal);
                     }
                 }
+                // **ST-1592 (v0.53.0)**: đường nhanh gán lại biến `var` đơn (`x = expr` với
+                // `x` không phải Optional, RHS không phải call) — bỏ clone `lvalue_get` và tra
+                // `mutable`/`sym_ty` lặp lại; giữ nguyên thứ tự kiểm tồn tại → eval RHS → charge
+                // → kiểm quyền ghi (trong `lvalue_set`) bằng cách gọi `kiem_ghi_duoc` tại chỗ.
+                if matches!(op, AssignOp::Set) {
+                    if let HExpr::Var { sym: Some(id), .. } = target {
+                        if !matches!(self.sym_ty.get(id), Some(vis_hir::Type::Opt(_)))
+                            && !matches!(value, HExpr::Call { .. })
+                        {
+                            if !self.env.borrow().contains_key(id) {
+                                return Err(Abort::Trap(Trap::mau(
+                                    RT,
+                                    "t0566",
+                                    target.span(),
+                                    &[],
+                                )));
+                            }
+                            let rhs = self.eval(value)?;
+                            if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, *span) {
+                                return Err(a);
+                            }
+                            self.kiem_ghi_duoc(*id, *span)?;
+                            self.env.borrow_mut().insert(*id, rhs);
+                            self.ghi_ngoai(*id);
+                            return Ok(Ctrl::Normal);
+                        }
+                    }
+                }
                 // **Sóng 163 (VD-561)** — nếu RHS là **lời gọi trực tiếp** và đích là biến,
                 // báo cho `eval_call` biết ô đích để nó tách ô sau khi eval `k`/`v` (chỉ
                 // `map.insert/remove/merge` dùng). Lời gọi lồng thấy cờ `None` (đã `take`).

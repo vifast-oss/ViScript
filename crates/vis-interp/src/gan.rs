@@ -18,6 +18,7 @@ pub(crate) fn gan_truong(base: &mut Value, name: &str, v: Value, span: Span) -> 
 }
 
 /// `x[i] = v` — sửa **tại chỗ**; list ngoài phạm vi ⇒ `VS0503` (cùng mã với đọc), map last-wins.
+#[inline]
 pub(crate) fn gan_chi_so(base: &mut Value, idx: Value, v: Value, span: Span) -> R<()> {
     vis_runtime::value_ops::dat(base, &idx, v, span)
 }
@@ -28,6 +29,7 @@ pub(crate) fn doc_truong(b: Value, name: &str, span: Span) -> R<Value> {
 }
 
 /// Đọc chỉ số — cùng nguồn với VM.
+#[inline]
 pub(crate) fn doc_chi_so(b: Value, i: Value, span: Span) -> R<Value> {
     vis_runtime::value_ops::chi_so(&b, &i, span)
 }
