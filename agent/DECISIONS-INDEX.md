@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1119`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1120`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1108** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1109** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1122,3 +1122,4 @@
 | VD-1117 | Hoàn tất phát hành `v0.46.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14534 |
 | VD-1118 | Phạm vi `v0.47.0`: băm FNV cho môi trường ký hiệu interpreter (`EnvMap`) — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14540 |
 | VD-1119 | Hoàn tất phát hành `v0.47.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14547 |
+| VD-1120 | Phạm vi `v0.48.0`: fast-path ngân sách tắt + `#[inline]` `charge` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14553 |

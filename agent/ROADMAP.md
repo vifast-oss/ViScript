@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1116`/`VD-1118`/`VD-1119`). **`v0.47.0` ĐÃ PHÁT HÀNH** (`0a5e5d1f…` → `9caa62ed4`, web `build-20261226182239`): kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter (API `665/35` không đổi; A/B interp listbench47 −12,35%, listbench_orig −12,50%, showbench46 −8,63%, opt-bench −4,76%, jsonfloat46 −2,60%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1118`/`VD-1120`). **`v0.47.0` ĐÃ PHÁT HÀNH** (`0a5e5d1f…` → `9caa62ed4`, web `build-20261226182239`): kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter (API `665/35` không đổi; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%). **Đang phát triển `v0.48.0`** (`VD-1120`/`ADR-079`, `ST-1577..ST-1579`, API giữ `665/35`): fast-path ngân sách tắt + `#[inline]` `charge`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -162,19 +162,23 @@
 
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
 
-- Kiến trúc & hiệu năng: refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`. Chi tiết `reports/R234-viscript.md`, `JOURNAL/2026-12-26-v0.44.0-release.md`.
+- Refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`.
 
 ## 3.32. `v0.45.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1114`/`VD-1115`)
 
-- Kiến trúc & hiệu năng nội suy: `Value::show_into` + frame/sync ghi trực tiếp buffer (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`. Chi tiết `R235`, journal 0.45.
+- Nội suy `show_into` (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`.
 
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 
-- Kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, VM `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
+- Định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
 
 ## 3.34. `v0.47.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1118`/`VD-1119`)
 
-- Kiến trúc & hiệu năng băm FNV cho `EnvMap` (`EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `ADR-078`), API giữ `665/35`; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release 14 asset (`SHA256SUMS 8bae8f0d…`); web `build-20261226182239`. Chi tiết `R237`, journal 0.47.
+- Băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `ADR-078`), API giữ `665/35`; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release 14 asset (`SHA256SUMS 8bae8f0d…`); web `build-20261226182239`.
+
+## 3.35. `v0.48.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1120`)
+
+- **Phạm vi (`ADR-079`)**: fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`) + `#[inline]` `charge`; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1577` code/đo, `ST-1578` tài liệu, `ST-1579` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
