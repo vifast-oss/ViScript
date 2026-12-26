@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1142`/`VD-1144`). **`v0.59.0` ĐÃ PHÁT HÀNH** (`e8fdf5cb…` → `808889eb1`, web `build-20261227061229`): fast path so sánh + `%` int (API `665/35`; A/B opt −4,00%, map −8,00%). **Đang phát triển `v0.60.0`** (`VD-1144`/`ADR-091`, `ST-1613..ST-1615`, API giữ `665/35`): ước lượng sức chứa O(1) `HExpr::Interp`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1144`/`VD-1145`). **`v0.60.0` ĐÃ PHÁT HÀNH** (`c07e9163…` → `390d6ce8b`, web `build-20261227065742`): ước lượng sức chứa O(1) cho nội suy chuỗi `HExpr::Interp` (API `665/35`; A/B lb47 +0,86% nhiễu, show −9,32%, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
