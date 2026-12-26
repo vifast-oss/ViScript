@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R242 — ViScript, vòng 242 (v0.52.0: kiến trúc & hiệu năng đường nhanh int op int trong HExpr::Bin, phát hành 2026-12-26)
