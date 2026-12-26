@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.45.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Kiến trúc &amp; hiệu năng nội suy</h3>
-        <p>`v0.45.0` tối ưu kiến trúc & hiệu năng nội suy chuỗi: công khai `Value::show_into`; interpreter frame/sync nối trực tiếp vào buffer bằng `push_str`/`show_into` thay `format!` mỗi mảnh và `show()` tạm; Show byte-identical, VM `fast_interp` không đổi. A/B binary release (vòng 2.000.000 `"k{i}"`, `taskset -c 2`, 5 cặp): interp `567 → 530 ms` (−6,53%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Định dạng Show/JSON không cấp phát tạm</h3>
+        <p>`v0.46.0` tối ưu định dạng `Show`/JSON: `Value::show_into` ghi trực tiếp buffer cho char/float/size/duration/percent/bytes (`show_*_into`), `json::float_json_into` + `Enc::so_float` ghi trực tiếp, VM `fast_interp` dùng `show_char_into`/`show_into`; Show/JSON byte-identical. A/B binary release (5 cặp): `showbench` VM `527 → 420 ms` (−20,30%)/interp `811 → 726 ms` (−10,48%), `jsonfloatbench` VM `173 → 147 ms` (−15,03%)/interp `270 → 232 ms` (−14,07%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ cấp phát/sao chép lại buffer tích luỹ mỗi mảnh; không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ `String` tạm cho float/percent/bytes/size/duration/char và JSON float; không trần mới, không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.44→0.45` (kiến trúc & hiệu năng nội suy), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi** (`273 Result + 70 Option + 322 không kênh`), reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.45→0.46` (định dạng `Show`/JSON không cấp phát tạm), SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-core` lib 207/207 + clippy `-D warnings`; đo A/B nội suy ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-core` lib 208/208 + `vis-vm` lib 49/49 + `vis-interp` lib 10/10 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.45.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>架构与性能（字符串插值）</h3>
-        <p>`v0.45.0` 优化字符串插值的架构与性能：公开 `Value::show_into`；interpreter frame/sync 使用 `push_str`/`show_into` 直接写入缓冲区，取代每段的 `format!` 和临时 `show()`；Show byte-identical，VM `fast_interp` 不变。发布二进制 A/B（2,000,000 轮 `"k{i}"`、`taskset -c 2`、5 组）：interp `567 → 530 ms`（−6.53%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>架构与性能（`Show`/JSON 格式化）</h3>
+        <p>`v0.46.0` 优化 `Show`/JSON 格式化：`Value::show_into` 对 char/float/size/duration/percent/bytes 使用 `show_*_into` 直接写入缓冲区，`json::float_json_into` + `Enc::so_float` 直接写入，VM `fast_interp` 使用 `show_char_into`/`show_into`；Show/JSON byte-identical。发布二进制 A/B（5 组）：`showbench` VM `527 → 420 ms`（−20.30%）/interp `811 → 726 ms`（−10.48%），`jsonfloatbench` VM `173 → 147 ms`（−15.03%）/interp `270 → 232 ms`（−14.07%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；消除每段分配与缓冲区重复拷贝；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；消除 float/percent/bytes/size/duration/char 和 JSON float 的临时 `String`；无新增上限、不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.44→0.45`（插值架构与性能）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**（`273 Result + 70 Option + 322 非通道`）、5 语言 reference 保持 665、5 语言 docs + 升级指南 `0.45→0.46`（无临时分配的 `Show`/JSON 格式化）、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-core` lib unit 207/207 + clippy `-D warnings`；插值 A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-core` lib unit 208/208 + `vis-vm` lib 49/49 + `vis-interp` lib 10/10 + clippy `-D warnings`；格式化 A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

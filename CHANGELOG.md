@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.46.0)
+
+- **Kiến trúc & hiệu năng định dạng `Show`/JSON** (`ST-1571`/`VD-1116`, `ADR-077`): thêm `show_char_into`/`show_float_into`/`show_size_into`/`show_duration_into`/`show_percent_into`/`show_bytes_into` + `ghi_so_u64`/`ghi_so_nguyen`; `Value::show_into` ghi trực tiếp buffer (byte-identical); thêm `json::float_json_into` + `Enc::so_float`; VM `fast_interp` dùng `show_char_into`/`show_into`; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 5 cặp: `showbench` VM `527→420 ms` (−20,30%)/interp `811→726 ms` (−10,48%), `jsonfloatbench` VM `173→147 ms` (−15,03%)/interp `270→232 ms` (−14,07%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.45-len-0.46.md`.
+
 ## v0.45.0 — 2026-12-26
 
 Phát hành 0.45.0 (dòng `0.x`, **chỉ tag `v0.45.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng nội suy**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1114`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option/T? + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.45.0+v045-2026-12-26-0.45-interpolation-buffer-fast-path`, khoá cache ghim `efe07e42c2f843db1dc8ed94bdf7f4c8bf2b04908133fd648d51bc4df8881448`.

@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.45.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Architecture &amp; performance interpolation</h3>
-        <p>`v0.45.0` optimizes string interpolation architecture & performance: exposes `Value::show_into`; interpreter frame/sync appends directly into the buffer via `push_str`/`show_into` instead of per-part `format!` and temporary `show()`; Show byte-identical, VM `fast_interp` unchanged. A/B on release binary (2,000,000-loop `"k{i}"`, `taskset -c 2`, 5 pairs): interp `567 → 530 ms` (−6.53%), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>Architecture &amp; performance Show/JSON formatting</h3>
+        <p>`v0.46.0` optimizes Show/JSON formatting: `Value::show_into` writes directly into the buffer for char/float/size/duration/percent/bytes (`show_*_into`), `json::float_json_into` + `Enc::so_float` write directly, VM `fast_interp` uses `show_char_into`/`show_into`; Show/JSON byte-identical. A/B on release binary (5 pairs): `showbench` VM `527 → 420 ms` (−20.30%)/interp `811 → 726 ms` (−10.48%), `jsonfloatbench` VM `173 → 147 ms` (−15.03%)/interp `270 → 232 ms` (−14.07%), stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; eliminates per-part allocation/buffer recopy; no new cap, no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; eliminates temporary `String` for float/percent/bytes/size/duration/char and JSON floats; no new cap, no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.44→0.45` (interpolation architecture & performance), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged** (`273 Result + 70 Option + 322 non-channel`), 5-language reference stays at 665, 5-language docs + upgrade guide `0.45→0.46` (Show/JSON formatting without temporary allocations), SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-core` lib 207/207 + clippy `-D warnings`; interpolation A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-core` lib 208/208 + `vis-vm` lib 49/49 + `vis-interp` lib 10/10 + clippy `-D warnings`; formatting A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
