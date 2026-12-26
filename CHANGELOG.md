@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.49.0)
+## v0.49.0 — 2026-12-26
 
-- **Kiến trúc & hiệu năng đường nóng interpreter** (`ST-1580`/`VD-1122`, `ADR-080`): `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` đường nhanh `List`/`Bytes`/`Map` trong biên, còn lại rơi về `index_of` giữ trap byte-exact; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `193→183 ms` (−5,18%), `showbench46` `584→545 ms` (−6,68%), `opt-bench` `35→32 ms` (−8,57%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.48-len-0.49.md`.
+Phát hành 0.49.0 (dòng `0.x`, **chỉ tag `v0.49.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng đường nóng interpreter**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1122`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.49.0+v049-2026-12-26-0.49-interpreter-hot-path-index-tick`, khoá cache ghim `f434f4ea5c5213f1b642cbb6835e971f601e78f5c1cc37d716823f2f12367756`.
+
+**Thay đổi chính so với v0.48.0**
+
+- **Kiến trúc & hiệu năng đường nóng interpreter** (`ST-1580`/`ST-1581`, `VD-1122`, `ADR-080`): `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` đường nhanh `List`/`Bytes`/`Map` trong biên, còn lại rơi về `index_of` giữ trap byte-exact; **không đổi API** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `193→183 ms` (−5,18%), `showbench46` `584→545 ms` (−6,68%), `opt-bench` `35→32 ms` (−8,57%), stdout khớp; tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.48-len-0.49.md`.
+
+**Giới hạn / non-goal trung thực của v0.49.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa cache literal/đổi map nội bộ/JSON parser/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.48.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.48-len-0.49.md`](docs/vi/nang-cap-0.48-len-0.49.md).
 
 ## v0.48.0 — 2026-12-26
 

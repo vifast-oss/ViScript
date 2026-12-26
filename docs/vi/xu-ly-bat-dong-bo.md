@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình lập trình bất đồng bộ của ViScript ở phiên bản v0.48.0 theo góc nhìn thực hành. Nội dung tập trung vào cách tạo và chờ tác vụ, cách phối hợp tác vụ bằng kênh, cũng như các trường hợp biên mà người viết chương trình cần nắm để suy luận đúng về thứ tự thực thi và kết quả.
+Tài liệu này trình bày mô hình lập trình bất đồng bộ của ViScript ở phiên bản v0.49.0 theo góc nhìn thực hành. Nội dung tập trung vào cách tạo và chờ tác vụ, cách phối hợp tác vụ bằng kênh, cũng như các trường hợp biên mà người viết chương trình cần nắm để suy luận đúng về thứ tự thực thi và kết quả.
 
 ## Phạm vi
 

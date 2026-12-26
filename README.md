@@ -11,7 +11,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`0.48.0`** (phát hành công khai hiện hành 2026-12-26) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.47.0" target="_blank" rel="noopener noreferrer"><code>v0.47.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`0.49.0`** (phát hành công khai hiện hành 2026-12-26) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.48.0" target="_blank" rel="noopener noreferrer"><code>v0.48.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và lộ trình 23 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -48,19 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.48.0
-visup --version   # visup 0.48.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.49.0
+visup --version   # visup 0.49.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.48.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.48.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.48.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.49.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.49.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.49.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.48.0.vsix
+code --install-extension viscript-0.49.0.vsix
 ```
 
-> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.48.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.48.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.49.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.49.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 665`, 35 module trên `main` hướng `v0.49.0` (không đổi API); lịch sử `v0.48.0`: `665/35`, `v0.47.0`: `665/35`, `v0.46.0`: `665/35`, `v0.43.0`: `665/35`, `v0.42.0`: `663/35`, `v0.41.0`: `661/35`, `v0.40.0`: `657/35`, `v0.39.0`: `654/35`, `v0.38.0`: `648/35`, `v0.37.0`: `643/35`, `v0.36.0`: `642/35`, `v0.35.0`: `641/35`, `v0.34.0`: `640/35`, `v0.33.0`: `639/35`, `v0.32.0`: `637/35`, `v0.31.0`: `635/35`, `v0.30.0`: `632/35`, `v0.29.0`: `630/35`, `v0.28.0`: `627/35`, `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 665`, 35 module tại `v0.49.0` (không đổi API); lịch sử `v0.48.0`: `665/35`, `v0.47.0`: `665/35`, `v0.46.0`: `665/35`, `v0.43.0`: `665/35`, `v0.42.0`: `663/35`, `v0.41.0`: `661/35`, `v0.40.0`: `657/35`, `v0.39.0`: `654/35`, `v0.38.0`: `648/35`, `v0.37.0`: `643/35`, `v0.36.0`: `642/35`, `v0.35.0`: `641/35`, `v0.34.0`: `640/35`, `v0.33.0`: `639/35`, `v0.32.0`: `637/35`, `v0.31.0`: `635/35`, `v0.30.0`: `632/35`, `v0.29.0`: `630/35`, `v0.28.0`: `627/35`, `v0.27.0`: `624/35`, `v0.26.0`: `621/35`, `v0.25.0`: `618/35`, `v0.24.0`: `615/35`, `v0.23.0`: `612/35`, `v0.22.0`: `610/35`, `v0.21.0`: `608/35`, `v0.20.0`: `605/35`, `v0.19.0`: `603/35`, `v0.18.0`: `601/35`, `v0.17.0`: `599/35`, `v0.16.0`: `597/35`, `v0.15.0`: `594/35`, `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -530,7 +530,7 @@ ok 2 - cong_so_am
 | `std/testing` | từ `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
 | `std/shell` | từ `v0.13.0`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
 
-> Ghi chú bản phát hành: **`v0.49.0`** (2026-12-26) là bản **kiến trúc & hiệu năng đường nóng interpreter** (**không đổi API/ABI/format**, không `vis migrate`, chỉ tag `v0.49.0`, không tag `1.0.0`): `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` có đường nhanh `List`/`Bytes`/`Map` trong biên, còn lại rơi về `index_of` giữ trap byte-exact. Đo A/B binary release (`taskset -c 2`, 5 cặp, `--interp --time --no-cache --unlimited-budget`): `listbench47` `193 → 183 ms` (−5,18%), `showbench46` `584 → 545 ms` (−6,68%), `opt-bench` `35 → 32 ms` (−8,57%), stdout khớp. Bất biến: `API-STD 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh`, không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`; lịch sử `v0.48.0 = 665/35` (fast-path ngân sách tắt), `v0.47.0 = 665/35` (`EnvMap` FNV) giữ nguyên. Nhãn cache `0.49.0+v049-2026-12-26-0.49-interpreter-hot-path-index-tick`. Non-goal: không thêm API mới, không đổi semantics; chưa cache literal/đổi map nội bộ; `std/base64` không streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.48-len-0.49.md`](docs/vi/nang-cap-0.48-len-0.49.md).
+> Ghi chú bản phát hành: **`v0.49.0`** (2026-12-26) là bản **kiến trúc & hiệu năng đường nóng interpreter** (**không đổi API/ABI/format**, không `vis migrate`, chỉ tag `v0.49.0`, không tag `1.0.0`): `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` có đường nhanh `List`/`Bytes`/`Map` trong biên, còn lại rơi về `index_of` giữ trap byte-exact. Đo A/B binary release (`taskset -c 2`, 5 cặp, `--interp --time --no-cache --unlimited-budget`): `listbench47` `193 → 183 ms` (−5,18%), `showbench46` `584 → 545 ms` (−6,68%), `opt-bench` `35 → 32 ms` (−8,57%), stdout khớp. Bất biến: `API-STD 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh`, không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`; lịch sử `v0.48.0 = 665/35` (fast-path ngân sách tắt), `v0.47.0 = 665/35` (`EnvMap` FNV) giữ nguyên. Nhãn cache `0.49.0+v049-2026-12-26-0.49-interpreter-hot-path-index-tick`, khoá cache ghim `f434f4ea5c5213f1b642cbb6835e971f601e78f5c1cc37d716823f2f12367756`. Non-goal: không thêm API mới, không đổi semantics; chưa cache literal/đổi map nội bộ; `std/base64` không streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.48-len-0.49.md`](docs/vi/nang-cap-0.48-len-0.49.md).
 
 ---
 
@@ -540,9 +540,9 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - các ví dụ chạy được: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.48.0` (phát hành 2026-12-26; SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.49.0` (phát hành 2026-12-26; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.48-len-0.49.md`](docs/vi/nang-cap-0.48-len-0.49.md) - hướng dẫn nâng cấp 0.48 → 0.49.0 (2026-12-26; bản chuẩn bị phát hành; kiến trúc & hiệu năng đường nóng interpreter, `API-STD 665/35` không đổi; không breaking).
+- [`docs/vi/nang-cap-0.48-len-0.49.md`](docs/vi/nang-cap-0.48-len-0.49.md) - hướng dẫn nâng cấp 0.48 → 0.49.0 (2026-12-26; bản phát hành; kiến trúc & hiệu năng đường nóng interpreter, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.47-len-0.48.md`](docs/vi/nang-cap-0.47-len-0.48.md) - hướng dẫn nâng cấp 0.47 → 0.48.0 (2026-12-26; bản trước; kiến trúc & hiệu năng fast-path ngân sách tắt, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md) - hướng dẫn nâng cấp 0.46 → 0.47.0 (2026-12-26; bản trước; kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.45-len-0.46.md`](docs/vi/nang-cap-0.45-len-0.46.md) - hướng dẫn nâng cấp 0.45 → 0.46.0 (2026-12-26; bản trước; kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm, `API-STD 665/35` không đổi; không breaking).
@@ -604,7 +604,7 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` - 24 crate Rust trong workspace chính (`0.48.0` phát hành 2026-12-26), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` - 24 crate Rust trong workspace chính (`0.49.0` phát hành 2026-12-26), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` - workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` - bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

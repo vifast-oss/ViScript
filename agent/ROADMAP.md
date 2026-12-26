@@ -180,7 +180,7 @@
 
 - Fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `charge`; `ADR-079`), API giữ `665/35`; A/B interp `--unlimited-budget` listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%; tag `edd1e58f…` → `fec328b66`; Release 14 asset (`SHA256SUMS 12cdeb21…`); web `build-20261226192305`. Chi tiết `R238`, journal 0.48.
 
-## 3.36. `v0.49.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1122`)
+## 3.36. `v0.49.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`)
 
 - **Phạm vi (`ADR-080`)**: `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` đường nhanh `List`/`Bytes`/`Map` trong biên; A/B interp: listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1580` code/đo, `ST-1581` tài liệu, `ST-1582` phát hành.
 
