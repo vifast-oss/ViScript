@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R244 — ViScript, vòng 244 (v0.54.0: kiến trúc & hiệu năng đường nhanh x = x + rhs trong HStmt::Assign, phát hành 2026-12-26)
