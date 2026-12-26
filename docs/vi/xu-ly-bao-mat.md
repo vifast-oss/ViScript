@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày các nguyên tắc và thói quen bảo mật thực hành khi phát triển chương trình ViScript phiên bản 0.47.0. Trọng tâm của tài liệu là cách sử dụng mô hình quyền tường minh, các API an toàn theo mặc định của thư viện chuẩn, và cách nhận diện những giới hạn mà lập trình viên không nên diễn giải vượt quá phạm vi bảo đảm thực tế.
+Tài liệu này trình bày các nguyên tắc và thói quen bảo mật thực hành khi phát triển chương trình ViScript phiên bản 0.48.0. Trọng tâm của tài liệu là cách sử dụng mô hình quyền tường minh, các API an toàn theo mặc định của thư viện chuẩn, và cách nhận diện những giới hạn mà lập trình viên không nên diễn giải vượt quá phạm vi bảo đảm thực tế.
 
 Mục tiêu không phải là khẳng định một cơ chế cách ly tuyệt đối, mà là giúp người viết chương trình giảm bề mặt tấn công thông qua: cấp quyền tối thiểu, kiểm soát dữ liệu đầu vào, tránh ghép chuỗi lệnh/ truy vấn, và bảo vệ vật liệu bí mật trong quá trình xử lý.
 
@@ -19,7 +19,7 @@ Tài liệu áp dụng cho các chương trình ViScript sử dụng các miền
 - Biến môi trường và ghi nhật ký (`std/env`, `std/log`) với quyền `cap[Env]`.
 - Terminal, nhập liệu tương tác (`std/term`, `std/io`) với quyền `cap[Term]`.
 
-Các khuyến nghị dưới đây phản ánh hành vi của ViScript v0.47.0 (bản phát hành hiện hành, 2026-12-25; gồm cưỡng chế `cap[Env]`/`cap[Term]`, `ST-1387`/`ADR-039`; kiểm toán `cap[Net]` fail-closed `ST-1437`; guard SSRF/DNS pinning `VIS_SSRF_GUARD` từ `v0.15.0`; `http.parse_multipart`/`http.get_bytes` từ `v0.16.0`; `http.request_bytes`/`http.request_bytes_timeout` từ `v0.17.0`; `http.get_resp_bytes`/`http.get_resp_bytes_timeout` từ `v0.18.0`; `base64.encode_url_bytes`/`decode_url_bytes` từ `v0.19.0`; `compress.deflate_encode`/`deflate_decode` từ v0.20.0; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` từ v0.21.0). Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
+Các khuyến nghị dưới đây phản ánh hành vi của ViScript v0.48.0 (bản phát hành hiện hành, 2026-12-25; gồm cưỡng chế `cap[Env]`/`cap[Term]`, `ST-1387`/`ADR-039`; kiểm toán `cap[Net]` fail-closed `ST-1437`; guard SSRF/DNS pinning `VIS_SSRF_GUARD` từ `v0.15.0`; `http.parse_multipart`/`http.get_bytes` từ `v0.16.0`; `http.request_bytes`/`http.request_bytes_timeout` từ `v0.17.0`; `http.get_resp_bytes`/`http.get_resp_bytes_timeout` từ `v0.18.0`; `base64.encode_url_bytes`/`decode_url_bytes` từ `v0.19.0`; `compress.deflate_encode`/`deflate_decode` từ v0.20.0; `compress.gzip_encode_level`/`zlib_encode_level`/`deflate_encode_level` từ v0.21.0). Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
 
 Tài liệu này không thay thế đánh giá bảo mật ở tầng hệ điều hành, hạ tầng mạng, hay chính sách triển khai. Cơ chế strict-caps của ViScript là lớp phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy, không phải sandbox của hệ điều hành.
 

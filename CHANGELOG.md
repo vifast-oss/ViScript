@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.48.0)
+## v0.48.0 — 2026-12-26
 
-- **Kiến trúc & hiệu năng fast-path ngân sách tắt** (`ST-1577`/`VD-1120`, `ADR-079`): thêm `thread_local! BUDGET_ON: Cell<bool>` đồng bộ `Budget.enabled`; `fee::charge` trả `None` không `borrow_mut` khi tắt; `#[inline]` cho `fee::charge`/`Interp::charge`; đường bật/quota/trace giữ nguyên; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp `--unlimited-budget`: `listbench47` `220→189 ms` (−14,09%), `showbench46` `671→582 ms` (−13,26%), `opt-bench` `39→34 ms` (−12,82%), stdout khớp; ngân sách mặc định không hồi quy (trong nhiễu); upgrade guide `docs/vi/nang-cap-0.47-len-0.48.md`.
+Phát hành 0.48.0 (dòng `0.x`, **chỉ tag `v0.48.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng fast-path ngân sách tắt**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1120`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.48.0+v048-2026-12-26-0.48-budget-disabled-fast-path`, khoá cache ghim `6a82f96087a9d329f28c3acea3880ef2c27a0229df414f0e7325e4bc87713425`.
+
+**Thay đổi chính so với v0.47.0**
+
+- **Kiến trúc & hiệu năng fast-path ngân sách tắt** (`ST-1577`/`ST-1578`, `VD-1120`, `ADR-079`): thêm `thread_local! BUDGET_ON: Cell<bool>` đồng bộ `Budget.enabled`; `fee::charge` trả `None` không `borrow_mut` khi tắt; `#[inline]` cho `fee::charge`/`Interp::charge`; đường bật/quota/trace giữ nguyên; **không đổi API** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp `--unlimited-budget`: `listbench47` `220→189 ms` (−14,09%), `showbench46` `671→582 ms` (−13,26%), `opt-bench` `39→34 ms` (−12,82%), stdout khớp; ngân sách mặc định không hồi quy (trong nhiễu); tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.47-len-0.48.md`.
+
+**Giới hạn / non-goal trung thực của v0.48.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; không tối ưu thêm đường ngân sách bật; chưa đổi fns/tags/sym_ty/JSON parser/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.47.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.47-len-0.48.md`](docs/vi/nang-cap-0.47-len-0.48.md).
 
 ## v0.47.0 — 2026-12-26
 

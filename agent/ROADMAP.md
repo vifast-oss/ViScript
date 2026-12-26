@@ -176,7 +176,7 @@
 
 - Băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `ADR-078`), API giữ `665/35`; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release 14 asset (`SHA256SUMS 8bae8f0d…`); web `build-20261226182239`.
 
-## 3.35. `v0.48.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1120`)
+## 3.35. `v0.48.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`)
 
 - **Phạm vi (`ADR-079`)**: fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`) + `#[inline]` `charge`; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1577` code/đo, `ST-1578` tài liệu, `ST-1579` phát hành.
 
