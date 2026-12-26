@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1120`/`VD-1122`). **`v0.48.0` ĐÃ PHÁT HÀNH** (`edd1e58f…` → `fec328b66`, web `build-20261226192305`): kiến trúc & hiệu năng fast-path ngân sách tắt + `#[inline]` `charge` (API `665/35` không đổi; A/B interp `--unlimited-budget`: listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%). **Đang phát triển `v0.49.0`** (`VD-1122`/`ADR-080`, `ST-1580..ST-1582`, API giữ `665/35`): worker_tick guard + index nhanh interpreter. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1120`/`VD-1122`/`VD-1123`). **`v0.49.0` ĐÃ PHÁT HÀNH** (`5cb80961…` → `882fb399c`, web `build-20261226202148`): kiến trúc & hiệu năng đường nóng interpreter: `worker_tick` guard + `HExpr::Index` nhanh (API `665/35` không đổi; A/B interp: listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -180,9 +180,9 @@
 
 - Fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `charge`; `ADR-079`), API giữ `665/35`; A/B interp `--unlimited-budget` listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%; tag `edd1e58f…` → `fec328b66`; Release 14 asset (`SHA256SUMS 12cdeb21…`); web `build-20261226192305`. Chi tiết `R238`, journal 0.48.
 
-## 3.36. `v0.49.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`)
+## 3.36. `v0.49.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`/`VD-1123`)
 
-- **Phạm vi (`ADR-080`)**: `vao_expr` chỉ gọi `worker_tick` khi `steps & 1023 == 0`; `HExpr::Index` đường nhanh `List`/`Bytes`/`Map` trong biên; A/B interp: listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%, stdout khớp; **không đổi API** (`API-STD = 665/35`); `ST-1580` code/đo, `ST-1581` tài liệu, `ST-1582` phát hành.
+- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; A/B interp listbench47 −5,18%, showbench46 −6,68%, opt-bench −8,57%; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`. Chi tiết `R239`, journal 0.49.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
