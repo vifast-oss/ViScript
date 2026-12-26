@@ -1,6 +1,6 @@
 > **Cập nhật cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH (chi tiết lịch sử: `reports/R201..`); xem các mục dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1110`/`VD-1111`). **`v0.43.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `v0.43.0`, không `1.0.0`; tag object `c3b06cdd…` → `21b9a3ba1`, Release `Latest` 14 asset `SHA256SUMS 1fbdfe40…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226133004`, live check PASS): additive (`API-STD = 665/35`) thêm 2 hàm `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.42.0`** (`7ba9c386…` → `d253447fe`, 663/35), `v0.41.0` (`b0f6d3ae…` → `3ad1db854`, 661/35), `v0.40.0` (`0d250043…` → `1c026ff8f`, 657/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** thì dừng; các vòng tiếp theo tập trung **kiến trúc & hiệu năng**; không tag `1.0.0` (`VD-1054`). Chi tiết: ACTIVE.md, STATE.md, R233, journal 0.43.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1110`/`VD-1111`). **`v0.43.0` ĐÃ PHÁT HÀNH** (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `v0.43.0`, không `1.0.0`; tag object `c3b06cdd…` → `21b9a3ba1`, Release `Latest` 14 asset `SHA256SUMS 1fbdfe40…`, tải lại verify 13/13 + E2E live PASS, web `build-20261226133004`, live check PASS): additive (`API-STD = 665/35`) thêm 2 hàm `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`); tài liệu 5 ngữ/reference/upgrade guide. **Bản trước `v0.42.0`** (`7ba9c386…` → `d253447fe`, 663/35), `v0.41.0` (`b0f6d3ae…` → `3ad1db854`, 661/35), `v0.40.0` (`0d250043…` → `1c026ff8f`, 657/35) giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** thì dừng; các vòng tiếp theo tập trung **kiến trúc & hiệu năng**; không tag `1.0.0` (`VD-1054`). Chi tiết: ACTIVE, STATE, R233, journal 0.43. **Đang phát triển `v0.44.0`** (kiến trúc & hiệu năng, `VD-1112`/`ADR-075`, API giữ `665/35`; `ST-1565..ST-1567`).
 
 ## 1. Nguyên tắc & bất biến
 
@@ -19,7 +19,7 @@
 - **Phát hành (xong `VD-1009`)**: tag annotated `v0.13.0` object `e5a06bb5…` trỏ `66a4dc9d3`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `3bb340a7…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219165311` + live check 5 ngữ/reference 502/wasm `3f278042…`/`/healthz` PASS; chi tiết `reports/R203-viscript.md`, `JOURNAL/2026-12-19-v0.13.0-release.md`.
 - **Cổng Pre-Freeze trên commit chốt `66a4dc9d3`**: local `gate --fast`/diff 100k/clippy/targets/--wasm/web-build/browser QA/soak 10/10 904s/fuzz ngắn PASS; 3-OS native full macOS `mps` (`gate-macos-full4.log` `3c43d57b…`), Windows `psvn` (`gate-windows-full3.log` `f9946ddf…`), Linux local PASS; ghi nhận sửa lỗi Pre-Freeze (`a80fdaa33`, `9fe0bef5b`, `a92ed0a1c`, `66a4dc9d3`, `fb598e630`).
 
-## 3.1. `v0.14.0` — ĐÃ PHÁT HÀNH (2026-12-19, `VD-1010`/`VD-1011`/`VD-1012`, chỉ tag `0.14.0`)
+## 3.1. `v0.14.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime` (`Value::Time(Rc<TimeValue>)`, `Value` vẫn 32B; mili-giây; năm `0000..=9999`; `==`/`!=`/`cmp`/`hash`/`show`/`str`; gửi worker `SendValue::Time`); 63 hàm `std/time` mới (tổng 85) + method sugar `time_method_alias` (tyck ≡ runtime); DST gap/fold `reject|earlier|later|compatible`; provider tzdb IANA (`/usr/share/zoneinfo` hoặc `VIS_TZDIR`/`TZDIR` tuyệt đối, TZif v1–v4) + fallback nhúng 33 múi giờ phổ biến trên target native (WASM không nhúng, giữ ngân sách gzip ≤ 2 MiB); `std/toml` local date/time/local date-time dạng chuỗi canonical. `API-STD = 565/34` (`248 Result + 64 Option + 253 không kênh`), `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dep ngoài workspace mới. Cache key `60e2ec5e…` (`0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml`).
 - **Tài liệu 5 ngữ**: `docs/vi/nang-cap-0.13-len-0.14.md`, CHANGELOG/COMPATIBILITY/SPEC/README 5 ngữ, `docs/{vi,en,ja,zh,ko}/stdlib-overview.md`, `docs/vi/thu-vien-chuan.md`, `docs/vi/xu-ly-thoi-gian.md`, guide/reference tĩnh 5 ngữ (`565` hàm, `std/time` 85 hàm), web index 5 ngữ `v0.14.0`/565.
@@ -159,6 +159,10 @@
 ## 3.30. `v0.43.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `0.43.0`)
 
 - `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), `API-STD = 665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release 14 asset (`SHA256SUMS 1fbdfe40…`); web `build-20261226133004`. Chi tiết `reports/R233-viscript.md`, `JOURNAL/2026-12-26-v0.43.0-release.md`.
+
+## 3.31. `v0.44.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1112`, kiến trúc & hiệu năng)
+
+- **Phạm vi (`ADR-075`)**: refactor `stream_pull` (bỏ `Buoc` + clone callback mỗi phần tử), **không đổi API** (`API-STD = 665/35`); A/B streambench VM −3,31%, interp −2,85%; `ST-1565` code/đo, `ST-1566` tài liệu, `ST-1567` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
