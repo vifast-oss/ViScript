@@ -7,6 +7,7 @@ mod st1550;
 mod st1553;
 mod st1556;
 mod st1559;
+mod st1562;
 
 fn bang(a: Value, b: Value) {
     assert!(a.eq_value(&b), "{} != {}", a.show(), b.show());

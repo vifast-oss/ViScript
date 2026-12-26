@@ -865,6 +865,9 @@ std_registry! {
     // ----- ST-1559 (0.42-1/VD-1108/ADR-073): bytes.chunks/windows (append cuối) -----
     BytesChunks => "bytes.chunks": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
     BytesWindows => "bytes.windows": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    // ----- ST-1562 (0.43-1/VD-1110/ADR-074): bytes.chunks_exact/rchunks (append cuối) -----
+    BytesChunksExact => "bytes.chunks_exact": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    BytesRchunks => "bytes.rchunks": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

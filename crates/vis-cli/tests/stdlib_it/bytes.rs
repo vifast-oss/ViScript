@@ -6,6 +6,8 @@ use std::process::Command;
 
 #[path = "bytes/st1559.rs"]
 mod st1559;
+#[path = "bytes/st1562.rs"]
+mod st1562;
 
 fn chay(engine: &str) -> (i32, String, String) {
     let d = super::TamDir::moi("vis-bytes");

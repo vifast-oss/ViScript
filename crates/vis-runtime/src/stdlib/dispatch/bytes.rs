@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật (`Value::Bytes(Vec<u8>)`). `slice` kiểu Python nửa mở `[start, end)`, clamp `0..=len`; `to_str` UTF-8 nghiêm ngặt; `hex` chữ thường.
-
 use super::super::*;
-
 fn bytes_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> &'a [u8] {
     match &args[i] {
         Value::Bytes(b) => b,
@@ -636,8 +634,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         | StdId::BytesStripSuffix => {
             affix::goi(id, bytes_arg(args, 0, name), bytes_arg(args, 1, name))
         }
-        // ST-1559 (0.42-1/VD-1108/ADR-073): `bytes.chunks`/`bytes.windows` (slice::chunks/windows).
-        StdId::BytesChunks | StdId::BytesWindows => chunk_win::goi(name, id, args, span),
+        StdId::BytesChunks
+        | StdId::BytesWindows
+        | StdId::BytesChunksExact
+        | StdId::BytesRchunks => chunk_win::goi(name, id, args, span),
         // ST-1544 (0.37-1/VD-1098/ADR-068): `bytes.split_terminator` — bỏ phần rỗng cuối khi `data` kết thúc bằng `sep` (Rust `str::split_terminator` trên byte); trần `MAX_LIST_ELEMS`.
         StdId::BytesSplitTerminator => {
             let (d, p) = (bytes_arg(args, 0, name), bytes_arg(args, 1, name));

@@ -32,6 +32,7 @@ bit.shl	(int, int) -> Result[int, Error]
 bit.shr	(int, int) -> Result[int, Error]
 bit.ushr	(int, int) -> Result[int, Error]
 bytes.chunks	(bytes, int) -> list[bytes]
+bytes.chunks_exact	(bytes, int) -> list[bytes]
 bytes.concat	(bytes, bytes) -> bytes
 bytes.contains	(bytes, bytes) -> bool
 bytes.contains_ignore_ascii_case	(bytes, bytes) -> bool
@@ -63,6 +64,7 @@ bytes.join	(list[bytes], bytes) -> bytes
 bytes.last_index_of	(bytes, bytes) -> int?
 bytes.len	(bytes) -> int
 bytes.list	(bytes) -> list[int]
+bytes.rchunks	(bytes, int) -> list[bytes]
 bytes.read_u16_be	(bytes, int) -> int?
 bytes.read_u16_le	(bytes, int) -> int?
 bytes.read_u32_be	(bytes, int) -> int?
