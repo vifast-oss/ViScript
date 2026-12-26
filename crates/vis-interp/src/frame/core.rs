@@ -87,6 +87,11 @@ impl<'a> Interp<'a> {
     /// **P2**: task worker dùng lease atomic trong `worker_budget` thay thread-local.
     #[inline]
     pub(crate) fn charge(&mut self, kind: crate::rt::fee::FeeKind, span: Span) -> Option<Abort> {
+        // **ST-1598 (v0.55.0)**: ngân sách tắt và không có lease worker ⇒ không làm gì,
+        // tránh truy cập thread-local `fee::charge` mỗi nút/stmt.
+        if !self.budget_on && self.worker_budget.is_none() {
+            return None;
+        }
         if let Some(b) = &mut self.worker_budget {
             let w = crate::rt::fee::standard_weight(kind) as i64;
             if b.charge(w).is_err() {

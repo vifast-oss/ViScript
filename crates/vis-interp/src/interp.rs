@@ -82,6 +82,10 @@ pub(crate) struct Interp<'a> {
     pub(crate) mutable: FnvSet<u32>,
     pub(crate) out: String,
     pub steps: usize,
+    /// **ST-1598 (v0.55.0)**: chụp `fee::budget_enabled()` lúc dựng Interp để `charge` bỏ
+    /// hẳn lời gọi thread-local khi ngân sách tắt (mặc định/`--unlimited-budget`); budget test-hook
+    /// bật trước khi tạo Interp nên giá trị khớp.
+    budget_on: bool,
     /// **ST-1390 (ADR-040)**: đang thu thập hồ sơ lời gọi hàm (`vis run --profile <tệp>`).
     /// Chốt từ thread-local lúc dựng `Interp` ⇒ mặc định `false`, không đụng đường nóng.
     pub(crate) profile_on: bool,
@@ -220,6 +224,7 @@ impl<'a> Interp<'a> {
             mutable: FnvSet::default(),
             out: String::new(),
             steps: 0,
+            budget_on: crate::rt::fee::budget_enabled(),
             profile_on: vis_core::profile::dang_thu_goi(),
             top_syms: crate::interp::worker::top_syms(&hir.stmts),
             worker_cancel: None,

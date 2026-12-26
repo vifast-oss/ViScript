@@ -61,6 +61,12 @@ thread_local! {
     static BUDGET_ON: Cell<bool> = const { Cell::new(false) };
 }
 
+/// **ST-1598 (v0.55.0)** — trạng thái nhanh của ngân sách phiên (không `borrow` thread-local).
+#[inline]
+pub fn budget_enabled() -> bool {
+    BUDGET_ON.with(|c| c.get())
+}
+
 /// **ST-290 (VD-273)** — giới hạn ngân sách của phiên chạy hiện tại (`None` = không giới hạn).
 /// Một nguồn cho **cả** interp và VM: CLI đặt một lần từ `--max-budget`/`--unlimited-budget`.
 /// Giá trị mặc định là [`BUDGET_DEFAULT`] (40M).
