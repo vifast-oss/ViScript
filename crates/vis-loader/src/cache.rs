@@ -75,10 +75,10 @@ use std::path::{Path, PathBuf};
 // **ST-1480/VD-1056 (2026-12-25)**: bump `0.16.0` + nhãn http-bytes/multipart/perf ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **Bản 0.17.0..0.34.0 (ST-1484..ST-1537/VD-1058..VD-1092, 2026-12-25)**: bump `0.17.0` → `0.34.0` lần lượt theo nhãn http-request-bytes/perf → http-get-resp-bytes/base64-lookup → base64-url-bytes/hex-perf → compress-deflate → compress-encode-level → base64-url-str → bytes-split-replace → bytes-join-split-once → bytes-rsplit-replace-ends → bytes-trim-start-end → bytes-find-count → bytes-trim-matches → bytes-trim-ascii → bytes-splitn-replace-n → bytes-ascii-case → bytes-ignore-case-ends → bytes-find-ignore-case → bytes-count-ignore-case ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1540/VD-1094 (2026-12-25)**: bump `0.35.0` + nhãn bytes-rsplitn ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1588/VD-1126, ST-1591/VD-1128, ST-1594/VD-1130, ST-1597/VD-1132 (2026-12-26)**: bump `0.51.0`→`0.54.0` lần lượt theo nhãn assign-depth-fast-path → int-binop-fast-path → assign-var-fast-path-inline → assign-add-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
-// **ST-1615/VD-1144, ST-1618/VD-1146 (2026-12-26)**: bump `0.60.0`→`0.61.0` theo nhãn interp-capacity-o1 → assign-index-direct-slot ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1618/VD-1146, ST-1621/VD-1148 (2026-12-26)**: bump `0.61.0`→`0.62.0` theo nhãn assign-index-direct-slot → lit-parse-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v061-2026-12-26-0.61-assign-index-direct-slot"
+    "+v062-2026-12-26-0.62-lit-parse-fast-path"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -498,8 +498,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.61.0+"),
-            "PHIEN_BAN phải bắt đầu 0.61.0+"
+            PHIEN_BAN.starts_with("0.62.0+"),
+            "PHIEN_BAN phải bắt đầu 0.62.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -526,8 +526,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v061-2026-12-26-0.61-assign-index-direct-slot"),
-            "cache phải mang nhãn v0.61.0 + assign-index-direct-slot"
+            PHIEN_BAN.contains("v062-2026-12-26-0.62-lit-parse-fast-path"),
+            "cache phải mang nhãn v0.62.0 + lit-parse-fast-path"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -819,14 +819,14 @@ mod tests {
             k, "26b25f47b6fcbe8d77b9339a6617ccc57b811e52d032def6a80177f07dae812f",
             "v0.54.0: cache sinh trước bump v0.55.0 không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1618/VD-1146, 2026-12-26)**: bump `0.61.0` + nhãn
-        // `v061-2026-12-26-0.61-assign-index-direct-slot` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-1621/VD-1148, 2026-12-26)**: bump `0.62.0` + nhãn
+        // `v062-2026-12-26-0.62-lit-parse-fast-path` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
-            k, "b1f91c68d13a833ac9538a38ae6fb9fbe47f6e52ef88ef84e7093a820dd5fe29",
-            "v0.60.0: cache sinh trước bump v0.61.0 không được tái dùng"
+            k, "d04aeacd9206c5ea64225210c6be3cbd471eb61bf88d5d43eaa7d02ca0e17c98",
+            "v0.61.0: cache sinh trước bump v0.62.0 không được tái dùng"
         );
         assert_eq!(
-            k, "d04aeacd9206c5ea64225210c6be3cbd471eb61bf88d5d43eaa7d02ca0e17c98",
+            k, "1db608cc104b358284acf068cbf879cdee831926b5f2eff92ac676ffd35a7165",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.62.0)
+## v0.62.0 — 2026-12-26
 
 - **Đường nhanh đọc literal số nguyên thập phân + bỏ cấp phát float không `_`** (`ST-1619`/`VD-1148`, `ADR-093`): `parse_decimal_fast` cho ASCII chữ số dài 1..=18 (cộng `u64`, fallback `parse_int_lit` giữ nguyên lỗi); `LitKind::Float` chỉ `replace('_', "")` khi có `_`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `opt-bench` `24→23 ms` (−4,17%), `mapbench` `24→22 ms` (−8,33%), `listbench47` `108→107 ms` (−0,93%), `showbench46` `429→427 ms` (−0,47%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.61-len-0.62.md`.
 
