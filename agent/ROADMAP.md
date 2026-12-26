@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1126`/`VD-1127`). **`v0.51.0` ĐÃ PHÁT HÀNH** (`676348f3…` → `92376420f`, web `build-20261226221507`): kiến trúc & hiệu năng đường nhanh `assign_depth` cho gán `xs[i] = v` (API `665/35` không đổi; A/B interp listbench47 −8,98%, showbench46 −0,19% nhiễu, opt-bench/mapbench 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1126`/`VD-1128`). **`v0.51.0` ĐÃ PHÁT HÀNH** (`676348f3…` → `92376420f`, web `build-20261226221507`): kiến trúc & hiệu năng đường nhanh `assign_depth` cho gán `xs[i] = v` (API `665/35` không đổi; A/B interp listbench47 −8,98%, showbench46 −0,19% nhiễu, opt-bench/mapbench 0,00%). **Đang phát triển `v0.52.0`** (`VD-1128`/`ADR-083`, `ST-1589..ST-1591`, API giữ `665/35`): đường nhanh `int op int` cho `+`/`-`/`*` trong `HExpr::Bin`. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -191,6 +191,10 @@
 ## 3.38. `v0.51.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1126`/`VD-1127`)
 
 - Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
+
+## 3.39. `v0.52.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1128`)
+
+- **Phạm vi (`ADR-083`)**: nhánh `_` của `HExpr::Bin` trả thẳng `Value::Int` cho `(Int, Int)` với `Add`/`Sub`/`Mul` qua `checked_*`, tràn/khác rơi về `builtin::bin`; A/B interp listbench47 150→139 ms (−7,33%), opt-bench 31→30 ms (−3,23%), showbench46 −0,92% (không tuyên bố), mapbench 0,00%; **không đổi API** (`API-STD = 665/35`); `ST-1589` code/đo, `ST-1590` tài liệu, `ST-1591` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
