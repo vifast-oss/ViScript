@@ -152,7 +152,7 @@
 
 - `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), `API-STD = 661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release 14 asset (`SHA256SUMS 81143dcc…`); web `build-20261226104740`. Chi tiết `reports/R231-viscript.md`, `JOURNAL/2026-12-26-v0.41.0-release.md`.
 
-## 3.29. `v0.42.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1108`, chỉ tag `0.42.0`)
+## 3.29. `v0.42.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1108`, chỉ tag `0.42.0`)
 
 - **Phạm vi (`ADR-073`)**: additive `bytes.chunks`/`bytes.windows`; `API-STD = 663/35`; `ST-1559` DONE (`663/35`), `ST-1560` tài liệu/guide `0.41→0.42`, `ST-1561` phát hành.
 

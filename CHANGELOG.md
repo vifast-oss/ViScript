@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.42.0)
+## v0.42.0 — 2026-12-26
 
-- **`bytes.chunks`/`bytes.windows`** (`ST-1559`/`VD-1108`, `ADR-073`): thêm 2 hàm chia khối/cửa sổ trượt vào `std/bytes` — `chunks(data, size) -> list[bytes]` (`size <= 0` trap `VS0501` nêu tên hàm; rỗng ⇒ `[]`; `size >= len` ⇒ `[data]`; khối liên tiếp dài `size`, khối cuối ngắn hơn; đúng `slice::chunks`), `windows(data, size) -> list[bytes]` (`size <= 0` trap `VS0501`; `size > len` ⇒ `[]`; cửa sổ trượt chồng nhau trái→phải; đúng `slice::windows`); vượt `MAX_LIST_ELEMS` trap; byte nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 663/35` (`663 = 273 Result + 70 Option + 320 không kênh`); tài liệu 5 ngữ/reference/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.41-len-0.42.md`.
+Phát hành 0.42.0 (dòng `0.x`, **chỉ tag `v0.42.0`, không phải `1.0.0`**; bản **`bytes.chunks`/`bytes.windows`**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1108`). Bất biến: `API-STD = 663` hàm / **35 module** (`663 = 273 Result + 70 Option/T? + 320 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.42.0+v042-2026-12-26-0.42-bytes-chunks-windows`, khoá cache ghim `8a1640d9d989f3e659eed61085e8da9326a67f2a0d8d1c46daab9f0758f2e329`.
+
+**Thay đổi chính so với v0.41.0**
+
+- **`bytes.chunks`/`bytes.windows`** (`ST-1559`/`ST-1560`, `VD-1108`, `ADR-073`): thêm 2 hàm chia khối/cửa sổ trượt vào `std/bytes` — `chunks(data, size) -> list[bytes]` (`size <= 0` trap `VS0501` nêu tên hàm; rỗng ⇒ `[]`; `size >= len` ⇒ `[data]`; khối liên tiếp dài `size`, khối cuối ngắn hơn; đúng `slice::chunks`), `windows(data, size) -> list[bytes]` (`size <= 0` trap `VS0501`; `size > len` ⇒ `[]`; cửa sổ trượt chồng nhau trái→phải; đúng `slice::windows`); vượt `MAX_LIST_ELEMS` trap; byte nhị phân thật, không kênh lỗi, không trần mới; `API-STD = 663/35` (`663 = 273 Result + 70 Option + 320 không kênh`); tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/upgrade guide `docs/vi/nang-cap-0.41-len-0.42.md`.
+
+**Giới hạn / non-goal trung thực của v0.42.0**
+
+`std/bytes` không thêm charset/chuẩn hoá Unicode, không streaming/iterator cho `chunks`/`windows`; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.41.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.41-len-0.42.md`](docs/vi/nang-cap-0.41-len-0.42.md).
 
 ## v0.41.0 — 2026-12-26
 
