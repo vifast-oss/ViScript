@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1140`/`VD-1141`). **`v0.58.0` ĐÃ PHÁT HÀNH** (`6e8bda88…` → `1c251a650`, web `build-20261227052605`): cấp phát sẵn bộ đệm `HExpr::Interp` (API `665/35`; A/B lb47 −1,71%, show −2,33%, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1140`/`VD-1142`). **`v0.58.0` ĐÃ PHÁT HÀNH** (`6e8bda88…` → `1c251a650`, web `build-20261227052605`): cấp phát sẵn bộ đệm `HExpr::Interp` (API `665/35`; A/B lb47 −1,71%, show −2,33%). **Đang phát triển `v0.59.0`** (`VD-1142`/`ADR-090`, `ST-1610..ST-1612`, API giữ `665/35`): fast path so sánh + `%` int. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -192,10 +192,6 @@
 
 - Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
 
-## 3.43. `v0.56.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1136`/`VD-1137`)
-
-- Tách charge inline + charge_cham (`ADR-087`), A/B lb47 −4,76%, show −6,41%; tag `bcdad59a…` → `6108e3c15`.
-
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
 - Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`; Release `2af726f7…`.
@@ -203,6 +199,10 @@
 ## 3.45. `v0.58.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1140`/`VD-1141`)
 
 - Cấp phát sẵn bộ đệm `HExpr::Interp` bằng `String::with_capacity` (`ADR-089`), API `665/35`; A/B lb47 −1,71%, show −2,33%, opt/map 0,00%; tag `6e8bda88…` → `1c251a650`; Release `7052503e…`.
+
+## 3.46. `v0.59.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1142`)
+
+- **(`ADR-090`)**: fast path so sánh `int op int` + `%` không âm trong `HExpr::Bin`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

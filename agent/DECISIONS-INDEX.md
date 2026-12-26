@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1141`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1142`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1130** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1131** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1144,3 +1144,4 @@
 | VD-1139 | Hoàn tất phát hành `v0.57.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14677 |
 | VD-1140 | Phạm vi `v0.58.0`: cấp phát sẵn bộ đệm cho nội suy chuỗi `HExpr::Interp` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14683 |
 | VD-1141 | Hoàn tất phát hành `v0.58.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14690 |
+| VD-1142 | Phạm vi `v0.59.0`: đường nhanh so sánh `int op int` và `%` không âm trong `HExpr::Bin` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14696 |
