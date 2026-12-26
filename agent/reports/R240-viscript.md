@@ -1,0 +1,44 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R240: `v0.50.0` — kiến trúc & hiệu năng băm FNV cho bảng ký hiệu nội bộ interpreter
+
+- **Round:** R240 (nối R239)
+- **Mốc mã**: `d92af199f` (`[ST-00]` `VD-1124`/`ADR-081`, `QUEUE ST-1583..1585`, nén ROADMAP); `34f73d872` (`[ST-1583]` `FnvMap`/`FnvSet` dùng `vis_core::value::Fnv`; đổi các bảng ký hiệu nội bộ `Interp` và `mutable` frame sang FNV; chuyển `lambda_params::gom`/`collect_fn_rets`/`collect_sym_tys`/`infer_ty` sang `FnvMap`); `f387a14c9` (`[ST-1584]` tài liệu 5 ngữ, upgrade guide `docs/vi/nang-cap-0.49-len-0.50.md`, static web feature); `06914c299`, `9be3882f3`, `9be3882f3a3ab2801cc5cc14b10b49e044828550` (`[ST-1585]` chuẩn bị + chốt tài liệu phát hành = tag `v0.50.0`).
+- **Ngày:** 2026-12-26
+- **Trạng thái:** **`v0.50.0` ĐÃ PHÁT HÀNH HOÀN TẤT** (`VD-1056`/`VD-1124`/`VD-1125`): tag annotated `v0.50.0` object `2960c8489d2ce4924c5ee627736129b57b9f7ad9` trỏ `9be3882f3a3ab2801cc5cc14b10b49e044828550`; GitHub Release `Latest` https://github.com/vifast-oss/ViScript/releases/tag/v0.50.0 14 asset ký Ed25519 (`SHA256SUMS` `bcb4d096…`); tải lại verify 13/13 + E2E live PASS; web `build-20261226212251` healthy + live check 5 ngữ/reference 665/`bytes.is_ascii`/`std/time`/wasm `8072d4d8…`/`/healthz` PASS. Bản **kiến trúc & hiệu năng, không đổi API/ABI/format**, không `vis migrate`; **chỉ tag `v0.50.0`**, không tag `1.0.0`; không retag `v0.1.0..v0.49.0`. Chuỗi phát hành `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`).
+
+## 1. Bối cảnh & phạm vi
+
+Theo chỉ đạo chủ dự án 2026-12-26 (các vòng tiếp theo tập trung cải thiện **kiến trúc và hiệu năng**, có thể refactor toàn bộ nếu cần) và `VD-1124`/`ADR-081`, `v0.50.0` tối ưu các bảng ký hiệu nội bộ của `Interp`:
+
+- Hồ sơ `perf` sau `v0.49.0` (bản release debug symbol, `listbench` interpreter) vẫn cho thấy `RandomState::hash_one::<&u32>` + SipHash ~9% self-time do `fns`/`sym_ty`/`fn_rets`/`mutable`/`tags`/`enum_tags`/`rec_ghi`/`lam_params`/`consts` chưa dùng FNV.
+- `crates/vis-interp/src/interp.rs`: định nghĩa `FnvMap<K,V>`/`FnvSet<T>` dùng `vis_core::value::Fnv` (FNV-1a có sẵn, 0 dependency mới); đổi `fns`, `lam_params`, `consts`, `const_dang`, `tags`, `sym_ty`, `fn_rets`, `mutable`, `enum_tags`, `rec_ghi` và `mutable` frame (`FnvSet<u32>` trong `frame/{state,params,worker,step}.rs`) sang FNV.
+- Chuyển `lambda_params::gom` (`.into_iter().collect()`), `collect_fn_rets`, `collect_sym_tys`, `dat_bang_ghi` sang `FnvMap`; cập nhật chữ ký `infer_ty`/`do_if`/`do_match`/`bind_pat_ty`/`walk_stmts`/`do_bieu_thuc` (`interp/{infer.rs, goi.rs}`); VM không đổi.
+- Giữ 100% semantics; 0 `unsafe`, 0 dependency mới; **không đổi API** (`API-STD = 665/35`, `API-CODES = 59`, `MsgId` 631, `VBC1 = 2`, plugin ABI v3, lock v4, `Value` 32B, ghim `rusqlite =0.37.0`).
+- Đo A/B thật (binary release, `taskset -c 2`, `vis run --interp --time --no-cache --unlimited-budget`, 5 cặp xen kẽ A=baseline `v0.49.0` vs B=refactor): `listbench47` `180 → 168 ms` (−6,67%, stdout `731224000`), `opt-bench` `32 → 31 ms` (−3,12%, `38995450`), `mapbench` `28 → 27 ms` (−3,57%, `15737616`), `showbench46` `554 → 552 ms` (−0,36%, trong nhiễu — không tuyên bố, `29888890`); stdout khớp mọi lượt; log `ab-fnv-maps.log` (`0877f488…`). Micro-benchmark interpreter, không đại diện mọi workload.
+
+## 2. Kết quả theo lát
+
+- **ST-1583** (`VD-1124`, `ADR-081`): code + test + đo A/B; `cargo fmt --check`, `vis-core --lib` 208/208, `vis-interp --lib` 10/10, clippy `-D warnings` PASS.
+- **ST-1584** (`VD-1124`): tài liệu kiến trúc & hiệu năng 5 ngữ (upgrade guide `docs/vi/nang-cap-0.49-len-0.50.md`, README/docs overview/SPEC/COMPATIBILITY/CHANGELOG, static web feature); `./vis-dev check` PASS; API/reference giữ 665/35.
+- **ST-1585** (`VD-1056`/`VD-1124`/`VD-1125`): bump `0.50.0` (giữ ghim `rusqlite =0.37.0`), cache `0.50.0+v050-2026-12-26-0.50-fnv-internal-interp-maps` + khoá ghim `dfe0f82d874ceb7f2cac131ec695bc7d671c1fc50c0ae8fc1c359a9cdd3ac18d`, Pre-Freeze trên đúng commit phát hành, tag/push/Release/E2E, deploy web + live check; sổ/journal/báo cáo.
+
+## 3. Bằng chứng cổng & phát hành
+
+- **Pre-Freeze trên đúng commit phát hành `9be3882f3`** (`/home/ps/vislogs/release-v0.50.0/`): `./vis-dev gate --fast` PASS ngay lần đầu (`gate-tag.log` `eaeca37f…`); clippy `-D warnings` PASS (`clippy-tag.log` `b1f634a8…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`visdiff-100k.log` `58a24991…`); `cargo test --workspace --no-fail-fast` PASS (`workspace-test.log` `bcbb7c27…`); `bin/vis-targets` PASS (`targets-wasm.log` `a78c20d5…`); `bin/vis-web-build --apply` PASS (wasm `8072d4d86a0124474b74f5466305a2cb47afcf288eabd50f5ed9da0b523041ef`, thô 4.707.608 B → sau strip 3.983.031 B, gzip-9 đóng gói 1.385.838 B, search-index `3.216.897 B` 237 tài liệu sha `2f6bcba0…`; `web-build-tag.log` `b66f61d5…`); `bin/vis-release-assets --self-test` PASS (`release-assets-selftest.log` `a9d6001d…`). **Chưa chạy soak 24h**; chưa fuzz HTTP/2/TLS.
+- **3-OS full trên `9be3882f3`**: Linux local PASS (gate/clippy/vis-diff/workspace/targets/web-build); macOS `mps` `bin/vis-gate-macos --full` PASS ngay lần đầu 5943/5943 (3 skipped), 226,3 s (`gate-macos-full.log` `59c8b3d7…`); Windows `psvn` `bin/vis-gate-windows --full` PASS ngay lần đầu 91 suite `test result: ok` (`gate-windows-full.log` `e40a46e6…`, `WINDOWS_RC=0`; đã dọn incremental/nháp trước khi chạy, `psvn` còn 46G trống).
+- **Soak 10 vòng**: lần đầu PASS 10/10 OK 1027 s (`soak-10.log` `1ab1b997…`, `soak-10-stdout.log` `8cb117e2…`; gate-1/2/3 + diff-1/2/3 `lech=0`, host 2/2, cache 2/2; không flake).
+- **Fuzz ngắn**: parser 60 s seed `20261226` 6.927.899 ca / 156.580.607 token 0 vi phạm (`fuzz-parse-60s.log` `dad5046a…`), lex 30 s seed `20261225` 2.901.760 ca / 52.235.511 token 0 hỏng (`fuzz-lex-30s.log` `a6daddb0…`), HTTP parser 60 s 2.566.589 ca, 0 vi phạm (`fuzz-http-60s.log` `a28e097c…`). **Chưa chạy soak 24h**, chưa fuzz HTTP/2/TLS.
+- **Asset & Release**: tag annotated `v0.50.0` object `2960c8489d2ce4924c5ee627736129b57b9f7ad9` trỏ `9be3882f3`; ký Ed25519 14 asset (`release-assets.log` `2b39f872…`, `SHA256SUMS` `bcb4d0969d050538e5d758c1843d231818f96a2548c66a2f045a0100ae6b576c`, `channel-stable.json` `c4f8080b…`, `.sig` `25c012de…`; archive Linux `0d3b7ae3…` 9.341.998 B, macOS arm `43549945…` 8.318.487 B, macOS x64 `44fc3f83…` 8.970.324 B, Windows `95205254…` 8.994.942 B, VSIX `d2596836…`); `sha256sum -c` 13/13 PASS (`release-check.log` `ff5de2f5…`); GitHub Release `Latest` 14 asset (`publishedAt 2026-12-26T12:22:30Z`), tải lại verify 13/13 + khớp local (`dl-verify.log` `ff5de2f5…`, `dl-diff.log` rỗng); E2E live cài `visup 0.50.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.50.0`, chạy `listbench.vis` `--interp --unlimited-budget` → `16242400`, `release e2e ok` (`live-release-e2e.log` `78e694bf…`).
+- **Web**: deploy `build-20261226212251` (`web-deploy.log` `fa57227d…`), live check PASS (`web-live-check-0500.log` `55368db2…`): 5 ngữ home 200/23 chỗ `0.50.0`/0 chỗ `0.49.0`/có `FnvMap`, reference 5 ngữ `ViScript 0.50.0 (phát hành 2026-12-26)`/665/`bytes.is_ascii`/`std/time`, `/healthz {"ok":true}`, wasm sha `8072d4d8…` khớp local, search-index `3.216.897 B` sha `2f6bcba0…` khớp local, docs/guide 5 ngữ 200 gồm `/docs/nang-cap-0.49-len-0.50` 200, `/search` 200, redirect `/en/` + `/ko/`.
+
+## 4. Non-goal & giới hạn trung thực
+
+Chưa chạy soak 24h; fuzz dài 2–8h tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server. Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa cache literal/đổi JSON parser/map trong bản này; `std/base64` không streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.49.0` giữ nguyên. Bench A/B là micro-benchmark interpreter, không đại diện mọi workload. Không tag `1.0.0` (`VD-1054`).
+
+## 5. Tệp thay đổi chính
+
+`crates/vis-interp/src/interp.rs`; `crates/vis-interp/src/interp/{infer.rs, goi.rs}`; `crates/vis-interp/src/frame/{state.rs, params.rs, worker.rs, step.rs, frame.rs}`; `crates/vis-loader/src/cache.rs`; `crates/vis-cli/tests/cli_it/st289_version.rs`; `crates/vis-conformance/tests/misc_api_it/version_workspace.rs`; `agent/API-STD.txt` (giữ 665/35); `docs/adr/ADR-081-fnv-internal-interp-maps.md`; docs 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.49-len-0.50.md`; `web/server/static/*/{index.html,guide/reference.html}`; `README*.md`; `agent/{ACTIVE,STATE,ROADMAP,BOI-CANH-NHANH,QUEUE,DECISIONS,DECISIONS-INDEX}.md`; journal `2026-12-26-v0.50.0-release.md`.
+
+## 6. Việc tiếp theo
+
+Chuỗi phát hành `0.x` tăng dần tới **10:00 JST thứ Hai 2026-12-28** (`VD-1056`): tiếp tục các vòng tập trung **kiến trúc & hiệu năng** (có thể refactor toàn bộ nếu cần), đo A/B thật, giữ bất biến API 665/35 và các cổng; không tag `1.0.0`, không retag tag cũ, không tuyên bố khống. Trước mốc dừng phải tổng kết trung thực và dừng.
