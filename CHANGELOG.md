@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.59.0 — 2026-12-26
+
+- **Fast path so sánh `int op int` + `%` không âm trong `HExpr::Bin`** (`ST-1610`/`VD-1142`, `ADR-090`): trả `Bool` trực tiếp cho `Eq/Ne/Lt/Le/Gt/Ge`; `Rem` với `a>=0,b>0` dùng `checked_rem` (khớp `rem_euclid`), âm/0 fallback `builtin::bin` giữ trap; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 11 cặp interp: `listbench47` `116→116 ms` (0,00%), `showbench46` `461→460 ms` (−0,22%), `opt-bench` `25→24 ms` (−4,00%), `mapbench` `25→23 ms` (−8,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.58-len-0.59.md`.
+
 ## v0.58.0 — 2026-12-26
 
 - **Cấp phát sẵn bộ đệm `HExpr::Interp`** (`ST-1607`/`VD-1140`, `ADR-089`): dùng `String::with_capacity` ước lượng `literal.len()+1` và 6 byte mỗi nút nội suy; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 11 cặp interp: `listbench47` `117→115 ms` (−1,71%), `showbench46` `473→462 ms` (−2,33%), `opt-bench`/`mapbench` 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.57-len-0.58.md`.

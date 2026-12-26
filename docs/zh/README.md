@@ -26,8 +26,9 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.58.0`（2026-12-26；架构与性能（`HExpr::Interp` 预分配 `String::with_capacity`）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 11 组：listbench47 117→115 ms（−1.54%）、showbench46 473→462 ms（−2.33%）、opt-bench/mapbench 0.00%，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.57.0 = 665/35`；无 `vis migrate`）。
-- `0.57` → `v0.58.0` 升级指南（2026-12-26，越南语，`HExpr::Interp` 预分配，无 `vis migrate`）：[`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md)。
+- 当前文档对应发布版本：`v0.59.0`（2026-12-26；架构与性能（`int` 比较 + 非负 `%` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 11 组：listbench47 116→116 ms（0.00%）、showbench46 461→460 ms（−0.22%）、opt-bench 25→24 ms（−4.00%）、mapbench 25→23 ms（−8.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.58.0 = 665/35`；无 `vis migrate`）。
+- `0.58` → `v0.59.0` 升级指南（2026-12-26，越南语，`int` 比较 + `%` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md)。
+- `0.57` → `v0.58.0` 升级指南（2026-12-26，上一版，`HExpr::Interp` 预分配，无 `vis migrate`）：[`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md)。
 - `0.56` → `v0.57.0` 升级指南（2026-12-26，上一版，拆分 `worker_tick`，无 `vis migrate`）：[`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md)。
 - `0.55` → `v0.56.0` 升级指南（2026-12-26，上一版，拆分 `charge`，无 `vis migrate`）：[`../vi/nang-cap-0.55-len-0.56.md`](../vi/nang-cap-0.55-len-0.56.md)。
 - `0.54` → `v0.55.0` 升级指南（2026-12-26，越南语，预算关闭时跳过 `charge`，无 `vis migrate`）：[`../vi/nang-cap-0.54-len-0.55.md`](../vi/nang-cap-0.54-len-0.55.md)。

@@ -27,8 +27,9 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.58.0` (2026-12-26; architecture & performance preallocated `HExpr::Interp` string buffer via `String::with_capacity`, no API/ABI change, no breaking changes; A/B release binary 11 interp pairs: listbench47 117→115 ms (−1.71%), showbench46 473→462 ms (−2.33%), opt-bench/mapbench 0.00%, stdout matches; `API-STD = 665/35` unchanged; historical `v0.57.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.57` → `v0.58.0` (2026-12-26; Vietnamese; preallocated `HExpr::Interp` buffer; no `vis migrate`): [`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md).
+- Current documented release: `v0.59.0` (2026-12-26; architecture & performance int comparison + non-negative `%` fast path in `HExpr::Bin`, no API/ABI change, no breaking changes; A/B release binary 11 interp pairs: listbench47 116→116 ms (0.00%), showbench46 461→460 ms (−0.22%), opt-bench 25→24 ms (−4.00%), mapbench 25→23 ms (−8.00%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.58.0 = 665/35`; no `vis migrate`).
+- Upgrade guide `0.58` → `v0.59.0` (2026-12-26; Vietnamese; int comparison + `%` fast path; no `vis migrate`): [`../vi/nang-cap-0.58-len-0.59.md`](../vi/nang-cap-0.58-len-0.59.md).
+- Upgrade guide `0.57` → `v0.58.0` (2026-12-26; previous release; preallocated `HExpr::Interp` buffer; no `vis migrate`): [`../vi/nang-cap-0.57-len-0.58.md`](../vi/nang-cap-0.57-len-0.58.md).
 - Upgrade guide `0.56` → `v0.57.0` (2026-12-26; previous release; inline `worker_tick` guard; no `vis migrate`): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).
 - Upgrade guide `0.55` → `v0.56.0` (2026-12-26; previous release; split `charge` inline fast path + `charge_cham`; no `vis migrate`): [`../vi/nang-cap-0.55-len-0.56.md`](../vi/nang-cap-0.55-len-0.56.md).
 - Upgrade guide `0.54` → `v0.55.0` (2026-12-26; current release; skip `charge` when budget off; no `vis migrate`): [`../vi/nang-cap-0.54-len-0.55.md`](../vi/nang-cap-0.54-len-0.55.md).
