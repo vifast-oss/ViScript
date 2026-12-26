@@ -25,13 +25,13 @@ fn main():
     print(bytes.hex(bytes.remove_suffix(b"abcdef", b"ef")))
     match bytes.strip_prefix(b"abcdef", b"ab"):
         Some(x): print(bytes.hex(x))
-        None: print("none")
+        None: print("khong-khop")
     match bytes.strip_suffix(b"abcdef", b"zz"):
         Some(x): print(bytes.hex(x))
-        None: print("none")
+        None: print("khong-khop")
 ```
 
-Kết quả: `63646566`, `616263646566`, `61626364`, `63646566`, `none`.
+Kết quả: `63646566`, `616263646566`, `61626364`, `63646566`, `khong-khop`.
 
 ## 3. Bất biến & tương thích
 
