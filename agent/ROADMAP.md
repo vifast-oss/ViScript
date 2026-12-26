@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1114`/`VD-1115`/`VD-1116`). **`v0.45.0` ĐÃ PHÁT HÀNH** (`006fc528…` → `e0b52e242`, web `build-20261226160707`): kiến trúc & hiệu năng nội suy `show_into` (API `665/35` không đổi; A/B interp 567→530 ms, −6,53%). **Bản trước `v0.44.0`** (`bbddeee2…` → `795ffcd54`) giữ lịch sử, không retag. **Đang phát triển `v0.46.0`** (`VD-1116`/`ADR-077`, `ST-1571..ST-1573`, API giữ `665/35`): định dạng `Show`/JSON không cấp phát tạm. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1114`/`VD-1116`/`VD-1117`). **`v0.46.0` ĐÃ PHÁT HÀNH** (`241eae64…` → `c0733021a`, web `build-20261226170957`): kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (API `665/35` không đổi; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%). Bản trước `v0.45.0` giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -168,9 +168,9 @@
 
 - Kiến trúc & hiệu năng nội suy: `Value::show_into` + frame/sync ghi trực tiếp buffer (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`. Chi tiết `R235`, journal 0.45.
 
-## 3.33. `v0.46.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`)
+## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 
-- **Phạm vi (`ADR-077`)**: `Show`/JSON ghi trực tiếp buffer (`show_*_into`, `float_json_into`, `fast_interp` dùng `show_into`), bỏ `String` tạm cho float/percent/bytes/size/duration/char; **không đổi API** (`API-STD = 665/35`); `ST-1571` code/đo, `ST-1572` tài liệu, `ST-1573` phát hành.
+- Kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, VM `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
