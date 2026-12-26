@@ -193,6 +193,28 @@ impl<'a> Interp<'a> {
                 _ => {
                     let l = self.eval(lhs)?;
                     let r = self.eval(rhs)?;
+                    // **ST-1589 (v0.52.0)**: đường nhanh `int op int` cho `+`/`-`/`*` (tràn/rơi
+                    // kiểu về `builtin::bin` giữ nguyên trap); tránh gọi `arith` kiểm percent/size.
+                    if let (Value::Int(a), Value::Int(b)) = (&l, &r) {
+                        match op {
+                            BinOp::Add => {
+                                if let Some(v) = a.checked_add(*b) {
+                                    return Ok(Value::Int(v));
+                                }
+                            }
+                            BinOp::Sub => {
+                                if let Some(v) = a.checked_sub(*b) {
+                                    return Ok(Value::Int(v));
+                                }
+                            }
+                            BinOp::Mul => {
+                                if let Some(v) = a.checked_mul(*b) {
+                                    return Ok(Value::Int(v));
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
                     crate::builtin::bin(*op, l, r, *span)
                 }
             },
