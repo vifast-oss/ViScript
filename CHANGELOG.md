@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.56.0)
+## v0.56.0 — 2026-12-26
 
-- **Tách `charge` thành fast path inline + `charge_cham`** (`ST-1601`/`VD-1136`, `ADR-087`): wrapper `#[inline]` chỉ kiểm `!budget_on && worker_budget.is_none()` → `None`, còn lại gọi `charge_cham` `#[inline(never)]` giữ worker lease/`fee::charge`/trap; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 11 cặp interp: `listbench47` `126→120 ms` (−4,76%), `showbench46` `546→511 ms` (−6,41%), `opt-bench` `31→29 ms` (−6,45%), `mapbench` `27→25 ms` (−7,41%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.55-len-0.56.md`.
+Phát hành 0.56.0 (dòng `0.x`, **chỉ tag `v0.56.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng tách `charge` inline fast path + `charge_cham`**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1136`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.56.0+v056-2026-12-26-0.56-charge-fastpath-inline-split`, khoá cache ghim `3c13a22ac1fec965bc89fda820157666a6b8acf2733280e80ae41720ee14ed84`.
+
+**Thay đổi chính so với v0.55.0**
+
+- **Tách `charge` thành fast path inline + `charge_cham`** (`ST-1601`/`ST-1602`, `VD-1136`, `ADR-087`): `Interp::charge` `#[inline]` chỉ kiểm `!budget_on && worker_budget.is_none()` → `None`, còn lại gọi `charge_cham` `#[inline(never)]` giữ worker lease/`fee::charge`/trap; VM không đổi; **không đổi API** (`API-STD = 665/35`); đo A/B 11 cặp interp: `listbench47` `126→120 ms` (−4,76%), `showbench46` `546→511 ms` (−6,41%), `opt-bench` `31→29 ms` (−6,45%), `mapbench` `27→25 ms` (−7,41%), stdout khớp; tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.55-len-0.56.md`.
+
+**Giới hạn / non-goal trung thực của v0.56.0**
+
+Không thêm API mới, không đổi semantics; chưa tối ưu nhánh ngân sách bật/worker; chưa cache literal; chưa mở rộng fast path khác; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal `v0.55.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.55-len-0.56.md`](docs/vi/nang-cap-0.55-len-0.56.md).
 
 ## v0.55.0 — 2026-12-26
 

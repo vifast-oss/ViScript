@@ -207,7 +207,7 @@
 
 - Bỏ charge khi tắt ngân sách (`ADR-086`), A/B lb47 −2,33%; tag `bfb92add…` → `4e4e30da2`.
 
-## 3.43. `v0.56.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1136`)
+## 3.43. `v0.56.0` — CHUẨN BỊ (2026-12-26, `VD-1056`/`VD-1136`)
 
 - **(`ADR-087`)**: tách charge inline + charge_cham; A/B lb47 −4,76%, show −6,41%, opt −6,45%, map −7,41%; API 665/35.
 
