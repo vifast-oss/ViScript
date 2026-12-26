@@ -13,18 +13,45 @@ use vis_syntax::Span;
 use crate::codes::RT;
 use vis_hir::hir::LitKind;
 
+/// **ST-1619 (v0.62.0)**: đường nhanh số thập phân dương ≤ 18 chữ số (không `_`/tiền tố),
+/// giữ nguyên mọi trường hợp khác cho `decode_signed_int`.
+#[inline]
+fn parse_decimal_fast(text: &str) -> Option<i64> {
+    let b = text.as_bytes();
+    if b.is_empty() || b.len() > 18 {
+        return None;
+    }
+    let mut n: u64 = 0;
+    for &c in b {
+        if !c.is_ascii_digit() {
+            return None;
+        }
+        n = n * 10 + u64::from(c - b'0');
+    }
+    Some(n as i64)
+}
+
 /// Đọc literal thành `Value` (lỗi → thông điệp cho `VS0501`).
 pub fn lit_value(lit: &Lit) -> std::result::Result<Value, String> {
     match lit.kind {
-        LitKind::Int => vis_core::value::parse_int_lit(&lit.text)
-            .map(Value::Int)
-            .ok_or_else(|| format!("literal int không đọc được: `{}`", lit.text)),
-        LitKind::Float => lit
-            .text
-            .replace('_', "")
-            .parse::<f64>()
-            .map(Value::Float)
-            .map_err(|_| format!("literal float không đọc được: `{}`", lit.text)),
+        LitKind::Int => match parse_decimal_fast(&lit.text) {
+            Some(v) => Ok(Value::Int(v)),
+            None => vis_core::value::parse_int_lit(&lit.text)
+                .map(Value::Int)
+                .ok_or_else(|| format!("literal int không đọc được: `{}`", lit.text)),
+        },
+        LitKind::Float => {
+            let clean;
+            let text = if lit.text.contains('_') {
+                clean = lit.text.replace('_', "");
+                &clean
+            } else {
+                &lit.text
+            };
+            text.parse::<f64>()
+                .map(Value::Float)
+                .map_err(|_| format!("literal float không đọc được: `{}`", lit.text))
+        }
         LitKind::Bool => match lit.text.as_str() {
             "true" => Ok(Value::Bool(true)),
             "false" => Ok(Value::Bool(false)),
@@ -180,8 +207,61 @@ pub fn dinh_dang(v: &Value, spec: &str, span: Span) -> Result<String, Abort> {
 
 #[cfg(test)]
 mod tests {
-    use super::builtin_name;
+    use super::{builtin_name, lit_value, parse_decimal_fast};
     use crate::builtin::SIGS;
+    use vis_core::value::{parse_int_lit, Value};
+    use vis_hir::hir::{Lit, LitKind};
+
+    fn lit(kind: LitKind, text: &str) -> Lit {
+        Lit {
+            kind,
+            text: text.to_string(),
+        }
+    }
+
+    /// **ST-1619**: đường nhanh int phải trùng 100% `parse_int_lit` trên mọi biên;
+    /// float không `_` trả đúng giá trị như đường cũ (không cấp phát chuỗi tạm).
+    #[test]
+    fn parse_decimal_fast_khop_parse_int_lit_va_float() {
+        for s in [
+            "0",
+            "7",
+            "42",
+            "123456789",
+            "123456789012345678",
+            "999999999999999999",
+            "1000000000000000000",
+            "9999999999999999999",
+            "1_000",
+            "-1",
+            "+1",
+            "0x10",
+            "0o7",
+            "0b1",
+            "",
+        ] {
+            if let Some(v) = parse_decimal_fast(s) {
+                assert_eq!(Some(v), parse_int_lit(s), "fast path int `{s}`");
+            }
+            let got = lit_value(&lit(LitKind::Int, s));
+            match parse_int_lit(s) {
+                Some(n) => assert!(matches!(got, Ok(Value::Int(v)) if v == n), "lit `{s}`"),
+                None => assert!(got.is_err(), "lit lỗi `{s}`"),
+            }
+        }
+        for (s, want) in [
+            ("1.5", 1.5),
+            ("1_000.5", 1000.5),
+            ("1e3", 1000.0),
+            ("0.0", 0.0),
+        ] {
+            let got = lit_value(&lit(LitKind::Float, s));
+            assert!(
+                matches!(got, Ok(Value::Float(f)) if f == want),
+                "float `{s}`"
+            );
+        }
+    }
 
     /// **ST-314a hậu-kiểm (low-peak 2026-11-25)** — **một nguồn**: mọi tên trong `SIGS` (gồm 4
     /// `select_*`) phải được `builtin_name` nhận. Trước đây `lit.rs` chép tay 23 tên và thiếu
