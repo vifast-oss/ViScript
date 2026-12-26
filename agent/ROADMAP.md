@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1114`/`VD-1116`/`VD-1117`). **`v0.46.0` ĐÃ PHÁT HÀNH** (`241eae64…` → `c0733021a`, web `build-20261226170957`): kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (API `665/35` không đổi; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%). Bản trước `v0.45.0` giữ lịch sử, không retag. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1116`/`VD-1117`/`VD-1118`). **`v0.46.0` ĐÃ PHÁT HÀNH** (`241eae64…` → `c0733021a`, web `build-20261226170957`): kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (API `665/35` không đổi; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%). **Đang phát triển `v0.47.0`** (`VD-1118`/`ADR-078`, `ST-1574..ST-1576`, API giữ `665/35`): băm FNV cho `EnvMap` interpreter. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -21,7 +21,7 @@
 
 ## 3.1. `v0.14.0` — ĐÃ PHÁT HÀNH
 
-- **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất `Instant`, `DateTime`, `TimeZone`, `ZonedDateTime`, `PlainDate`, `PlainTime`, `PlainDateTime` (`Value::Time(Rc<TimeValue>)`, `Value` vẫn 32B; mili-giây; năm `0000..=9999`; `==`/`!=`/`cmp`/`hash`/`show`/`str`; gửi worker `SendValue::Time`); 63 hàm `std/time` mới (tổng 85) + method sugar `time_method_alias` (tyck ≡ runtime); DST gap/fold `reject|earlier|later|compatible`; provider tzdb IANA + fallback nhúng 33 múi giờ native (WASM không nhúng, gzip ≤ 2 MiB); `std/toml` local date/time/local date-time dạng chuỗi canonical. `API-STD = 565/34` (`248 Result + 64 Option + 253 không kênh`), `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, catalog `MsgId` 631, 0 `unsafe`, 0 dep ngoài workspace mới. Cache key `60e2ec5e…` (`0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml`).
+- **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất (`Value::Time(Rc<TimeValue>)`, 32B) + 63 hàm `std/time` mới (tổng 85), method sugar, DST gap/fold, tzdb IANA + fallback 33 múi giờ native, `std/toml` local date/time canonical; `API-STD = 565/34`, 0 `unsafe`, 0 dep mới; cache key `60e2ec5e…`.
 - **Tài liệu 5 ngữ**: `docs/vi/nang-cap-0.13-len-0.14.md`, CHANGELOG/COMPATIBILITY/SPEC/README 5 ngữ, `docs/{vi,en,ja,zh,ko}/stdlib-overview.md`, `docs/vi/thu-vien-chuan.md`, `docs/vi/xu-ly-thoi-gian.md`, guide/reference tĩnh 5 ngữ (`565` hàm, `std/time` 85 hàm), web index 5 ngữ `v0.14.0`/565.
 - **Cổng Pre-Freeze trên commit chốt `0e41f7486`** (`/home/ps/vislogs/release-v0.14.0/`): `gate --fast` PASS (`gate-rc2.log` `e2d8b0c9…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (95.7s seed `3523158054`); `cargo test --workspace --no-fail-fast` PASS; clippy workspace `-D warnings` PASS; `vis-targets`/`--wasm` PASS (sem 390/390, suite 30/30, conformance 404×2); `vis-web-build --apply` PASS (wasm `9df92b95…`, gzip-9 `2.055.526 B`); browser QA PASS (`browser-web-rc.log` `be0b642e…`); soak 10/10 vòng OK 906s (`soak-rc.log` `ef13daa3…`); fuzz parser 300s `37.065.081 ca` + lex 60s `5.860.864 ca` (0 vi phạm/0 hỏng); 3-OS native full PASS: macOS `gate-macos-full.log` `c6f13809…`, Windows `gate-windows-full.log` `86aa3028…`, Linux local.
 - **Phát hành (xong `VD-1012`)**: tag annotated `v0.14.0` object `d93a2e5230cf5a0987342336d15277966181f980` trỏ `0e41f7486`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `f78ba320…`, `channel-stable.json` `d9ad466d…`, `.sig` `b34c724a…`, archive Linux `115e4106…`/mac arm `54b8f5f3…`/mac x64 `dac6628d…`/win `afef1a21…`, VSIX `c19ae246…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219183136` + live check 5 ngữ/reference 565/`std/time` 85/wasm `9df92b95…`/`/healthz` PASS. Chi tiết `reports/R204-viscript.md`, `JOURNAL/2026-12-19-v0.14.0-release.md`.
@@ -171,6 +171,10 @@
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 
 - Kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, VM `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
+
+## 3.34. `v0.47.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1118`)
+
+- **Phạm vi (`ADR-078`)**: băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`) của interpreter; A/B interp listbench47 −12,35%, listbench_orig −12,50%, showbench46 −8,63%, opt-bench −4,76%, jsonfloat46 −2,60%; **không đổi API** (`API-STD = 665/35`); `ST-1574` code/đo, `ST-1575` tài liệu, `ST-1576` phát hành.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
