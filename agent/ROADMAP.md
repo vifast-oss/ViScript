@@ -172,7 +172,7 @@
 
 - Kiến trúc & hiệu năng định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, VM `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
 
-## 3.34. `v0.47.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1118`)
+## 3.34. `v0.47.0` — CHUẨN BỊ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1118`)
 
 - **Phạm vi (`ADR-078`)**: băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`) của interpreter; A/B interp listbench47 −12,35%, listbench_orig −12,50%, showbench46 −8,63%, opt-bench −4,76%, jsonfloat46 −2,60%; **không đổi API** (`API-STD = 665/35`); `ST-1574` code/đo, `ST-1575` tài liệu, `ST-1576` phát hành.
 

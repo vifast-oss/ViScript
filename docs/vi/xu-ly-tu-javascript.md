@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hướng dẫn chuyển đổi từ JavaScript/TypeScript sang ViScript
 
-Tài liệu này trình bày sự đối chiếu có hệ thống giữa các khái niệm quen thuộc trong JavaScript/TypeScript và các cấu trúc tương ứng trong ViScript phiên bản 0.46.0. Mục đích của tài liệu là hỗ trợ người đã có nền tảng JavaScript/TypeScript thiết lập mô hình tư duy phù hợp khi chuyển sang ViScript, thay vì học lại ngôn ngữ từ đầu.
+Tài liệu này trình bày sự đối chiếu có hệ thống giữa các khái niệm quen thuộc trong JavaScript/TypeScript và các cấu trúc tương ứng trong ViScript phiên bản 0.47.0. Mục đích của tài liệu là hỗ trợ người đã có nền tảng JavaScript/TypeScript thiết lập mô hình tư duy phù hợp khi chuyển sang ViScript, thay vì học lại ngôn ngữ từ đầu.
 
 ## Mục tiêu
 
@@ -11,7 +11,7 @@ Tài liệu này trình bày sự đối chiếu có hệ thống giữa các kh
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript 0.46.0.
+- Tài liệu áp dụng cho ViScript 0.47.0.
 - Tài liệu giả định người đọc đã hiểu các khái niệm cơ bản của JavaScript/TypeScript như biến, hàm, mảng, đối tượng, `Promise`, và xử lý ngoại lệ.
 - Tài liệu không đi sâu vào đặc tả đầy đủ của từng tính năng; các chủ đề chi tiết được dẫn chiếu ở mục [Tham chiếu](#tham-chiếu).
 - Các ví dụ ViScript trong tài liệu chỉ sử dụng cú pháp ngôn ngữ và các mô-đun thư viện chuẩn được minh họa (`std/list`, `std/json`, `std/time`) cùng các hành vi đã được mô tả.

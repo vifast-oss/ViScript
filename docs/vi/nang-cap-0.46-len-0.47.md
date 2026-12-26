@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.46.0` lên `v0.47.0` (bản chuẩn bị phát hành 2026-12-26) — kiến trúc & hiệu năng băm FNV cho `EnvMap`
+# Nâng cấp từ `v0.46.0` lên `v0.47.0` (bản phát hành 2026-12-26) — kiến trúc & hiệu năng băm FNV cho `EnvMap`
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.47.0`** (2026-12-26, `VD-1118`, `ST-1574`..`ST-1576`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.47.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.46.0`. Bản phát hành công khai trước là `v0.46.0` (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`).
+> **Trạng thái**: **bản phát hành `v0.47.0`** (2026-12-26, `VD-1118`, `ST-1574`..`ST-1576`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (vẫn `API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.47.0`, không tag `1.0.0` (`VD-1054`) và không retag `v0.1.0..v0.46.0`. Bản phát hành công khai trước là `v0.46.0` (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

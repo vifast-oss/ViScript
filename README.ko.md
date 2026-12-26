@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.46.0`** (현재 공개 릴리스, 2026-12-26) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.45.0" target="_blank" rel="noopener noreferrer"><code>v0.45.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.47.0`** (현재 공개 릴리스, 2026-12-26) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.46.0" target="_blank" rel="noopener noreferrer"><code>v0.46.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 
@@ -44,19 +44,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 설치 후 확인
 
 ```sh
-vis --version     # vis 0.46.0
-visup --version   # visup 0.46.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.47.0
+visup --version   # visup 0.47.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 확장(선택 사항)
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.46.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.46.0</code></a>에서 `viscript-0.46.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.47.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.47.0</code></a>에서 `viscript-0.47.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
 
 ```sh
-code --install-extension viscript-0.46.0.vsix
+code --install-extension viscript-0.47.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.46.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.46.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.47.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.47.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
 
 ---
 
@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 665`, `main`은 `v0.47.0` 지향 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.46.0`은 665/35, `v0.45.0`은 665/35, `v0.44.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 665`, `v0.47.0`은 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.46.0`은 665/35, `v0.45.0`은 665/35, `v0.44.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -519,7 +519,7 @@ ok 2 - add_negative
 | `std/testing` | `v0.13.0` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
 | `std/shell` | `v0.13.0` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
 
-> 릴리스 참고: **`v0.47.0`** (2026-12-26)은 **아키텍처 & 성능(interpreter `EnvMap` FNV 해시)** 릴리스입니다(**API/ABI/format 변경 없음**, `vis migrate` 없음, `v0.47.0` 태그만, `1.0.0` 없음): `EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>`와 `Env = Rc<RefCell<EnvMap>>` 추가(`Fnv`를 `#[doc(hidden)]`로 공개), `Env` 생성/GC/test 갱신; 의미론 불변, VM 불변. 릴리스 바이너리 A/B(`taskset -c 2`, 5쌍, `--interp --time --no-cache --unlimited-budget`): `listbench47` `251 → 220 ms`(−12.35%), `listbench_orig` `24 → 21 ms`(−12.50%), `showbench46` `730 → 667 ms`(−8.63%), `jsonfloatbench46` `231 → 225 ms`(−2.60%), `opt-bench` `42 → 40 ms`(−4.76%), stdout 일치. 불변식: `API-STD 665`개 함수 / **35개 모듈**(`665 = 273 Result + 70 Option + 322 비채널`, 불변), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 새 외부 Cargo 의존성 없음(역사 `regex-lite`와 ADR-043 `signal-hook-registry` 예외), `rusqlite =0.37.0` 고정; 역사 `v0.46.0 = 665/35`(`Show`/JSON 임시 할당 없음), `v0.45.0 = 665/35`(`show_into`) 유지. 캐시 레이블 `0.47.0+v047-2026-12-26-0.47-fnv-env-map`. 비목표: 새 API 없음, 의미론 변경 없음; 이번 릴리스에 fns/tags/sym_ty/JSON parser/map 변경 없음; `base64` streaming 없음; `std/compress` streaming/zip archive/0..=9 밖 레벨 없음; soak 24h 미실행. 자세히: [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md).
+> 릴리스 참고: **`v0.47.0`** (2026-12-26)은 **아키텍처 & 성능(interpreter `EnvMap` FNV 해시)** 릴리스입니다(**API/ABI/format 변경 없음**, `vis migrate` 없음, `v0.47.0` 태그만, `1.0.0` 없음): `EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>`와 `Env = Rc<RefCell<EnvMap>>` 추가(`Fnv`를 `#[doc(hidden)]`로 공개), `Env` 생성/GC/test 갱신; 의미론 불변, VM 불변. 릴리스 바이너리 A/B(`taskset -c 2`, 5쌍, `--interp --time --no-cache --unlimited-budget`): `listbench47` `251 → 220 ms`(−12.35%), `listbench_orig` `24 → 21 ms`(−12.50%), `showbench46` `730 → 667 ms`(−8.63%), `jsonfloatbench46` `231 → 225 ms`(−2.60%), `opt-bench` `42 → 40 ms`(−4.76%), stdout 일치. 불변식: `API-STD 665`개 함수 / **35개 모듈**(`665 = 273 Result + 70 Option + 322 비채널`, 불변), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 새 외부 Cargo 의존성 없음(역사 `regex-lite`와 ADR-043 `signal-hook-registry` 예외), `rusqlite =0.37.0` 고정; 역사 `v0.46.0 = 665/35`(`Show`/JSON 임시 할당 없음), `v0.45.0 = 665/35`(`show_into`) 유지. 캐시 레이블 `0.47.0+v047-2026-12-26-0.47-fnv-env-map`, 고정 키 `f49cd8f4c7a7c7978d3caf2afcaa47f133ce2071c2ad64d5d101a961394dd85d`. 비목표: 새 API 없음, 의미론 변경 없음; 이번 릴리스에 fns/tags/sym_ty/JSON parser/map 변경 없음; `base64` streaming 없음; `std/compress` streaming/zip archive/0..=9 밖 레벨 없음; soak 24h 미실행. 자세히: [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md).
 
 ---
 ## 6. 더 알아보기 및 문서
@@ -528,9 +528,9 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제 모음: `xin-chao.vis`, `var-vong-lap.vis`(var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`(min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis`(args+log+env), `toml-config.vis`(TOML+merge_patch), `tsv-report.vis`(CSV delimiter TSV), `etl-sqlite.vis`(CSV→SQLite), `log-analyzer.vis`(regex captures), `version-gate.vis`(SemVer gate), `bao-cao-so.vis`(group_by + math), `json-cau-hinh.vis`(fs/JSON), `chuoi-unicode.vis`(scalar Unicode), `tong-hop.vis`(reduce + sort_desc + map.invert), `ten-tieng-viet.vis`(베트남어 성조 식별자), `ban-ghi-with.vis`(type + with), `enum-match.vis`(enum/match), `ket-qua-result.vis`(Result + ?), `closure-ham-bac-cao.vis`(closure/set), `bat-dong-bo-async.vis`(async/await + spawn), `trait-impl.vis`(trait/impl), `dyn-trait.vis`(dyn Trait), `kenh-chan.vis`(chan), `duong-dan.vis`(path), `chuoi-bao-cao.vis`(str), `json-sua.vis`(JSON patch), `csv-tong-hop.vis`(CSV), `url-truy-van.vis`(URL), `thoi-gian.vis`(time), `bytes-bam.vis`(bytes/SHA-256/base64), `thong-ke.vis`(list/map), `mang-echo.vis`(net loopback), `tep-walk.vis`(fs walk/glob), `don-thu-muc.vis`(fs remove_dir/remove_all), `http-get.vis`(http client + mock), `sqlite-giao-dich.vis`(transaction + NULL). 작업별 목차는 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)를 참조하십시오.
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.46.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.47.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md) — 0.46 → 0.47.0 업그레이드 안내(2026-12-26; 릴리스 후보; 아키텍처 & 성능(interpreter `EnvMap` FNV 해시), `API-STD 665/35` 불변; 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md) — 0.46 → 0.47.0 업그레이드 안내(2026-12-26; 현재 릴리스; 아키텍처 & 성능(interpreter `EnvMap` FNV 해시), `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.45-len-0.46.md`](docs/vi/nang-cap-0.45-len-0.46.md) — 0.45 → 0.46.0 업그레이드 안내(2026-12-26; 이전 릴리스; 아키텍처 & 성능(`Show`/JSON 포맷) 임시 할당 없음, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.44-len-0.45.md`](docs/vi/nang-cap-0.44-len-0.45.md) — 0.44 → 0.45.0 업그레이드 안내(2026-12-26; 이전 릴리스; 아키텍처 & 성능(문자열 보간) `show_into`, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.43-len-0.44.md`](docs/vi/nang-cap-0.43-len-0.44.md) — 0.43 → 0.44.0 업그레이드 안내(2026-12-26; 이전 릴리스; 아키텍처 & 성능 `stream_pull` 리팩터, `API-STD 665/35` 불변; 호환성 파괴 없음).
@@ -589,7 +589,7 @@ Windows에서는 이 절의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실
 
 ### 저장소 구조 및 기여
 
-- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.46.0`, 2026-12-26 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.47.0`, 2026-12-26 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 스위트, VS Code 확장.

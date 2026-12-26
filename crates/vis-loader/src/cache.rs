@@ -115,7 +115,7 @@ use std::path::{Path, PathBuf};
 // tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v046-2026-12-26-0.46-zero-alloc-show-json"
+    "+v047-2026-12-26-0.47-fnv-env-map"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -535,8 +535,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.46.0+"),
-            "PHIEN_BAN phải bắt đầu 0.46.0+"
+            PHIEN_BAN.starts_with("0.47.0+"),
+            "PHIEN_BAN phải bắt đầu 0.47.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -563,8 +563,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v046-2026-12-26-0.46-zero-alloc-show-json"),
-            "cache phải mang nhãn v0.46.0 + zero-alloc-show-json"
+            PHIEN_BAN.contains("v047-2026-12-26-0.47-fnv-env-map"),
+            "cache phải mang nhãn v0.47.0 + fnv-env-map"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -584,8 +584,7 @@ mod tests {
             k, "e3498298caa69206dc8ef5a9f20dd278e76363c5649cdf3fe0e44154b3c50bb1",
             "ST-888: cache sinh trước hậu tố stdvalue không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: hậu tố `-st888stdvalue` (giá trị `std.*`) ⇒ đổi khoá **có chủ ý** (VD-129), ghim lại.
-        // **SỬA KÈM LÝ DO (ST-1018, 2026-12-16)**: thêm tiền tố độ dài `rel`/`text`/`owner` (chống trùng khoá khi dịch ranh giới tệp) ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: hậu tố `-st888stdvalue` (giá trị `std.*`) ⇒ đổi khoá **có chủ ý** (VD-129), ghim lại. **SỬA KÈM LÝ DO (ST-1018, 2026-12-16)**: thêm tiền tố độ dài `rel`/`text`/`owner` (chống trùng khoá khi dịch ranh giới tệp) ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_ne!(
             k, "75e96d0df240915332478d46a612fe12fb0ed16d3b12cb50703ab6177bb0d935",
             "ST-1018: cache sinh trước tiền tố độ dài khoá không được tái dùng"
@@ -595,8 +594,7 @@ mod tests {
             k, "90f5aa1329929e1251449458e3d10768b8afb57e2615dd16e16b4b355aa52d33",
             "ST-1214: cache sinh trước xoá path.is_abs không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1277, 2026-12-18)**: bump `0.11.0` + nhãn `v011-2026-12-18-0.11-docs-en-cleanup` ⇒ đổi khoá **có chủ ý** (VD-129),
-        // ghim lại; khoá 0.9.0/0.10.0 vẫn phải khác.
+        // **SỬA KÈM LÝ DO (ST-1277, 2026-12-18)**: bump `0.11.0` + nhãn `v011-2026-12-18-0.11-docs-en-cleanup` ⇒ đổi khoá **có chủ ý** (VD-129), ghim lại; khoá 0.9.0/0.10.0 vẫn phải khác.
         assert_ne!(
             k, "c54a53a44a54b323ab3c61427f08922ef922d20cbbc63270761009123e655cad",
             "v0.9.0: cache sinh trước bump v0.10.0 không được tái dùng"
@@ -609,27 +607,23 @@ mod tests {
             k, "37b605fd8bcb3a2436c56018cde5d1ca32e9892221a5d010e9d20cca3441c509",
             "v0.11.0: cache sinh trước bump v0.12.0 không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1361/VD-1000, 2026-12-19)**: bump `0.12.0` + nhãn
-        // `v012-2026-12-19-0.12-pathlike-docs-lsp-repl` ⇒ đổi khoá **có chủ ý** (VD-129),
+        // **SỬA KÈM LÝ DO (ST-1361/VD-1000, 2026-12-19)**: bump `0.12.0` + nhãn `v012-2026-12-19-0.12-pathlike-docs-lsp-repl` ⇒ đổi khoá **có chủ ý** (VD-129),
         // ghim lại; khoá 0.11.0 vẫn phải khác.
         assert_ne!(
             k, "e0303eda0e6b5fd38df15c259c7d3943f63c0159924b56795bd62025b100b47a",
             "v0.12.0: cache sinh trước bump v0.13.0 không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1391/VD-1008, 2026-12-19)**: khoá 0.13.0 cũ vẫn phải khác sau khi
-        // bump `0.14.0` + nhãn `v014-2026-12-19-0.14-time-types-tz-dst-toml` (VD-1010, VD-129).
+        // **SỬA KÈM LÝ DO (ST-1391/VD-1008, 2026-12-19)**: khoá 0.13.0 cũ vẫn phải khác sau khi bump `0.14.0` + nhãn `v014-2026-12-19-0.14-time-types-tz-dst-toml` (VD-1010, VD-129).
         assert_ne!(
             k, "52e4fdc7761e8d010e6b62d83b2911635faa0a1a8267617020118a95f8ca5375",
             "v0.13.0: cache sinh trước bump v0.14.0 không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1416/VD-1014, 2026-12-19)**: bytecode `defer` đổi sang
-        // `$defer_push`/`$defer_pop` (runtime stack, gỡ trap) ⇒ nhãn thêm `-st1416defertrap`.
+        // **SỬA KÈM LÝ DO (ST-1416/VD-1014, 2026-12-19)**: bytecode `defer` đổi sang `$defer_push`/`$defer_pop` (runtime stack, gỡ trap) ⇒ nhãn thêm `-st1416defertrap`.
         assert_ne!(
             k, "60e2ec5ee7d7a9345e028ad2becca01a266a4642587027e72d04daeb50403541",
             "v0.14.0: cache sinh trước ST-1416 (defer trap) không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-1417/VD-1016, 2026-12-19)**: `Error` thêm trường `kind`/`code`
-        // (constructor/literal 5 trường) ⇒ bytecode đổi; nhãn thêm `-st1417errorkind`.
+        // **SỬA KÈM LÝ DO (ST-1417/VD-1016, 2026-12-19)**: `Error` thêm trường `kind`/`code` (constructor/literal 5 trường) ⇒ bytecode đổi; nhãn thêm `-st1417errorkind`.
         assert_ne!(
             k, "d12895f9b667564e2748225aec7b97fc7a2922c5d723ae6a264c5553062ad7c4",
             "ST-1416: cache sinh trước ST-1417 (Error kind/code) không được tái dùng"
@@ -826,8 +820,14 @@ mod tests {
             k, "efe07e42c2f843db1dc8ed94bdf7f4c8bf2b04908133fd648d51bc4df8881448",
             "v0.45.0: cache sinh trước bump v0.46.0 không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1576/VD-1118, 2026-12-26)**: bump `0.47.0` + nhãn
+        // `v047-2026-12-26-0.47-fnv-env-map` ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "d91e05f038b0c19271f18f50c3c29f263bd3de6db7654988068670e4f7b6ab94",
+            "v0.46.0: cache sinh trước bump v0.47.0 không được tái dùng"
+        );
+        assert_eq!(
+            k, "f49cd8f4c7a7c7978d3caf2afcaa47f133ce2071c2ad64d5d101a961394dd85d",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

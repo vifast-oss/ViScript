@@ -3,9 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.47.0)
+## v0.47.0 — 2026-12-26
 
-- **Kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter** (`ST-1574`/`VD-1118`, `ADR-078`): thêm `EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `Env = Rc<RefCell<EnvMap>>` (công khai `Fnv` `#[doc(hidden)]`); cập nhật các điểm dựng `Env`/GC/tests; semantics giữ nguyên, VM không đổi; **không đổi API/ABI/format** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `251→220 ms` (−12,35%), `listbench_orig` `24→21 ms` (−12,50%), `showbench46` `730→667 ms` (−8,63%), `jsonfloatbench46` `231→225 ms` (−2,60%), `opt-bench` `42→40 ms` (−4,76%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.46-len-0.47.md`.
+Phát hành 0.47.0 (dòng `0.x`, **chỉ tag `v0.47.0`, không phải `1.0.0`**; bản **kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter**, **không đổi API/ABI/format**, không `vis migrate`; quyết định phát hành `VD-1056`/`VD-1118`). Bất biến: `API-STD = 665` hàm / **35 module** (`665 = 273 Result + 70 Option + 322 không kênh` — không đổi), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` theo `ADR-043`), ghim `rusqlite =0.37.0`; `MsgId` catalog **631**. Nhãn cache `0.47.0+v047-2026-12-26-0.47-fnv-env-map`, khoá cache ghim `f49cd8f4c7a7c7978d3caf2afcaa47f133ce2071c2ad64d5d101a961394dd85d`.
+
+**Thay đổi chính so với v0.46.0**
+
+- **Kiến trúc & hiệu năng băm FNV cho `EnvMap` interpreter** (`ST-1574`/`ST-1575`, `VD-1118`, `ADR-078`): thêm `EnvMap = HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `Env = Rc<RefCell<EnvMap>>` (công khai `Fnv` `#[doc(hidden)]`); cập nhật các điểm dựng `Env`/GC/tests; semantics giữ nguyên, VM không đổi; **không đổi API** (`API-STD = 665/35`); đo A/B binary release 5 cặp interp: `listbench47` `251→220 ms` (−12,35%), `listbench_orig` `24→21 ms` (−12,50%), `showbench46` `730→667 ms` (−8,63%), `jsonfloatbench46` `231→225 ms` (−2,60%), `opt-bench` `42→40 ms` (−4,76%), stdout khớp; tài liệu 5 ngữ/upgrade guide `docs/vi/nang-cap-0.46-len-0.47.md`.
+
+**Giới hạn / non-goal trung thực của v0.47.0**
+
+Không thêm API mới, không đổi semantics ngôn ngữ/std; chưa đổi fns/tags/sym_ty/JSON parser/map; `std/base64` không thêm streaming; `std/compress` không streaming/zip archive/mức ngoài `0..=9`; các non-goal của `v0.46.0` giữ nguyên; soak 24h chưa chạy. Chi tiết: [`docs/vi/nang-cap-0.46-len-0.47.md`](docs/vi/nang-cap-0.46-len-0.47.md).
 
 ## v0.46.0 — 2026-12-26
 

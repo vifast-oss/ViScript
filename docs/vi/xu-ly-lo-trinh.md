@@ -9,7 +9,7 @@ Mục tiêu của lộ trình không phải là liệt kê đầy đủ mọi AP
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript v0.46.0.
+- Tài liệu áp dụng cho ViScript v0.47.0.
 - Lộ trình bao gồm sáu giai đoạn học chính (từ Cấp 0 đến Cấp 5) và một nhánh bổ sung dành cho người đã có nền tảng từ ngôn ngữ khác.
 - Tài liệu liên kết tới các trang hướng dẫn, tra cứu và đặc tả trong cùng bộ tài liệu; các trang tra cứu không được thiết kế để đọc tuần tự.
 - Tài liệu không thay thế đặc tả ngôn ngữ, bảng tra cứu API chuẩn, hay tài liệu giới hạn hiện tại của ngôn ngữ. Khi cần chi tiết chính xác về cú pháp, ngữ nghĩa hoặc API, người đọc cần đối chiếu tài liệu tham chiếu tương ứng.
