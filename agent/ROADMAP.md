@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1132`/`VD-1134`). **`v0.54.0` ĐÃ PHÁT HÀNH** (`b223cb13…` → `df22a8456`, web `build-20261227012221`): đường nhanh `x = x + rhs` (API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%). **Đang phát triển `v0.55.0`** (`VD-1134`/`ADR-086`, `ST-1598..ST-1600`, API giữ `665/35`): bỏ `charge` khi ngân sách tắt. **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1134`/`VD-1135`). **`v0.55.0` ĐÃ PHÁT HÀNH** (`bfb92add…` → `4e4e30da2`, web `build-20261227021444`): bỏ `charge` khi ngân sách tắt (API `665/35`; A/B listbench47 −2,33%, showbench46 −2,63%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -204,9 +204,9 @@
 
 - Đường nhanh `x = x + rhs` (`ADR-085`), API `665/35`; A/B listbench47 −4,48%, opt-bench −3,45%; tag `b223cb13…` → `df22a8456`.
 
-## 3.42. `v0.55.0` — CHUẨN BỊ (2026-12-26, `VD-1056`/`VD-1134`)
+## 3.42. `v0.55.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1134`/`VD-1135`)
 
-- **(ADR-086)**: bỏ charge khi tắt ngân sách; A/B listbench47 −2,33%, showbench −2,63%; API `665/35`.
+- Bỏ `charge` khi ngân sách tắt (`ADR-086`), API `665/35`; A/B listbench47 −2,33%, showbench −2,63%, opt/map 0,00%; tag `bfb92add…` → `4e4e30da2`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
