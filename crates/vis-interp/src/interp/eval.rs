@@ -632,7 +632,17 @@ impl<'a> Interp<'a> {
             }
             // ST-14: chuỗi nội suy — đánh giá từng mảnh rồi ghép (không parse lại lúc chạy).
             HExpr::Interp { parts, .. } => {
-                let mut out = String::new();
+                // **ST-1607 (v0.58.0)**: cấp phát sẵn theo literal + ước lượng mỗi nút nội suy
+                // (6 byte) để giảm realloc trong chuỗi nội suy nóng; ngữ nghĩa giữ nguyên.
+                let mut out = String::with_capacity(
+                    parts
+                        .iter()
+                        .map(|p| match p {
+                            vis_hir::InterpPart::Str(t) => t.len() + 1,
+                            _ => 6,
+                        })
+                        .sum(),
+                );
                 for p in parts {
                     match p {
                         vis_hir::InterpPart::Str(t) => out.push_str(t),
