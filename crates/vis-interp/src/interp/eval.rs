@@ -212,6 +212,21 @@ impl<'a> Interp<'a> {
                                     return Ok(Value::Int(v));
                                 }
                             }
+                            // **ST-1610 (v0.59.0)**: đường nhanh so sánh `int op int`
+                            // (vòng `while i < N`, điều kiện nóng); giữ nguyên ngữ nghĩa Bool.
+                            BinOp::Eq => return Ok(Value::Bool(a == b)),
+                            BinOp::Ne => return Ok(Value::Bool(a != b)),
+                            BinOp::Lt => return Ok(Value::Bool(a < b)),
+                            BinOp::Le => return Ok(Value::Bool(a <= b)),
+                            BinOp::Gt => return Ok(Value::Bool(a > b)),
+                            BinOp::Ge => return Ok(Value::Bool(a >= b)),
+                            // **ST-1610 (v0.59.0)**: `%` với số bị chia ≥ 0, số chia > 0
+                            // khớp `rem_euclid` (dư cùng dấu số chia); âm/0 rơi về `bin` giữ trap.
+                            BinOp::Rem if *a >= 0 && *b > 0 => {
+                                if let Some(r) = a.checked_rem(*b) {
+                                    return Ok(Value::Int(r));
+                                }
+                            }
                             _ => {}
                         }
                     }
