@@ -68,8 +68,12 @@ impl<'a> Interp<'a> {
     /// interp rẻ hơn VM 1 đơn vị mỗi vòng (P1 audit `cd7325b6`).
     pub(crate) fn vao_expr(&mut self, e: &HExpr) -> Option<Abort> {
         self.steps += 1;
-        if let Some(a) = self.worker_tick(e.span()) {
-            return Some(a);
+        // **ST-1580 (v0.49.0)**: `worker_tick` chỉ làm việc mỗi 1.024 bước; kiểm bit ở đây
+        // để tránh gọi wrapper mỗi nút biểu thức (giữ đúng mốc bước và trap huỷ).
+        if self.steps & 1023 == 0 {
+            if let Some(a) = self.worker_tick(e.span()) {
+                return Some(a);
+            }
         }
         // ST-276: E_EXPR cho nút nguồn; call/spawn/await có sự kiện riêng.
         if !matches!(
@@ -231,6 +235,27 @@ impl<'a> Interp<'a> {
             HExpr::Index { base, index, span } => {
                 let b = self.eval(base)?;
                 let i = self.eval(index)?;
+                // **ST-1580 (v0.49.0)**: đường nhanh `list[int]`/`bytes[int]`/`map[k]` trong biên
+                // (không qua `runtime::value_ops::chi_so`); sai kiểu/âm/ngoài biên rơi về đường chuẩn
+                // để giữ nguyên mã/thông điệp trap.
+                match (&b, &i) {
+                    (Value::List(xs), Value::Int(n)) if *n >= 0 => {
+                        if let Some(v) = xs.get(*n as usize) {
+                            return Ok(v.clone());
+                        }
+                    }
+                    (Value::Bytes(bs), Value::Int(n)) if *n >= 0 => {
+                        if let Some(v) = bs.get(*n as usize) {
+                            return Ok(Value::Int(*v as i64));
+                        }
+                    }
+                    (Value::Map(kv), k) => {
+                        if let Some(v) = kv.get(k) {
+                            return Ok(v.clone());
+                        }
+                    }
+                    _ => {}
+                }
                 self.index_of(b, i, *span)
             }
             HExpr::List { items, .. } => {
