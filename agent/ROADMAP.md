@@ -192,14 +192,6 @@
 
 - Đường nhanh `assign_depth` cho gán `xs[i] = v` (`ADR-082`), API giữ `665/35`; A/B interp listbench47 −8,98%, showbench46 −0,19% (nhiễu), opt-bench/mapbench 0,00%; tag `676348f3…` → `92376420f`; Release 14 asset (`SHA256SUMS 3ccf68bc…`); web `build-20261226221507`.
 
-## 3.39. `v0.52.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1128`/`VD-1129`)
-
-- `int op int` (`ADR-083`), A/B lb47 −7,33%, opt −3,23%; tag `c670ca5c…` → `530fc23f4`.
-
-## 3.40. `v0.53.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1130`/`VD-1131`)
-
-- Assign-var + inline value-ops (`ADR-084`), A/B lb47 −5,67%, opt −3,23%; tag `1edf0afa…` → `75f40c2dd`.
-
 ## 3.41. `v0.54.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1132`/`VD-1133`)
 
 ## 3.42. `v0.55.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1134`/`VD-1135`)
