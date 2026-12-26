@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1146`/`VD-1147`). **`v0.61.0` ĐÃ PHÁT HÀNH** (`45aef74f…` → `d3e7e6400`, web `build-20261227074713`): ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`) (API `665/35`; A/B lb47 −6,40%, show −5,38%, opt/map +4,35% (1 ms)). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1148`). **`v0.61.0` ĐÃ PHÁT HÀNH** (`45aef74f…` → `d3e7e6400`, web `build-20261227074713`): ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`) (API `665/35`; A/B lb47 −6,40%, show −5,38%, opt/map +4,35% (1 ms)). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -203,6 +203,10 @@
 ## 3.48. `v0.61.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1146`)
 
 - **(`ADR-092`)**: ghi trực tiếp ô env cho `xs[i]=v` list/map; A/B listbench −6,40%, show −5,38%, opt/map +4,35% (1 ms); API 665/35.
+
+## 3.49. `v0.62.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1148`)
+
+- **(`ADR-093`)**: đường nhanh đọc literal nguyên thập phân + bỏ cấp phát float không `_`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1147`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1148`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1136** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1137** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1150,3 +1150,4 @@
 | VD-1145 | Hoàn tất phát hành `v0.60.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14716 |
 | VD-1146 | Phạm vi `v0.61.0`: ghi trực tiếp ô env cho `xs[i] = v` (`list`/`map`) — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14722 |
 | VD-1147 | Hoàn tất phát hành `v0.61.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14729 |
+| VD-1148 | Phạm vi `v0.62.0`: đường nhanh đọc literal số nguyên thập phân + bỏ cấp phát float không `_` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14735 |
