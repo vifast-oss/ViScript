@@ -101,6 +101,25 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1673 (v0.80.0)**: đường nhanh `str.byte_len`/`char_count`/`reverse` không đối số
+/// trả đúng độ dài byte UTF-8, số scalar Unicode, đảo scalar và chuỗi rỗng.
+#[test]
+fn st1673_str_meta_nhanh() {
+    let h = ha(r#"fn main():
+    print("héllo".byte_len())
+    print("héllo".char_count())
+    print("héllo".reverse())
+    print("".byte_len())
+    print("".char_count())
+    print("".reverse())
+    print("a😀b".char_count())
+    print("a😀b".reverse())
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str.byte_len/char_count/reverse");
+    assert_eq!(it.take_stdout(), "6\n5\nolléh\n0\n0\n\n3\nb😀a\n");
+}
 /// **ST-1670 (v0.79.0)**: đường nhanh `str.upper`/`str.lower` không đối số trả đúng
 /// `str::to_uppercase`/`to_lowercase` (Unicode, mở rộng `ß` → `SS`) và rỗng.
 #[test]

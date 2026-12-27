@@ -142,6 +142,21 @@ impl<'a> Interp<'a> {
         Ok(Value::Str(out))
     }
 
+    /// **ST-1673 (v0.80.0)**: đường nhanh `str.byte_len`/`char_count`/`reverse` không đối
+    /// số — bỏ R5c `format!` hai lần + `Vec` args + dispatch; giữ đúng `s.len()`,
+    /// `s.chars().count()` và `s.chars().rev().collect()` (scalar Unicode).
+    #[inline(never)]
+    fn str_meta_nhanh(&self, recv: &Value, name: &str) -> Option<Value> {
+        let Value::Str(s) = recv else {
+            return None;
+        };
+        Some(match name {
+            "byte_len" => Value::Int(s.len() as i64),
+            "char_count" => Value::Int(s.chars().count() as i64),
+            _ => Value::Str(s.chars().rev().collect()),
+        })
+    }
+
     /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
     /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
     /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
@@ -283,6 +298,9 @@ impl<'a> Interp<'a> {
                         | "trim_end"
                         | "upper"
                         | "lower"
+                        | "byte_len"
+                        | "char_count"
+                        | "reverse"
                 )
             {
                 if let Some(b) = self.str_pred_nhanh(&recv, name) {
@@ -295,6 +313,9 @@ impl<'a> Interp<'a> {
                 }
                 if matches!(name.as_str(), "upper" | "lower") && matches!(&recv, Value::Str(_)) {
                     return self.str_case_nhanh(recv, name, span);
+                }
+                if let Some(v) = self.str_meta_nhanh(&recv, name) {
+                    return Ok(v);
                 }
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
