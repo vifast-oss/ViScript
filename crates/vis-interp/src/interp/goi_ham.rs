@@ -63,6 +63,31 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// **ST-1661/ST-1664 (v0.76.0/v0.77.0)**: đường nhanh họ vị từ `str` không đối số
+    /// (`is_ascii`, `is_ascii_digit`, `is_ascii_alphabetic`, `is_ascii_alphanumeric`,
+    /// `is_ascii_whitespace`, `is_alphabetic`, `is_blank`) — bỏ R5c `format!` hai lần +
+    /// `Vec` args + dispatch mỗi lời gọi; giữ đúng hợp đồng stdlib (`is_ascii`/`is_blank`
+    /// rỗng ⇒ true; `is_ascii_*` còn lại rỗng ⇒ false; `is_alphabetic` theo Unicode).
+    #[inline(never)]
+    fn str_pred_nhanh(&self, recv: &Value, name: &str) -> Option<bool> {
+        let Value::Str(s) = recv else {
+            return None;
+        };
+        let b = match name {
+            "is_ascii" => s.is_ascii(),
+            "is_ascii_digit" => !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()),
+            "is_ascii_alphabetic" => !s.is_empty() && s.chars().all(|c| c.is_ascii_alphabetic()),
+            "is_ascii_alphanumeric" => {
+                !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric())
+            }
+            "is_ascii_whitespace" => !s.is_empty() && s.chars().all(|c| c.is_ascii_whitespace()),
+            "is_alphabetic" => !s.is_empty() && s.chars().all(|c| c.is_alphabetic()),
+            "is_blank" => s.chars().all(|c| c.is_whitespace()),
+            _ => return None,
+        };
+        Some(b)
+    }
+
     /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
     /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
     /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
@@ -184,16 +209,25 @@ impl<'a> Interp<'a> {
                     return Ok(v);
                 }
             }
-            // **ST-1661 (v0.76.0)**: đường nhanh `str.is_ascii()` không đối số — trước đây
-            // std sugar R5c tốn hai `format!` + dispatch cho một phép `s.is_ascii()`; giữ
-            // nguyên ngữ nghĩa (rỗng ⇒ true), phương thức khác/args khác đi đường cũ.
-            if name == "is_ascii"
-                && args.is_empty()
+            // **ST-1661/ST-1664 (v0.76.0/v0.77.0)**: đường nhanh họ vị từ `str` không đối
+            // số — trước đây std sugar R5c tốn hai `format!` + `Vec` args + dispatch mỗi
+            // lời gọi; helper giữ nguyên ngữ nghĩa stdlib; receiver khác `Str`/args khác
+            // rơi đường cũ.
+            if args.is_empty()
                 && named.is_empty()
-                && matches!(&recv, Value::Str(_))
+                && matches!(
+                    name.as_str(),
+                    "is_ascii"
+                        | "is_ascii_digit"
+                        | "is_ascii_alphabetic"
+                        | "is_ascii_alphanumeric"
+                        | "is_ascii_whitespace"
+                        | "is_alphabetic"
+                        | "is_blank"
+                )
             {
-                if let Value::Str(s) = &recv {
-                    return Ok(Value::Bool(s.is_ascii()));
+                if let Some(b) = self.str_pred_nhanh(&recv, name) {
+                    return Ok(Value::Bool(b));
                 }
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
@@ -912,6 +946,38 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình str.is_ascii");
         assert_eq!(it.take_stdout(), "true\nfalse\ntrue\ntrue\n");
+    }
+    /// **ST-1664 (v0.77.0)**: đường nhanh họ vị từ `str` không đối số — giữ đúng hợp đồng
+    /// `is_ascii_*` (rỗng ⇒ false, ASCII/non-ASCII/whitespace), `is_alphabetic` Unicode và
+    /// `is_blank` (rỗng ⇒ true, khoảng trắng Unicode).
+    #[test]
+    fn st1664_str_pred_nhanh() {
+        let h = ha(r#"fn main():
+    print("12345".is_ascii_digit())
+    print("12a".is_ascii_digit())
+    print("".is_ascii_digit())
+    print("abcXYZ".is_ascii_alphabetic())
+    print("đ".is_ascii_alphabetic())
+    print("abc123".is_ascii_alphanumeric())
+    print("abc-123".is_ascii_alphanumeric())
+    print(" \t\n".is_ascii_whitespace())
+    print("\u{00A0}".is_ascii_whitespace())
+    print("Việt".is_alphabetic())
+    print("abc123".is_alphabetic())
+    print("".is_alphabetic())
+    print("".is_blank())
+    print(" \t".is_blank())
+    print("a b".is_blank())
+    print("\u{00A0}".is_blank())
+    print("\u{000B}".is_blank())
+"#);
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[])
+            .expect("chạy chương trình vị từ str không đối số");
+        assert_eq!(
+            it.take_stdout(),
+            "true\nfalse\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\n"
+        );
     }
     /// **ST-1658 (v0.75.0)**: đường nhanh `str.starts_with`/`ends_with` trả đúng true/false
     /// kể cả Unicode, chuỗi rỗng và tiền tố/hậu tố dài hơn chuỗi gốc.
