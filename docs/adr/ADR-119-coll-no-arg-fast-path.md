@@ -19,4 +19,4 @@ Sau v0.87, sáu phương thức không đối số (`map.keys`, `map.values`, `l
 
 ## 4. Hệ quả
 
-- Sáu phương thức bỏ R5c `format!` + `Vec` args + dispatch; `goi_ham_coll.rs` 45 dòng, `goi_ham.rs` 897 dòng; test mới `st1697_coll_nhanh`; `vis-interp --lib` 34/34 PASS, clippy `-D warnings` PASS. Tài liệu: `docs/vi/nang-cap-0.87-coll-0.88.md` (ST-1698).
+- Sáu phương thức bỏ R5c `format!` + `Vec` args + dispatch; `goi_ham_coll.rs` 45 dòng, `goi_ham.rs` 900 dòng; test mới `st1697_coll_nhanh`; `vis-interp --lib` 34/34 PASS, clippy `-D warnings` PASS. Tài liệu: `docs/vi/nang-cap-0.87-coll-0.88.md` (ST-1698).

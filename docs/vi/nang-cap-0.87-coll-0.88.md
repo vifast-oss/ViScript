@@ -5,7 +5,7 @@
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 
-- **Đường nhanh phương thức không đối số `map`/`list`/`bytes`** (`crates/vis-interp/src/interp/goi_ham_coll.rs`, gọi từ `eval_call` trong `goi_ham.rs`): thêm helper `coll_nhanh(&self, recv, name) -> Option<Value>` cho `map.keys`/`map.values` (thứ tự chèn của `VisMap`), `list.reverse` (bản sao CoW, list gốc không đổi), `bytes.hex` (chữ thường hai ký tự/byte), `bytes.list` (`list[int]`), `bytes.reverse` (`bytes` đảo); receiver/tên khác ⇒ `None` rơi `builtin::method` giữ nguyên trap. Trước đây cả sáu đi R5c: hai `format!` + `Vec` args rỗng + dispatch mỗi lời gọi. VM không đổi; 0 `unsafe`, 0 dependency mới; `goi_ham_coll.rs` 45 dòng, `goi_ham.rs` 897 dòng.
+- **Đường nhanh phương thức không đối số `map`/`list`/`bytes`** (`crates/vis-interp/src/interp/goi_ham_coll.rs`, gọi từ `eval_call` trong `goi_ham.rs`): thêm helper `coll_nhanh(&self, recv, name) -> Option<Value>` cho `map.keys`/`map.values` (thứ tự chèn của `VisMap`), `list.reverse` (bản sao CoW, list gốc không đổi), `bytes.hex` (chữ thường hai ký tự/byte), `bytes.list` (`list[int]`), `bytes.reverse` (`bytes` đảo); receiver/tên khác ⇒ `None` rơi `builtin::method` giữ nguyên trap. Trước đây cả sáu đi R5c: hai `format!` + `Vec` args rỗng + dispatch mỗi lời gọi. VM không đổi; 0 `unsafe`, 0 dependency mới; `goi_ham_coll.rs` 45 dòng, `goi_ham.rs` 900 dòng.
 - Test mới `st1697_coll_nhanh` (trong `goi_ham_tests.rs`) kiểm thứ tự, CoW, hex/list/reverse, rỗng.
 
 ## 2. Đo A/B thật (binary release, ngoài repo)

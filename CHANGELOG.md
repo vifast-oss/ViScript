@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.88.0)
+## v0.88.0 — 2026-12-26
 
 - **Đường nhanh phương thức không đối số `map`/`list`/`bytes`** (`ST-1697`/`VD-1200`, `ADR-119`): helper `coll_nhanh` (`goi_ham_coll.rs`, gọi từ `eval_call`) cho `map.keys`/`map.values` (thứ tự chèn), `list.reverse` (CoW), `bytes.hex`/`bytes.list`/`bytes.reverse`; test `st1697_coll_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: collops 137→68 ms (−50,36%, 69 ms), strmisc +1,04% (1 ms), strsplit −1,13% (2 ms), strlookup +1,36% (3 ms), listmap −1,70% (3 ms), bytesidx +2,80% (3 ms), bytesops +1,37% (1 ms), strparse +1,38% (2 ms), strmeta +2,33% (1 ms), strupplow +1,92% (1 ms), strtrims −2,17% (1 ms), strpreds/strascii 0,00%, strstarts −1,82% (1 ms), strends −1,79% (1 ms), strcontains −3,09% (3 ms), listbench47 −0,93% (1 ms), showbench46 −2,20% (8 ms layout), pushbench +3,95% (3 ms), setaddbench +2,56% (1 ms), mapinsbench +2,99% (2 ms), opt-bench/mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.87-coll-0.88.md`.
 
