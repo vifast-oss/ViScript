@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1679/ST-1682 (v0.82.0/v0.83.0)** — đường nhanh vị từ và tra/đếm `bytes.*` một
-//! đối số trong interpreter, tách khỏi `goi_ham.rs` để giữ trần 1.000 dòng/tệp nguồn.
+//! **ST-1679/ST-1682/ST-1703 (v0.82.0/v0.83.0/v0.90.0)** — đường nhanh vị từ, tra/đếm,
+//! affix và so khớp `bytes.*` một đối số trong interpreter, tách khỏi `goi_ham.rs`.
 
 use super::*;
 
@@ -81,6 +81,19 @@ impl<'a> Interp<'a> {
                     };
                     Value::Int(count)
                 }
+                "eq_ignore_ascii_case" => Value::Bool(
+                    d.len() == n.len() && d.as_slice().eq_ignore_ascii_case(n.as_slice()),
+                ),
+                "strip_prefix" => Value::opt(
+                    d.strip_prefix(n.as_slice())
+                        .map(|x| Value::Bytes(x.to_vec())),
+                ),
+                "strip_suffix" => Value::opt(
+                    d.strip_suffix(n.as_slice())
+                        .map(|x| Value::Bytes(x.to_vec())),
+                ),
+                "remove_prefix" => Value::Bytes(d.strip_prefix(n.as_slice()).unwrap_or(d).to_vec()),
+                "remove_suffix" => Value::Bytes(d.strip_suffix(n.as_slice()).unwrap_or(d).to_vec()),
                 _ => {
                     let count = if n.is_empty() {
                         d.len().saturating_add(1)

@@ -5,7 +5,7 @@
 use super::*;
 
 impl<'a> Interp<'a> {
-    /// **ST-1697 (v0.88.0)**: `map.keys`/`map.values`, `list.reverse`, `bytes.hex`/
+    /// **ST-1697 (v0.88.0), ST-1703 (v0.90.0)**: `map.keys`/`map.values`, `list.reverse`, `bytes.hex`/
     /// `bytes.list`/`bytes.reverse` không đối số — bỏ hai `format!` R5c + `Vec` args rỗng +
     /// dispatch; receiver khác/tên khác ⇒ `None` rơi đường cũ (giữ nguyên lỗi/trap).
     #[inline(never)]
@@ -37,6 +37,16 @@ impl<'a> Interp<'a> {
             (Value::Bytes(bs), "reverse") => {
                 let mut out = bs.clone();
                 out.reverse();
+                Some(Value::Bytes(out))
+            }
+            (Value::Bytes(bs), "to_ascii_lowercase") => {
+                let mut out = bs.clone();
+                out.make_ascii_lowercase();
+                Some(Value::Bytes(out))
+            }
+            (Value::Bytes(bs), "to_ascii_uppercase") => {
+                let mut out = bs.clone();
+                out.make_ascii_uppercase();
                 Some(Value::Bytes(out))
             }
             _ => None,

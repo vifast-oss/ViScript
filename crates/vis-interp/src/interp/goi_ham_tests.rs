@@ -579,3 +579,34 @@ fn st1700_str_replace_nhanh() {
         "baXX\nbaXna\nbanaX\nabc\n-a-b-c-\n-abc\nabc-\nba\nđZxZ\n"
     );
 }
+/// **ST-1703 (v0.90.0)**: đường nhanh `bytes.eq_ignore_ascii_case`/`strip_prefix`/
+/// `strip_suffix`/`remove_prefix`/`remove_suffix`/`to_ascii_lowercase`/`to_ascii_uppercase`.
+#[test]
+fn st1703_bytes_affix_nhanh() {
+    let h = ha(r#"fn main():
+    let b: bytes = b"AbCdEf"
+    print(b.eq_ignore_ascii_case(b"abcdef"), b.eq_ignore_ascii_case(b"abcde"))
+    match b.strip_prefix(b"Ab"):
+        Some(v): print(v.hex())
+        None: print("none")
+    match b.strip_suffix(b"Ef"):
+        Some(v): print(v.hex())
+        None: print("none")
+    match b.strip_prefix(b"zz"):
+        Some(v): print(v.hex())
+        None: print("none")
+    print(b.remove_prefix(b"Ab").hex())
+    print(b.remove_suffix(b"Ef").hex())
+    print(b.remove_prefix(b"zz").hex())
+    print(b.to_ascii_lowercase().hex())
+    print(b.to_ascii_uppercase().hex())
+    print(b.hex())
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình bytes affix/ascii");
+    assert_eq!(
+        it.take_stdout(),
+        "true false\n43644566\n41624364\nnone\n43644566\n41624364\n416243644566\n616263646566\n414243444546\n416243644566\n"
+    );
+}

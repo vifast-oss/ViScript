@@ -250,6 +250,11 @@ impl<'a> Interp<'a> {
                         | "count"
                         | "find_ignore_ascii_case"
                         | "count_ignore_ascii_case"
+                        | "eq_ignore_ascii_case"
+                        | "strip_prefix"
+                        | "strip_suffix"
+                        | "remove_prefix"
+                        | "remove_suffix"
                 )
             {
                 return self.bytes_contains_nhanh(recv, name, &args[0], span);
@@ -327,7 +332,13 @@ impl<'a> Interp<'a> {
                 && named.is_empty()
                 && matches!(
                     name.as_str(),
-                    "keys" | "values" | "reverse" | "hex" | "list"
+                    "keys"
+                        | "values"
+                        | "reverse"
+                        | "hex"
+                        | "list"
+                        | "to_ascii_lowercase"
+                        | "to_ascii_uppercase"
                 )
             {
                 if let Some(v) = self.coll_nhanh(&recv, name) {
