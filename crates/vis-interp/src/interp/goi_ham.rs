@@ -45,15 +45,21 @@ impl<'a> Interp<'a> {
         Ok(Some(Value::Set(std::rc::Rc::new(out))))
     }
 
-    /// **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` một đối số — eval receiver trước
-    /// (đã ở `eval_call`), eval `sub` đúng một lần, trả `Bool(s.contains(sub))`; đối số không
-    /// phải `str` rơi `builtin::method` với giá trị đã eval để giữ nguyên thông điệp trap.
+    /// **ST-1655 (v0.74.0), ST-1658 (v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
+    /// `ends_with` một đối số — eval receiver trước (đã ở `eval_call`), eval `sub` đúng một
+    /// lần, trả `Bool`; đối số không phải `str` rơi `builtin::method` với giá trị đã eval để
+    /// giữ nguyên thông điệp trap. `starts_with`/`ends_with` trước đây đi R5c `format!` 2 lần
+    /// mỗi lời gọi (`"str.starts_with"`), nên fast path này cắt cả hai cấp phát.
     #[inline(never)]
-    fn str_contains_nhanh(&mut self, recv: Value, arg: &HExpr, span: Span) -> R<Value> {
+    fn str_contains_nhanh(&mut self, recv: Value, name: &str, arg: &HExpr, span: Span) -> R<Value> {
         let sub = self.eval(arg)?;
         match (&recv, sub) {
-            (Value::Str(s), Value::Str(sub)) => Ok(Value::Bool(s.contains(sub.as_str()))),
-            (_, sub) => crate::builtin::method(self, recv, "contains", vec![sub], span),
+            (Value::Str(s), Value::Str(sub)) => Ok(Value::Bool(match name {
+                "contains" => s.contains(sub.as_str()),
+                "starts_with" => s.starts_with(sub.as_str()),
+                _ => s.ends_with(sub.as_str()),
+            })),
+            (_, sub) => crate::builtin::method(self, recv, name, vec![sub], span),
         }
     }
 
@@ -178,14 +184,15 @@ impl<'a> Interp<'a> {
                     return Ok(v);
                 }
             }
-            // **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` một đối số — helper
-            // `#[inline(never)]`; đối số sai kiểu rơi `builtin::method` giữ nguyên trap.
+            // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
+            // `ends_with` một đối số — helper `#[inline(never)]`; đối số sai kiểu rơi
+            // `builtin::method` giữ nguyên trap; `starts_with`/`ends_with` tránh R5c `format!`.
             if matches!(&recv, Value::Str(_))
-                && name == "contains"
                 && args.len() == 1
                 && named.is_empty()
+                && matches!(name.as_str(), "contains" | "starts_with" | "ends_with")
             {
-                return self.str_contains_nhanh(recv, &args[0], span);
+                return self.str_contains_nhanh(recv, name, &args[0], span);
             }
             // **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số —
             // helper `#[inline(never)]`; tách ô đích trước `Rc::make_mut` như đường chuẩn.
@@ -879,6 +886,24 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1658 (v0.75.0)**: đường nhanh `str.starts_with`/`ends_with` trả đúng true/false
+    /// kể cả Unicode, chuỗi rỗng và tiền tố/hậu tố dài hơn chuỗi gốc.
+    #[test]
+    fn st1658_str_starts_ends_nhanh() {
+        let h = ha(r#"fn main():
+    let s = "héllo"
+    print(s.starts_with("hél"))
+    print(s.starts_with("llo"))
+    print(s.ends_with("llo"))
+    print(s.ends_with("hé"))
+    print("".starts_with(""))
+    print("a".ends_with(""))
+"#);
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[])
+            .expect("chạy chương trình starts_with/ends_with");
+        assert_eq!(it.take_stdout(), "true\nfalse\ntrue\nfalse\ntrue\ntrue\n");
     }
     /// **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` trả đúng true/false kể cả Unicode.
     #[test]
