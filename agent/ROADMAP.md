@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1154`/`VD-1155`). **`v0.65.0` ĐÃ PHÁT HÀNH** (`1736aa2f…` → `c67c40d1e`, web `build-20261227112959`): đường nhanh `map.get`/`has` một đối số (API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% 3 ms — báo cáo thật). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1156`/`VD-1157`). **`v0.66.0` ĐÃ PHÁT HÀNH** (`7d669bf0…` → `316940f3d`, web `build-20261227123336`): `.len()` chuỗi ASCII nhanh (API `665/35`; A/B show −1,64%, list +0,91% 1 ms, map 0,00%, opt 24→23 1 ms nhiễu). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -130,11 +130,11 @@
 
 ## 3.23. `v0.36.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.split_inclusive` (`ADR-067`), `API-STD = 642/35`; tag `63049d6c…` → `84b1be0a5`. Chi tiết `reports/R226-viscript.md`, `JOURNAL/2026-12-25-v0.36.0-release.md`.
+- `bytes.split_inclusive` (`ADR-067`), API `642/35`; tag `63049d6c…` → `84b1be0a5`.
 
 ## 3.24. `v0.37.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.split_terminator` (`ADR-068`), `API-STD = 643/35`; tag `0432814b…` → `b12bde440`. Chi tiết `reports/R227-viscript.md`, `JOURNAL/2026-12-25-v0.37.0-release.md`.
+- `bytes.split_terminator` (`ADR-068`), API `643/35`; tag `0432814b…` → `b12bde440`.
 
 ## 3.25. `v0.38.0` — ĐÃ PHÁT HÀNH
 
@@ -218,9 +218,9 @@
 
 - Đường nhanh `map.get`/`has` một đối số (`ADR-096`), API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms); tag `1736aa2f…` → `c67c40d1e`; Release `778e8be7…`.
 
-## 3.53. `v0.66.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1156`)
+## 3.53. `v0.66.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`)
 
-- **(`ADR-097`)**: `.len()` chuỗi ASCII nhanh trong interpreter (`is_ascii ⇒ len`); A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms, nhiễu); API 665/35.
+- `.len()` chuỗi ASCII nhanh trong interpreter (`ADR-097`), API `665/35`; A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms nhiễu); soak 10/10 1008 s (lần 1 flake st1434, isolated 3/3); tag `7d669bf0…` → `316940f3d`; Release `71b953f4…`; web `build-20261227123336`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
