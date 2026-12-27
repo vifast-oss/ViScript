@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.66.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>interpreter ASCII 字符串 `.len()` 加速</h3>
-        <p>`v0.66.0` 优化 interpreter：高速 `.len()` 的 `Value::Str` 分支使用 `is_ascii() ⇒ s.len()`，非 ASCII 使用 `chars().count()`——与 VM 一致；测试覆盖 Unicode 与 ASCII 字符串。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`showbench46` `365 → 359 ms`（−1.64%）、`listbench47` `110 → 111 ms`（+0.91%，1 ms）、`mapbench` `19 → 19 ms`（0.00%）、`opt-bench` `24 → 23 ms`（−4.17%，1 ms 超出范围——如实报告），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>无参 `.is_empty()` 快速路径</h3>
+        <p>`v0.67.0` 优化 interpreter：helper `#[inline(never)] is_empty_nhanh`；无参 `.is_empty()` 对 `str`/`list`/`map`/`set` 直接返回 `Bool`，跳过 `builtin::method` 分派与参数 `Vec`，与 VM 一致。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`isemptybench` `61 → 45 ms`（−26.23%）、`listbench47` `106 → 107 ms`（+0.94%，1 ms）、`showbench46` `359 → 361 ms`（+0.56%，2 ms——如实报告）、`opt-bench` `23 → 23 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；ASCII 在 interpreter `.len()` 跳过 `chars()`，与 VM 一致；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；无参 `.is_empty()` 跳过 `builtin::method` 分派与参数 `Vec`；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.65→0.66`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.66→0.67`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 13/13 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 14/14 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.67.0)
+
+- **Đường nhanh `.is_empty()` không đối số** (`ST-1634`/`VD-1158`, `ADR-098`): helper `#[inline(never)] is_empty_nhanh`; `eval_call` trả trực tiếp `Bool` cho `str`/`list`/`map`/`set`, bỏ dispatch `builtin::method` + `Vec` đối số; kiểu khác/đối số khác fallback; test rỗng/không rỗng; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `isemptybench` `61→45 ms` (−26,23%), `listbench47` `106→107 ms` (+0,94%, 1 ms), `showbench46` `359→361 ms` (+0,56%, 2 ms, báo cáo thật), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.66-len-0.67.md`.
+
 ## v0.66.0 — 2026-12-26
 
 - **`.len()` chuỗi ASCII nhanh trong interpreter** (`ST-1631`/`VD-1156`, `ADR-097`): nhánh `Value::Str` của đường nhanh `.len()` dùng `is_ascii() ⇒ s.len()`, ngoài ASCII `chars().count()` (đồng bộ VM `try_fast_call_method`); test Unicode `héllo` + ASCII `abc`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `showbench46` `365→359 ms` (−1,64%), `listbench47` `110→111 ms` (+0,91%, 1 ms), `mapbench` `19→19 ms` (0,00%), `opt-bench` `24→23 ms` (−4,17%, 1 ms, ngoài phạm vi — báo cáo thật), stdout khớp; upgrade guide `docs/vi/nang-cap-0.65-len-0.66.md`.
