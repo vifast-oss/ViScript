@@ -170,7 +170,6 @@
 - Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API `665/35`; tag `5cb80961…` → `882fb399c`.
 
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH
-
 - Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`.
 
 ## 3.45. `v0.58.0` — ĐÃ PHÁT HÀNH
