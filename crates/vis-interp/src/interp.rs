@@ -147,6 +147,12 @@ pub(crate) struct Interp<'a> {
     pub(crate) sched: std::cell::RefCell<crate::rt::Scheduler>,
     /// **ST-72b (VD-103/VD-106)**: quyền `main` — `(chỉ số tham số, giá trị)` theo thứ tự khai.
     caps: Vec<(u32, Value)>,
+    /// **ST-1643 (v0.70.0)** — pool `Vec` cho bộ nhớ tạm của `call_hfn_than`
+    /// (`truoc` khoá env trước khi chạy thân + `old` giá trị tham số cũ) để tránh cấp phát
+    /// `HashSet`/`Vec` mới trên mỗi lời gọi hàm tên (vòng gọi nóng). Đặt cuối struct để
+    /// không đổi offset các trường nóng phía trước.
+    pub(crate) truoc_pool: Vec<Vec<u32>>,
+    pub(crate) old_pool: Vec<Vec<(u32, Option<Value>)>>,
     // **ST-276 / VD-256**: instrumentation ngân sách nằm ở `crate::rt::fee`
     // (thread-local, mặc định tắt) — Interp không giữ trạng thái; hành vi mặc định y hệt cũ.
 }
@@ -235,6 +241,8 @@ impl<'a> Interp<'a> {
             bo_qua_truoc: 0,
             gan_tai_cho: None,
             push_cau_lenh: None,
+            truoc_pool: Vec::new(),
+            old_pool: Vec::new(),
             loop_depth: 0,
             fn_depth: 0,
             depth: 0,

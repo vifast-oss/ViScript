@@ -615,17 +615,26 @@ impl<'a> Interp<'a> {
         named: Vec<(String, Value)>,
         span: Span,
     ) -> R<Value> {
-        let mut old = Vec::with_capacity(f.params.len());
+        // **ST-1643 (v0.70.0)**: tái dùng `Vec` tạm qua pool thay vì cấp phát `Vec`/`HashSet`
+        // mới mỗi lời gọi hàm tên — nóng khi gọi hàm trong vòng lặp.
+        let mut old = self.old_pool.pop().unwrap_or_default();
+        old.clear();
         // **ST-323d (#214)**: chỉ restore **trước** thân khi setup lỗi (default trap/Ret,
         // thiếu đối số, arity). Nếu setup Ok thì thân hàm cần tham số — restore sau `exec_body`.
         if let Err(e) = self.gan_tham_so(f, &pos, &named, span, &mut old) {
             self.khoi_phuc_tham_so(&old);
+            old.clear();
+            self.old_pool.push(old);
             return Err(e);
         }
         // **ST-1369**: hàm tên chạy trên env module (VD-210), nên `let`/`var`/pattern cục bộ
         // phải được dọn khi khung kết thúc — nếu không, ô cục bộ giữ `ref[T]` sống mãi và
         // `weak[T]` không chết như VM/frame (parity weak). Giữ `const` lazy memo.
-        let truoc: std::collections::HashSet<u32> = self.env.borrow().keys().copied().collect();
+        // **ST-1643 (v0.70.0)**: giữ đúng tập khoá cũ nhưng bằng `Vec` tái dùng (bỏ `HashSet`
+        // băm SipHash + cấp phát mỗi lời gọi); env nhỏ nên quét tuyến tính rẻ hơn.
+        let mut truoc = self.truoc_pool.pop().unwrap_or_default();
+        truoc.clear();
+        truoc.extend(self.env.borrow().keys().copied());
         let r = self.exec_body(&f.body);
         {
             let consts = &self.consts;
@@ -634,6 +643,10 @@ impl<'a> Interp<'a> {
                 .retain(|k, _| truoc.contains(k) || consts.contains_key(k));
         }
         self.khoi_phuc_tham_so(&old);
+        old.clear();
+        self.old_pool.push(old);
+        truoc.clear();
+        self.truoc_pool.push(truoc);
         match r {
             Ok(v) => match &f.ret {
                 Type::Opt(_) => Ok(opt_lift_maybe(v, opt_depth_ty(&f.ret))),
@@ -774,6 +787,22 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1643 (v0.70.0)**: pool `Vec` tạm trong `call_hfn_than` không làm rò biến cục bộ
+    /// qua nhiều lời gọi (kể cả đệ quy) và giữ đúng tổng kết quả.
+    #[test]
+    fn st1643_pool_goi_ham_don_bien_cuc_bo() {
+        let h = ha("fn f(n: int) -> int:\n    let rieng = n\n    if n <= 0:\n        0\n    else:\n        rieng + f(n - 1)\n\nfn main():\n    var t = 0\n    var i = 0\n    while i < 100:\n        t += f(i % 10)\n        i += 1\n    print(t)\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình gọi hàm");
+        assert_eq!(it.take_stdout(), "1650\n");
+        assert!(
+            !it.env
+                .borrow()
+                .keys()
+                .any(|&k| it.symbols.name_of(k) == Some("rieng")),
+            "biến cục bộ `rieng` không được rò trong env sau khi gọi hàm"
+        );
     }
     /// **ST-1640 (v0.69.0)**: đường nhanh `set.union/intersect/diff` một đối số giữ đúng
     /// kết quả và thứ tự/độ dài như đường chuẩn; sai kiểu đối số rơi đường cũ giữ trap.
