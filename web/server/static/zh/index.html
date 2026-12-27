@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.70.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`call_hfn_than` 临时 `Vec` 池</h3>
-        <p>`v0.70.0` 优化 interpreter：`Interp` 末尾的 `truoc_pool`/`old_pool` 复用临时 `Vec`，将每次调用的 SipHash `HashSet` 换为保持同一键集合的线性 `Vec<u32>`；setup 错误仍恢复参数并将 `old` 归还池。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`callbench` `402 → 307 ms`（−23.63%）、`listbench47` `108 → 108 ms`（0.00%）、`showbench46` `356 → 361 ms`（+1.40%，5 ms——布局，如实报告）、`opt-bench` `23 → 23 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>单参数 `list.push(v)` 快速路径</h3>
+        <p>`v0.71.0` 优化 interpreter：helper `#[inline(never)] list_push_nhanh` 通过 `Rc::make_mut` 直接更新 `Rc<VisList>`（正确的 CoW）并保留 var 写回，跳过 `builtin::method`/`unwrap_or_clone`/新建 `Rc`；`push_depth > 0` 等回退。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`pushbench` `94 → 77 ms`（−18.09%）、`listbench47` `108 → 106 ms`（−1.85%，2 ms）、`showbench46` `361 → 358 ms`（−0.83%，3 ms）、`opt-bench` `24 → 24 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%）、`callbench` `315 → 326 ms`（+3.49%，11 ms 布局/双峰——如实报告，重跑 +0.33%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；消除具名函数每次调用的 `Vec`/SipHash `HashSet` 分配；池置结构体末尾保持热字段偏移；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；单参数 `list.push(v)` 跳过 `builtin::method` + `Rc::unwrap_or_clone` + 新建 `Rc`/`Vec`；`#[inline(never)]` helper 保持 `eval_call` 精简；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.69→0.70`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.70→0.71`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 17/17 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 18/18 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

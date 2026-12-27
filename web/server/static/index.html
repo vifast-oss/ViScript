@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.70.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Pool `Vec` tạm cho `call_hfn_than`</h3>
-        <p>`v0.70.0` tối ưu interpreter: thêm `truoc_pool`/`old_pool` cuối `Interp`, tái dùng `Vec` tạm và thay `HashSet` SipHash bằng `Vec<u32>` quét tuyến tính với cùng tập khoá giữ; setup lỗi vẫn khôi phục tham số. A/B 21 cặp interp `taskset -c 3`: `callbench` `402 → 307 ms` (−23,63%), `listbench47` `108 → 108 ms` (0,00%), `showbench46` `356 → 361 ms` (+1,40%, 5 ms — layout, báo cáo thật), `opt-bench` `23 → 23 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh `list.push(v)` một đối số</h3>
+        <p>`v0.71.0` tối ưu interpreter: helper `#[inline(never)] list_push_nhanh` sửa trực tiếp `Rc<VisList>` qua `Rc::make_mut` (CoW đúng ngữ nghĩa) + writeback `var` độc lập, bỏ `builtin::method`/`unwrap_or_clone`/dựng `Rc` mới; fallback `push_depth > 0`/khác. A/B 21 cặp interp `taskset -c 3`: `pushbench` `94 → 77 ms` (−18,09%), `listbench47` `108 → 106 ms` (−1,85%, 2 ms), `showbench46` `361 → 358 ms` (−0,83%, 3 ms), `opt-bench` `24 → 24 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), `callbench` `315 → 326 ms` (+3,49%, 11 ms layout/bimodal — báo cáo thật; rerun +0,33%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ cấp phát `Vec`/`HashSet` SipHash mỗi lời gọi hàm tên; pool cuối struct không đổi offset trường nóng; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ `builtin::method` + `Rc::unwrap_or_clone` + dựng `Rc`/`Vec` mới cho `list.push(v)` một đối số; helper `#[inline(never)]` giữ `eval_call` gọn; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.69→0.70`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.70→0.71`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 17/17 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 18/18 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
