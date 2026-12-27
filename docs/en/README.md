@@ -28,7 +28,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 ## Notes
 
 - Current documented release: `v0.71.0` (2026-12-26; architecture & performance fast single-argument `list.push(v)`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: pushbench 94→77 ms (−18.09%), listbench47 108→106 ms (−1.85%, 2 ms), showbench46 361→358 ms (−0.83%, 3 ms), opt-bench 24→24 ms (0.00%), mapbench 19→19 ms (0.00%), callbench 315→326 ms (+3.49%, 11 ms layout/bimodal — reported honestly; rerun +0.33%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.70.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.70` → `v0.71.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `list.push(v)`; no `vis migrate`): [`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md).
+- Upgrade guide `0.70` → `v0.71.0` (released 2026-12-26; Vietnamese; fast single-argument `list.push(v)`; no `vis migrate`): [`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md).
 - Upgrade guide `0.69` → `v0.70.0` (previous release 2026-12-26; Vietnamese; temporary `Vec` pool for `call_hfn_than`; no `vis migrate`): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
 - Upgrade guide `0.68` → `v0.69.0` (released 2026-12-26; Vietnamese; fast `set.union/intersect/diff` + shared `set` helper; no `vis migrate`): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
 - Upgrade guide `0.66` → `v0.68.0` (released 2026-12-26; Vietnamese; fast single-argument `set.has(k)`; no `vis migrate`): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).

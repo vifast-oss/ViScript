@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.70.0` lên `v0.71.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh `list.push(v)` một đối số
+# Nâng cấp từ `v0.70.0` lên `v0.71.0` (bản phát hành 2026-12-26) — đường nhanh `list.push(v)` một đối số
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.71.0`** (2026-12-26, `VD-1166`, `ST-1646`..`ST-1648`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.71.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.70.0`. Bản trước là `v0.70.0` (2026-12-26, `VD-1056`/`VD-1164`/`VD-1165`).
+> **Trạng thái**: **bản đã phát hành `v0.71.0`** (2026-12-26, `VD-1166`, `ST-1646`..`ST-1648`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.71.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.70.0`. Bản trước là `v0.70.0` (2026-12-26, `VD-1056`/`VD-1164`/`VD-1165`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

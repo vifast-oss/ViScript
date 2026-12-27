@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.71.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.70-push-0.71.md`](vi/nang-cap-0.70-push-0.71.md) | Hướng dẫn nâng cấp 0.70 → `v0.71.0` (2026-12-26, `VD-1166`; bản chuẩn bị phát hành): đường nhanh `list.push(v)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.70-push-0.71.md`](vi/nang-cap-0.70-push-0.71.md) | Hướng dẫn nâng cấp 0.70 → `v0.71.0` (2026-12-26, `VD-1166`; bản phát hành): đường nhanh `list.push(v)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.69-pool-0.70.md`](vi/nang-cap-0.69-pool-0.70.md) | Hướng dẫn nâng cấp 0.69 → `v0.70.0` (2026-12-26, `VD-1164`; bản trước): pool `Vec` tạm cho `call_hfn_than`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.68-set-0.69.md`](vi/nang-cap-0.68-set-0.69.md) | Hướng dẫn nâng cấp 0.68 → `v0.69.0` (2026-12-26, `VD-1162`; bản trước): đường nhanh `set.union/intersect/diff` một đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.67-len-0.68.md`](vi/nang-cap-0.67-len-0.68.md) | Hướng dẫn nâng cấp 0.67 → `v0.68.0` (2026-12-26, `VD-1160`; bản trước): đường nhanh `set.has(k)` một đối số, `API-STD = 665/35` không đổi; không breaking. |

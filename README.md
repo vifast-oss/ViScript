@@ -542,7 +542,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.71.0` (phát hành 2026-12-26; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.70-push-0.71.md`](docs/vi/nang-cap-0.70-push-0.71.md) - hướng dẫn nâng cấp 0.70 → 0.71.0 (2026-12-26; bản chuẩn bị phát hành; đường nhanh `list.push(v)` một đối số, `API-STD 665/35` không đổi; không breaking).
+- [`docs/vi/nang-cap-0.70-push-0.71.md`](docs/vi/nang-cap-0.70-push-0.71.md) - hướng dẫn nâng cấp 0.70 → 0.71.0 (2026-12-26; bản phát hành; đường nhanh `list.push(v)` một đối số, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.69-pool-0.70.md`](docs/vi/nang-cap-0.69-pool-0.70.md) - hướng dẫn nâng cấp 0.69 → 0.70.0 (2026-12-26; bản trước; pool `Vec` tạm cho `call_hfn_than`, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.68-set-0.69.md`](docs/vi/nang-cap-0.68-set-0.69.md) - hướng dẫn nâng cấp 0.68 → 0.69.0 (2026-12-26; bản trước; đường nhanh `set.union/intersect/diff` một đối số, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.67-len-0.68.md`](docs/vi/nang-cap-0.67-len-0.68.md) - hướng dẫn nâng cấp 0.67 → 0.68.0 (2026-12-26; bản trước; đường nhanh `set.has(k)` một đối số, `API-STD 665/35` không đổi; không breaking).

@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.71.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.70-push-0.71.md`](docs/vi/nang-cap-0.70-push-0.71.md) —— 0.70 → 0.71.0 升级指南（2026-12-26；候选发布；单参数 `list.push(v)` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.70-push-0.71.md`](docs/vi/nang-cap-0.70-push-0.71.md) —— 0.70 → 0.71.0 升级指南（2026-12-26；已发布；单参数 `list.push(v)` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.69-pool-0.70.md`](docs/vi/nang-cap-0.69-pool-0.70.md) —— 0.69 → 0.70.0 升级指南（2026-12-26；上一版；`call_hfn_than` 临时 `Vec` 池，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.68-set-0.69.md`](docs/vi/nang-cap-0.68-set-0.69.md) —— 0.68 → 0.69.0 升级指南（2026-12-26；上一版；单参数 `set.union/intersect/diff` 快速路径 + `set` helper 合并，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.67-len-0.68.md`](docs/vi/nang-cap-0.67-len-0.68.md) —— 0.67 → 0.68.0 升级指南（2026-12-26；上一版；单参数 `set.has(k)` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
