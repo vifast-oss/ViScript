@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.78.0)
+## v0.78.0 — 2026-12-26
 
 - **Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số** (`ST-1667`/`VD-1180`, `ADR-109`): helper `str_trim_nhanh` trong `eval_call` cắt theo Rust `str::trim*` Unicode, không cắt byte nào trả lại `recv` khỏi cấp phát `String`; bỏ hai `format!` R5c + `Vec` args; test `st1667_str_trim_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strtrims 107→50 ms (−53,27%; rerun 99→47 ms −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.77-trim-0.78.md`.
 
