@@ -150,15 +150,15 @@
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), `API-STD = 661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release 14 asset (`SHA256SUMS 81143dcc…`); web `build-20261226104740`.
+- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), API `661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release `81143dcc…`.
 
 ## 3.29. `v0.42.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.chunks`/`bytes.windows` (`ADR-073`), `API-STD = 663/35`; tag `7ba9c386…` → `d253447fe`; Release 14 asset (`SHA256SUMS d6f64cd1…`); web `build-20261226115642`. Chi tiết `reports/R232-viscript.md`, `JOURNAL/2026-12-26-v0.42.0-release.md`.
+- `bytes.chunks`/`bytes.windows` (`ADR-073`), API `663/35`; tag `7ba9c386…` → `d253447fe`; Release `d6f64cd1…`.
 
 ## 3.30. `v0.43.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `0.43.0`)
 
-- `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), `API-STD = 665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release 14 asset (`SHA256SUMS 1fbdfe40…`); web `build-20261226133004`. Chi tiết `reports/R233-viscript.md`, `JOURNAL/2026-12-26-v0.43.0-release.md`.
+- `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), API `665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release `1fbdfe40…`.
 
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
 
@@ -213,6 +213,10 @@
 ## 3.51. `v0.64.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1152`/`VD-1153`)
 
 - Đường nhanh `.len()` không đối số (`ADR-095`), API `665/35`; A/B show −8,44%, list/opt/map 0,00%; tag `63859872…` → `67dac2ce4`; Release `bbfd4e04…`; web `build-20261227104201`.
+
+## 3.52. `v0.65.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1154`)
+
+- **(`ADR-096`)**: đường nhanh `map.get`/`has` một đối số; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
