@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.82.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.81-bytes-0.82.md`](vi/nang-cap-0.81-bytes-0.82.md) | Hướng dẫn nâng cấp 0.81 → `v0.82.0` (2026-12-26, `VD-1188`; bản chuẩn bị phát hành): đường nhanh vị từ `bytes` một đối số, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.81-bytes-0.82.md`](vi/nang-cap-0.81-bytes-0.82.md) | Hướng dẫn nâng cấp 0.81 → `v0.82.0` (2026-12-26, `VD-1188`; bản phát hành): đường nhanh vị từ `bytes` một đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.80-parse-0.81.md`](vi/nang-cap-0.80-parse-0.81.md) | Hướng dẫn nâng cấp 0.80 → `v0.81.0` (2026-12-26, `VD-1186`; bản trước): đường nhanh `str.parse_int`/`str.parse_float`/`str.parse_bool` không đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.79-meta-0.80.md`](vi/nang-cap-0.79-meta-0.80.md) | Hướng dẫn nâng cấp 0.79 → `v0.80.0` (2026-12-26, `VD-1184`; bản trước): đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.78-upper-0.79.md`](vi/nang-cap-0.78-upper-0.79.md) | Hướng dẫn nâng cấp 0.78 → `v0.79.0` (2026-12-26, `VD-1182`; bản trước): đường nhanh `str.upper`/`str.lower` không đối số, `API-STD = 665/35` không đổi; không breaking. |
