@@ -3,7 +3,7 @@
 
 use super::builtin::BUILTIN_FUNCS;
 use super::dinh_nghia::StdFn;
-use super::registry::{FUNCS, MODULES};
+use super::registry::{StdId, FUNCS, MODULES};
 
 /// Tra chữ ký **builtin trần** theo tên (`panic`).
 pub fn sig_builtin(name: &str) -> Option<&'static StdFn> {
@@ -15,8 +15,12 @@ pub fn sig_builtin(name: &str) -> Option<&'static StdFn> {
 pub const HA_CHUA_HO_TRO: [&str; 0] = [];
 
 /// Tra chữ ký theo tên đầy đủ.
+///
+/// **ST-1652 (v0.73.0)**: tra O(1) qua `StdId::from_name` (match sinh compile-time) rồi lấy
+/// `FUNCS[id.index()]` thay quét tuyến tính 665 phần tử mỗi lần gọi `std/*`; cùng kết quả,
+/// `FUNCS` ↔ `StdId` khoá bởi test registry.
 pub fn sig_of(name: &str) -> Option<&'static StdFn> {
-    FUNCS.iter().find(|f| f.name == name)
+    StdId::from_name(name).map(|id| &FUNCS[id.index()])
 }
 
 /// **ST-710 (VD-761)** — chữ ký in được cho một hàm `std.*`/builtin/method (`vis repl :doc`).
@@ -215,5 +219,28 @@ mod tests {
             );
         }
         assert_eq!(time_method_alias("instant", "khong_co"), None);
+    }
+}
+
+#[cfg(test)]
+mod tests_st1652 {
+    use super::*;
+
+    /// **ST-1652 (v0.73.0)**: `sig_of` tra O(1) qua `StdId::from_name` khớp tên + `None` với tên lạ.
+    #[test]
+    fn st1652_sig_of_tra_nhanh() {
+        for ten in [
+            "map.insert",
+            "map.remove",
+            "str.trim",
+            "http.get",
+            "json.encode",
+        ] {
+            let f = sig_of(ten).expect("tên std hợp lệ");
+            assert_eq!(f.name, ten);
+            let id = StdId::from_name(ten).expect("StdId khớp");
+            assert_eq!(f.name, id.as_str());
+        }
+        assert!(sig_of("khong.co.ham.nay").is_none());
     }
 }
