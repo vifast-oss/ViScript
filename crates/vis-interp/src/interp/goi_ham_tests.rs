@@ -101,6 +101,23 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1670 (v0.79.0)**: đường nhanh `str.upper`/`str.lower` không đối số trả đúng
+/// `str::to_uppercase`/`to_lowercase` (Unicode, mở rộng `ß` → `SS`) và rỗng.
+#[test]
+fn st1670_str_case_nhanh() {
+    let h = ha(r#"fn main():
+    print("abc".upper())
+    print("ABC".lower())
+    print("ß".upper())
+    print("đ".upper())
+    print("".upper())
+    print("".lower())
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str.upper/lower");
+    assert_eq!(it.take_stdout(), "ABC\nabc\nSS\nĐ\n\n\n");
+}
 /// **ST-1667 (v0.78.0)**: đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số
 /// trả đúng theo `str::trim*` (khoảng trắng Unicode, toàn khoảng trắng ⇒ rỗng, không cắt
 /// thì giữ nguyên chuỗi).
