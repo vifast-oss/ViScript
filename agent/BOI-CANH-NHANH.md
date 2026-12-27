@@ -2,16 +2,16 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-27 (~08:03 UTC) (`VD-945..VD-1167`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.71.0`** (2026-12-26, `VD-1056`/`VD-1166`/`VD-1167`; tag annotated `176f8bb2…` → `51fa7916e`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `de9c0ee4…`, `publishedAt` 2026-12-27T08:01:21Z; web `build-20261227170140`; soak 10/10 1018 s sau 1 flake fail1 đã isolated 3/3; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật:** 2026-12-27 (~09:00 UTC) (`VD-945..VD-1169`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.72.0`** (2026-12-26, `VD-1056`/`VD-1168`/`VD-1169`; tag annotated `b4c77cf1…` → `f638430d3`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `093f5978…`, `publishedAt` 2026-12-27T08:54:44Z; web `build-20261227175503`; soak 10/10 1022 s sau 1 flake fail1 đã isolated 3/3; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0 (hoặc ghi `VD` của phiên chính theo uỷ quyền hiện hành).
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript. Workspace 24 crate / 5 tầng DAG; 0 `unsafe`.
-- **Bản công khai hiện hành `v0.71.0`** (2026-12-26, đường nhanh `list.push(v)` một đối số, không đổi API/ABI/format):
-  - `crates/vis-interp/src/interp/goi_ham.rs`: helper `#[inline(never)] list_push_nhanh`, `Rc::make_mut` CoW + writeback `var` độc lập, fallback `push_depth > 0`/khác; test `st1646_list_push_nhanh`; VM không đổi.
-  - A/B binary release 21 cặp interp (`taskset -c 3`): `pushbench` `94 → 77 ms` (−18,09%), `listbench47` `108 → 106 ms` (−1,85%, 2 ms), `showbench46` `361 → 358 ms` (−0,83%, 3 ms), `opt-bench` `24 → 24 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), `callbench` `315 → 326 ms` (+3,49%, 11 ms layout/bimodal — báo cáo thật; rerun +0,33%), stdout khớp.
-  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.70-push-0.71.md`.
+- **Bản công khai hiện hành `v0.72.0`** (2026-12-26, đường nhanh `set.add(v)`/`set.remove(v)` một đối số, không đổi API/ABI/format):
+  - `crates/vis-interp/src/interp/goi_ham.rs`: helper `#[inline(never)] set_add_remove_nhanh`, eval arg một lần → `tach_o` khi `gan` khớp → `Rc::make_mut` insert/remove, fallback khác; test `st1649_set_add_remove_nhanh`; VM không đổi.
+  - A/B binary release 21 cặp interp (`taskset -c 3`): `setaddbench` `41 → 37 ms` (−9,76%), `setrmbench` `47 → 39 ms` (−17,02%), `pushbench` `76 → 76 ms` (0,00%), `listbench47` `111 → 110 ms` (−0,90%, 1 ms), `showbench46` `357 → 362 ms` (+1,40%, 5 ms layout — báo cáo thật), `opt-bench` `23 → 23 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), stdout khớp.
+  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.71-set-add-0.72.md`.
 - **Bất biến `main`**: `API-STD = 665` hàm / 35 module (`665 = 273 Result + 70 Option + 322 không kênh`), `API-CODES = 59`, catalog `MsgId` 631, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`, `R8=37/40`, max `src/` 999 dòng (`bytes.rs`; `cache.rs` 998).
 - **Cuốn sổ**: `QUEUE.md` **2025** hàng (cuối `ST-1627` DONE), `DECISIONS.md` tới `VD-1153` (`DECISIONS-INDEX` 1142 mục), báo cáo mới nhất `reports/R254-viscript.md`, nhật ký `JOURNAL/2026-12-26-v0.64.0-release.md`, kế hoạch `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md`.
 

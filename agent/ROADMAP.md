@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1166`/`VD-1167`). **`v0.71.0` ĐÃ PHÁT HÀNH** (`176f8bb2…` → `51fa7916e`, web `build-20261227170140`): đường nhanh `list.push(v)` một đối số (API `665/35`; A/B pushbench −18,09%, list −1,85% 2 ms, show −0,83% 3 ms, opt/map 0,00%, callbench +3,49% 11 ms layout/bimodal báo cáo thật, rerun +0,33%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1168`/`VD-1169`). **`v0.72.0` ĐÃ PHÁT HÀNH** (`b4c77cf1…` → `f638430d3`, web `build-20261227175503`): đường nhanh `set.add(v)`/`set.remove(v)` một đối số (API `665/35`; A/B setaddbench 41→37 ms −9,76%, setrmbench 47→39 ms −17,02%, push 0,00%, list −0,90% 1 ms, show +1,40% 5 ms layout báo cáo thật, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -241,9 +241,9 @@
 ## 3.58. `v0.71.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1166`/`VD-1167`)
 
 - Đường nhanh `list.push(v)` một đối số (`ADR-102`), API `665/35`; A/B pushbench 94→77 ms (−18,09%), list 108→106 ms (−1,85%, 2 ms), show 361→358 ms (−0,83%, 3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); tag `176f8bb2…` → `51fa7916e`; Release `de9c0ee4…`; web `build-20261227170140`.
-## 3.59. `v0.72.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1168`)
+## 3.59. `v0.72.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1168`/`VD-1169`)
 
-- (`ADR-103`) đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`Rc::make_mut` + `tach_o`); A/B setaddbench −9,76%, setrmbench −17,02%, list/opt/map ~0%, show +1,40% (5 ms layout); API 665/35.
+- Đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`ADR-103`), API `665/35`; A/B setaddbench 41→37 ms (−9,76%), setrmbench 47→39 ms (−17,02%), push 0,00%, list −0,90% 1 ms, show +1,40% 5 ms layout báo cáo thật, opt/map 0,00%; tag `b4c77cf1…` → `f638430d3`; Release `093f5978…`; web `build-20261227175503`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
