@@ -114,11 +114,11 @@
 
 ## 3.19. `v0.32.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case` (`ADR-063`), `API-STD = 637/35`; tag `32a806f5…` → `b2cbda149`. Chi tiết `reports/R222-viscript.md`.
+- `bytes.starts_with_ignore_ascii_case`/`ends_with_ignore_ascii_case` (`ADR-063`), `API-STD = 637/35`; tag `32a806f5…` → `b2cbda149`.
 
 ## 3.20. `v0.33.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case` (`ADR-064`), `API-STD = 639/35`; tag `bfdedc69…` → `21fc3592e`. Chi tiết `reports/R223-viscript.md`.
+- `bytes.find_ignore_ascii_case`/`contains_ignore_ascii_case` (`ADR-064`), `API-STD = 639/35`; tag `bfdedc69…` → `21fc3592e`.
 
 ## 3.21. `v0.34.0` — ĐÃ PHÁT HÀNH
 
@@ -241,10 +241,9 @@
 ## 3.58. `v0.71.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1166`/`VD-1167`)
 
 - Đường nhanh `list.push(v)` một đối số (`ADR-102`), API `665/35`; A/B pushbench 94→77 ms (−18,09%), list 108→106 ms (−1,85%, 2 ms), show 361→358 ms (−0,83%, 3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); tag `176f8bb2…` → `51fa7916e`; Release `de9c0ee4…`; web `build-20261227170140`.
-
 ## 3.59. `v0.72.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1168`)
 
-- (`ADR-103`) đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`Rc::make_mut` + `tach_o`); A/B setaddbench −9,76%, setrmbench −17,02%, push 0,00%, list −0,90% (1 ms), show +1,40% (5 ms layout, báo cáo thật), opt/map 0,00%; API 665/35.
+- (`ADR-103`) đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`Rc::make_mut` + `tach_o`); A/B setaddbench −9,76%, setrmbench −17,02%, list/opt/map ~0%, show +1,40% (5 ms layout); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
