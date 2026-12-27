@@ -45,6 +45,35 @@ impl<'a> Interp<'a> {
         Ok(Some(Value::Set(std::rc::Rc::new(out))))
     }
 
+    /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
+    /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
+    /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
+    #[inline(never)]
+    fn set_add_remove_nhanh(
+        &mut self,
+        base: &HExpr,
+        recv: Value,
+        name: &str,
+        arg: &HExpr,
+        gan: Option<u32>,
+    ) -> R<Value> {
+        let arg = self.eval(arg)?;
+        if let (Some(id), HExpr::Var { sym: Some(bid), .. }) = (gan, base) {
+            if *bid == id {
+                self.tach_o(id, &recv);
+            }
+        }
+        let Value::Set(mut rc) = recv else {
+            unreachable!("chỗ gọi đã kiểm receiver Set");
+        };
+        if name == "add" {
+            std::rc::Rc::make_mut(&mut rc).insert(arg);
+        } else {
+            std::rc::Rc::make_mut(&mut rc).remove(&arg);
+        }
+        Ok(Value::Set(rc))
+    }
+
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
     /// `eval_call` để tránh phình mã đường nóng `.len()`.
     #[inline(never)]
@@ -136,6 +165,15 @@ impl<'a> Interp<'a> {
                 if let Some(v) = self.set_nhanh(&recv, name, &args[0])? {
                     return Ok(v);
                 }
+            }
+            // **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số —
+            // helper `#[inline(never)]`; tách ô đích trước `Rc::make_mut` như đường chuẩn.
+            if matches!(&recv, Value::Set(_))
+                && args.len() == 1
+                && named.is_empty()
+                && matches!(name.as_str(), "add" | "remove")
+            {
+                return self.set_add_remove_nhanh(base, recv, name, &args[0], gan);
             }
             // **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số —
             // helper `#[inline(never)]` để không phình `eval_call` (giữ hiệu năng `.len()`).
@@ -820,6 +858,16 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` giữ đúng CoW alias và
+    /// ghi tại chỗ qua `a = a.add(3)`/`a = a.remove(2)`, kể cả trả về set mới khi không gán.
+    #[test]
+    fn st1649_set_add_remove_nhanh() {
+        let h = ha("fn main():\n    var a = set{1, 2}\n    let ban_sao = a\n    a = a.add(3)\n    print(a.len(), ban_sao.len())\n    a = a.remove(2)\n    print(a.len(), a.has(2))\n    let b = a.add(9)\n    print(a.len(), b.len())\n    let c = a.add(8)\n    print(a.len(), c.len())\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[])
+            .expect("chạy chương trình set.add/remove");
+        assert_eq!(it.take_stdout(), "3 2\n2 false\n2 3\n2 3\n");
     }
     /// **ST-1646 (v0.71.0)**: đường nhanh `list.push(v)` giữ đúng ngữ nghĩa CoW + writeback
     /// `var` độc lập (`xs.push(v)`) và không ghi ngược khi dùng như biểu thức.
