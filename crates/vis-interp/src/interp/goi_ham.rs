@@ -53,6 +53,22 @@ impl<'a> Interp<'a> {
                 }
                 _ => self.eval(base)?,
             };
+            // **ST-1625 (v0.64.0)**: đường nhanh `recv.len()` không đối số trên giá trị
+            // dựng sẵn (str/bytes/list/map/set) — bỏ dispatch `builtin::method` + `Vec` đối số;
+            // giữ nguyên ngữ nghĩa `str.len` đếm Unicode scalar, kiểu khác/đối số khác rơi đường cũ.
+            if name == "len" && args.is_empty() && named.is_empty() {
+                let n = match &recv {
+                    Value::Str(s) => Some(s.chars().count()),
+                    Value::Bytes(bs) => Some(bs.len()),
+                    Value::List(xs) => Some(xs.len()),
+                    Value::Map(kv) => Some(kv.len()),
+                    Value::Set(st) => Some(st.len()),
+                    _ => None,
+                };
+                if let Some(n) = n {
+                    return Ok(Value::Int(n as i64));
+                }
+            }
             // **VD-258**: `xs.push(v)` với `xs: list[T?]` — nâng `v` plain ở biên phương
             // thức (mirror codegen), tránh list chứa giá trị plain trong ô `T?`.
             let push_depth = if name == "push" {
@@ -634,5 +650,14 @@ mod tests_st323d {
             !co_o(&it, a),
             "#214: ô `a` của h vẫn còn trong env module sau `Ret` sớm"
         );
+    }
+    /// **ST-1625 (v0.64.0)**: đường nhanh `recv.len()` (không đối số) phải trả đúng độ dài
+    /// cho str Unicode (đếm scalar), bytes, list, map; kiểu khác giữ đường cũ.
+    #[test]
+    fn st1625_len_nhanh_giu_ngu_nghia() {
+        let h = ha("fn main():\n    let s = \"héllo\"\n    print(s.len())\n    let b: bytes = b\"abc\"\n    print(b.len())\n    let xs = [1, 2, 3]\n    print(xs.len())\n    let m: map[str, int] = {\"a\": 1, \"b\": 2}\n    print(m.len())\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình len");
+        assert_eq!(it.take_stdout(), "5\n3\n3\n2\n");
     }
 }
