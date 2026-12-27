@@ -21327,7 +21327,18 @@
     "killed": null,
     "alive": null
   },
-  "perf": "v0.83.0 — ĐÃ PHÁT HÀNH 2026-12-26 (VD-1056/VD-1190/VD-1191; kiến trúc & hiệu năng mở rộng đường nhanh `bytes` một đối số `index_of`/`count`/`find_ignore_ascii_case`/`count_ignore_ascii_case`, KHÔNG đổi API/ABI/format; chỉ tag v0.83.0, không 1.0.0): tag object e05b4dc5ac86d9e40e956b32baee1b723db9af1f → 30594b2d0f7074d03dbdb8a19d671a1b1f172194; Release Latest 14 asset ký Ed25519 SHA256SUMS 0af68693125fc39e3a4b7140e010628cebc7527f65e24ef8fb08128aaafe8986; A/B 21 cặp interp taskset -c 3: bytesidx 187→108 ms (−42,25% 79 ms), bytesops +1,35% 1 ms, strparse +1,35% 1 ms, strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0,00%, strcontains +1,10% 1 ms, list +0,94% 1 ms, show +1,39% 5 ms layout, opt +4,17% 1 ms, map −5,00% 1 ms; stdout khớp; soak 10/10 chạy sạch 1016 s không flake; 3-OS full PASS; fuzz ngắn parser/lex/HTTP 0 vi phạm; deploy web build-20261228033555 + live check 5 ngữ/wasm 70d4d8e6…/search-index 99022e47…/healthz PASS.",
+  "perf": {
+    "release": "v0.83.0 — ĐÃ PHÁT HÀNH 2026-12-26 (VD-1056/VD-1190/VD-1191; kiến trúc & hiệu năng mở rộng đường nhanh `bytes` một đối số, KHÔNG đổi API/ABI/format; chỉ tag v0.83.0, không 1.0.0): tag object e05b4dc5ac86d9e40e956b32baee1b723db9af1f → 30594b2d0f7074d03dbdb8a19d671a1b1f172194; Release Latest 14 asset ký Ed25519 SHA256SUMS 0af68693…; E2E live PASS; web build-20261228033555 + live check PASS",
+    "wave": "mở rộng đường nhanh `bytes` một đối số: helper bytes_contains_nhanh (thân goi_ham_bytes.rs, gọi từ eval_call) thêm index_of/find_ignore_ascii_case (Option[int], needle rỗng ⇒ Some(0)) và count/count_ignore_ascii_case (Int, không chồng lấn, needle rỗng ⇒ len+1), eval arg một lần, bỏ hai format! R5c + Vec args + dispatch; VM không đổi; A/B 21 cặp interp: bytesidx 187→108 ms (−42,25%, 79 ms), bytesops +1,35% (1 ms), strparse +1,35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0,00%, strcontains +1,10% (1 ms), list +0,94% (1 ms), show +1,39% (5 ms layout), opt +4,17% (1 ms), map −5,00% (1 ms), stdout khớp.",
+    "h_code": "30594b2d0",
+    "api_std": "665/35",
+    "api_codes": 59,
+    "catalog": 631,
+    "cache_phien_ban": "0.83.0+v083-2026-12-26-0.83-bytes-idx-fast-path",
+    "verification": "Pre-Freeze @30594b2d0: gate --fast PASS 2994fce1…, clippy PASS bc3cfcb7…, vis-diff 100k lech=0 8fad6339…, workspace PASS d357b94e…, targets PASS a78c20d5…, web-build PASS 5c99e7e3… (wasm 70d4d8e6… thô 4.729.410 B → strip 4.000.267 B, gzip-9 1.391.972 B, search-index 3.578.773 B 303 tài liệu sha 99022e47…), self-test PASS 8f885a21…; macOS full 5964/5964 (3 skipped) 217,3 s d558ab6c…; Windows full PASS f795c5d5…; soak 10/10 chạy sạch 1016 s không flake c319aa6e….",
+    "fuzz": "parser 60 s seed 20261226 7.350.353 ca/166.122.506 token 0 vi phạm; lex 30 s seed 20261225 3.060.992 ca/55.105.012 token 0 hỏng; HTTP parser 60 s 18.372.980 ca 0 vi phạm; soak 10/10 chạy sạch 1016 s (chưa soak 24h); fuzz dài 2–8h tham chiếu mã 0.16.",
+    "ghi_chu": "R273 phủ đủ 2082 hàng QUEUE@908d35b5e; ST-1682..ST-1684 DONE; 0 thay đổi API/VBC1/ABI/LOCK_PHIEN_BAN/Value 32B (API 665/35 không đổi); max src 999 dòng crates/vis-runtime/src/stdlib/dispatch/bytes.rs (cache.rs 998); giữ ghim rusqlite =0.37.0; 0 unsafe; 0 dep Cargo ngoài workspace mới (ngoại lệ ADR-043); audit không chạy; R8 37/40."
+  },
   "blocked": [
     {
       "id": "ST-1288",
