@@ -172,17 +172,17 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.77.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>무인수 `str` 조건자군 빠른 경로</h3>
-        <p>`v0.77.0`은 interpreter를 최적화: `eval_call`의 `str_pred_nhanh`로 7개 조건자(`is_ascii`, `is_ascii_digit/alphabetic/alphanumeric/whitespace`, `is_alphabetic`, `is_blank`)를 통합, R5c `format!` 2회 + `Vec` args + 디스패치 제거; stdlib 계약 유지(빈 문자열: `is_ascii`/`is_blank` true, `is_ascii_*` false, `is_alphabetic` Unicode). 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strpreds 121→43 ms (−64.46%), strascii/strstarts/strends 0.00%, strcontains bimodal first 94→99 (+5.32%, rerun 91→92 +1.10%, rerun3 91→91 0.00%), list 107→107 0.00%, show 363→367 (+1.10%, 4 ms layout, rerun +0.55%), push 76→75 (−1.32%, 1 ms), setadd 38→38 0.00%, mapins 68→67 (−1.47%, 1 ms), opt/map 0.00%, stdout 일치; strcontains 재실행 +1.10%(1 ms)/0.00%, show 재실행 +0.55%(2 ms). **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>무인수 `str.trim`/`trim_start`/`trim_end` 빠른 경로</h3>
+        <p>`v0.78.0`은 interpreter를 최적화: `eval_call`의 helper `str_trim_nhanh`가 Rust `str::trim*`(Unicode)로 자르고, 아무것도 자르지 않으면 `String` 할당 없이 `recv` 반환; R5c `format!` 2회 + `Vec` args + 디스패치 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strtrims 107→50 ms (−53.27%; rerun 99→47 ms −52.53%), strpreds +2.27% (1 ms), strascii 0.00%, strstarts/strends +1.85% (1 ms), strcontains +1.05% (1 ms), list −1.80% (2 ms), show +1.08% (4 ms layout), push/setadd/opt/map 0.00%, mapins +1.49% (1 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>\n      <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `str` 조건자군의 R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; trim이 변화 없으면 `String` 할당 없음; R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>\n      <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.76→0.77`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.77→0.78`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>\n      <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 23/23 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 24/24 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

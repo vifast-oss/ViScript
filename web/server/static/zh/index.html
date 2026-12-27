@@ -172,17 +172,17 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.77.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>无参数 `str` 谓词族快速路径</h3>
-        <p>`v0.77.0` 优化 interpreter：`eval_call` 的 `str_pred_nhanh` 合并 7 个谓词（`is_ascii`、`is_ascii_digit/alphabetic/alphanumeric/whitespace`、`is_alphabetic`、`is_blank`），消除两次 R5c `format!` + `Vec` 参数 + 分派；保持 stdlib 契约（空串：`is_ascii`/`is_blank` true，`is_ascii_*` false，`is_alphabetic` 为 Unicode）。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strpreds 121→43 ms (−64.46%), strascii/strstarts/strends 0.00%, strcontains bimodal first 94→99 (+5.32%, rerun 91→92 +1.10%, rerun3 91→91 0.00%), list 107→107 0.00%, show 363→367 (+1.10%, 4 ms layout, rerun +0.55%), push 76→75 (−1.32%, 1 ms), setadd 38→38 0.00%, mapins 68→67 (−1.47%, 1 ms), opt/map 0.00%，stdout 一致；strcontains 重跑 +1.10%（1 ms）/0.00%，show 重跑 +0.55%（2 ms）。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>无参数 `str.trim`/`trim_start`/`trim_end` 快速路径</h3>
+        <p>`v0.78.0` 优化 interpreter：`eval_call` 的 helper `str_trim_nhanh` 按 Rust `str::trim*`（Unicode）裁剪，未裁掉任何字节时直接返回 `recv`，不分配 `String`；消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strtrims 107→50 ms (−53.27%; rerun 99→47 ms −52.53%), strpreds +2.27% (1 ms), strascii 0.00%, strstarts/strends +1.85% (1 ms), strcontains +1.05% (1 ms), list −1.80% (2 ms), show +1.08% (4 ms layout), push/setadd/opt/map 0.00%, mapins +1.49% (1 ms)，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>\n      <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；`str` 谓词族跳过两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；trim 无变化时不分配 `String`；跳过两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>\n      <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.76→0.77`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.77→0.78`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>\n      <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 23/23 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 24/24 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>
