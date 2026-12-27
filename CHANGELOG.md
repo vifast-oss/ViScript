@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.65.0)
+## v0.65.0 — 2026-12-26
 
 - **Đường nhanh `map.get(k)`/`map.has(k)` một đối số** (`ST-1628`/`VD-1154`, `ADR-096`): helper `#[inline(never)] map_get_has_nhanh`; `eval_call` với receiver `Map` + `get`/`has` + 1 đối số không named eval khoá đúng một lần trả `Value::opt`/`Bool`; còn lại fallback; test Some/None/true/false; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `opt-bench` `24→23 ms` (−4,17%), `listbench47` `107→107 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), `showbench46` `365→368 ms` (+0,82%, 3 ms, báo cáo thật), stdout khớp; upgrade guide `docs/vi/nang-cap-0.64-len-0.65.md`.
 
