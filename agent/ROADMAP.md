@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1202`/`VD-1203`). **`v0.89.0` ĐÃ PHÁT HÀNH** (`af44c21a…` → `37ba22aa6`): str replace; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1204`/`VD-1205`). **`v0.90.0` ĐÃ PHÁT HÀNH** (`0020d3af…` → `6ae37edfd`): bytes affix; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -244,7 +244,7 @@
 - (`ADR-119`) `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`; collops 137→68 −50,36%; tag `447f4d56…` → `35797d29c`
 ## 3.76. `v0.89.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1202`/`VD-1203`)
 - (`ADR-120`) nhanh `str.replace`/`replace_first`/`replace_last`; A/B strreplace 123→56 ms −54,47%; tag `af44c21a…` → `37ba22aa6`; web `build-20261228081651`.
-## 3.77. `v0.90.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1204`)
-- (`ADR-121`) nhanh `bytes` affix/eq_ignore_ascii_case/to_ascii_*; A/B bytesaffix 293→148 ms (−49,49%); API 665/35.
+## 3.77. `v0.90.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1204`/`VD-1205`)
+- (`ADR-121`) `bytes` affix/eq_ignore_ascii_case/to_ascii_*; bytesaffix 293→148 −49,49%; tag `0020d3af…` → `6ae37edfd`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
