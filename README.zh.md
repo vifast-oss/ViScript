@@ -43,19 +43,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 安装后验证
 
 ```sh
-vis --version     # vis 0.65.0
-visup --version   # visup 0.65.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.66.0
+visup --version   # visup 0.66.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.65.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.65.0</code></a> 下载 `viscript-0.65.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.66.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.66.0</code></a> 下载 `viscript-0.66.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
 
 ```sh
-code --install-extension viscript-0.65.0.vsix
+code --install-extension viscript-0.66.0.vsix
 ```
 
-> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.65.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.65.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
+> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.66.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.66.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
 
 ---
 
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/)——可直接运行的示例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV delimiter TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（scalar Unicode）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（越南语带声调命名）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。按任务分类的目录见 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.65.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.66.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.65-len-0.66.md`](docs/vi/nang-cap-0.65-len-0.66.md) —— 0.65 → 0.66.0 升级指南（2026-12-26；候选发布；ASCII 字符串 `.len()` 加速，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) —— 0.64 → 0.65.0 升级指南（2026-12-26；上一版；单参数 `map.get`/`has` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
@@ -613,7 +613,7 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`——主工作区中的 24 个 Rust crate（`0.65.0`，2026-12-26 发布），采用五层 DAG 架构，0 个 `unsafe`。
+- `crates/`——主工作区中的 24 个 Rust crate（`0.66.0`，2026-12-26 发布），采用五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`——WASI runner（`wasm32-wasip1`）的独立工作区。
 - `bin/`——开发与发布工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`——规范、示例、测试集与 VS Code 扩展。

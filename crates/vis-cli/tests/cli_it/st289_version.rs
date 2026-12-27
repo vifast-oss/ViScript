@@ -9,7 +9,7 @@
 use std::process::Command;
 
 /// Bản phát hành hiện hành — phải khớp `[workspace.package] version`.
-const BAN: &str = "0.65.0";
+const BAN: &str = "0.66.0";
 
 fn chay(args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
