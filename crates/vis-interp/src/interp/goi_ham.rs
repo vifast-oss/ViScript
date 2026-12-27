@@ -22,6 +22,16 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// **ST-1637 (v0.68.0)**: đường nhanh `set.has(k)` một đối số, tách khỏi `eval_call`.
+    #[inline(never)]
+    fn set_has_nhanh(&mut self, recv: &Value, arg: &HExpr) -> R<Option<Value>> {
+        let k = self.eval(arg)?;
+        let Value::Set(st) = recv else {
+            return Ok(None);
+        };
+        Ok(Some(Value::Bool(st.contains(&k))))
+    }
+
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
     /// `eval_call` để tránh phình mã đường nóng `.len()`.
     #[inline(never)]
@@ -101,6 +111,17 @@ impl<'a> Interp<'a> {
                 };
                 if let Some(n) = n {
                     return Ok(Value::Int(n as i64));
+                }
+            }
+            // **ST-1637 (v0.68.0)**: đường nhanh `set.has(k)` một đối số — mirror fast path VM;
+            // helper `#[inline(never)]` để không phình `eval_call`.
+            if matches!(&recv, Value::Set(_))
+                && name == "has"
+                && args.len() == 1
+                && named.is_empty()
+            {
+                if let Some(v) = self.set_has_nhanh(&recv, &args[0])? {
+                    return Ok(v);
                 }
             }
             // **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số —
@@ -729,5 +750,16 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình is_empty");
         assert_eq!(it.take_stdout(), "true\ntrue\ntrue\ntrue\n");
+    }
+    /// **ST-1637 (v0.68.0)**: đường nhanh `set.has(k)` một đối số giữ đúng `true`/`false`
+    /// cho khoá có và không có trong tập.
+    #[test]
+    fn st1637_set_has_nhanh() {
+        let h = ha(
+            "fn main():\n    let st = set{1, 2, 3}\n    print(st.has(2))\n    print(st.has(9))\n",
+        );
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình set.has");
+        assert_eq!(it.take_stdout(), "true\nfalse\n");
     }
 }
