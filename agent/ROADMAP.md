@@ -184,22 +184,22 @@
 
 - Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API `665/35`; tag `5cb80961…` → `882fb399c`.
 
-## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
+## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH
 
 - Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`.
 
-## 3.45. `v0.58.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1140`/`VD-1141`)
+## 3.45. `v0.58.0` — ĐÃ PHÁT HÀNH
 
 - Cấp phát sẵn bộ đệm `HExpr::Interp` (`ADR-089`), API `665/35`; A/B lb47 −1,71%, show −2,33%; tag `6e8bda88…` → `1c251a650`.
 
-## 3.46. `v0.59.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1142`/`VD-1143`)
+## 3.46. `v0.59.0` — ĐÃ PHÁT HÀNH
 
 - Fast path int cmp + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`.
 
-## 3.47. `v0.60.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1144`/`VD-1145`)
+## 3.47. `v0.60.0` — ĐÃ PHÁT HÀNH
 
 - O(1) `HExpr::Interp` (`ADR-091`), API `665/35`; A/B show −9,32%; tag `c07e9163…` → `390d6ce8b`.
-## 3.48. `v0.61.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1146`/`VD-1147`)
+## 3.48. `v0.61.0` — ĐÃ PHÁT HÀNH
 
 - Ghi trực tiếp ô env cho `xs[i]=v` (`list`/`map`) (`ADR-092`), API `665/35`; A/B listbench −6,40%, show −5,38%; tag `45aef74f…` → `d3e7e6400`.
 ## 3.49. `v0.62.0` — ĐÃ PHÁT HÀNH
@@ -233,6 +233,10 @@
 ## 3.56. `v0.69.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set` (`ADR-100`), API `665/35`; A/B setopsbench −5,88%, list −0,86% (1 ms), show +0,85% (3 ms, báo cáo thật), opt 24→23 (1 ms nhiễu), map 0,00%; tag `ac909c22…` → `651b29480`; Release `a0c1b1ab…`; web `build-20261227150704`.
+
+## 3.57. `v0.70.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1164`)
+
+- (`ADR-101`) pool `Vec` tạm cho `call_hfn_than` (bỏ `HashSet` SipHash mỗi lời gọi hàm tên); A/B callbench −23,63%, list/opt/map 0,00%, show +1,40% (5 ms layout, báo cáo thật); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
