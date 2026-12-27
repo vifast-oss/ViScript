@@ -8,6 +8,9 @@
 
 use super::*;
 
+#[path = "goi_ham_bytes.rs"]
+mod goi_ham_bytes;
+
 impl<'a> Interp<'a> {
     /// **ST-1634 (v0.67.0)**: đường nhanh `is_empty()` không đối số (str/list/map/set), tách
     /// khỏi `eval_call` để tránh phình mã đường nóng `.len()`.
@@ -349,6 +352,23 @@ impl<'a> Interp<'a> {
                 if let Some(v) = self.str_parse_nhanh(&recv, name) {
                     return Ok(v);
                 }
+            }
+            // **ST-1679 (v0.82.0)**: đường nhanh `bytes.starts_with`/`ends_with`/`contains` và
+            // `*_ignore_ascii_case` một đối số — helper `#[inline(never)]` như `str_contains_nhanh`.
+            if matches!(&recv, Value::Bytes(_))
+                && args.len() == 1
+                && named.is_empty()
+                && matches!(
+                    name.as_str(),
+                    "starts_with"
+                        | "ends_with"
+                        | "contains"
+                        | "starts_with_ignore_ascii_case"
+                        | "ends_with_ignore_ascii_case"
+                        | "contains_ignore_ascii_case"
+                )
+            {
+                return self.bytes_contains_nhanh(recv, name, &args[0], span);
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
             // `ends_with` một đối số — helper `#[inline(never)]`; đối số sai kiểu rơi

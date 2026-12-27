@@ -101,6 +101,30 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1679 (v0.82.0)**: đường nhanh `bytes.starts_with`/`ends_with`/`contains` và ba
+/// biến thể `*_ignore_ascii_case` một đối số giữ đúng kết quả (kể cả needle rỗng).
+#[test]
+fn st1679_bytes_pred_nhanh() {
+    let h = ha(r#"fn main():
+    print(b"hello".starts_with(b"he"))
+    print(b"hello".starts_with(b"lo"))
+    print(b"hello".ends_with(b"lo"))
+    print(b"hello".contains(b"ell"))
+    print(b"hello".contains(b""))
+    print(b"hello".starts_with_ignore_ascii_case(b"HE"))
+    print(b"hello".ends_with_ignore_ascii_case(b"LO"))
+    print(b"hello".contains_ignore_ascii_case(b"ELL"))
+    print(b"hello".contains_ignore_ascii_case(b"xyz"))
+    print(b"hello".contains_ignore_ascii_case(b""))
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình bytes starts_with/ends_with/contains");
+    assert_eq!(
+        it.take_stdout(),
+        "true\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nfalse\ntrue\n"
+    );
+}
 /// **ST-1676 (v0.81.0)**: đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không
 /// đối số giữ đúng `i64`/`f64` hữu hạn/`true,false` và trả `None` cho sai/tràn.
 #[test]
