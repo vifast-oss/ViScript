@@ -224,6 +224,15 @@ impl<'a> Interp<'a> {
                     return Ok(v);
                 }
             }
+            // **ST-1700 (v0.89.0)**: đường nhanh `str.replace`/`replace_first`/`replace_last`
+            // hai đối số — helper `#[inline(never)]`; vượt trần/sai kiểu rơi đường cũ.
+            if matches!(&recv, Value::Str(_))
+                && args.len() == 2
+                && named.is_empty()
+                && matches!(name.as_str(), "replace" | "replace_first" | "replace_last")
+            {
+                return self.str_thay_nhanh(recv, name, args, span);
+            }
             // **ST-1679 (v0.82.0)**: đường nhanh `bytes.starts_with`/`ends_with`/`contains` và
             // `*_ignore_ascii_case` một đối số — helper `#[inline(never)]` như `str_contains_nhanh`.
             if matches!(&recv, Value::Bytes(_))

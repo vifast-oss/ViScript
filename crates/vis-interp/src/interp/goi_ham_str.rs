@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1688 (v0.85.0), ST-1694 (v0.87.0)** — đường nhanh `str` (một đối số, không đối số,
+//! **ST-1688 (v0.85.0), ST-1694 (v0.87.0), ST-1700 (v0.89.0)** — đường nhanh `str` (một đối số, không đối số,
 //! và vị từ) trong interpreter, tách khỏi `goi_ham.rs` để giữ trần 1.000 dòng/tệp nguồn.
 
 use super::*;
@@ -202,5 +202,55 @@ impl<'a> Interp<'a> {
                 _ => None,
             }),
         })
+    }
+
+    /// **ST-1700 (v0.89.0)**: `str.replace`/`replace_first`/`replace_last` hai đối số —
+    /// eval `from`/`to` đúng một lần; kiểm trần `STR_MAX_BYTES` đúng `kiem_ket_thay` (vượt
+    /// trần/sai kiểu rơi `builtin::method` giữ nguyên trap); `replace` khớp không chồng lấn,
+    /// `replace_first` lần đầu, `replace_last` lần cuối (`from` rỗng đúng Rust).
+    #[inline(never)]
+    pub(super) fn str_thay_nhanh(
+        &mut self,
+        recv: Value,
+        name: &str,
+        args: &[HExpr],
+        span: Span,
+    ) -> R<Value> {
+        let tu = self.eval(&args[0])?;
+        let den = self.eval(&args[1])?;
+        if let (Value::Str(s), Value::Str(tu), Value::Str(den)) = (&recv, &tu, &den) {
+            let lan = if tu.is_empty() {
+                match name {
+                    "replace" => s.chars().count() + 1,
+                    _ => 1,
+                }
+            } else {
+                match name {
+                    "replace" => s.match_indices(tu.as_str()).count(),
+                    _ => usize::from(s.contains(tu.as_str())),
+                }
+            };
+            let giam = lan.saturating_mul(tu.len());
+            let tang = lan.saturating_mul(den.len());
+            let tong = s.len().saturating_sub(giam).saturating_add(tang);
+            if tong <= vis_core::limits::STR_MAX_BYTES {
+                let out = match name {
+                    "replace" => s.replace(tu.as_str(), den.as_str()),
+                    "replace_first" => s.replacen(tu.as_str(), den.as_str(), 1),
+                    _ => match s.rfind(tu.as_str()) {
+                        Some(i) => {
+                            let mut o = String::with_capacity(s.len() - tu.len() + den.len());
+                            o.push_str(&s[..i]);
+                            o.push_str(den);
+                            o.push_str(&s[i + tu.len()..]);
+                            o
+                        }
+                        None => s.clone(),
+                    },
+                };
+                return Ok(Value::Str(out));
+            }
+        }
+        crate::builtin::method(self, recv, name, vec![tu, den], span)
     }
 }

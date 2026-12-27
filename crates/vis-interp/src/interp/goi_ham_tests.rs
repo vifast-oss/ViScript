@@ -557,3 +557,25 @@ fn st1697_coll_nhanh() {
         "2 a b\n2 1 2\n3 3 2 1 1\n616263 6\n3 97 98 99\n99\n3\n0 0\n0 0 0\n"
     );
 }
+/// **ST-1700 (v0.89.0)**: đường nhanh `str.replace`/`replace_first`/`replace_last` —
+/// thay tất cả/đầu/cuối, không khớp, `from` rỗng (Rust), xoá `to` rỗng, Unicode.
+#[test]
+fn st1700_str_replace_nhanh() {
+    let h = ha(r#"fn main():
+    print("banana".replace("na", "X"))
+    print("banana".replace_first("na", "X"))
+    print("banana".replace_last("na", "X"))
+    print("abc".replace("z", "X"))
+    print("abc".replace("", "-"))
+    print("abc".replace_first("", "-"))
+    print("abc".replace_last("", "-"))
+    print("aaa".replace("aa", "b"))
+    print("đ😀x😀".replace("😀", "Z"))
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[]).expect("chạy chương trình str replace");
+    assert_eq!(
+        it.take_stdout(),
+        "baXX\nbaXna\nbanaX\nabc\n-a-b-c-\n-abc\nabc-\nba\nđZxZ\n"
+    );
+}
