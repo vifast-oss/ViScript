@@ -44,7 +44,7 @@
 
 - **Đã triển khai (`ST-1493..ST-1495`)**: `compress.deflate_encode`/`deflate_decode` (`ADR-051`) — luồng DEFLATE thô RFC 1951 (không header zlib/gzip, không checksum) trên `bytes`, `flate2` `DeflateEncoder`/`DeflateDecoder` (`Compression::default`); giải nén khối 8 KiB, trần 64 MiB chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` dữ liệu, không panic/trap; ba định dạng gzip/zlib/deflate phân biệt; thêm mẫu deflate vào fuzz decoder runtime. `API-STD = 605/35` (`605 = 269 Result + 64 Option + 272 không kênh`). Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.19-len-0.20.md`; cache `0.20.0+v020-2026-12-25-0.20-compress-deflate` khoá ghim `02ce0aef…`.
 - **Phát hành**: tag annotated `v0.20.0` object `1e44ef60d94a3ac4a25acf9e170195bff986bf44` trỏ `8924af15bd0b23314f629209e762dc69f0853763`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS a2d76588…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full (macOS 561,2 s, Windows PASS, Linux local) + soak 10/10 1014 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R210-viscript.md`, `JOURNAL/2026-12-25-v0.20.0-release.md`.
-- **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server; `std/compress` không streaming/zip archive/mức ngoài 0..=9; non-goal 0.19 giữ nguyên; flake `st1434` dưới tải (log lưu, isolated 3/3, retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.21.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
+- **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài tham chiếu mã 0.16 (R206); chưa fuzz HTTP/2/TLS server; xem ADR-052.
 
 ## 3.8. `v0.21.0` — ĐÃ PHÁT HÀNH
 
@@ -133,9 +133,7 @@
 ## 3.29. `v0.42.0` — ĐÃ PHÁT HÀNH
 - `bytes.chunks`/`bytes.windows` (`ADR-073`), API `663/35`; tag `7ba9c386…` → `d253447fe`; Release `d6f64cd1…`.
 ## 3.30. `v0.43.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `0.43.0`)
-
 - `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), API `665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release `1fbdfe40…`.
-
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
 
 - Refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`.
@@ -246,5 +244,7 @@
 - (`ADR-115`) lookup `list`/`map`/`bytes`; A/B listmap 276→173 ms −37,32%; tag `440706df…` → `378b2321e`; web `build-20261228042005`.
 ## 3.72. `v0.85.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1194`/`VD-1195`)
 - (`ADR-116`) str find/rfind/count/strip; A/B strlookup 330→216 ms −34,55%; tag `1a6143b2…` → `bf7c0e17a`; web `build-20261228050124`.
+## 3.73. `v0.86.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1196`)
+- (`ADR-117`) nhanh `str` split/remove/matches; A/B strsplit 281→174 ms (−38,08%); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
