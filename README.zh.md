@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.80.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.79-meta-0.80.md`](docs/vi/nang-cap-0.79-meta-0.80.md) —— 0.79 → 0.80.0 升级指南（2026-12-26；候选发布；无参数 `str.byte_len`/`str.char_count`/`str.reverse` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.79-meta-0.80.md`](docs/vi/nang-cap-0.79-meta-0.80.md) —— 0.79 → 0.80.0 升级指南（2026-12-26；已发布；无参数 `str.byte_len`/`str.char_count`/`str.reverse` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.78-upper-0.79.md`](docs/vi/nang-cap-0.78-upper-0.79.md) —— 0.78 → 0.79.0 升级指南（2026-12-26；上一版；无参数 `str.upper`/`str.lower` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.77-trim-0.78.md`](docs/vi/nang-cap-0.77-trim-0.78.md) —— 0.77 → 0.78.0 升级指南（2026-12-26；上一版；无参数 `str.trim`/`trim_start`/`trim_end` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.76-pred-0.77.md`](docs/vi/nang-cap-0.76-pred-0.77.md) —— 0.76 → 0.77.0 升级指南（2026-12-26；上一版；无参数 `str` 谓词族快速路径，`API-STD 665/35` 不变；无兼容性破坏）。

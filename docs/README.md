@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.80.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.79-meta-0.80.md`](vi/nang-cap-0.79-meta-0.80.md) | Hướng dẫn nâng cấp 0.79 → `v0.80.0` (2026-12-26, `VD-1184`; bản chuẩn bị phát hành): đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.79-meta-0.80.md`](vi/nang-cap-0.79-meta-0.80.md) | Hướng dẫn nâng cấp 0.79 → `v0.80.0` (2026-12-26, `VD-1184`; bản phát hành): đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.78-upper-0.79.md`](vi/nang-cap-0.78-upper-0.79.md) | Hướng dẫn nâng cấp 0.78 → `v0.79.0` (2026-12-26, `VD-1182`; bản trước): đường nhanh `str.upper`/`str.lower` không đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.77-trim-0.78.md`](vi/nang-cap-0.77-trim-0.78.md) | Hướng dẫn nâng cấp 0.77 → `v0.78.0` (2026-12-26, `VD-1180`; bản trước): đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.76-pred-0.77.md`](vi/nang-cap-0.76-pred-0.77.md) | Hướng dẫn nâng cấp 0.76 → `v0.77.0` (2026-12-26, `VD-1178`; bản trước): đường nhanh họ vị từ `str` không đối số, `API-STD = 665/35` không đổi; không breaking. |
