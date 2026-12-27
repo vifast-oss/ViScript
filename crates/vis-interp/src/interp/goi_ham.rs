@@ -153,7 +153,33 @@ impl<'a> Interp<'a> {
         Some(match name {
             "byte_len" => Value::Int(s.len() as i64),
             "char_count" => Value::Int(s.chars().count() as i64),
-            _ => Value::Str(s.chars().rev().collect()),
+            "reverse" => Value::Str(s.chars().rev().collect()),
+            _ => return None,
+        })
+    }
+
+    /// **ST-1676 (v0.81.0)**: đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không
+    /// đối số — bỏ R5c `format!` hai lần + `Vec` args + dispatch; giữ đúng
+    /// `str::parse::<i64>()`, `f64` hữu hạn (từ chối inf/NaN/tràn) và bool chỉ
+    /// `"true"`/`"false"` phân biệt hoa thường.
+    #[inline(never)]
+    fn str_parse_nhanh(&self, recv: &Value, name: &str) -> Option<Value> {
+        let Value::Str(s) = recv else {
+            return None;
+        };
+        Some(match name {
+            "parse_int" => Value::opt(s.parse::<i64>().ok().map(Value::Int)),
+            "parse_float" => Value::opt(
+                s.parse::<f64>()
+                    .ok()
+                    .filter(|f| f.is_finite())
+                    .map(Value::Float),
+            ),
+            _ => Value::opt(match s.as_str() {
+                "true" => Some(Value::Bool(true)),
+                "false" => Some(Value::Bool(false)),
+                _ => None,
+            }),
         })
     }
 
@@ -301,6 +327,9 @@ impl<'a> Interp<'a> {
                         | "byte_len"
                         | "char_count"
                         | "reverse"
+                        | "parse_int"
+                        | "parse_float"
+                        | "parse_bool"
                 )
             {
                 if let Some(b) = self.str_pred_nhanh(&recv, name) {
@@ -315,6 +344,9 @@ impl<'a> Interp<'a> {
                     return self.str_case_nhanh(recv, name, span);
                 }
                 if let Some(v) = self.str_meta_nhanh(&recv, name) {
+                    return Ok(v);
+                }
+                if let Some(v) = self.str_parse_nhanh(&recv, name) {
                     return Ok(v);
                 }
             }

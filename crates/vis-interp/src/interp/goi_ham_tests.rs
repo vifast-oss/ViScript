@@ -101,6 +101,50 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1676 (v0.81.0)**: đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không
+/// đối số giữ đúng `i64`/`f64` hữu hạn/`true,false` và trả `None` cho sai/tràn.
+#[test]
+fn st1676_str_parse_nhanh() {
+    let h = ha(r#"fn main():
+    match "42".parse_int():
+        Some(v): print(v)
+        None: print("none")
+    match "-7".parse_int():
+        Some(v): print(v)
+        None: print("none")
+    match " 42".parse_int():
+        Some(v): print(v)
+        None: print("none")
+    match "9223372036854775808".parse_int():
+        Some(v): print(v)
+        None: print("none")
+    match "3.5".parse_float():
+        Some(v): print(v)
+        None: print("none")
+    match "1e400".parse_float():
+        Some(v): print(v)
+        None: print("none")
+    match "inf".parse_float():
+        Some(v): print(v)
+        None: print("none")
+    match "true".parse_bool():
+        Some(v): print(v)
+        None: print("none")
+    match "false".parse_bool():
+        Some(v): print(v)
+        None: print("none")
+    match "True".parse_bool():
+        Some(v): print(v)
+        None: print("none")
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str.parse_int/parse_float/parse_bool");
+    assert_eq!(
+        it.take_stdout(),
+        "42\n-7\nnone\nnone\n3.5\nnone\nnone\ntrue\nfalse\nnone\n"
+    );
+}
 /// **ST-1673 (v0.80.0)**: đường nhanh `str.byte_len`/`char_count`/`reverse` không đối số
 /// trả đúng độ dài byte UTF-8, số scalar Unicode, đảo scalar và chuỗi rỗng.
 #[test]
