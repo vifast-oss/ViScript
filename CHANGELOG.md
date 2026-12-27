@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.81.0)
+## v0.81.0 — 2026-12-26
 
 - **Đường nhanh `str.parse_int`/`str.parse_float`/`str.parse_bool` không đối số** (`ST-1676`/`VD-1186`, `ADR-112`): helper `str_parse_nhanh` trong `eval_call` trả `Option` từ `parse::<i64>()`, `f64` hữu hạn và bool `true`/`false`; bỏ hai `format!` R5c + `Vec` args; test `st1676_str_parse_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strparse 220→154 ms (−30,00%, 66 ms), strmeta −2,33% (1 ms), strupplow +2,00% (1 ms), strtrims/strpreds/strstarts/list/setadd/opt/map 0,00%, strascii +2,22% (1 ms), strends −1,79% (1 ms), strcontains +4,21% (4 ms bimodal; rerun 0,00%), show +1,65% (6 ms layout), push −1,30% (1 ms), mapins −2,94% (2 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.80-parse-0.81.md`.
 
