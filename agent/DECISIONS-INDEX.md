@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1170`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1171`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1159** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1160** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1173,3 +1173,4 @@
 | VD-1168 | Phạm vi `v0.72.0`: đường nhanh `set.add(v)`/`set.remove(v)` một đối số trong interpreter — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14865 |
 | VD-1169 | Hoàn tất phát hành `v0.72.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14872 |
 | VD-1170 | Phạm vi `v0.73.0`: tra `sig_of(std/*)` O(1) qua `StdId::from_name` thay quét tuyến tính — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14878 |
+| VD-1171 | Hoàn tất phát hành `v0.73.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14885 |

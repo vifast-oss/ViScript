@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1168`/`VD-1169`). **`v0.72.0` ĐÃ PHÁT HÀNH** (`b4c77cf1…` → `f638430d3`, web `build-20261227175503`): đường nhanh `set.add(v)`/`set.remove(v)` một đối số (API `665/35`; A/B setaddbench −9,76%, setrmbench −17,02%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1170`/`VD-1171`). **`v0.73.0` ĐÃ PHÁT HÀNH** (`da6536fa…` → `62ad92ed2`, web `build-20261227190828`): tra `sig_of(std/*)` O(1) qua `StdId::from_name` (API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%, list −0,93% 1 ms, show −1,64% 6 ms, push/opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -138,7 +138,7 @@
 
 ## 3.26. `v0.39.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_ascii_*` lớp phân loại (`ADR-070`), API `654/35`; tag `c4b4f2d0…` → `764b48e46`; Release `1ce17194…`.
+- `bytes.is_ascii_*` lớp phân loại (`ADR-070`), API `654/35`; tag `c4b4f2d0…` → `764b48e46`.
 
 ## 3.27. `v0.40.0` — ĐÃ PHÁT HÀNH
 
@@ -241,9 +241,9 @@
 
 - Đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`ADR-103`), API `665/35`; A/B setaddbench 41→37 ms (−9,76%), setrmbench 47→39 ms (−17,02%), push 0,00%, list −0,90% 1 ms, show +1,40% 5 ms layout báo cáo thật, opt/map 0,00%; tag `b4c77cf1…` → `f638430d3`; Release `093f5978…`; web `build-20261227175503`.
 
-## 3.60. `v0.73.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1170`)
+## 3.60. `v0.73.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1170`/`VD-1171`)
 
-- (`ADR-104`) tra `sig_of(std/*)` O(1) qua `StdId::from_name` thay quét 665 hàm; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%, list −0,93%, show −1,64%, push/opt/map 0,00%; API 665/35.
+- Tra `sig_of(std/*)` O(1) qua `StdId::from_name` (`ADR-104`), API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%; tag `da6536fa…` → `62ad92ed2`; Release `f5203281…`; web `build-20261227190828`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
