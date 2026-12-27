@@ -44,19 +44,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 설치 후 확인
 
 ```sh
-vis --version     # vis 0.76.0
-visup --version   # visup 0.76.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.77.0
+visup --version   # visup 0.77.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 확장(선택 사항)
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.76.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.76.0</code></a>에서 `viscript-0.76.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.77.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.77.0</code></a>에서 `viscript-0.77.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
 
 ```sh
-code --install-extension viscript-0.76.0.vsix
+code --install-extension viscript-0.77.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.76.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.76.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.77.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.77.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
 
 ---
 
@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 665`, `v0.77.0`은 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.76.0`은 665/35, `v0.75.0`은 665/35, `v0.74.0`은 665/35, `v0.73.0`은 665/35, `v0.72.0`은 665/35, `v0.71.0`은 665/35, `v0.70.0`은 665/35, `v0.69.0`은 665/35, `v0.68.0`은 665/35, `v0.67.0`은 665/35, `v0.66.0`은 665/35, `v0.65.0`은 665/35, `v0.64.0`은 665/35, `v0.63.0`은 665/35, `v0.62.0`은 665/35, `v0.61.0`은 665/35, `v0.60.0`은 665/35, `v0.59.0`은 665/35, `v0.58.0`은 665/35, `v0.57.0`은 665/35, `v0.56.0`은 665/35, `v0.55.0`은 665/35, `v0.54.0`은 665/35, `v0.53.0`은 665/35, `v0.52.0`은 665/35, `v0.51.0`은 665/35, `v0.50.0`은 665/35, `v0.49.0`은 665/35, `v0.48.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 665`, `v0.77.0`은 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.77.0`은 665/35, `v0.75.0`은 665/35, `v0.74.0`은 665/35, `v0.73.0`은 665/35, `v0.72.0`은 665/35, `v0.71.0`은 665/35, `v0.70.0`은 665/35, `v0.69.0`은 665/35, `v0.68.0`은 665/35, `v0.67.0`은 665/35, `v0.66.0`은 665/35, `v0.65.0`은 665/35, `v0.64.0`은 665/35, `v0.63.0`은 665/35, `v0.62.0`은 665/35, `v0.61.0`은 665/35, `v0.60.0`은 665/35, `v0.59.0`은 665/35, `v0.58.0`은 665/35, `v0.57.0`은 665/35, `v0.56.0`은 665/35, `v0.55.0`은 665/35, `v0.54.0`은 665/35, `v0.53.0`은 665/35, `v0.52.0`은 665/35, `v0.51.0`은 665/35, `v0.50.0`은 665/35, `v0.49.0`은 665/35, `v0.48.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -528,7 +528,7 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제 모음: `xin-chao.vis`, `var-vong-lap.vis`(var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`(min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis`(args+log+env), `toml-config.vis`(TOML+merge_patch), `tsv-report.vis`(CSV delimiter TSV), `etl-sqlite.vis`(CSV→SQLite), `log-analyzer.vis`(regex captures), `version-gate.vis`(SemVer gate), `bao-cao-so.vis`(group_by + math), `json-cau-hinh.vis`(fs/JSON), `chuoi-unicode.vis`(scalar Unicode), `tong-hop.vis`(reduce + sort_desc + map.invert), `ten-tieng-viet.vis`(베트남어 성조 식별자), `ban-ghi-with.vis`(type + with), `enum-match.vis`(enum/match), `ket-qua-result.vis`(Result + ?), `closure-ham-bac-cao.vis`(closure/set), `bat-dong-bo-async.vis`(async/await + spawn), `trait-impl.vis`(trait/impl), `dyn-trait.vis`(dyn Trait), `kenh-chan.vis`(chan), `duong-dan.vis`(path), `chuoi-bao-cao.vis`(str), `json-sua.vis`(JSON patch), `csv-tong-hop.vis`(CSV), `url-truy-van.vis`(URL), `thoi-gian.vis`(time), `bytes-bam.vis`(bytes/SHA-256/base64), `thong-ke.vis`(list/map), `mang-echo.vis`(net loopback), `tep-walk.vis`(fs walk/glob), `don-thu-muc.vis`(fs remove_dir/remove_all), `http-get.vis`(http client + mock), `sqlite-giao-dich.vis`(transaction + NULL). 작업별 목차는 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)를 참조하십시오.
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.76.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.77.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.76-pred-0.77.md`](docs/vi/nang-cap-0.76-pred-0.77.md) — 0.76 → 0.77.0 업그레이드 안내(2026-12-26; 릴리스 후보; 무인수 `str` 조건자군 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.75-isascii-0.76.md`](docs/vi/nang-cap-0.75-isascii-0.76.md) — 0.75 → 0.76.0 업그레이드 안내(2026-12-26; 이전 릴리스; 무인수 `str.is_ascii()` 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
@@ -619,7 +619,7 @@ Windows에서는 이 절의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실
 
 ### 저장소 구조 및 기여
 
-- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.76.0`, 2026-12-26 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.77.0`, 2026-12-26 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 스위트, VS Code 확장.

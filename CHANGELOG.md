@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.77.0)
+## v0.77.0 — 2026-12-26
 
 - **Đường nhanh họ vị từ `str` không đối số** (`ST-1664`/`VD-1178`, `ADR-108`): gộp `str_pred_nhanh` cho `is_ascii`, `is_ascii_digit`, `is_ascii_alphabetic`, `is_ascii_alphanumeric`, `is_ascii_whitespace`, `is_alphabetic`, `is_blank`; bỏ hai `format!` R5c + `Vec` args; test `st1664_str_pred_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strpreds 121→43 ms (−64,46%), strascii/strstarts/strends 0,00%, strcontains bimodal lần đầu 94→99 (+5,32%, rerun 91→92 +1,10%, rerun3 91→91 0,00%), list 107→107 0,00%, show 363→367 (+1,10%, 4 ms layout, rerun +0,55%), push 76→75 (−1,32%, 1 ms), setadd 38→38 0,00%, mapins 68→67 (−1,47%, 1 ms), opt/map 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.76-pred-0.77.md`.
 
