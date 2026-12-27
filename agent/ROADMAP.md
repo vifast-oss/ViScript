@@ -243,10 +243,8 @@
 - Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (`ADR-109`), API `665/35`; A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms); tag `18e2f50e…` → `cef9960ff`; web `build-20261227231929`.
 ## 3.66. `v0.79.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1182`/`VD-1183`)
 - Đường nhanh `str.upper`/`str.lower` không đối số (`ADR-110`), API `665/35`; A/B strupplow 56→50 ms (−10,71% 6 ms), strtrims −2,13% 1 ms, strpreds/strascii/strends/list 0,00%, strstarts +1,85% 1 ms, strcontains −1,05% 1 ms, show −1,64% 6 ms layout, mapins +3,03% 2 ms, opt +4,35% 1 ms, push/setadd/map 0,00%; tag `29a13b36…` → `02cdac2f8`; web `build-20261228002657`.
-
 ## 3.67. `v0.80.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1184`)
-- (`ADR-111`) đường nhanh `str.byte_len`/`char_count`/`reverse`; A/B strmeta 130→43 ms (−66,92%), tái chứng minh phụ ±1–2 ms/0,00%, show −1,57% (6 ms layout); API 665/35.
-
+- (`ADR-111`) đường nhanh `str.byte_len`/`char_count`/`reverse`; A/B strmeta 130→43 ms (−66,92%), phụ ±1–2 ms/0,00%, show −1,57% (6 ms layout); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
