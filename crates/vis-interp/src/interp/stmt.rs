@@ -460,6 +460,34 @@ impl<'a> Interp<'a> {
                         _ => {}
                     }
                 }
+                // **ST-1622 (v0.63.0)**: đường nhanh gán ghép `x += rhs` trên biến `var`
+                // đơn — giữ đúng thứ tự tồn tại ô → eval RHS → cộng (tràn/rơi kiểu về
+                // `builtin::bin`) → charge → kiểm quyền ghi → ghi ô, bỏ `lvalue_get`/`lvalue_set`.
+                if matches!(op, AssignOp::Add) {
+                    if let HExpr::Var { sym: Some(id), .. } = target {
+                        let cu = self.env.borrow().get(id).cloned().ok_or_else(|| {
+                            Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[]))
+                        })?;
+                        let rv = self.eval(value)?;
+                        let new = match (&cu, &rv) {
+                            (Value::Int(a), Value::Int(b)) => {
+                                if let Some(v) = a.checked_add(*b) {
+                                    Value::Int(v)
+                                } else {
+                                    crate::builtin::bin(BinOp::Add, cu, rv, *span)?
+                                }
+                            }
+                            _ => crate::builtin::bin(BinOp::Add, cu, rv, *span)?,
+                        };
+                        if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, *span) {
+                            return Err(a);
+                        }
+                        self.kiem_ghi_duoc(*id, *span)?;
+                        self.env.borrow_mut().insert(*id, new);
+                        self.ghi_ngoai(*id);
+                        return Ok(Ctrl::Normal);
+                    }
+                }
                 // **VD-268**: đích **đường** (`a.b.f`, `xs[0].f`, `a.bs[i].f`, …) hoặc gán ghép
                 // trên **lá** trường/phần tử. Ba hình dạng một tầng ở trên giữ nguyên đường cũ.
                 if !matches!(target, HExpr::Var { .. }) {
@@ -830,5 +858,79 @@ impl<'a> Interp<'a> {
                 Ok(Ctrl::Normal)
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lit_int(text: &str) -> HExpr {
+        HExpr::Lit {
+            lit: vis_hir::hir::Lit {
+                kind: LitKind::Int,
+                text: text.to_string(),
+            },
+            ty: vis_hir::Type::Int,
+            span: Span::new(0, 0),
+        }
+    }
+
+    fn var(id: u32) -> HExpr {
+        HExpr::Var {
+            name: format!("x{id}"),
+            sym: Some(id),
+            span: Span::new(0, 0),
+        }
+    }
+
+    /// **ST-1622 (v0.63.0)**: đường nhanh `x += rhs` trên biến `var` đơn — int, chuỗi,
+    /// thiếu ô (`t0566`) và `let` bất biến (`t0029`) phải giữ đúng ngữ nghĩa/không đổi ô.
+    #[test]
+    fn cong_gan_bien_don_dung_ngu_nghia() {
+        let (hir, sym, ty) = (Hir::default(), Symbols::default(), TypeTable::default());
+        let mut it = Interp::new(&hir, &sym, &ty);
+        let sp = Span::new(0, 0);
+        it.env.borrow_mut().insert(7, Value::Int(41));
+        it.mutable.insert(7);
+        let stmt = HStmt::Assign {
+            target: var(7),
+            op: AssignOp::Add,
+            value: lit_int("1"),
+            span: sp,
+        };
+        it.exec_stmt(&stmt).expect("int += chạy");
+        assert!(matches!(it.env.borrow().get(&7), Some(Value::Int(42))));
+
+        it.env.borrow_mut().insert(8, Value::Str("a".into()));
+        it.mutable.insert(8);
+        let ten = var(9);
+        it.env.borrow_mut().insert(9, Value::Str("b".into()));
+        let stmt_s = HStmt::Assign {
+            target: var(8),
+            op: AssignOp::Add,
+            value: ten,
+            span: sp,
+        };
+        it.exec_stmt(&stmt_s).expect("str += chạy");
+        assert_eq!(it.env.borrow().get(&8).expect("ô 8").show(), "ab");
+
+        let thieu = HStmt::Assign {
+            target: var(99),
+            op: AssignOp::Add,
+            value: lit_int("1"),
+            span: sp,
+        };
+        assert!(it.exec_stmt(&thieu).is_err(), "thiếu ô phải trap t0566");
+
+        it.mutable.remove(&7);
+        let batbien = HStmt::Assign {
+            target: var(7),
+            op: AssignOp::Add,
+            value: lit_int("1"),
+            span: sp,
+        };
+        assert!(it.exec_stmt(&batbien).is_err(), "let không được ghi");
+        assert!(matches!(it.env.borrow().get(&7), Some(Value::Int(42))));
     }
 }
