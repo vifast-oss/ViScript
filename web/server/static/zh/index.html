@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.82.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>单参数 `bytes` 谓词族快速路径</h3>
-        <p>`v0.82.0` 优化 interpreter：helper `bytes_contains_nhanh`（主体 `goi_ham_bytes.rs`）处理 `starts_with`/`ends_with`/`contains` 与三种 ignore-ASCII-case 变体，参数只求值一次，空 needle ⇒ true；消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：bytesops 194→75 ms (−61.34%, 119 ms), strparse +0.68% (1 ms), strmeta +2.27% (1 ms), strupplow +1.92% (1 ms), strtrims −2.13% (1 ms), strpreds/strascii/strstarts/strcontains/push/setadd/map 0.00%, strends +5.36% (3 ms), list −0.93% (1 ms), show +1.08% (4 ms layout), mapins +1.43% (1 ms), opt +4.00% (1 ms)，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>扩展 `bytes.index_of`/`count` 快速路径</h3>
+        <p>`v0.83.0` 优化 interpreter：`bytes_contains_nhanh`（`goi_ham_bytes.rs`）新增 `index_of`/`find_ignore_ascii_case`（Option[int]）与 `count`/`count_ignore_ascii_case`（Int，不重叠），参数只求值一次，消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：bytesidx 187→108 ms (−42.25%, 79 ms), bytesops +1.35% (1 ms), strparse +1.35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0.00%, strcontains +1.10% (1 ms), list +0.94% (1 ms), show +1.39% (5 ms layout), opt +4.17% (1 ms), map −5.00% (1 ms)，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 6 个 `bytes` 谓词的两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 4 个 `bytes` 方法的两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.81→0.82`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.82→0.83`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 28/28 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 29/29 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>
