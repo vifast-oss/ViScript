@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1166`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1167`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1155** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1156** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1169,3 +1169,4 @@
 | VD-1164 | Phạm vi `v0.70.0`: pool `Vec` tạm cho `call_hfn_than` (bỏ `HashSet` SipHash mỗi lời gọi hàm tên) — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14839 |
 | VD-1165 | Hoàn tất phát hành `v0.70.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14846 |
 | VD-1166 | Phạm vi `v0.71.0`: đường nhanh `list.push(v)` một đối số trong interpreter — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14852 |
+| VD-1167 | Hoàn tất phát hành `v0.71.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14859 |

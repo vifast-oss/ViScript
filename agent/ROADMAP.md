@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1164`/`VD-1165`). **`v0.70.0` ĐÃ PHÁT HÀNH** (`83c72fe8…` → `4dddfabef`, web `build-20261227160540`): pool `Vec` tạm cho `call_hfn_than` (API `665/35`; A/B callbench −23,63%, list/opt/map 0,00%, show +1,40% 5 ms layout — báo cáo thật). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1166`/`VD-1167`). **`v0.71.0` ĐÃ PHÁT HÀNH** (`176f8bb2…` → `51fa7916e`, web `build-20261227170140`): đường nhanh `list.push(v)` một đối số (API `665/35`; A/B pushbench −18,09%, list −1,85% 2 ms, show −0,83% 3 ms, opt/map 0,00%, callbench +3,49% 11 ms layout/bimodal báo cáo thật, rerun +0,33%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -74,7 +74,7 @@
 
 ## 3.9. `v0.22.0` — ĐÃ PHÁT HÀNH
 
-- `base64.encode_url_str`/`decode_url_str` (URL-safe không padding cho `str`, UTF-8 nghiêm ngặt), `API-STD = 610/35`; tag `c68d9776…` → `302e3e5b3`; Release 14 asset; web `build-20261225163229`. Chi tiết `reports/R212-viscript.md`.
+- `base64.encode_url_str`/`decode_url_str` (URL-safe không padding cho `str`, UTF-8 nghiêm ngặt), `API-STD = 610/35`; tag `c68d9776…` → `302e3e5b3`; Release 14 asset; web `build-20261225163229`.
 
 ## 3.10. `v0.23.0` — ĐÃ PHÁT HÀNH
 
@@ -238,9 +238,9 @@
 
 - Pool `Vec` tạm cho `call_hfn_than` (`ADR-101`), API `665/35`; A/B callbench 402→307 ms (−23,63%), list/opt/map 0,00%, show +1,40% (5 ms layout, báo cáo thật); tag `83c72fe8…` → `4dddfabef`; Release `b2533587…`; web `build-20261227160540`.
 
-## 3.58. `v0.71.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1166`)
+## 3.58. `v0.71.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1166`/`VD-1167`)
 
-- (`ADR-102`) đường nhanh `list.push(v)` một đối số (`Rc::make_mut`, writeback `var` độc lập); A/B pushbench −18,09%, list −1,85% (2 ms), show −0,83% (3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); API 665/35.
+- Đường nhanh `list.push(v)` một đối số (`ADR-102`), API `665/35`; A/B pushbench 94→77 ms (−18,09%), list 108→106 ms (−1,85%, 2 ms), show 361→358 ms (−0,83%, 3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); tag `176f8bb2…` → `51fa7916e`; Release `de9c0ee4…`; web `build-20261227170140`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
