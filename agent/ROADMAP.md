@@ -98,19 +98,19 @@
 
 ## 3.15. `v0.28.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` (`ADR-059`), `API-STD = 627/35`; tag `1e484712…` → `198f3603e`; Release 14 asset (`SHA256SUMS 7cbfdce3…`); web `build-20261225223206`. Chi tiết `reports/R218-viscript.md`.
+- `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` (`ADR-059`), `API-STD = 627/35`; tag `1e484712…` → `198f3603e`; Release 14 asset (`SHA256SUMS 7cbfdce3…`); web `build-20261225223206`.
 
 ## 3.16. `v0.29.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (`ADR-060`), `API-STD = 630/35`; tag `bb2bb96d…` → `b2d10d427`; Release 14 asset (`SHA256SUMS e63727df…`); web `build-20261225232123`. Chi tiết `reports/R219-viscript.md`.
+- `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (`ADR-060`), `API-STD = 630/35`; tag `bb2bb96d…` → `b2d10d427`; Release 14 asset (`SHA256SUMS e63727df…`); web `build-20261225232123`.
 
 ## 3.17. `v0.30.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.splitn`/`bytes.replace_n` (`ADR-061`), `API-STD = 632/35`; tag `d24d9367…` → `6621cf2cd`; Release 14 asset (`SHA256SUMS 5098a42a…`); web `build-20261226001856`. Chi tiết `reports/R220-viscript.md`.
+- `bytes.splitn`/`bytes.replace_n` (`ADR-061`), `API-STD = 632/35`; tag `d24d9367…` → `6621cf2cd`; Release 14 asset (`SHA256SUMS 5098a42a…`); web `build-20261226001856`.
 
 ## 3.18. `v0.31.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` (`ADR-062`), `API-STD = 635/35`; tag `33a7b745…` → `66885099f`; Release 14 asset (`SHA256SUMS 958f8711…`); web `build-20261226010835`. Chi tiết `reports/R221-viscript.md`.
+- `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` (`ADR-062`), `API-STD = 635/35`; tag `33a7b745…` → `66885099f`; Release 14 asset (`SHA256SUMS 958f8711…`); web `build-20261226010835`.
 
 ## 3.19. `v0.32.0` — ĐÃ PHÁT HÀNH
 
@@ -241,6 +241,10 @@
 ## 3.58. `v0.71.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1166`/`VD-1167`)
 
 - Đường nhanh `list.push(v)` một đối số (`ADR-102`), API `665/35`; A/B pushbench 94→77 ms (−18,09%), list 108→106 ms (−1,85%, 2 ms), show 361→358 ms (−0,83%, 3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); tag `176f8bb2…` → `51fa7916e`; Release `de9c0ee4…`; web `build-20261227170140`.
+
+## 3.59. `v0.72.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1168`)
+
+- (`ADR-103`) đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`Rc::make_mut` + `tach_o`); A/B setaddbench −9,76%, setrmbench −17,02%, push 0,00%, list −0,90% (1 ms), show +1,40% (5 ms layout, báo cáo thật), opt/map 0,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
