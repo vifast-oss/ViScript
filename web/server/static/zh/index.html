@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.79.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>无参数 `str.upper`/`str.lower` 快速路径</h3>
-        <p>`v0.79.0` 优化 interpreter：`eval_call` 的 helper `str_case_nhanh` 使用 Unicode `to_uppercase`/`to_lowercase`；超过 `STR_MAX_BYTES` 回退 `builtin::method` 保留原 trap；消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms)，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>无参数 `str.byte_len`/`str.char_count`/`str.reverse` 快速路径</h3>
+        <p>`v0.80.0` 优化 interpreter：`eval_call` 的 helper `str_meta_nhanh` 返回 `s.len()`/`s.chars().count()`/`s.chars().rev().collect()`；消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strmeta 130→43 ms (−66.92%, 87 ms), strupplow +2.00% (1 ms), strtrims +2.08% (1 ms), strpreds −2.13% (1 ms), strascii/strstarts/strends/strcontains 0.00%, list −1.80% (2 ms), show −1.57% (6 ms layout), push 0.00%, setadd −2.44% (1 ms), mapins −1.39% (1 ms), opt/map 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 `upper`/`lower` 的两次 R5c `format!` + `Vec` 参数 + 分派；保留 `STR_MAX_BYTES`；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 `byte_len`/`char_count`/`reverse` 的两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.78→0.79`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.79→0.80`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 25/25 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 26/26 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

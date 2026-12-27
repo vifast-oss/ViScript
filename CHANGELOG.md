@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.80.0)
+
+- **Đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số** (`ST-1673`/`VD-1184`, `ADR-111`): helper `str_meta_nhanh` trong `eval_call` trả `s.len()`/`s.chars().count()`/`s.chars().rev().collect()`; bỏ hai `format!` R5c + `Vec` args; test `st1673_str_meta_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strmeta 130→43 ms (−66,92%, 87 ms), strupplow +2,00% (1 ms), strtrims +2,08% (1 ms), strpreds −2,13% (1 ms), strascii/strstarts/strends/strcontains 0,00%, list −1,80% (2 ms), show −1,57% (6 ms layout), push 0,00%, setadd −2,44% (1 ms), mapins −1,39% (1 ms), opt/map 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.79-meta-0.80.md`.
+
 ## v0.79.0 — 2026-12-26
 
 - **Đường nhanh `str.upper`/`str.lower` không đối số** (`ST-1670`/`VD-1182`, `ADR-110`): helper `str_case_nhanh` trong `eval_call` dùng `to_uppercase`/`to_lowercase` Unicode; vượt `STR_MAX_BYTES` rơi `builtin::method` giữ nguyên trap; bỏ hai `format!` R5c + `Vec` args; test `st1670_str_case_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strupplow 56→50 ms (−10,71%, 6 ms), strtrims −2,13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0,00%, strstarts +1,85% (1 ms), strcontains −1,05% (1 ms), show −1,64% (6 ms layout), mapins +3,03% (2 ms), opt +4,35% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.78-upper-0.79.md`.

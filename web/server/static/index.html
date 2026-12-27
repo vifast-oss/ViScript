@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.79.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh `str.upper`/`str.lower` không đối số</h3>
-        <p>`v0.79.0` tối ưu interpreter: helper `str_case_nhanh` trong `eval_call` dùng `to_uppercase`/`to_lowercase` Unicode; vượt trần `STR_MAX_BYTES` rơi `builtin::method` giữ nguyên trap; bỏ hai `format!` R5c + `Vec` args + dispatch. A/B 21 cặp interp `taskset -c 3`: strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số</h3>
+        <p>`v0.80.0` tối ưu interpreter: helper `str_meta_nhanh` trong `eval_call` trả `s.len()`/`s.chars().count()`/`s.chars().rev().collect()`; bỏ hai `format!` R5c + `Vec` args + dispatch. A/B 21 cặp interp `taskset -c 3`: strmeta 130→43 ms (−66.92%, 87 ms), strupplow +2.00% (1 ms), strtrims +2.08% (1 ms), strpreds −2.13% (1 ms), strascii/strstarts/strends/strcontains 0.00%, list −1.80% (2 ms), show −1.57% (6 ms layout), push 0.00%, setadd −2.44% (1 ms), mapins −1.39% (1 ms), opt/map 0.00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ hai `format!` R5c + `Vec` args + dispatch cho `upper`/`lower`; giữ trần `STR_MAX_BYTES`; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ hai `format!` R5c + `Vec` args + dispatch cho `byte_len`/`char_count`/`reverse`; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.78→0.79`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.79→0.80`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 25/25 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 26/26 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>

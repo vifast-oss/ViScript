@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.79.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>引数なし `str.upper`/`str.lower` 高速経路</h3>
-        <p>`v0.79.0` は interpreter を最適化：`eval_call` の helper `str_case_nhanh` が Unicode `to_uppercase`/`to_lowercase` を使用、`STR_MAX_BYTES` 超過時は `builtin::method` に戻して trap 保持；R5c `format!` 2 回 + `Vec` args + ディスパッチを除去。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms)、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>引数なし `str.byte_len`/`str.char_count`/`str.reverse` 高速経路</h3>
+        <p>`v0.80.0` は interpreter を最適化：`eval_call` の helper `str_meta_nhanh` が `s.len()`/`s.chars().count()`/`s.chars().rev().collect()` を返し、R5c `format!` 2 回 + `Vec` args + ディスパッチを除去。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：strmeta 130→43 ms (−66.92%, 87 ms), strupplow +2.00% (1 ms), strtrims +2.08% (1 ms), strpreds −2.13% (1 ms), strascii/strstarts/strends/strcontains 0.00%, list −1.80% (2 ms), show −1.57% (6 ms layout), push 0.00%, setadd −2.44% (1 ms), mapins −1.39% (1 ms), opt/map 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；`upper`/`lower` の R5c `format!` 2 回 + `Vec` args + ディスパッチを省略；`STR_MAX_BYTES` 維持；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；`byte_len`/`char_count`/`reverse` の R5c `format!` 2 回 + `Vec` args + ディスパッチを省略；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.78→0.79`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.79→0.80`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>`vis-interp` lib unit 25/25 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-interp` lib unit 26/26 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>
