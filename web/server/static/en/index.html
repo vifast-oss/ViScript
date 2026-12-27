@@ -173,17 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.78.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Fast zero-argument `str.trim`/`trim_start`/`trim_end`</h3>
-        <p>`v0.78.0` optimizes the interpreter: helper `str_trim_nhanh` in `eval_call` trims with Rust `str::trim*` Unicode; when nothing is trimmed it returns `recv` without allocating a `String`; removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): strtrims 107→50 ms (−53.27%; rerun 99→47 ms −52.53%), strpreds +2.27% (1 ms), strascii 0.00%, strstarts/strends +1.85% (1 ms), strcontains +1.05% (1 ms), list −1.80% (2 ms), show +1.08% (4 ms layout), push/setadd/opt/map 0.00%, mapins +1.49% (1 ms), stdout matches. **No API change** (`API-STD = 665/35`).</p>
-      </article>\n      <article>
+        <h3>Fast zero-argument `str.upper`/`str.lower`</h3>
+        <p>`v0.79.0` optimizes the interpreter: helper `str_case_nhanh` in `eval_call` uses Unicode `to_uppercase`/`to_lowercase`; over `STR_MAX_BYTES` falls back to `builtin::method` preserving the exact trap; removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+      </article>
+      <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; no `String` allocation when trim is a no-op; drops two R5c `format!` + `Vec` args + dispatch; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
-      </article>\n      <article>
+        <p>0 `unsafe`, no new Cargo dependency; drops two R5c `format!` + `Vec` args + dispatch for `upper`/`lower`; preserves `STR_MAX_BYTES`; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+      </article>
+      <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.77→0.78`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
-      </article>\n      <article>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.78→0.79`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+      </article>
+      <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-interp` lib 24/24 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-interp` lib 25/25 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>

@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.79.0)
+
+- **Đường nhanh `str.upper`/`str.lower` không đối số** (`ST-1670`/`VD-1182`, `ADR-110`): helper `str_case_nhanh` trong `eval_call` dùng `to_uppercase`/`to_lowercase` Unicode; vượt `STR_MAX_BYTES` rơi `builtin::method` giữ nguyên trap; bỏ hai `format!` R5c + `Vec` args; test `st1670_str_case_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strupplow 56→50 ms (−10,71%, 6 ms), strtrims −2,13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0,00%, strstarts +1,85% (1 ms), strcontains −1,05% (1 ms), show −1,64% (6 ms layout), mapins +3,03% (2 ms), opt +4,35% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.78-upper-0.79.md`.
+
 ## v0.78.0 — 2026-12-26
 
 - **Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số** (`ST-1667`/`VD-1180`, `ADR-109`): helper `str_trim_nhanh` trong `eval_call` cắt theo Rust `str::trim*` Unicode, không cắt byte nào trả lại `recv` khỏi cấp phát `String`; bỏ hai `format!` R5c + `Vec` args; test `st1667_str_trim_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strtrims 107→50 ms (−53,27%; rerun 99→47 ms −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.77-trim-0.78.md`.
