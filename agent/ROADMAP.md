@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1152`/`VD-1153`). **`v0.64.0` ĐÃ PHÁT HÀNH** (`63859872…` → `67dac2ce4`, web `build-20261227104201`): đường nhanh `.len()` không đối số (API `665/35`; A/B show −8,44%, còn lại 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1154`/`VD-1155`). **`v0.65.0` ĐÃ PHÁT HÀNH** (`1736aa2f…` → `c67c40d1e`, web `build-20261227112959`): đường nhanh `map.get`/`has` một đối số (API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% 3 ms — báo cáo thật). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -212,11 +212,11 @@
 
 ## 3.51. `v0.64.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1152`/`VD-1153`)
 
-- Đường nhanh `.len()` không đối số (`ADR-095`), API `665/35`; A/B show −8,44%, list/opt/map 0,00%; tag `63859872…` → `67dac2ce4`; Release `bbfd4e04…`; web `build-20261227104201`.
+- Đường nhanh `.len()` không đối số (`ADR-095`), API `665/35`; A/B show −8,44%, list/opt/map 0,00%; tag `63859872…` → `67dac2ce4`; Release `bbfd4e04…`.
 
-## 3.52. `v0.65.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1154`)
+## 3.52. `v0.65.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1154`/`VD-1155`)
 
-- **(`ADR-096`)**: đường nhanh `map.get`/`has` một đối số; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms); API 665/35.
+- Đường nhanh `map.get`/`has` một đối số (`ADR-096`), API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms, báo cáo thật); tag `1736aa2f…` → `c67c40d1e`; Release `778e8be7…`; web `build-20261227112959`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

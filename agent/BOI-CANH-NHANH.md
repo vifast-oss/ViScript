@@ -2,17 +2,16 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-27 (~01:42 UTC) (`VD-945..VD-1153`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.64.0`** (2026-12-26, `VD-1056`/`VD-1152`/`VD-1153`; tag annotated `63859872…` → `67dac2ce4`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `bbfd4e04…`, `publishedAt 2026-12-27T01:41:37Z`; web `build-20261227104201`; soak 10/10 1003 s không flake; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật:** 2026-12-27 (~02:30 UTC) (`VD-945..VD-1155`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.65.0`** (2026-12-26, `VD-1056`/`VD-1154`/`VD-1155`; tag annotated `1736aa2f…` → `c67c40d1e`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `778e8be7…`, `publishedAt 2026-12-27T02:29:32Z`; web `build-20261227112959`; soak 10/10 1011 s không flake; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0 (hoặc ghi `VD` của phiên chính theo uỷ quyền hiện hành).
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript. Workspace 24 crate / 5 tầng DAG; 0 `unsafe`.
-- **Bản công khai hiện hành `v0.64.0`** (2026-12-26, đường nhanh `.len()` không đối số, không đổi API/ABI/format):
-  - `crates/vis-interp/src/interp/goi_ham.rs`: `eval_call` sau eval receiver trả trực tiếp `Int` cho `str`/`bytes`/`list`/`map`/`set` (str đếm Unicode scalar), bỏ dispatch `builtin::method` + `Vec` đối số; kiểu khác/đối số khác đường cũ; test Unicode/bytes/list/map; VM không đổi.
-  - A/B binary release 21 cặp interp `--unlimited-budget` (`taskset -c 3`): `showbench46` `403 → 369 ms` (−8,44%), `listbench47` `108 → 108 ms` (0,00%), `opt-bench` `23 → 23 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), stdout khớp.
-  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.63-len-0.64.md`.
-- **Bản trước `v0.63.0`** (`71bf3b88…` → `4e8a92054`, 665/35): đường nhanh gán ghép `x += rhs` biến đơn (A/B show −4,57%, map −13,64%). `v0.62.0` (`cf5a00f2…` → `6d6114688`, 665/35): đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_`. `v0.61.0` (`45aef74f…` → `d3e7e6400`, 665/35): ghi trực tiếp ô env cho `xs[i] = v`. Các bản trước giữ lịch sử, không retag.
+- **Bản công khai hiện hành `v0.65.0`** (2026-12-26, đường nhanh `map.get`/`has` một đối số, không đổi API/ABI/format):
+  - `crates/vis-interp/src/interp/goi_ham.rs`: helper `#[inline(never)] map_get_has_nhanh`; `eval_call` receiver `Map` + `get`/`has` + 1 đối số không named eval khoá đúng một lần trả `Value::opt`/`Bool`; fallback đường cũ; test Some/None/true/false; VM không đổi.
+  - A/B binary release 21 cặp interp (`taskset -c 3`): `opt-bench` `24 → 23 ms` (−4,17%), `listbench47` `107 → 107 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), `showbench46` `365 → 368 ms` (+0,82%, 3 ms, báo cáo thật), stdout khớp.
+  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.64-len-0.65.md`.
 - **Bất biến `main`**: `API-STD = 665` hàm / 35 module (`665 = 273 Result + 70 Option + 322 không kênh`), `API-CODES = 59`, catalog `MsgId` 631, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`, `R8=37/40`, max `src/` 999 dòng (`bytes.rs`; `cache.rs` 998).
 - **Cuốn sổ**: `QUEUE.md` **2025** hàng (cuối `ST-1627` DONE), `DECISIONS.md` tới `VD-1153` (`DECISIONS-INDEX` 1142 mục), báo cáo mới nhất `reports/R254-viscript.md`, nhật ký `JOURNAL/2026-12-26-v0.64.0-release.md`, kế hoạch `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md`.
 
