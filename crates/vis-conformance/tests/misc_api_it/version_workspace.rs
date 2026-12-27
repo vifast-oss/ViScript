@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-const BAN: &str = "0.62.0";
+const BAN: &str = "0.63.0";
 
 fn goc() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
