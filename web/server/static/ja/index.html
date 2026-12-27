@@ -174,7 +174,7 @@ fn main():
     <div class="features-vi-grid">
 <article>
         <h3>interpreter の ASCII 文字列 `.len()` 高速化</h3>
-        <p>`v0.66.0` は interpreter を最適化：高速 `.len()` の `Value::Str` 分岐は `is_ascii() ⇒ s.len()`、非 ASCII は `chars().count()` — VM と同調；テストは Unicode `héllo` + ASCII `abc`。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`showbench46` `365 → 359 ms`（−1.64%）、`listbench47` `110 → 111 ms`（+0.91%、1 ms）、`mapbench` `19 → 19 ms`（0.00%）、`opt-bench` `24 → 23 ms`（−4.17%、1 ms 対象外 — 正直に報告）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <p>`v0.66.0` は interpreter を最適化：高速 `.len()` の `Value::Str` 分岐は `is_ascii() ⇒ s.len()`、非 ASCII は `chars().count()` — VM と同調；テストは Unicode と ASCII 文字列を検証。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`showbench46` `365 → 359 ms`（−1.64%）、`listbench47` `110 → 111 ms`（+0.91%、1 ms）、`mapbench` `19 → 19 ms`（0.00%）、`opt-bench` `24 → 23 ms`（−4.17%、1 ms 対象外 — 正直に報告）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>

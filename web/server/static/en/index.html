@@ -174,7 +174,7 @@ fn main():
     <div class="features-vi-grid">
 <article>
         <h3>Fast `.len()` for ASCII strings in the interpreter</h3>
-        <p>`v0.66.0` optimizes the interpreter: the `Value::Str` arm of fast `.len()` uses `is_ascii() ⇒ s.len()`, otherwise `chars().count()` — matching the VM; test covers Unicode `héllo` + ASCII `abc`. A/B release binary (21 interp pairs, `taskset -c 3`): `showbench46` `365 → 359 ms` (−1.64%), `listbench47` `110 → 111 ms` (+0.91%, 1 ms), `mapbench` `19 → 19 ms` (0.00%), `opt-bench` `24 → 23 ms` (−4.17%, 1 ms outside scope — reported honestly), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <p>`v0.66.0` optimizes the interpreter: the `Value::Str` arm of fast `.len()` uses `is_ascii() ⇒ s.len()`, otherwise `chars().count()` — matching the VM; test covers Unicode and ASCII strings. A/B release binary (21 interp pairs, `taskset -c 3`): `showbench46` `365 → 359 ms` (−1.64%), `listbench47` `110 → 111 ms` (+0.91%, 1 ms), `mapbench` `19 → 19 ms` (0.00%), `opt-bench` `24 → 23 ms` (−4.17%, 1 ms outside scope — reported honestly), stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
