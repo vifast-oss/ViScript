@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1192`/`VD-1193`). **`v0.84.0` ĐÃ PHÁT HÀNH** (`440706df…` → `378b2321e`): lookup; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1194`/`VD-1195`). **`v0.85.0` ĐÃ PHÁT HÀNH** (`1a6143b2…` → `bf7c0e17a`): str lookup; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -244,7 +244,7 @@
 - (`ADR-114`) bytes index/count; A/B bytesidx 187→108 ms −42,25%; tag `e05b4dc5…` → `30594b2d0`; web `build-20261228033555`.
 ## 3.71. `v0.84.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1192`/`VD-1193`)
 - (`ADR-115`) lookup `list`/`map`/`bytes`; A/B listmap 276→173 ms −37,32%; tag `440706df…` → `378b2321e`; web `build-20261228042005`.
-## 3.72. `v0.85.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1194`)
-- (`ADR-116`) nhanh `str` find/rfind/count/strip; A/B strlookup 330→216 ms (−34,55%); API 665/35.
+## 3.72. `v0.85.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1194`/`VD-1195`)
+- (`ADR-116`) str find/rfind/count/strip; A/B strlookup 330→216 ms −34,55%; tag `1a6143b2…` → `bf7c0e17a`; web `build-20261228050124`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
