@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.70.0)
+## v0.70.0 — 2026-12-26
 
 - **Pool `Vec` tạm cho `call_hfn_than`** (`ST-1643`/`VD-1164`, `ADR-101`): thêm `truoc_pool`/`old_pool` cuối `Interp`, tái dùng `old`/`truoc` và thay `HashSet` SipHash bằng `Vec<u32>` quét tuyến tính cùng tập khoá giữ; setup lỗi vẫn khôi phục tham số và trả `old` về pool; test `st1643_pool_goi_ham_don_bien_cuc_bo`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `callbench` `402→307 ms` (−23,63%), `listbench47` `108→108 ms` (0,00%), `showbench46` `356→361 ms` (+1,40%, 5 ms layout, báo cáo thật), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.69-pool-0.70.md`.
 
