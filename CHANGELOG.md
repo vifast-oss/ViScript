@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.86.0)
+## v0.86.0 — 2026-12-26
 
 - **Mở rộng đường nhanh `str` cho `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`** (`ST-1691`/`VD-1196`, `ADR-117`): `str_nhanh` (`goi_ham_str.rs`, gọi từ `eval_call`) thêm 5 nhánh (eval arg một lần, `remove_*` không khớp/rỗng ⇒ nguyên chuỗi, `split_once`/`rsplit_once` `Option[list[str]]` đúng 2 phần, `matches` không chồng lấn/needle rỗng đúng Rust); test `st1691_str_split_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strsplit 281→174 ms (−38,08%, 107 ms), strlookup 0,00%, listmap −1,75% (3 ms), bytesidx −0,93% (1 ms), bytesops +1,37% (1 ms), strparse −2,05% (3 ms), strmeta −2,33% (1 ms), strupplow/strtrims/strpreds 0,00%, strascii +2,17% (1 ms), strstarts 0,00%, strends +5,26% (3 ms), strcontains 0,00%, listbench47 −0,93% (1 ms), showbench46 +0,57% (2 ms layout), pushbench +1,28% (1 ms), setaddbench 0,00%, mapinsbench +1,54% (1 ms), opt-bench/mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.85-split-0.86.md`.
 
