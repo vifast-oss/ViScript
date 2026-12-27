@@ -28,15 +28,15 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 ## Notes
 
 - Current documented release: `v0.70.0` (2026-12-26; architecture & performance temporary `Vec` pool for `call_hfn_than`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: callbench 402→307 ms (−23.63%), listbench47 108→108 ms (0.00%), showbench46 356→361 ms (+1.40%, 5 ms layout — reported honestly), opt-bench 23→23 ms (0.00%), mapbench 19→19 ms (0.00%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.69.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.69` → `v0.70.0` (release candidate 2026-12-26; Vietnamese; temporary `Vec` pool for `call_hfn_than`; no `vis migrate`): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
-- Upgrade guide `0.68` → `v0.69.0` (release candidate 2026-12-26; Vietnamese; fast `set.union/intersect/diff` + shared `set` helper; no `vis migrate`): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
-- Upgrade guide `0.66` → `v0.68.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `set.has(k)`; no `vis migrate`): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).
-- Upgrade guide `0.66` → `v0.67.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `.is_empty()`; no `vis migrate`): [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md).
-- Upgrade guide `0.65` → `v0.66.0` (release candidate 2026-12-26; Vietnamese; fast `.len()` for ASCII strings; no `vis migrate`): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
-- Upgrade guide `0.64` → `v0.65.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `map.get`/`has`; no `vis migrate`): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
-- Upgrade guide `0.63` → `v0.64.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `.len()`; no `vis migrate`): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
-- Upgrade guide `0.62` → `v0.63.0` (release candidate 2026-12-26; Vietnamese; fast compound assignment `x += rhs` on simple variables; no `vis migrate`): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
-- Upgrade guide `0.61` → `v0.62.0` (release candidate 2026-12-26; Vietnamese; fast decimal integer literal path + no temp allocation for floats without `_`; no `vis migrate`): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
+- Upgrade guide `0.69` → `v0.70.0` (released 2026-12-26; Vietnamese; temporary `Vec` pool for `call_hfn_than`; no `vis migrate`): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
+- Upgrade guide `0.68` → `v0.69.0` (released 2026-12-26; Vietnamese; fast `set.union/intersect/diff` + shared `set` helper; no `vis migrate`): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
+- Upgrade guide `0.66` → `v0.68.0` (released 2026-12-26; Vietnamese; fast single-argument `set.has(k)`; no `vis migrate`): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).
+- Upgrade guide `0.66` → `v0.67.0` (released 2026-12-26; Vietnamese; fast zero-argument `.is_empty()`; no `vis migrate`): [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md).
+- Upgrade guide `0.65` → `v0.66.0` (released 2026-12-26; Vietnamese; fast `.len()` for ASCII strings; no `vis migrate`): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
+- Upgrade guide `0.64` → `v0.65.0` (released 2026-12-26; Vietnamese; fast single-argument `map.get`/`has`; no `vis migrate`): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
+- Upgrade guide `0.63` → `v0.64.0` (released 2026-12-26; Vietnamese; fast zero-argument `.len()`; no `vis migrate`): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
+- Upgrade guide `0.62` → `v0.63.0` (released 2026-12-26; Vietnamese; fast compound assignment `x += rhs` on simple variables; no `vis migrate`): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
+- Upgrade guide `0.61` → `v0.62.0` (released 2026-12-26; Vietnamese; fast decimal integer literal path + no temp allocation for floats without `_`; no `vis migrate`): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
 - Upgrade guide `0.60` → `v0.61.0` (2026-12-26; Vietnamese; direct env-slot `xs[i]=v`; no `vis migrate`): [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md).
 - Upgrade guide `0.59` → `v0.60.0` (2026-12-26; previous release; O(1) capacity `HExpr::Interp`; no `vis migrate`): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).
 - Upgrade guide `0.56` → `v0.57.0` (2026-12-26; previous release; inline `worker_tick` guard; no `vis migrate`): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).

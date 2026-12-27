@@ -27,15 +27,15 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.70.0` (2026-12-26; 아키텍처 & 성능(`call_hfn_than` 임시 `Vec` 풀), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: callbench 402→307 ms(−23.63%), listbench47 108→108 ms(0.00%), showbench46 356→361 ms(+1.40%, 5 ms 레이아웃 — 정직하게 보고), opt-bench 23→23 ms(0.00%), mapbench 19→19 ms(0.00%), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.69.0 = 665/35`; `vis migrate` 없음).
-- `0.69` → `v0.70.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, `call_hfn_than` 임시 `Vec` 풀, `vis migrate` 없음): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
-- `0.68` → `v0.69.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `set.union/intersect/diff` + `set` helper 공통화, `vis migrate` 없음): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
-- `0.66` → `v0.68.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `set.has(k)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).
-- `0.66` → `v0.67.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 인수 없는 `.is_empty()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md).
-- `0.65` → `v0.66.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, ASCII 문자열 `.len()` 고속화, `vis migrate` 없음): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
-- `0.64` → `v0.65.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `map.get`/`has` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
-- `0.63` → `v0.64.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 인수 없는 `.len()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
-- `0.62` → `v0.63.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단순 변수 복합 대입 `x += rhs` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
-- `0.61` → `v0.62.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 10진 정수 리터럴 빠른 경로 + `_` 없는 float 임시 할당 제거, `vis migrate` 없음): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
+- `0.69` → `v0.70.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, `call_hfn_than` 임시 `Vec` 풀, `vis migrate` 없음): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
+- `0.68` → `v0.69.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `set.union/intersect/diff` + `set` helper 공통화, `vis migrate` 없음): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
+- `0.66` → `v0.68.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `set.has(k)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).
+- `0.66` → `v0.67.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 인수 없는 `.is_empty()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md).
+- `0.65` → `v0.66.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, ASCII 문자열 `.len()` 고속화, `vis migrate` 없음): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
+- `0.64` → `v0.65.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `map.get`/`has` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
+- `0.63` → `v0.64.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 인수 없는 `.len()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
+- `0.62` → `v0.63.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단순 변수 복합 대입 `x += rhs` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
+- `0.61` → `v0.62.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 10진 정수 리터럴 빠른 경로 + `_` 없는 float 임시 할당 제거, `vis migrate` 없음): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
 - `0.60` → `v0.61.0` 업그레이드 안내(2026-12-26, 베트남어, `xs[i]=v` env 직접 쓰기, `vis migrate` 없음): [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md).
 - `0.59` → `v0.60.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `HExpr::Interp` O(1) 용량 추정, `vis migrate` 없음): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).
 - `0.56` → `v0.57.0` 업그레이드 안내(2026-12-26, 이전 릴리스, `worker_tick` 분리, `vis migrate` 없음): [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md).

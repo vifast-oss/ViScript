@@ -27,15 +27,15 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.70.0`（2026-12-26; アーキテクチャ & パフォーマンス（`call_hfn_than` の一時 `Vec` プール）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: callbench 402→307 ms（−23.63%）、listbench47 108→108 ms（0.00%）、showbench46 356→361 ms（+1.40%、5 ms レイアウト — 正直に報告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.69.0 = 665/35`; `vis migrate` なし）。
-- `0.69` → `v0.70.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、`call_hfn_than` の一時 `Vec` プール、`vis migrate` なし）: [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
-- `0.68` → `v0.69.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `set.union/intersect/diff` + `set` helper 共通化、`vis migrate` なし）: [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md)。
-- `0.66` → `v0.68.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `set.has(k)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md)。
-- `0.66` → `v0.67.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、引数なし `.is_empty()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md)。
-- `0.65` → `v0.66.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、ASCII 文字列 `.len()` 高速化、`vis migrate` なし）: [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md)。
-- `0.64` → `v0.65.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `map.get`/`has` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md)。
-- `0.63` → `v0.64.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、引数なし `.len()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md)。
-- `0.62` → `v0.63.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単純変数の複合代入 `x += rhs` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md)。
-- `0.61` → `v0.62.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、10 進整数リテラル高速経路 + `_` なし float の一時割り当て廃止、`vis migrate` なし）: [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md)。
+- `0.69` → `v0.70.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、`call_hfn_than` の一時 `Vec` プール、`vis migrate` なし）: [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
+- `0.68` → `v0.69.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単一引数 `set.union/intersect/diff` + `set` helper 共通化、`vis migrate` なし）: [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md)。
+- `0.66` → `v0.68.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単一引数 `set.has(k)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md)。
+- `0.66` → `v0.67.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、引数なし `.is_empty()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md)。
+- `0.65` → `v0.66.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、ASCII 文字列 `.len()` 高速化、`vis migrate` なし）: [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md)。
+- `0.64` → `v0.65.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単一引数 `map.get`/`has` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md)。
+- `0.63` → `v0.64.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、引数なし `.len()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md)。
+- `0.62` → `v0.63.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単純変数の複合代入 `x += rhs` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md)。
+- `0.61` → `v0.62.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、10 進整数リテラル高速経路 + `_` なし float の一時割り当て廃止、`vis migrate` なし）: [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md)。
 - `0.60` → `v0.61.0` アップグレードガイド（2026-12-26、ベトナム語、`xs[i]=v` env 直接書き込み、`vis migrate` なし）: [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md)。
 - `0.59` → `v0.60.0` アップグレードガイド（2026-12-26、前版、`HExpr::Interp` O(1) 容量見積もり、`vis migrate` なし）: [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md)。
 - `0.56` → `v0.57.0` アップグレードガイド（2026-12-26、前版、`worker_tick` 分割、`vis migrate` なし）: [`../vi/nang-cap-0.56-len-0.57.md`](../vi/nang-cap-0.56-len-0.57.md)。
