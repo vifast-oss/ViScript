@@ -242,6 +242,10 @@
 
 - Đường nhanh `str.starts_with`/`ends_with` một đối số (`ADR-106`), API `665/35`; A/B strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% (5 ms layout), push +1,33% (1 ms); tag `76e30798…` → `fb4bde0fd`; web `build-20261227204236`.
 
+## 3.63. `v0.76.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1176`)
+
+- (`ADR-107`) đường nhanh `str.is_ascii()` không đối số (bỏ hai `format!` R5c); A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09% (1 ms), list +0,91% (1 ms), show +1,38% (5 ms layout báo cáo thật), push/mapins/opt/map 0,00%, setadd −2,63% (1 ms); API 665/35.
+
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
