@@ -137,9 +137,7 @@
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
 - Refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`.
 ## 3.32. `v0.45.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1114`/`VD-1115`)
-
 - Nội suy `show_into` (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`.
-
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 
 - `show_*_into`/`fast_interp` (`ADR-077`), API `665/35`; A/B showbench VM −20,30%/interp −10,48%; tag `241eae64…` → `c0733021a`; Release `f9ff7c65…`; web `build-20261226170957`.
@@ -245,6 +243,8 @@
 ## 3.73. `v0.86.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1196`/`VD-1197`)
 - (`ADR-117`) str split/remove/matches; A/B strsplit 281→174 ms −38,08%; tag `70978fe5…` → `3d54cb7a4`; web `build-20261228054414`.
 ## 3.74. `v0.87.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1198`/`VD-1199`)
-- (`ADR-118`) gom `str` vào `goi_ham_str.rs`; split/trim_matches/lines/split_whitespace; A/B strmisc 204→97 ms −52,45%; tag `437a1a94…` → `e02362f6d`; web `build-20261228062913`.
+- (`ADR-118`) gom `str`; A/B strmisc 204→97 ms −52,45%; tag `437a1a94…` → `e02362f6d`; web `build-20261228062913`.
+## 3.75. `v0.88.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1200`)
+- (`ADR-119`) `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`; collops 137→68 ms (−50,36%); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
