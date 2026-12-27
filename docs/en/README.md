@@ -28,7 +28,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 ## Notes
 
 - Current documented release: `v0.74.0` (2026-12-26; architecture & performance fast single-argument `str.contains(sub)`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: strcontains 107→92 ms (−14.02%), strupper 59→60 ms (+1.69%, 1 ms), listbench47 0.00%, showbench46 rerun 0.00% (first run +6.41% layout/bimodal — reported honestly), push/setadd/setrm/mapbench 0.00%, mapinsbench −10.47% layout, opt-bench +3.70% (1 ms noise), stdout matches; `API-STD = 665/35` unchanged; historical `v0.73.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.73` → `v0.74.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `str.contains(sub)`; no `vis migrate`): [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md).
+- Upgrade guide `0.73` → `v0.74.0` (released 2026-12-26; Vietnamese; fast single-argument `str.contains(sub)`; no `vis migrate`): [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md).
 - Upgrade guide `0.72` → `v0.73.0` (previous release 2026-12-26; Vietnamese; O(1) `sig_of(std/*)` via `StdId::from_name`; no `vis migrate`): [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md).
 - Upgrade guide `0.71` → `v0.72.0` (previous release 2026-12-26; Vietnamese; fast single-argument `set.add(v)`/`set.remove(v)`; no `vis migrate`): [`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md).
 - Upgrade guide `0.70` → `v0.71.0` (previous release 2026-12-26; Vietnamese; fast single-argument `list.push(v)`; no `vis migrate`): [`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md).

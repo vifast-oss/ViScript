@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.74.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.73-contains-0.74.md`](vi/nang-cap-0.73-contains-0.74.md) | Hướng dẫn nâng cấp 0.73 → `v0.74.0` (2026-12-26, `VD-1172`; bản chuẩn bị phát hành): đường nhanh `str.contains(sub)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.73-contains-0.74.md`](vi/nang-cap-0.73-contains-0.74.md) | Hướng dẫn nâng cấp 0.73 → `v0.74.0` (2026-12-26, `VD-1172`; bản phát hành): đường nhanh `str.contains(sub)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.72-std-lookup-0.73.md`](vi/nang-cap-0.72-std-lookup-0.73.md) | Hướng dẫn nâng cấp 0.72 → `v0.73.0` (2026-12-26, `VD-1170`; bản trước): tra `sig_of(std/*)` O(1) qua `StdId::from_name`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.71-set-add-0.72.md`](vi/nang-cap-0.71-set-add-0.72.md) | Hướng dẫn nâng cấp 0.71 → `v0.72.0` (2026-12-26, `VD-1168`; bản trước): đường nhanh `set.add(v)`/`set.remove(v)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.70-push-0.71.md`](vi/nang-cap-0.70-push-0.71.md) | Hướng dẫn nâng cấp 0.70 → `v0.71.0` (2026-12-26, `VD-1166`; bản trước): đường nhanh `list.push(v)` một đối số, `API-STD = 665/35` không đổi; không breaking. |
