@@ -26,7 +26,8 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.65.0` (2026-12-26; 아키텍처 & 성능(단일 인수 `map.get`/`has` 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: opt-bench 24→23 ms(−4.17%), listbench47 107→107 ms(0.00%), mapbench 19→19 ms(0.00%), showbench46 365→368 ms(+0.82%, 3 ms, 정직하게 보고), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.64.0 = 665/35`; `vis migrate` 없음).
+- 현재 문서화 기준 릴리스: `v0.66.0` (2026-12-26; 아키텍처 & 성능(ASCII 문자열 `.len()` 고속화), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: showbench46 365→359 ms(−1.64%), listbench47 110→111 ms(+0.91%, 1 ms), mapbench 19→19 ms(0.00%), opt-bench 24→23 ms(−4.17%, 1 ms 노이즈 — 정직하게 보고), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.65.0 = 665/35`; `vis migrate` 없음).
+- `0.65` → `v0.66.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, ASCII 문자열 `.len()` 고속화, `vis migrate` 없음): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
 - `0.64` → `v0.65.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `map.get`/`has` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
 - `0.63` → `v0.64.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 인수 없는 `.len()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
 - `0.62` → `v0.63.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단순 변수 복합 대입 `x += rhs` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).

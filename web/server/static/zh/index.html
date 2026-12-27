@@ -172,16 +172,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.65.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>单参数 `map.get`/`map.has` 快速路径</h3>
-        <p>`v0.65.0` 优化 interpreter：helper `#[inline(never)] map_get_has_nhanh`；在 `eval_call` 中 receiver `Map` + `get`/`has` + 恰 1 个参数且无 named 时求值键一次并返回 `Value::opt`/`Bool`，其他走 `builtin::method`。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`opt-bench` `24 → 23 ms`（−4.17%）、`listbench47` `107 → 107 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%）、`showbench46` `365 → 368 ms`（+0.82%，3 ms——如实报告），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>interpreter ASCII 字符串 `.len()` 加速</h3>
+        <p>`v0.66.0` 优化 interpreter：高速 `.len()` 的 `Value::Str` 分支使用 `is_ascii() ⇒ s.len()`，非 ASCII 使用 `chars().count()`——与 VM 一致；测试覆盖 Unicode `héllo` + ASCII `abc`。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`showbench46` `365 → 359 ms`（−1.64%）、`listbench47` `110 → 111 ms`（+0.91%，1 ms）、`mapbench` `19 → 19 ms`（0.00%）、`opt-bench` `24 → 23 ms`（−4.17%，1 ms 超出范围——如实报告），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；单参数 `map.get`/`has` 跳过 `builtin::method` 分派与参数 `Vec`；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；ASCII 在 interpreter `.len()` 跳过 `chars()`，与 VM 一致；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.64→0.65`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.65→0.66`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>

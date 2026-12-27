@@ -177,16 +177,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.65.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh `map.get`/`map.has` một đối số</h3>
-        <p>`v0.65.0` tối ưu interpreter: helper `#[inline(never)] map_get_has_nhanh`; trong `eval_call`, receiver `Map` + `get`/`has` + 1 đối số không named eval khoá đúng một lần trả `Value::opt`/`Bool`, còn lại rơi `builtin::method`. A/B 21 cặp interp `taskset -c 3`: `opt-bench` `24 → 23 ms` (−4,17%), `listbench47` `107 → 107 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), `showbench46` `365 → 368 ms` (+0,82%, 3 ms — báo cáo thật), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>`.len()` chuỗi ASCII nhanh trong interpreter</h3>
+        <p>`v0.66.0` tối ưu interpreter: nhánh `Value::Str` của đường nhanh `.len()` dùng `is_ascii() ⇒ s.len()`, ngoài ASCII `chars().count()` — đồng bộ VM; test Unicode `héllo` + ASCII `abc`. A/B 21 cặp interp `taskset -c 3`: `showbench46` `365 → 359 ms` (−1,64%), `listbench47` `110 → 111 ms` (+0,91%, 1 ms), `mapbench` `19 → 19 ms` (0,00%), `opt-bench` `24 → 23 ms` (−4,17%, 1 ms ngoài phạm vi — báo cáo thật), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ dispatch `builtin::method` + `Vec` đối số cho `map.get`/`has` một đối số; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; ASCII không duyệt `chars()` ở `.len()` interpreter, khớp VM; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.64→0.65`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.65→0.66`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>

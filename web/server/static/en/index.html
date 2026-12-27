@@ -173,16 +173,16 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.65.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Fast path for single-argument `map.get`/`map.has`</h3>
-        <p>`v0.65.0` optimizes the interpreter: helper `#[inline(never)] map_get_has_nhanh`; in `eval_call`, `Map` receiver + `get`/`has` + one argument without named args evaluates the key once and returns `Value::opt`/`Bool`, otherwise `builtin::method`. A/B release binary (21 interp pairs, `taskset -c 3`): `opt-bench` `24 → 23 ms` (−4.17%), `listbench47` `107 → 107 ms` (0.00%), `mapbench` `19 → 19 ms` (0.00%), `showbench46` `365 → 368 ms` (+0.82%, 3 ms — reported honestly), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>Fast `.len()` for ASCII strings in the interpreter</h3>
+        <p>`v0.66.0` optimizes the interpreter: the `Value::Str` arm of fast `.len()` uses `is_ascii() ⇒ s.len()`, otherwise `chars().count()` — matching the VM; test covers Unicode `héllo` + ASCII `abc`. A/B release binary (21 interp pairs, `taskset -c 3`): `showbench46` `365 → 359 ms` (−1.64%), `listbench47` `110 → 111 ms` (+0.91%, 1 ms), `mapbench` `19 → 19 ms` (0.00%), `opt-bench` `24 → 23 ms` (−4.17%, 1 ms outside scope — reported honestly), stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; skips `builtin::method` dispatch + argument `Vec` for single-argument `map.get`/`has`; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; ASCII skips `chars()` in interpreter `.len()`, matching VM; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.64→0.65`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.65→0.66`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>

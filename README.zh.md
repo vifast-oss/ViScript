@@ -11,7 +11,7 @@
 
 **一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`0.65.0`**（当前公开发行版，2026-12-26） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.64.0" target="_blank" rel="noopener noreferrer"><code>v0.64.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.66.0`**（当前公开发行版，2026-12-26） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.65.0" target="_blank" rel="noopener noreferrer"><code>v0.65.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 665`，`v0.65.0` 为 35 个模块、665 个函数（无 API 变更）；历史 `v0.64.0` 为 665/35、`v0.63.0` 为 665/35、`v0.62.0` 为 665/35、`v0.61.0` 为 665/35、`v0.60.0` 为 665/35、`v0.59.0` 为 665/35、`v0.58.0` 为 665/35、`v0.57.0` 为 665/35、`v0.56.0` 为 665/35、`v0.55.0` 为 665/35、`v0.54.0` 为 665/35、`v0.53.0` 为 665/35、`v0.52.0` 为 665/35、`v0.51.0` 为 665/35、`v0.50.0` 为 665/35、`v0.49.0` 为 665/35、`v0.48.0` 为 665/35、`v0.43.0` 为 665/35、`v0.42.0` 为 663/35、`v0.41.0` 为 661/35、`v0.40.0` 为 657/35，`v0.39.0` 为 654/35，`v0.38.0` 为 648/35，`v0.37.0` 为 643/35，`v0.36.0` 为 642/35，`v0.35.0` 为 641/35，`v0.34.0` 为 640/35，`v0.33.0` 为 639/35，`v0.32.0` 为 637/35，`v0.31.0` 为 635/35，`v0.30.0` 为 632/35，`v0.29.0` 为 630/35，`v0.28.0` 为 627/35，`v0.27.0` 为 624/35，`v0.26.0` 为 621/35，`v0.25.0` 为 618/35，`v0.24.0` 为 615/35，`v0.23.0` 为 612/35，`v0.22.0` 为 610/35，`v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 665`，`v0.66.0` 为 35 个模块、665 个函数（无 API 变更）；历史 `v0.65.0` 为 665/35、`v0.64.0` 为 665/35、`v0.63.0` 为 665/35、`v0.62.0` 为 665/35、`v0.61.0` 为 665/35、`v0.60.0` 为 665/35、`v0.59.0` 为 665/35、`v0.58.0` 为 665/35、`v0.57.0` 为 665/35、`v0.56.0` 为 665/35、`v0.55.0` 为 665/35、`v0.54.0` 为 665/35、`v0.53.0` 为 665/35、`v0.52.0` 为 665/35、`v0.51.0` 为 665/35、`v0.50.0` 为 665/35、`v0.49.0` 为 665/35、`v0.48.0` 为 665/35、`v0.43.0` 为 665/35、`v0.42.0` 为 663/35、`v0.41.0` 为 661/35、`v0.40.0` 为 657/35，`v0.39.0` 为 654/35，`v0.38.0` 为 648/35，`v0.37.0` 为 643/35，`v0.36.0` 为 642/35，`v0.35.0` 为 641/35，`v0.34.0` 为 640/35，`v0.33.0` 为 639/35，`v0.32.0` 为 637/35，`v0.31.0` 为 635/35，`v0.30.0` 为 632/35，`v0.29.0` 为 630/35，`v0.28.0` 为 627/35，`v0.27.0` 为 624/35，`v0.26.0` 为 621/35，`v0.25.0` 为 618/35，`v0.24.0` 为 615/35，`v0.23.0` 为 612/35，`v0.22.0` 为 610/35，`v0.21.0` 为 608/35，`v0.20.0` 为 605/35，`v0.19.0` 为 603/35，`v0.18.0` 为 601/35，`v0.17.0` 为 599/35，`v0.16.0` 为 597/35、`v0.15.0` 为 594/35、`v0.14.0` 为 `565/34`、`v0.13.0` 为 `502/34`、`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -523,7 +523,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
 | `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：**`v0.65.0`**（2026-12-26）是**架构与性能（单参数 `map.get(k)`/`map.has(k)` 快速路径）**版本（**无 API/ABI/format 变更**、无 `vis migrate`、仅打 `v0.65.0` 标签、不打 `1.0.0`）：helper `#[inline(never)] map_get_has_nhanh`；在 `eval_call` 中 receiver 为 `Value::Map`、名称 `get`/`has`、恰 1 个参数且无 named 时求值键一次并返回 `Value::opt`/`Bool`，其他走 `builtin::method`。发布二进制 A/B（`taskset -c 3`、21 组、`--interp --time --no-cache --unlimited-budget`）：`opt-bench` `24 → 23 ms`（−4.17%）、`listbench47` `107 → 107 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%）、`showbench46` `365 → 368 ms`（+0.82%，3 ms——如实报告），stdout 一致。不变量：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、ADR-043 例外、固定 `rusqlite =0.37.0`；历史 `v0.64.0 = 665/35` 保持。缓存标签 `0.65.0+v065-2026-12-26-0.65-map-get-has-fast-path`。非目标：无新 API、无语义变更；未运行 soak 24h。详见 [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md)。
+> 版本说明：**`v0.66.0`**（2026-12-26）是**架构与性能（interpreter ASCII 字符串 `.len()` 加速）**版本（**无 API/ABI/format 变更**、无 `vis migrate`、仅打 `v0.66.0` 标签、不打 `1.0.0`）：无参 `.len()` 的 `Value::Str` 分支使用 `is_ascii() ⇒ s.len()`，非 ASCII 使用 `chars().count()`——与 VM 一致。发布二进制 A/B（`taskset -c 3`、21 组、`--interp --time --no-cache --unlimited-budget`）：`showbench46` `365 → 359 ms`（−1.64%）、`listbench47` `110 → 111 ms`（+0.91%，1 ms）、`mapbench` `19 → 19 ms`（0.00%）、`opt-bench` `24 → 23 ms`（−4.17%，1 ms，超出范围故为分辨率噪声——如实报告），stdout 一致。不变量：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、ADR-043 例外、固定 `rusqlite =0.37.0`；历史 `v0.65.0 = 665/35` 保持。缓存标签 `0.66.0+v066-2026-12-26-0.66-len-ascii-fast-path`。非目标：无新 API、无语义变更；未运行 soak 24h。详见 [`docs/vi/nang-cap-0.65-len-0.66.md`](docs/vi/nang-cap-0.65-len-0.66.md)。
 
 ---
 
@@ -535,7 +535,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.65.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) —— 0.64 → 0.65.0 升级指南（2026-12-26；候选发布；单参数 `map.get`/`has` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.65-len-0.66.md`](docs/vi/nang-cap-0.65-len-0.66.md) —— 0.65 → 0.66.0 升级指南（2026-12-26；候选发布；ASCII 字符串 `.len()` 加速，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) —— 0.64 → 0.65.0 升级指南（2026-12-26；上一版；单参数 `map.get`/`has` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md) —— 0.63 → 0.64.0 升级指南（2026-12-26；上一版；无参 `.len()` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md) —— 0.62 → 0.63.0 升级指南（2026-12-26；上一版；简单变量复合赋值 `x += rhs` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.61-len-0.62.md`](docs/vi/nang-cap-0.61-len-0.62.md) —— 0.61 → 0.62.0 升级指南（2026-12-26；上一版；十进制整数字面量快速路径 + 无 `_` 浮点数免临时分配，`API-STD 665/35` 不变；无兼容性破坏）。

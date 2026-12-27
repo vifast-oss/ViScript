@@ -27,7 +27,8 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.65.0` (2026-12-26; architecture & performance fast single-argument `map.get`/`has`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: opt-bench 24→23 ms (−4.17%), listbench47 107→107 ms (0.00%), mapbench 19→19 ms (0.00%), showbench46 365→368 ms (+0.82%, 3 ms, reported honestly), stdout matches; `API-STD = 665/35` unchanged; historical `v0.64.0 = 665/35`; no `vis migrate`).
+- Current documented release: `v0.66.0` (2026-12-26; architecture & performance fast `.len()` for ASCII strings, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: showbench46 365→359 ms (−1.64%), listbench47 110→111 ms (+0.91%, 1 ms), mapbench 19→19 ms (0.00%), opt-bench 24→23 ms (−4.17%, 1 ms noise — reported honestly), stdout matches; `API-STD = 665/35` unchanged; historical `v0.65.0 = 665/35`; no `vis migrate`).
+- Upgrade guide `0.65` → `v0.66.0` (release candidate 2026-12-26; Vietnamese; fast `.len()` for ASCII strings; no `vis migrate`): [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md).
 - Upgrade guide `0.64` → `v0.65.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `map.get`/`has`; no `vis migrate`): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
 - Upgrade guide `0.63` → `v0.64.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `.len()`; no `vis migrate`): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
 - Upgrade guide `0.62` → `v0.63.0` (release candidate 2026-12-26; Vietnamese; fast compound assignment `x += rhs` on simple variables; no `vis migrate`): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
