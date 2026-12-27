@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1160`/`VD-1161`). **`v0.68.0` ĐÃ PHÁT HÀNH** (`7e0a138e…` → `2d1c76fb3`, web `build-20261227141506`): đường nhanh `set.has(k)` một đối số (API `665/35`; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% nhiễu/layout). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1162`/`VD-1163`). **`v0.69.0` ĐÃ PHÁT HÀNH** (`ac909c22…` → `651b29480`, web `build-20261227150704`): đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set` (API `665/35`; A/B setopsbench −5,88%, list −0,86% 1 ms, show +0,85% 3 ms — báo cáo thật, opt 24→23 1 ms nhiễu, map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -122,11 +122,11 @@
 
 ## 3.21. `v0.34.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.count_ignore_ascii_case` (`ADR-065`), API `640/35`; tag `acfb0ef9…` → `b8422e841`.
+- `bytes.count_ignore_ascii_case` (`ADR-065`), tag `acfb0ef9…` → `b8422e841`.
 
 ## 3.22. `v0.35.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.rsplitn` (`ADR-066`), API `641/35`; tag `ee9630e3…` → `297065264`.
+- `bytes.rsplitn` (`ADR-066`), tag `ee9630e3…` → `297065264`.
 
 ## 3.23. `v0.36.0` — ĐÃ PHÁT HÀNH
 
@@ -202,37 +202,37 @@
 ## 3.48. `v0.61.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1146`/`VD-1147`)
 
 - Ghi trực tiếp ô env cho `xs[i]=v` (`list`/`map`) (`ADR-092`), API `665/35`; A/B listbench −6,40%, show −5,38%; tag `45aef74f…` → `d3e7e6400`.
-## 3.49. `v0.62.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1148`/`VD-1149`)
+## 3.49. `v0.62.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_` (`ADR-093`), API `665/35`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%; tag `cf5a00f2…` → `6d6114688`.
 
-## 3.50. `v0.63.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1150`/`VD-1151`)
+## 3.50. `v0.63.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh gán ghép `x += rhs` trên biến đơn (`ADR-094`), API `665/35`; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% (1 ms); tag `71bf3b88…` → `4e8a92054`.
 
-## 3.51. `v0.64.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1152`/`VD-1153`)
+## 3.51. `v0.64.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh `.len()` không đối số (`ADR-095`), API `665/35`; A/B show −8,44%, list/opt/map 0,00%; tag `63859872…` → `67dac2ce4`.
 
-## 3.52. `v0.65.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1154`/`VD-1155`)
+## 3.52. `v0.65.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh `map.get`/`has` một đối số (`ADR-096`), API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms); tag `1736aa2f…` → `c67c40d1e`.
 
-## 3.53. `v0.66.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`)
+## 3.53. `v0.66.0` — ĐÃ PHÁT HÀNH
 
 - `.len()` chuỗi ASCII nhanh (`ADR-097`), API `665/35`; A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms nhiễu); tag `7d669bf0…` → `316940f3d`.
 
-## 3.54. `v0.67.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1158`/`VD-1159`)
+## 3.54. `v0.67.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh `.is_empty()` không đối số (`ADR-098`), API `665/35`; A/B isemptybench −26,23%, list +0,94% (1 ms), show +0,56% (2 ms), opt/map 0,00%; tag `fff36dd8…` → `a56c49b19`.
 
-## 3.55. `v0.68.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1160`/`VD-1161`)
+## 3.55. `v0.68.0` — ĐÃ PHÁT HÀNH
 
 - Đường nhanh `set.has(k)` một đối số (`ADR-099`), API `665/35`; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% (nhiễu/layout); tag `7e0a138e…` → `2d1c76fb3`; Release `4fa328dd…`; web `build-20261227141506`.
 
-## 3.56. `v0.69.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1162`)
+## 3.56. `v0.69.0` — ĐÃ PHÁT HÀNH
 
-- **(`ADR-100`)**: đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set`; A/B setops −5,88%, list −0,86% (1 ms), show +0,85% (3 ms, báo cáo thật), opt 24→23 (1 ms nhiễu), map 0,00%; API 665/35.
+- Đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set` (`ADR-100`), API `665/35`; A/B setopsbench −5,88%, list −0,86% (1 ms), show +0,85% (3 ms, báo cáo thật), opt 24→23 (1 ms nhiễu), map 0,00%; tag `ac909c22…` → `651b29480`; Release `a0c1b1ab…`; web `build-20261227150704`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
