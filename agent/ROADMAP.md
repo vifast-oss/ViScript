@@ -33,17 +33,6 @@
 - **Phát hành (xong `VD-1041`)**: tag annotated `v0.15.0` object `73dae300fa4a24936292a51c42259a207d767a2e` trỏ `630257399`; build 4 host + VSIX `4efa1cf6…`; ký Ed25519 14 asset (`SHA256SUMS` `2931f1fa…`, `channel-stable.json` `f9dfffaf…`, `.sig` `a460ecdf…`); GitHub Release `Latest` 14 asset; tải lại verify 13/13 + E2E live PASS; deploy web `build-20261221125458` + live check PASS. Chi tiết `JOURNAL/2026-12-21-v0.15.0-release.md`. Sau `v0.15.0` là sóng `0.16` (`ST-1449..ST-1479`, `VD-1043..VD-1055`): `http.parse_multipart`/`get_bytes*`/`request_bytes*` dần, tối ưu stream/json/toml, fuzz decoder/runtime/HTTP/TZif, hardening; soak 10/10 + fuzz 8h seed `20261225` 0 vi phạm (xem `reports/R206-viscript.md`).
 - **Giai đoạn tiếp theo (`VD-1042`, tới 10:00 JST thứ Ba 2026-12-22)**: tiếp tục cải tiến hướng `0.16.0`/`1.0.0` (ưu tiên giờ thấp điểm cần LLM, giờ cao điểm việc nặng 0-LLM); chưa chạy soak 24h/fuzz 8h — không tuyên bố hoàn tất đóng băng dài hạn.
 
-## 3.3. `v0.16.0` — ĐÃ PHÁT HÀNH
-- **Đã triển khai (`ST-1449..ST-1479`)**: `http.parse_multipart` văn bản (`ADR-046`; `filename*` RFC 5987 + obs-fold + chặn CTL header), `http.get_bytes`/`http.get_bytes_timeout` (`ADR-047`; GET nhị phân, redirect ≤5, cookie jar, gzip, trần 8 MiB, async reactor `ThanBytes`, cap fail-closed), tối ưu `json.get_path*`, `toml.decode`, `toml.encode`, `stream.fold` VM, `vis lint --fix` L001/L003, fuzz tất định decoder/runtime/TZif/HTTP/misc, `vis-state-check` khoá hằng đóng băng, ổn định test đa nền. `API-STD = 597/35`.
-- **Phát hành**: tag annotated `v0.16.0` object `751e366f7d2f991fb2cbbfcae5684b29938fe2ec` trỏ `e9cd19a348a0400b231e07637685ddba66ea9932`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 29c0b78c…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full + soak 10/10 + fuzz dài 0-LLM 0 vi phạm. Chi tiết `reports/R206-viscript.md`, `JOURNAL/2026-12-25-v0.16.0-release.md`.
-- **Non-goal trung thực**: chưa chạy soak 24h; chưa fuzz HTTP/2/TLS server; multipart nhị phân, `get_bytes*` status/headers, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal. **Chuỗi `0.x` tiếp tục** với `v0.17.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
-
-## 3.4. `v0.17.0` — ĐÃ PHÁT HÀNH
-
-- **Đã triển khai (`ST-1482..ST-1484`)**: `http.request_bytes`/`http.request_bytes_timeout` (`ADR-048`) — gửi thân nhị phân `bytes` trần 8 MiB, trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã HTTP (3xx/4xx/5xx `Ok`, không tự redirect), validate method/header, cookie jar, gzip 2xx; sync H1 + H2 `NetHost::http2_request`, async reactor `HinhDang::DayDuBytes` cap fail-closed; E2E parity interp≡VM sync/async + cap audit; `API-STD = 599/35`. Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/upgrade guide `docs/vi/nang-cap-0.16-len-0.17.md`; cache `0.17.0+v017-2026-12-25-0.17-http-request-bytes` khoá ghim `19c2e029…`.
-- **Phát hành**: tag annotated `v0.17.0` object `f5e98c2b98ad1415ff1e774d241d118038af7f8a` trỏ `4ed620b2f9c5de06afc1f29f526c035328003ab3`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS b1fc0a50…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full (macOS 557,9 s, Windows PASS, Linux local) + soak 10/10 1008 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R207-viscript.md`, `JOURNAL/2026-12-25-v0.17.0-release.md`.
-- **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.17 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `request_bytes*` chưa streaming/redirect; multipart nhị phân, `get_bytes*` status/headers, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal. **Chuỗi `0.x` tiếp tục** với `v0.18.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
-
 ## 3.5. `v0.18.0` — ĐÃ PHÁT HÀNH
 
 - **Đã triển khai (`ST-1485..ST-1488`)**: `http.get_resp_bytes`/`http.get_resp_bytes_timeout` (`ADR-049`) — GET nhị phân trả `Result[HttpRespBytes, Error]` map `{status, headers, body: bytes}` cho mọi mã HTTP (3xx/4xx/5xx `Ok`, không tự redirect), gzip 2xx, cookie jar; sync H1/H2 + async reactor `HinhDang::DayDuBytes` cap fail-closed; tối ưu giải mã `std/base64` bằng bảng tra 256 byte (giữ nguyên padding/bit đệm/lỗi; A/B 16 KB × 1000 interp 89→21 ms, VM 85→20 ms ~−76%); `API-STD = 601/35`. Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.17-len-0.18.md`; cache `0.18.0+v018-2026-12-25-0.18-http-get-resp-bytes-base64-lookup` khoá ghim `916870d5…`.
@@ -244,6 +233,10 @@
 ## 3.60. `v0.73.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1170`/`VD-1171`)
 
 - Tra `sig_of(std/*)` O(1) qua `StdId::from_name` (`ADR-104`), API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%; tag `da6536fa…` → `62ad92ed2`; Release `f5203281…`; web `build-20261227190828`.
+
+## 3.61. `v0.74.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1172`)
+
+- (`ADR-105`) đường nhanh `str.contains(sub)` một đối số trong interpreter; A/B strcontains 107→92 ms (−14,02%), strupper +1,69% (1 ms), list/push/setadd/setrm/map 0,00%, show rerun 0,00% (lần đầu +6,41% layout), mapins −10,47% layout, opt +3,70% (1 ms); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
