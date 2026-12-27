@@ -146,7 +146,7 @@
 
 ## 3.27. `v0.40.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_empty`/`repeat`/`reverse` (`ADR-071`), `API-STD = 657/35`; tag `0d250043…` → `1c026ff8f`; Release 14 asset (`SHA256SUMS 69098db8…`); web `build-20261226094803`. Chi tiết `reports/R230-viscript.md`, `JOURNAL/2026-12-26-v0.40.0-release.md`.
+- `bytes.is_empty`/`repeat`/`reverse` (`ADR-071`), API `657/35`; tag `0d250043…` → `1c026ff8f`; Release `69098db8…`.
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
 
@@ -216,7 +216,11 @@
 
 ## 3.52. `v0.65.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1154`/`VD-1155`)
 
-- Đường nhanh `map.get`/`has` một đối số (`ADR-096`), API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms, báo cáo thật); tag `1736aa2f…` → `c67c40d1e`; Release `778e8be7…`; web `build-20261227112959`.
+- Đường nhanh `map.get`/`has` một đối số (`ADR-096`), API `665/35`; A/B opt −4,17%, list/map 0,00%, show +0,82% (3 ms); tag `1736aa2f…` → `c67c40d1e`; Release `778e8be7…`.
+
+## 3.53. `v0.66.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1156`)
+
+- **(`ADR-097`)**: `.len()` chuỗi ASCII nhanh trong interpreter (`is_ascii ⇒ len`); A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms, nhiễu); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
