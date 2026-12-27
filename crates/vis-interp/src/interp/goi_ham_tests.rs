@@ -373,3 +373,46 @@ fn st1640_set_ops_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set ops");
     assert_eq!(it.take_stdout(), "6\n2\n2\n");
 }
+/// **ST-1685 (v0.84.0)**: đường nhanh `list.contains`/`index_of`/`last_index_of`,
+/// `map.contains_key`, `bytes.get` trả đúng semantics (trùng lặp, rỗng, ngoài dải, âm).
+#[test]
+fn st1685_list_map_lookup_nhanh() {
+    let h = ha(r#"fn main():
+    let xs: list[int] = [1, 2, 3, 2]
+    print(xs.contains(2), xs.contains(9))
+    match xs.index_of(2):
+        Some(v): print(v)
+        None: print(-1)
+    match xs.last_index_of(2):
+        Some(v): print(v)
+        None: print(-1)
+    let rong: list[int] = []
+    print(rong.contains(1))
+    match rong.index_of(1):
+        Some(v): print(v)
+        None: print(-1)
+    let m: map[str, int] = {"a": 1, "b": 2}
+    print(m.contains_key("a"), m.contains_key("z"), m.contains_key("a") == m.has("a"))
+    let b: bytes = b"abc"
+    match b.get(1):
+        Some(v): print(v)
+        None: print(-1)
+    match b.get(5):
+        Some(v): print(v)
+        None: print(-1)
+    match b.get(-1):
+        Some(v): print(v)
+        None: print(-1)
+    let bon: bytes = b""
+    match bon.get(0):
+        Some(v): print(v)
+        None: print(-1)
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình tra cứu list/map/bytes");
+    assert_eq!(
+        it.take_stdout(),
+        "true false\n1\n3\nfalse\n-1\ntrue false true\n98\n-1\n-1\n-1\n"
+    );
+}

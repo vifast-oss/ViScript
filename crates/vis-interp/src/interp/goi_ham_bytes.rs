@@ -105,4 +105,23 @@ impl<'a> Interp<'a> {
             (_, sub) => crate::builtin::method(self, recv, name, vec![sub], span),
         }
     }
+
+    /// **ST-1685 (v0.84.0)**: `bytes.get(i)` một đối số — eval `i` đúng một lần; chỉ số âm
+    /// hoặc ngoài độ dài ⇒ `None`; sai kiểu rơi `builtin::method` giữ trap.
+    #[inline(never)]
+    pub(super) fn bytes_get_nhanh(&mut self, recv: Value, arg: &HExpr, span: Span) -> R<Value> {
+        let i = self.eval(arg)?;
+        if let (Value::Bytes(bs), Value::Int(i)) = (&recv, &i) {
+            let v = if *i >= 0 {
+                usize::try_from(*i)
+                    .ok()
+                    .and_then(|i| bs.get(i).copied())
+                    .map(|b| Value::Int(b as i64))
+            } else {
+                None
+            };
+            return Ok(Value::opt(v));
+        }
+        crate::builtin::method(self, recv, "get", vec![i], span)
+    }
 }

@@ -10,6 +10,8 @@ use super::*;
 
 #[path = "goi_ham_bytes.rs"]
 mod goi_ham_bytes;
+#[path = "goi_ham_list.rs"]
+mod goi_ham_list;
 
 impl<'a> Interp<'a> {
     /// **ST-1634 (v0.67.0)**: đường nhanh `is_empty()` không đối số (str/list/map/set), tách
@@ -217,6 +219,7 @@ impl<'a> Interp<'a> {
 
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
     /// `eval_call` để tránh phình mã đường nóng `.len()`.
+    /// **ST-1685 (v0.84.0)**: thêm `map.contains_key(k)` (cùng semantics `has`).
     #[inline(never)]
     fn map_get_has_nhanh(&mut self, recv: &Value, name: &str, arg: &HExpr) -> R<Option<Value>> {
         let k = self.eval(arg)?;
@@ -374,6 +377,22 @@ impl<'a> Interp<'a> {
             {
                 return self.bytes_contains_nhanh(recv, name, &args[0], span);
             }
+            // **ST-1685 (v0.84.0)**: đường nhanh `list.contains`/`index_of`/`last_index_of`
+            // và `bytes.get(i)` một đối số — helper `#[inline(never)]`; sai kiểu rơi đường cũ.
+            if matches!(&recv, Value::List(_))
+                && args.len() == 1
+                && named.is_empty()
+                && matches!(name.as_str(), "contains" | "index_of" | "last_index_of")
+            {
+                return self.list_tim_nhanh(recv, name, &args[0], span);
+            }
+            if matches!(&recv, Value::Bytes(_))
+                && args.len() == 1
+                && named.is_empty()
+                && name == "get"
+            {
+                return self.bytes_get_nhanh(recv, &args[0], span);
+            }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
             // `ends_with` một đối số — helper `#[inline(never)]`; đối số sai kiểu rơi
             // `builtin::method` giữ nguyên trap; `starts_with`/`ends_with` tránh R5c `format!`.
@@ -398,7 +417,7 @@ impl<'a> Interp<'a> {
             if matches!(&recv, Value::Map(_))
                 && args.len() == 1
                 && named.is_empty()
-                && matches!(name.as_str(), "get" | "has")
+                && matches!(name.as_str(), "get" | "has" | "contains_key")
             {
                 if let Some(v) = self.map_get_has_nhanh(&recv, name, &args[0])? {
                     return Ok(v);
