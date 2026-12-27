@@ -26,7 +26,8 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.67.0`（2026-12-26；架构与性能（无参 `.is_empty()` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：isemptybench 61→45 ms（−26.23%）、listbench47 106→107 ms（+0.94%，1 ms）、showbench46 359→361 ms（+0.56%，2 ms——如实报告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.66.0 = 665/35`；无 `vis migrate`）。
+- 当前文档对应发布版本：`v0.68.0`（2026-12-26；架构与性能（单参数 `set.has(k)` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：sethasbench 51→49 ms（−3.92%）、listbench47 110→110 ms（+0.94%，1 ms）、showbench46 365→360 ms（+0.56%，2 ms——如实报告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.67.0 = 665/35`；无 `vis migrate`）。
+- `0.66` → `v0.68.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `set.has(k)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md)。
 - `0.66` → `v0.67.0` 升级指南（候选发布 2026-12-26，越南语，无参 `.is_empty()` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md)。
 - `0.65` → `v0.66.0` 升级指南（候选发布 2026-12-26，越南语，ASCII 字符串 `.len()` 加速，无 `vis migrate`）：[`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md)。
 - `0.64` → `v0.65.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `map.get`/`has` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md)。

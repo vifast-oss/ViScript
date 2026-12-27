@@ -26,7 +26,8 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.67.0`（2026-12-26; アーキテクチャ & パフォーマンス（引数なし `.is_empty()` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: isemptybench 61→45 ms（−26.23%）、listbench47 106→107 ms（+0.94%、1 ms）、showbench46 359→361 ms（+0.56%、2 ms — 正直に報告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.66.0 = 665/35`; `vis migrate` なし）。
+- 現在の文書化対象リリース: `v0.68.0`（2026-12-26; アーキテクチャ & パフォーマンス（単一引数 `set.has(k)` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: sethasbench 51→49 ms（−3.92%）、listbench47 110→110 ms（+0.94%、1 ms）、showbench46 365→360 ms（+0.56%、2 ms — 正直に報告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.67.0 = 665/35`; `vis migrate` なし）。
+- `0.66` → `v0.68.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `set.has(k)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md)。
 - `0.66` → `v0.67.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、引数なし `.is_empty()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md)。
 - `0.65` → `v0.66.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、ASCII 文字列 `.len()` 高速化、`vis migrate` なし）: [`../vi/nang-cap-0.65-len-0.66.md`](../vi/nang-cap-0.65-len-0.66.md)。
 - `0.64` → `v0.65.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `map.get`/`has` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md)。
