@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1184`/`VD-1185`). **`v0.80.0` ĐÃ PHÁT HÀNH** (`9aa9ecf1…` → `1da0c0628`): `str.byte_len`/`char_count`/`reverse` (API `665/35`; A/B strmeta 130→43 ms −66,92%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; kiến trúc & hiệu năng; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1186`/`VD-1187`). **`v0.81.0` ĐÃ PHÁT HÀNH** (`6bf5bdeb…` → `da94f177a`, web `build-20261228020606`): `str.parse_int`/`parse_float`/`parse_bool` (API `665/35`; A/B strparse 220→154 ms −30,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; kiến trúc & hiệu năng; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -243,8 +243,8 @@
 ## 3.66. `v0.79.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1182`/`VD-1183`)
 - Đường nhanh `str.upper`/`str.lower` không đối số (`ADR-110`), API `665/35`; A/B strupplow 56→50 ms (−10,71% 6 ms), phụ nhỏ ±1–2 ms; tag `29a13b36…` → `02cdac2f8`; web `build-20261228002657`.
 ## 3.67. `v0.80.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1184`/`VD-1185`)
-- Đường nhanh `str.byte_len`/`str.char_count`/`str.reverse` không đối số (`ADR-111`), API `665/35`; A/B strmeta 130→43 ms (−66,92% 87 ms), strupplow +2,00% 1 ms, strtrims +2,08% 1 ms, strpreds −2,13% 1 ms, strascii/strstarts/strends/strcontains 0,00%, list −1,80% 2 ms, show −1,57% 6 ms layout, push 0,00%, setadd −2,44% 1 ms, mapins −1,39% 1 ms, opt/map 0,00%; tag `9aa9ecf1…` → `1da0c0628`; web `build-20261228011330`.
-## 3.68. `v0.81.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1186`)
-- (`ADR-112`) đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không đối số (bỏ hai `format!` R5c); A/B strparse 220→154 ms (−30,00%, 66 ms), phụ ±1–6 ms/0,00%; API 665/35.
+- Đường nhanh `str.byte_len`/`char_count`/`reverse` không đối số (`ADR-111`), API `665/35`; A/B strmeta 130→43 ms (−66,92% 87 ms), phụ ±1–2 ms/0,00%; tag `9aa9ecf1…` → `1da0c0628`; web `build-20261228011330`.
+## 3.68. `v0.81.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1186`/`VD-1187`)
+- Đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không đối số (`ADR-112`), API `665/35`; A/B strparse 220→154 ms (−30,00% 66 ms), phụ ±1–6 ms/0,00%, strcontains +4,21% (rerun 0,00%), show +1,65% (6 ms layout); tag `6bf5bdeb…` → `da94f177a`; web `build-20261228020606`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
