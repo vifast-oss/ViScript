@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1162`/`VD-1163`). **`v0.69.0` ĐÃ PHÁT HÀNH** (`ac909c22…` → `651b29480`, web `build-20261227150704`): đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set` (API `665/35`; A/B setopsbench −5,88%, list −0,86% 1 ms, show +0,85% 3 ms — báo cáo thật, opt 24→23 1 ms nhiễu, map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1164`/`VD-1165`). **`v0.70.0` ĐÃ PHÁT HÀNH** (`83c72fe8…` → `4dddfabef`, web `build-20261227160540`): pool `Vec` tạm cho `call_hfn_than` (API `665/35`; A/B callbench −23,63%, list/opt/map 0,00%, show +1,40% 5 ms layout — báo cáo thật). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -234,9 +234,9 @@
 
 - Đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set` (`ADR-100`), API `665/35`; A/B setopsbench −5,88%, list −0,86% (1 ms), show +0,85% (3 ms, báo cáo thật), opt 24→23 (1 ms nhiễu), map 0,00%; tag `ac909c22…` → `651b29480`; Release `a0c1b1ab…`; web `build-20261227150704`.
 
-## 3.57. `v0.70.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1164`)
+## 3.57. `v0.70.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1164`/`VD-1165`)
 
-- (`ADR-101`) pool `Vec` tạm cho `call_hfn_than` (bỏ `HashSet` SipHash mỗi lời gọi hàm tên); A/B callbench −23,63%, list/opt/map 0,00%, show +1,40% (5 ms layout, báo cáo thật); API 665/35.
+- Pool `Vec` tạm cho `call_hfn_than` (`ADR-101`), API `665/35`; A/B callbench 402→307 ms (−23,63%), list/opt/map 0,00%, show +1,40% (5 ms layout, báo cáo thật); tag `83c72fe8…` → `4dddfabef`; Release `b2533587…`; web `build-20261227160540`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
