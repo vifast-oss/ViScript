@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1190`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1191`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1179** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1180** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1193,3 +1193,4 @@
 | VD-1188 | Phạm vi `v0.82.0`: đường nhanh vị từ `bytes` một đối số trong interpreter — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14995 |
 | VD-1189 | Hoàn tất phát hành `v0.82.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15002 |
 | VD-1190 | Phạm vi `v0.83.0`: mở rộng đường nhanh `bytes` cho `index_of`/`count`/`find_ignore_ascii_case`/`count_ignore_ascii_case` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15008 |
+| VD-1191 | Hoàn tất phát hành `v0.83.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15015 |

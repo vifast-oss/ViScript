@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1188`/`VD-1189`). **`v0.82.0` ĐÃ PHÁT HÀNH** (`330e5e69…` → `3aba33ba1`): vị từ `bytes` (−61,34%); tiếp tục `0.x` tới **10:00 JST 2026-12-28**; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1190`/`VD-1191`). **`v0.83.0` ĐÃ PHÁT HÀNH** (`e05b4dc5…` → `30594b2d0`): bytes; tiếp tục `0.x` tới **10:00 JST 2026-12-28**; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -244,7 +244,7 @@
 - Đường nhanh `str.parse_int`/`parse_float`/`parse_bool` (`ADR-112`), API `665/35`; A/B strparse 220→154 ms (−30,00%); tag `6bf5bdeb…` → `da94f177a`; web `build-20261228020606`.
 ## 3.69. `v0.82.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1188`/`VD-1189`)
 - Đường nhanh vị từ `bytes` một đối số (`ADR-113`), API `665/35`; A/B bytesops 194→75 ms (−61,34% 119 ms), phụ ±1–4 ms/0,00%; tag `330e5e69…` → `3aba33ba1`; web `build-20261228025100`.
-## 3.70. `v0.83.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1190`)
-- (`ADR-114`) mở rộng nhanh `bytes` index/count; A/B bytesidx 187→108 ms (−42,25% 79 ms); API 665/35.
+## 3.70. `v0.83.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1190`/`VD-1191`)
+- (`ADR-114`) bytes index/count; A/B bytesidx 187→108 ms −42,25%; tag `e05b4dc5…` → `30594b2d0`; web `build-20261228033555`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
