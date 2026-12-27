@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.87.0` lên `v0.88.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh phương thức không đối số `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`
+# Nâng cấp từ `v0.87.0` lên `v0.88.0` (bản đã phát hành 2026-12-26) — đường nhanh phương thức không đối số `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.88.0`** (2026-12-26, `VD-1200`, `ST-1697`..`ST-1699`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.88.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.87.0`. Bản trước là `v0.87.0` (2026-12-26, `VD-1056`/`VD-1198`/`VD-1199`).
+> **Trạng thái**: **bản đã phát hành `v0.88.0`** (2026-12-26, `VD-1200`, `ST-1697`..`ST-1699`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.88.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.87.0`. Bản trước là `v0.87.0` (2026-12-26, `VD-1056`/`VD-1198`/`VD-1199`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

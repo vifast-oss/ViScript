@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.88.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.87-coll-0.88.md`](docs/vi/nang-cap-0.87-coll-0.88.md) —— 0.87 → 0.88.0 升级指南（2026-12-26；候选发布；无参数 `map.keys`/`values`、`list.reverse`、`bytes.hex`/`list`/`reverse` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.87-coll-0.88.md`](docs/vi/nang-cap-0.87-coll-0.88.md) —— 0.87 → 0.88.0 升级指南（2026-12-26；已发布；无参数 `map.keys`/`values`、`list.reverse`、`bytes.hex`/`list`/`reverse` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.86-misc-0.87.md`](docs/vi/nang-cap-0.86-misc-0.87.md) —— 0.86 → 0.87.0 升级指南（2026-12-26；上一版；整合 `str` 快速路径并新增 `split`/`trim_matches`/`lines`/`split_whitespace`，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.85-split-0.86.md`](docs/vi/nang-cap-0.85-split-0.86.md) —— 0.85 → 0.86.0 升级指南（2026-12-26；上一版；扩展 `str` 的 `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.84-str-0.85.md`](docs/vi/nang-cap-0.84-str-0.85.md) —— 0.84 → 0.85.0 升级指南（2026-12-26；上一版；扩展单参数 `str` 的 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
