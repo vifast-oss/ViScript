@@ -379,7 +379,7 @@ impl<'a> Interp<'a> {
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0), ST-1688 (v0.85.0)**: đường nhanh `str`
             // một đối số (`contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/
-            // `strip_prefix`/`strip_suffix`) — helper `#[inline(never)]` trong tệp riêng;
+            // `strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`) — helper `#[inline(never)]` trong tệp riêng;
             // đối số sai kiểu rơi `builtin::method` giữ nguyên trap.
             if matches!(&recv, Value::Str(_))
                 && args.len() == 1
@@ -394,6 +394,11 @@ impl<'a> Interp<'a> {
                         | "count"
                         | "strip_prefix"
                         | "strip_suffix"
+                        | "remove_prefix"
+                        | "remove_suffix"
+                        | "split_once"
+                        | "rsplit_once"
+                        | "matches"
                 )
             {
                 return self.str_nhanh(recv, name, &args[0], span);

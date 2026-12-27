@@ -458,3 +458,37 @@ fn st1688_str_find_nhanh() {
         "2\n3\n2\n2\n4\n0\n0\nana\nban\nnone\nabc\n"
     );
 }
+/// **ST-1691 (v0.86.0)**: đường nhanh `str.remove_prefix`/`remove_suffix`/`split_once`/
+/// `rsplit_once`/`matches` (khớp/không khớp, rỗng, Unicode, không chồng lấn).
+#[test]
+fn st1691_str_split_nhanh() {
+    let h = ha(r#"fn main():
+    let s = "a,b,c,d"
+    print(s.remove_prefix("a,"))
+    print(s.remove_suffix(",d"))
+    print("abc".remove_prefix("x"))
+    print("abc".remove_suffix("y"))
+    match s.split_once(","):
+        Some(p): print(p[0], p[1])
+        None: print("none")
+    match s.rsplit_once(","):
+        Some(p): print(p[0], p[1])
+        None: print("none")
+    match "abc".split_once("x"):
+        Some(p): print(p[0], p[1])
+        None: print("none")
+    let m = "abab".matches("ab")
+    print(m.len(), m[0], m[1])
+    print("abc".matches("").len())
+    match "".split_once(""):
+        Some(p): print(p[0].byte_len(), p[1].byte_len())
+        None: print("none")
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str split/remove/matches");
+    assert_eq!(
+        it.take_stdout(),
+        "b,c,d\na,b,c\nabc\nabc\na b,c,d\na,b,c d\nnone\n2 ab ab\n4\n0 0\n"
+    );
+}

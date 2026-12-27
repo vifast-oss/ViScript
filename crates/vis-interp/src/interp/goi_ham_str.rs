@@ -12,6 +12,9 @@ impl<'a> Interp<'a> {
     /// **ST-1688 (v0.85.0)**: mở rộng thêm `find`/`rfind` (vị trí scalar `Option[int]`, đúng
     /// `strfind`), `count` (không chồng lấn, needle rỗng ⇒ len_scalar+1), `strip_prefix`/
     /// `strip_suffix` (`Option[str]`, affix rỗng ⇒ nguyên chuỗi) — cùng bỏ hai `format!` R5c.
+    /// **ST-1691 (v0.86.0)**: thêm `remove_prefix`/`remove_suffix` (`str`, không khớp ⇒ nguyên
+    /// chuỗi), `split_once`/`rsplit_once` (`Option[list[str]]` đúng 2 phần) và `matches`
+    /// (`list[str]` không chồng lấn, needle rỗng đúng Rust).
     #[inline(never)]
     pub(super) fn str_nhanh(
         &mut self,
@@ -41,7 +44,16 @@ impl<'a> Interp<'a> {
                     }
                     "count" => Value::Int(s.matches(n).count() as i64),
                     "strip_prefix" => Value::opt(s.strip_prefix(n).map(|x| Value::Str(x.into()))),
-                    _ => Value::opt(s.strip_suffix(n).map(|x| Value::Str(x.into()))),
+                    "strip_suffix" => Value::opt(s.strip_suffix(n).map(|x| Value::Str(x.into()))),
+                    "remove_prefix" => Value::Str(s.strip_prefix(n).unwrap_or(s).into()),
+                    "remove_suffix" => Value::Str(s.strip_suffix(n).unwrap_or(s).into()),
+                    "split_once" => Value::opt(s.split_once(n).map(|(a, b)| {
+                        Value::list(vec![Value::Str(a.into()), Value::Str(b.into())])
+                    })),
+                    "rsplit_once" => Value::opt(s.rsplit_once(n).map(|(a, b)| {
+                        Value::list(vec![Value::Str(a.into()), Value::Str(b.into())])
+                    })),
+                    _ => Value::list(s.matches(n).map(|x| Value::Str(x.into())).collect()),
                 };
                 Ok(kq)
             }
