@@ -27,7 +27,7 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.79.0` (2026-12-26; 아키텍처 & 성능(무인수 `str.upper`/`str.lower` 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.78.0 = 665/35`, `v0.77.0 = 665/35`; `vis migrate` 없음).
-- `0.78` → `v0.79.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 무인수 `str.upper`/`str.lower` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md).
+- `0.78` → `v0.79.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 무인수 `str.upper`/`str.lower` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md).
 - `0.77` → `v0.78.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.trim`/`trim_start`/`trim_end` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md).
 - `0.76` → `v0.77.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md).
 - `0.75` → `v0.76.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.is_ascii()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md).

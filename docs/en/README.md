@@ -28,7 +28,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 ## Notes
 
 - Current documented release: `v0.79.0` (2026-12-26; architecture & performance fast zero-argument `str.upper`/`str.lower`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: strupplow 56→50 ms (−10.71%, 6 ms), strtrims −2.13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0.00%, strstarts +1.85% (1 ms), strcontains −1.05% (1 ms), show −1.64% (6 ms layout), mapins +3.03% (2 ms), opt +4.35% (1 ms), stdout matches; `API-STD = 665/35` unchanged; historical `v0.78.0 = 665/35`, `v0.77.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.78` → `v0.79.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `str.upper`/`str.lower`; no `vis migrate`): [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md).
+- Upgrade guide `0.78` → `v0.79.0` (released 2026-12-26; Vietnamese; fast zero-argument `str.upper`/`str.lower`; no `vis migrate`): [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md).
 - Upgrade guide `0.77` → `v0.78.0` (previous release 2026-12-26; Vietnamese; fast zero-argument `str.trim`/`trim_start`/`trim_end`; no `vis migrate`): [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md).
 - Upgrade guide `0.76` → `v0.77.0` (previous release 2026-12-26; Vietnamese; fast zero-argument `str` predicates; no `vis migrate`): [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md).
 - Upgrade guide `0.75` → `v0.76.0` (previous release 2026-12-26; Vietnamese; fast zero-argument `str.is_ascii()`; no `vis migrate`): [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md).
