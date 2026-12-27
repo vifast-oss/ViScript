@@ -27,7 +27,7 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.73.0`（2026-12-26; アーキテクチャ & パフォーマンス（`StdId::from_name` による `sig_of(std/*)` O(1) 検索）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: mapinsbench 132→65 ms（−50.76%）、maprmbench 162→79 ms（−51.23%）、setaddbench 42→38 ms（−9.52%、4 ms）、setrmbench 50→43 ms（−14.00%、7 ms）、listbench47 108→107 ms（−0.93%、1 ms）、showbench46 365→359 ms（−1.64%、6 ms）、pushbench 76→76 ms（0.00%）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.72.0 = 665/35`; `vis migrate` なし）。
-- `0.72` → `v0.73.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、`StdId::from_name` による `sig_of(std/*)` O(1) 検索、`vis migrate` なし）: [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
+- `0.72` → `v0.73.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、`StdId::from_name` による `sig_of(std/*)` O(1) 検索、`vis migrate` なし）: [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
 - `0.71` → `v0.72.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `set.add(v)`/`set.remove(v)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
 - `0.70` → `v0.71.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `list.push(v)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md)。
 - `0.69` → `v0.70.0` アップグレードガイド（前版 2026-12-26、ベトナム語、`call_hfn_than` の一時 `Vec` プール、`vis migrate` なし）: [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
