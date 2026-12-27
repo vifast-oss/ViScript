@@ -186,22 +186,22 @@
 
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
-- Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`; Release `2af726f7…`.
+- Guard worker_tick inline + worker_tick_cham (`ADR-088`), API `665/35`; A/B lb47 −1,54%, show −4,79%, opt −3,70%, map 0,00%; tag `40838ec1…` → `35a2ee2b2`.
 
 ## 3.45. `v0.58.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1140`/`VD-1141`)
 
-- Cấp phát sẵn bộ đệm `HExpr::Interp` (`ADR-089`), API `665/35`; A/B lb47 −1,71%, show −2,33%; tag `6e8bda88…` → `1c251a650`; Release `7052503e…`.
+- Cấp phát sẵn bộ đệm `HExpr::Interp` (`ADR-089`), API `665/35`; A/B lb47 −1,71%, show −2,33%; tag `6e8bda88…` → `1c251a650`.
 
 ## 3.46. `v0.59.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1142`/`VD-1143`)
 
-- Fast path int cmp + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`; Release `05209156…`.
+- Fast path int cmp + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`.
 
 ## 3.47. `v0.60.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1144`/`VD-1145`)
 
-- O(1) `HExpr::Interp` (`ADR-091`), API `665/35`; A/B show −9,32%; tag `c07e9163…` → `390d6ce8b`; Release `8306a96e…`.
+- O(1) `HExpr::Interp` (`ADR-091`), API `665/35`; A/B show −9,32%; tag `c07e9163…` → `390d6ce8b`.
 ## 3.48. `v0.61.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1146`/`VD-1147`)
 
-- Ghi trực tiếp ô env cho `xs[i]=v` (`list`/`map`) (`ADR-092`), API `665/35`; A/B listbench −6,40%, show −5,38%; tag `45aef74f…` → `d3e7e6400`; Release `8709ac49…`.
+- Ghi trực tiếp ô env cho `xs[i]=v` (`list`/`map`) (`ADR-092`), API `665/35`; A/B listbench −6,40%, show −5,38%; tag `45aef74f…` → `d3e7e6400`.
 ## 3.49. `v0.62.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1148`/`VD-1149`)
 
 - Đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_` (`ADR-093`), API `665/35`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%; tag `cf5a00f2…` → `6d6114688`.
