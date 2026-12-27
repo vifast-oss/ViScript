@@ -182,7 +182,7 @@
 
 ## 3.36. `v0.49.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`/`VD-1123`)
 
-- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API `665/35`; tag `5cb80961…` → `882fb399c`; Release `2107304a…`.
+- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API `665/35`; tag `5cb80961…` → `882fb399c`.
 
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
