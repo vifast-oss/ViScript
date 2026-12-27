@@ -170,11 +170,11 @@
 
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 
-- Định dạng `Show`/JSON không cấp phát tạm (`show_*_into`, `float_json_into`, `fast_interp`; `ADR-077`), API giữ `665/35`; A/B showbench VM −20,30%/interp −10,48%, jsonfloatbench VM −15,03%/interp −14,07%; tag `241eae64…` → `c0733021a`; Release 14 asset (`SHA256SUMS f9ff7c65…`); web `build-20261226170957`.
+- `show_*_into`/`fast_interp` (`ADR-077`), API `665/35`; A/B showbench VM −20,30%/interp −10,48%; tag `241eae64…` → `c0733021a`; Release `f9ff7c65…`; web `build-20261226170957`.
 
 ## 3.34. `v0.47.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1118`/`VD-1119`)
 
-- Băm FNV cho `EnvMap` (`HashMap<u32, Value, BuildHasherDefault<Fnv>>`, `ADR-078`), API giữ `665/35`; A/B interp listbench47 −12,35%, showbench46 −8,63%, opt-bench −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release 14 asset (`SHA256SUMS 8bae8f0d…`); web `build-20261226182239`.
+- Băm FNV cho `EnvMap` (`ADR-078`), API `665/35`; A/B interp lb47 −12,35%, show −8,63%, opt −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release `8bae8f0d…`.
 
 ## 3.35. `v0.48.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`/`VD-1121`)
 
@@ -205,6 +205,10 @@
 ## 3.49. `v0.62.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1148`/`VD-1149`)
 
 - Đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_` (`ADR-093`), API `665/35`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%; tag `cf5a00f2…` → `6d6114688`; Release `12aefb99…`; web `build-20261227090310`.
+
+## 3.50. `v0.63.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1150`)
+
+- **(`ADR-094`)**: đường nhanh gán ghép `x += rhs` biến đơn; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% (1 ms); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
