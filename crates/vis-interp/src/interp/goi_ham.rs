@@ -9,6 +9,19 @@
 use super::*;
 
 impl<'a> Interp<'a> {
+    /// **ST-1634 (v0.67.0)**: đường nhanh `is_empty()` không đối số (str/list/map/set), tách
+    /// khỏi `eval_call` để tránh phình mã đường nóng `.len()`.
+    #[inline(never)]
+    fn is_empty_nhanh(&self, recv: &Value) -> Option<bool> {
+        match recv {
+            Value::Str(s) => Some(s.is_empty()),
+            Value::List(xs) => Some(xs.is_empty()),
+            Value::Map(m) => Some(m.is_empty()),
+            Value::Set(st) => Some(st.is_empty()),
+            _ => None,
+        }
+    }
+
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
     /// `eval_call` để tránh phình mã đường nóng `.len()`.
     #[inline(never)]
@@ -99,6 +112,13 @@ impl<'a> Interp<'a> {
             {
                 if let Some(v) = self.map_get_has_nhanh(&recv, name, &args[0])? {
                     return Ok(v);
+                }
+            }
+            // **ST-1634 (v0.67.0)**: đường nhanh `recv.is_empty()` không đối số trên giá trị
+            // dựng sẵn — mirror fast path VM; helper `#[inline(never)]` để không phình `eval_call`.
+            if name == "is_empty" && args.is_empty() && named.is_empty() {
+                if let Some(b) = self.is_empty_nhanh(&recv) {
+                    return Ok(Value::Bool(b));
                 }
             }
             // **VD-258**: `xs.push(v)` với `xs: list[T?]` — nâng `v` plain ở biên phương
@@ -700,5 +720,14 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình map.get/has");
         assert_eq!(it.take_stdout(), "1\n0\ntrue\nfalse\n");
+    }
+    /// **ST-1634 (v0.67.0)**: đường nhanh `recv.is_empty()` không đối số giữ đúng kết quả
+    /// cho str/list/map/set (rỗng và không rỗng).
+    #[test]
+    fn st1634_is_empty_nhanh() {
+        let h = ha("fn main():\n    let s = \"\"\n    print(s.is_empty())\n    let xs: list[int] = []\n    print(xs.is_empty())\n    let m: map[str, int] = {}\n    print(m.is_empty())\n    let st: set[int] = set{}\n    print(st.is_empty())\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình is_empty");
+        assert_eq!(it.take_stdout(), "true\ntrue\ntrue\ntrue\n");
     }
 }
