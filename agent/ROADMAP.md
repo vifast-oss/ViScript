@@ -40,7 +40,6 @@
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.18 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `get_resp_bytes*` chưa streaming/redirect; multipart nhị phân, `get_bytes*` chỉ GET, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal; ghi nhận flake `st972…` một lần dưới tải (retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.19.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
 ## 3.6. `v0.19.0` — ĐÃ PHÁT HÀNH
-
 - **Đã triển khai (`ST-1489..ST-1492`)**: `base64.encode_url_bytes`/`base64.decode_url_bytes` (`ADR-050`) — bảng URL-safe RFC 4648 §5 không padding cho `bytes`, `decode_url_bytes(str) -> Result[bytes, Error]` cùng lỗi `decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`). Tối ưu mã hoá `base64.encode*` (Vec<u8>/from_utf8 khối 3 byte) + `hex_lower`/`hex_parse` bảng tra 256 byte, giữ nguyên output/lỗi/vị trí: A/B 12 KB × 1000 base64 encode interp 20→13 ms, VM 18→11 ms (~−35%/−39%); hex encode+decode interp 44→35 ms, VM 33→30 ms (~−20%/−9%). Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.18-len-0.19.md`; cache `0.19.0+v019-2026-12-25-0.19-base64-url-bytes-hex-perf` khoá ghim `1cd4a40a…`.
 - **Phát hành**: tag annotated `v0.19.0` object `b995957102223aea3a695ab361228765c5e7ede2` trỏ `684438f4ec6d9db8146ba221e02747897b749f2d`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 4f148302…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full (macOS 574,2 s, Windows PASS, Linux local) + soak 10/10 1018 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R209-viscript.md`, `JOURNAL/2026-12-25-v0.19.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.19 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `base64` không thêm streaming; các non-goal của 0.18 giữ nguyên; ghi nhận lần đầu macOS gate đỏ do đầy đĩa `mps` (log fail lưu kèm, dọn target rồi chạy lại PASS trên đúng commit). **Chuỗi `0.x` tiếp tục** với `v0.20.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
@@ -238,12 +237,14 @@
 ## 3.63. `v0.76.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`)
 - Đường nhanh `str.is_ascii()` không đối số (`ADR-107`), API `665/35`; A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09%, list +0,91%, show +1,38% (5 ms layout), push/mapins/opt/map 0,00%, setadd −2,63%; tag `049b7e9f…` → `7323e55da`; web `build-20261227214303`.
 ## 3.64. `v0.77.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1178`/`VD-1179`)
-
 - Đường nhanh họ vị từ `str` không đối số (`ADR-108`), API `665/35`; A/B strpreds 121→43 ms (−64,46%), strascii/strstarts/strends 0,00%, strcontains bimodal lần đầu 94→99 (+5,32%; rerun +1,10% 1 ms, rerun3 0,00%), list 0,00%, show +1,10% (4 ms layout, rerun +0,55%), push −1,32% (1 ms), setadd 0,00%, mapins −1,47% (1 ms), opt/map 0,00%; tag `c5e3e5bc…` → `cce5d561e`; web `build-20261227223249`.
 
 ## 3.65. `v0.78.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1180`/`VD-1181`)
-
 - Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (`ADR-109`), API `665/35`; A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms); tag `18e2f50e…` → `cef9960ff`; web `build-20261227231929`.
+
+## 3.66. `v0.79.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1182`)
+
+- (`ADR-110`) đường nhanh `str.upper`/`str.lower` không đối số (bỏ hai `format!` R5c, giữ trần `STR_MAX_BYTES`); A/B strupplow 56→50 ms (−10,71%, 6 ms), strtrims −2,13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0,00%, strstarts +1,85% (1 ms), strcontains −1,05% (1 ms), show −1,64% (6 ms layout), mapins +3,03% (2 ms), opt +4,35% (1 ms); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
