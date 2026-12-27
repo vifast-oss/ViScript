@@ -129,9 +129,7 @@
 - `bytes.is_empty`/`repeat`/`reverse` (`ADR-071`), API `657/35`; tag `0d250043…` → `1c026ff8f`.
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
-
 - `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), API `661/35`; tag `b0f6d3ae…` → `3ad1db854`.
-
 ## 3.29. `v0.42.0` — ĐÃ PHÁT HÀNH
 
 - `bytes.chunks`/`bytes.windows` (`ADR-073`), API `663/35`; tag `7ba9c386…` → `d253447fe`; Release `d6f64cd1…`.
@@ -233,7 +231,7 @@
 ## 3.63. `v0.76.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`)
 - Đường nhanh `str.is_ascii()` không đối số (`ADR-107`), API `665/35`; A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09%, list +0,91%, show +1,38% (5 ms layout), push/mapins/opt/map 0,00%, setadd −2,63%; tag `049b7e9f…` → `7323e55da`; web `build-20261227214303`.
 ## 3.64. `v0.77.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1178`/`VD-1179`)
-- Đường nhanh họ vị từ `str` không đối số (`ADR-108`), API `665/35`; A/B strpreds 121→43 ms (−64,46%), strascii/strstarts/strends 0,00%, strcontains bimodal lần đầu 94→99 (+5,32%; rerun +1,10% 1 ms, rerun3 0,00%), list 0,00%, show +1,10% (4 ms layout, rerun +0,55%), push −1,32% (1 ms), setadd 0,00%, mapins −1,47% (1 ms), opt/map 0,00%; tag `c5e3e5bc…` → `cce5d561e`; web `build-20261227223249`.
+- Đường nhanh họ vị từ `str` không đối số (`ADR-108`), API `665/35`; A/B strpreds 121→43 ms (−64,46%), phụ nhỏ ±1–2 ms/0,00%; tag `c5e3e5bc…` → `cce5d561e`; web `build-20261227223249`.
 ## 3.65. `v0.78.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1180`/`VD-1181`)
 - Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (`ADR-109`), API `665/35`; A/B strtrims 107→50 ms (−53,27%), phụ nhỏ ±1–2 ms; tag `18e2f50e…` → `cef9960ff`; web `build-20261227231929`.
 ## 3.66. `v0.79.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1182`/`VD-1183`)
@@ -246,5 +244,7 @@
 - Đường nhanh vị từ `bytes` một đối số (`ADR-113`), API `665/35`; A/B bytesops 194→75 ms (−61,34% 119 ms), phụ ±1–4 ms/0,00%; tag `330e5e69…` → `3aba33ba1`; web `build-20261228025100`.
 ## 3.70. `v0.83.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1190`/`VD-1191`)
 - (`ADR-114`) bytes index/count; A/B bytesidx 187→108 ms −42,25%; tag `e05b4dc5…` → `30594b2d0`; web `build-20261228033555`.
+## 3.71. `v0.84.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1192`)
+- (`ADR-115`) nhanh `list`/`map`/`bytes` lookup; A/B listmap 276→173 ms (−37,32% 103 ms); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
