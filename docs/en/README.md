@@ -27,7 +27,8 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.62.0` (2026-12-26; architecture & performance fast path for decimal integer literals + no temp allocation for floats without `_`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: opt-bench 24→23 ms (−4.17%), mapbench 24→22 ms (−8.33%), listbench47 108→107 ms (−0.93%), showbench46 429→427 ms (−0.47%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.61.0 = 665/35`; no `vis migrate`).
+- Current documented release: `v0.63.0` (2026-12-26; architecture & performance fast compound assignment `x += rhs` on simple variables, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: showbench46 416→397 ms (−4.57%), mapbench 22→19 ms (−13.64%), opt-bench 23→23 ms (0.00%), listbench47 107→108 ms (+0.93%, 1 ms), stdout matches; `API-STD = 665/35` unchanged; historical `v0.62.0 = 665/35`; no `vis migrate`).
+- Upgrade guide `0.62` → `v0.63.0` (release candidate 2026-12-26; Vietnamese; fast compound assignment `x += rhs` on simple variables; no `vis migrate`): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
 - Upgrade guide `0.61` → `v0.62.0` (release candidate 2026-12-26; Vietnamese; fast decimal integer literal path + no temp allocation for floats without `_`; no `vis migrate`): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
 - Upgrade guide `0.60` → `v0.61.0` (2026-12-26; Vietnamese; direct env-slot `xs[i]=v`; no `vis migrate`): [`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md).
 - Upgrade guide `0.59` → `v0.60.0` (2026-12-26; previous release; O(1) capacity `HExpr::Interp`; no `vis migrate`): [`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md).

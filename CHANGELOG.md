@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.63.0)
+
+- **Đường nhanh gán ghép `x += rhs` trên biến đơn** (`ST-1622`/`VD-1150`, `ADR-094`): trong `HStmt::Assign` với `AssignOp::Add` + `Var(id)` giữ thứ tự tồn tại `t0566` → eval RHS → `checked_add` int (fallback `builtin::bin`) → charge → `kiem_ghi_duoc` → ghi ô; test int/string/thiếu ô/`let`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `showbench46` `416→397 ms` (−4,57%), `mapbench` `22→19 ms` (−13,64%), `opt-bench` `23→23 ms` (0,00%), `listbench47` `107→108 ms` (+0,93%, 1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.62-len-0.63.md`.
+
 ## v0.62.0 — 2026-12-26
 
 - **Đường nhanh đọc literal số nguyên thập phân + bỏ cấp phát float không `_`** (`ST-1619`/`VD-1148`, `ADR-093`): `parse_decimal_fast` cho ASCII chữ số dài 1..=18 (cộng `u64`, fallback `parse_int_lit` giữ nguyên lỗi); `LitKind::Float` chỉ `replace('_', "")` khi có `_`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `opt-bench` `24→23 ms` (−4,17%), `mapbench` `24→22 ms` (−8,33%), `listbench47` `108→107 ms` (−0,93%), `showbench46` `429→427 ms` (−0,47%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.61-len-0.62.md`.

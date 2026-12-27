@@ -26,7 +26,8 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.62.0`（2026-12-26；架构与性能（十进制整数字面量快速路径 + 无 `_` 浮点数免临时分配）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：opt-bench 24→23 ms（−4.17%）、mapbench 24→22 ms（−8.33%）、listbench47 108→107 ms（−0.93%）、showbench46 429→427 ms（−0.47%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.61.0 = 665/35`；无 `vis migrate`）。
+- 当前文档对应发布版本：`v0.63.0`（2026-12-26；架构与性能（简单变量复合赋值 `x += rhs` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：showbench46 416→397 ms（−4.57%）、mapbench 22→19 ms（−13.64%）、opt-bench 23→23 ms（0.00%）、listbench47 107→108 ms（+0.93%，1 ms），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.62.0 = 665/35`；无 `vis migrate`）。
+- `0.62` → `v0.63.0` 升级指南（候选发布 2026-12-26，越南语，简单变量复合赋值 `x += rhs` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md)。
 - `0.61` → `v0.62.0` 升级指南（候选发布 2026-12-26，越南语，十进制整数字面量快速路径 + 无 `_` 浮点数免临时分配，无 `vis migrate`）：[`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md)。
 - `0.60` → `v0.61.0` 升级指南（2026-12-26，越南语，`xs[i]=v` 直接写 env 槽，无 `vis migrate`）：[`../vi/nang-cap-0.60-len-0.61.md`](../vi/nang-cap-0.60-len-0.61.md)。
 - `0.59` → `v0.60.0` 升级指南（2026-12-26，上一版，`HExpr::Interp` O(1) 容量估算，无 `vis migrate`）：[`../vi/nang-cap-0.59-len-0.60.md`](../vi/nang-cap-0.59-len-0.60.md)。
