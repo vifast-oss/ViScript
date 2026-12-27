@@ -26,8 +26,9 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.81.0`（2026-12-26; アーキテクチャ & パフォーマンス（引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: strparse 220→154 ms (−30.00%, 66 ms), strmeta −2.33% (1 ms), strupplow +2.00% (1 ms), strtrims/strpreds/strstarts/list/setadd/opt/map 0.00%, strascii +2.22% (1 ms), strends −1.79% (1 ms), strcontains +4.21% (4 ms bimodal; rerun 0.00%), show +1.65% (6 ms layout), push −1.30% (1 ms), mapins −2.94% (2 ms)、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.80.0 = 665/35`、`v0.79.0 = 665/35`; `vis migrate` なし）。
-- `0.79` → `v0.81.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。
+- 現在の文書化対象リリース: `v0.82.0`（2026-12-26; アーキテクチャ & パフォーマンス（単一引数 `bytes` 述語群の高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: bytesops 194→75 ms (−61.34%, 119 ms), strparse +0.68% (1 ms), strmeta +2.27% (1 ms), strupplow +1.92% (1 ms), strtrims −2.13% (1 ms), strpreds/strascii/strstarts/strcontains/push/setadd/map 0.00%, strends +5.36% (3 ms), list −0.93% (1 ms), show +1.08% (4 ms layout), mapins +1.43% (1 ms), opt +4.00% (1 ms)、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.81.0 = 665/35`、`v0.80.0 = 665/35`; `vis migrate` なし）。
+- `0.81` → `v0.82.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `bytes` 述語群の高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
+- `0.79` → `v0.81.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。
 - `0.79` → `v0.80.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.byte_len`/`str.char_count`/`str.reverse` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md)。
 - `0.78` → `v0.79.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.upper`/`str.lower` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md)。
 - `0.77` → `v0.78.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.trim`/`trim_start`/`trim_end` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md)。

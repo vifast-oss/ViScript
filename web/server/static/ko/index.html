@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.81.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>무인수 `str.parse_int`/`str.parse_float`/`str.parse_bool` 빠른 경로</h3>
-        <p>`v0.81.0`은 interpreter를 최적화: `eval_call`의 helper `str_parse_nhanh`가 `parse::<i64>()`, 유한 `f64`, bool `true`/`false`의 `Option` 반환; R5c `format!` 2회 + `Vec` args + 디스패치 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strparse 220→154 ms (−30.00%, 66 ms), strmeta −2.33% (1 ms), strupplow +2.00% (1 ms), strtrims/strpreds/strstarts/list/setadd/opt/map 0.00%, strascii +2.22% (1 ms), strends −1.79% (1 ms), strcontains +4.21% (4 ms bimodal; rerun 0.00%), show +1.65% (6 ms layout), push −1.30% (1 ms), mapins −2.94% (2 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>단일 인수 `bytes` 조건자군 빠른 경로</h3>
+        <p>`v0.82.0`은 interpreter를 최적화: helper `bytes_contains_nhanh`(본체 `goi_ham_bytes.rs`)가 `starts_with`/`ends_with`/`contains`와 ignore-ASCII-case 3종 처리, 인수 1회 평가, 빈 needle ⇒ true; R5c `format!` 2회 + `Vec` args + 디스패치 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): bytesops 194→75 ms (−61.34%, 119 ms), strparse +0.68% (1 ms), strmeta +2.27% (1 ms), strupplow +1.92% (1 ms), strtrims −2.13% (1 ms), strpreds/strascii/strstarts/strcontains/push/setadd/map 0.00%, strends +5.36% (3 ms), list −0.93% (1 ms), show +1.08% (4 ms layout), mapins +1.43% (1 ms), opt +4.00% (1 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `parse_int`/`parse_float`/`parse_bool` R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 6개 `bytes` 조건자의 R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.80→0.81`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.81→0.82`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 27/27 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 28/28 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>
