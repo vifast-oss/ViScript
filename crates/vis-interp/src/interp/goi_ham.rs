@@ -184,6 +184,18 @@ impl<'a> Interp<'a> {
                     return Ok(v);
                 }
             }
+            // **ST-1661 (v0.76.0)**: đường nhanh `str.is_ascii()` không đối số — trước đây
+            // std sugar R5c tốn hai `format!` + dispatch cho một phép `s.is_ascii()`; giữ
+            // nguyên ngữ nghĩa (rỗng ⇒ true), phương thức khác/args khác đi đường cũ.
+            if name == "is_ascii"
+                && args.is_empty()
+                && named.is_empty()
+                && matches!(&recv, Value::Str(_))
+            {
+                if let Value::Str(s) = &recv {
+                    return Ok(Value::Bool(s.is_ascii()));
+                }
+            }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
             // `ends_with` một đối số — helper `#[inline(never)]`; đối số sai kiểu rơi
             // `builtin::method` giữ nguyên trap; `starts_with`/`ends_with` tránh R5c `format!`.
@@ -886,6 +898,20 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1661 (v0.76.0)**: đường nhanh `str.is_ascii()` trả đúng true/false cho ASCII,
+    /// non-ASCII và chuỗi rỗng (`""` ⇒ true).
+    #[test]
+    fn st1661_str_is_ascii_nhanh() {
+        let h = ha(r#"fn main():
+    print("abc".is_ascii())
+    print("héllo".is_ascii())
+    print("".is_ascii())
+    print("123 ".is_ascii())
+"#);
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình str.is_ascii");
+        assert_eq!(it.take_stdout(), "true\nfalse\ntrue\ntrue\n");
     }
     /// **ST-1658 (v0.75.0)**: đường nhanh `str.starts_with`/`ends_with` trả đúng true/false
     /// kể cả Unicode, chuỗi rỗng và tiền tố/hậu tố dài hơn chuỗi gốc.
