@@ -86,15 +86,15 @@
 
 ## 3.12. `v0.25.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.rsplit`/`replace_first`/`replace_last` (`ADR-056`), `API-STD = 618/35`; tag `6226de8b…` → `d00b07c4f`; Release 14 asset; web `build-20261225194504`. Chi tiết `reports/R215-viscript.md`.
+- `bytes.rsplit`/`replace_first`/`replace_last` (`ADR-056`), `API-STD = 618/35`; tag `6226de8b…` → `d00b07c4f`; Release 14 asset; web `build-20261225194504`.
 
 ## 3.13. `v0.26.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim`/`trim_start`/`trim_end` (`ADR-057`), `API-STD = 621/35`; tag `6caa5f62…` → `0138af6b0`; Release 14 asset (`SHA256SUMS d874fabb…`); web `build-20261225204428`. Chi tiết `reports/R216-viscript.md`.
+- `bytes.trim`/`trim_start`/`trim_end` (`ADR-057`), `API-STD = 621/35`; tag `6caa5f62…` → `0138af6b0`; Release 14 asset (`SHA256SUMS d874fabb…`); web `build-20261225204428`.
 
 ## 3.14. `v0.27.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.last_index_of`/`contains`/`count` (`ADR-058`), `API-STD = 624/35`; tag `370413bc…` → `82514f84e`; Release 14 asset (`SHA256SUMS df27974c…`); web `build-20261225213631`. Chi tiết `reports/R217-viscript.md`.
+- `bytes.last_index_of`/`contains`/`count` (`ADR-058`), `API-STD = 624/35`; tag `370413bc…` → `82514f84e`; Release 14 asset (`SHA256SUMS df27974c…`); web `build-20261225213631`.
 
 ## 3.15. `v0.28.0` — ĐÃ PHÁT HÀNH
 
