@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1172`/`VD-1173`). **`v0.74.0` ĐÃ PHÁT HÀNH** (`9c3758b8…` → `0563d2f2f`, web `build-20261227195931`): đường nhanh `str.contains(sub)` một đối số (API `665/35`; A/B strcontains −14,02%, strupper +1,69% 1 ms, list/push/setadd/setrm/map 0,00%, show rerun 0,00%, opt +3,70% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1174`/`VD-1175`). **`v0.75.0` ĐÃ PHÁT HÀNH** (`76e30798…` → `fb4bde0fd`, web `build-20261227204236`): đường nhanh `str.starts_with`/`ends_with` một đối số (API `665/35`; A/B strstarts −50,00%, strends −50,91%, strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% 5 ms layout, push +1,33% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -238,9 +238,9 @@
 
 - Đường nhanh `str.contains(sub)` một đối số (`ADR-105`), API `665/35`; A/B strcontains 107→92 ms (−14,02%), strupper +1,69% (1 ms), list/push/setadd/setrm/map 0,00%, show rerun 0,00% (lần đầu +6,41% layout), opt +3,70% (1 ms); tag `9c3758b8…` → `0563d2f2f`; web `build-20261227195931`.
 
-## 3.62. `v0.75.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1174`)
+## 3.62. `v0.75.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1174`/`VD-1175`)
 
-- (`ADR-106`) đường nhanh `str.starts_with`/`ends_with` một đối số (bỏ hai `format!` R5c); A/B strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% (5 ms layout báo cáo thật), push +1,33% (1 ms); API 665/35.
+- Đường nhanh `str.starts_with`/`ends_with` một đối số (`ADR-106`), API `665/35`; A/B strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% (5 ms layout), push +1,33% (1 ms); tag `76e30798…` → `fb4bde0fd`; web `build-20261227204236`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
