@@ -27,7 +27,7 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.75.0` (2026-12-26; 아키텍처 & 성능(단일 인수 `str.starts_with`/`ends_with` 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/listbench47/setaddbench/mapinsbench/opt-bench/mapbench 0,00%, showbench46 355→360 (+1,41%, 5 ms layout), pushbench 75→76 (+1,33%, 1 ms), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.74.0 = 665/35`; `vis migrate` 없음).
-- `0.74` → `v0.75.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `str.starts_with`/`ends_with` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md).
+- `0.74` → `v0.75.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `str.starts_with`/`ends_with` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md).
 - `0.73` → `v0.74.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `str.contains(sub)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md).
 - `0.72` → `v0.73.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, `StdId::from_name`을 통한 `sig_of(std/*)` O(1) 조회, `vis migrate` 없음): [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md).
 - `0.71` → `v0.72.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `set.add(v)`/`set.remove(v)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md).
