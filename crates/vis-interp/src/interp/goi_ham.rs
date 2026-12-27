@@ -10,6 +10,8 @@ use super::*;
 
 #[path = "goi_ham_bytes.rs"]
 mod goi_ham_bytes;
+#[path = "goi_ham_coll.rs"]
+mod goi_ham_coll;
 #[path = "goi_ham_list.rs"]
 mod goi_ham_list;
 #[path = "goi_ham_str.rs"]
@@ -306,6 +308,20 @@ impl<'a> Interp<'a> {
                 && matches!(name.as_str(), "get" | "has" | "contains_key")
             {
                 if let Some(v) = self.map_get_has_nhanh(&recv, name, &args[0])? {
+                    return Ok(v);
+                }
+            }
+            // **ST-1697 (v0.88.0)**: đường nhanh phương thức không đối số `map.keys`/
+            // `map.values`, `list.reverse`, `bytes.hex`/`bytes.list`/`bytes.reverse` —
+            // helper `#[inline(never)]`; receiver/tên khác rơi đường cũ.
+            if args.is_empty()
+                && named.is_empty()
+                && matches!(
+                    name.as_str(),
+                    "keys" | "values" | "reverse" | "hex" | "list"
+                )
+            {
+                if let Some(v) = self.coll_nhanh(&recv, name) {
                     return Ok(v);
                 }
             }

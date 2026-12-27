@@ -523,3 +523,37 @@ fn st1694_str_split_trim_matches_nhanh() {
         "3 a b c\n2 a b\n1 0\nHELLO\nx\n0\n3\na-b-\n-a-b\n3 a b c\n3 a b c\n"
     );
 }
+/// **ST-1697 (v0.88.0)**: đường nhanh không đối số `map.keys`/`map.values`,
+/// `list.reverse`, `bytes.hex`/`bytes.list`/`bytes.reverse` — thứ tự, CoW, rỗng.
+#[test]
+fn st1697_coll_nhanh() {
+    let h = ha(r#"fn main():
+    let m: map[str, int] = {"a": 1, "b": 2}
+    let ks = m.keys()
+    print(ks.len(), ks[0], ks[1])
+    let vs = m.values()
+    print(vs.len(), vs[0], vs[1])
+    let xs: list[int] = [1, 2, 3]
+    let rs = xs.reverse()
+    print(rs.len(), rs[0], rs[1], rs[2], xs[0])
+    let b: bytes = b"abc"
+    print(b.hex(), b.hex().byte_len())
+    let bl = b.list()
+    print(bl.len(), bl[0], bl[1], bl[2])
+    let rb = b.reverse()
+    match rb.get(0):
+        Some(v): print(v)
+        None: print(-1)
+    print(rb.len())
+    let em: map[str, int] = {}
+    print(em.keys().len(), em.values().len())
+    let eb: bytes = b""
+    print(eb.hex().byte_len(), eb.list().len(), eb.reverse().len())
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[]).expect("chạy chương trình coll no-arg");
+    assert_eq!(
+        it.take_stdout(),
+        "2 a b\n2 1 2\n3 3 2 1 1\n616263 6\n3 97 98 99\n99\n3\n0 0\n0 0 0\n"
+    );
+}
