@@ -101,6 +101,40 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1682 (v0.83.0)**: đường nhanh `bytes.index_of`/`count`/`find_ignore_ascii_case`/
+/// `count_ignore_ascii_case` giữ đúng semantics (needle rỗng, không chồng lấn, không khớp).
+#[test]
+fn st1682_bytes_idx_nhanh() {
+    let h = ha(r#"fn main():
+    match b"ababa".index_of(b"ba"):
+        Some(v): print(v)
+        None: print("none")
+    match b"ababa".index_of(b"zz"):
+        Some(v): print(v)
+        None: print("none")
+    match b"".index_of(b""):
+        Some(v): print(v)
+        None: print("none")
+    print(b"aaaa".count(b"aa"))
+    print(b"abc".count(b""))
+    print(b"abc".count(b"zz"))
+    match b"abc".find_ignore_ascii_case(b"BC"):
+        Some(v): print(v)
+        None: print("none")
+    match b"abc".find_ignore_ascii_case(b""):
+        Some(v): print(v)
+        None: print("none")
+    match b"abc".find_ignore_ascii_case(b"ZZ"):
+        Some(v): print(v)
+        None: print("none")
+    print(b"aAaA".count_ignore_ascii_case(b"aa"))
+    print(b"abc".count_ignore_ascii_case(b""))
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình bytes index_of/count");
+    assert_eq!(it.take_stdout(), "1\nnone\n0\n2\n4\n0\n1\n0\nnone\n2\n4\n");
+}
 /// **ST-1679 (v0.82.0)**: đường nhanh `bytes.starts_with`/`ends_with`/`contains` và ba
 /// biến thể `*_ignore_ascii_case` một đối số giữ đúng kết quả (kể cả needle rỗng).
 #[test]

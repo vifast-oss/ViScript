@@ -366,6 +366,10 @@ impl<'a> Interp<'a> {
                         | "starts_with_ignore_ascii_case"
                         | "ends_with_ignore_ascii_case"
                         | "contains_ignore_ascii_case"
+                        | "index_of"
+                        | "count"
+                        | "find_ignore_ascii_case"
+                        | "count_ignore_ascii_case"
                 )
             {
                 return self.bytes_contains_nhanh(recv, name, &args[0], span);
