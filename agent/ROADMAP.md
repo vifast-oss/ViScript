@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1156`/`VD-1157`). **`v0.66.0` ĐÃ PHÁT HÀNH** (`7d669bf0…` → `316940f3d`, web `build-20261227123336`): `.len()` chuỗi ASCII nhanh (API `665/35`; A/B show −1,64%, list +0,91% 1 ms, map 0,00%, opt 24→23 1 ms nhiễu). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1158`/`VD-1159`). **`v0.67.0` ĐÃ PHÁT HÀNH** (`fff36dd8…` → `a56c49b19`, web `build-20261227131930`): đường nhanh `.is_empty()` không đối số (API `665/35`; A/B isemptybench −26,23%, list +0,94% 1 ms, show +0,56% 2 ms — báo cáo thật, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -142,7 +142,7 @@
 
 ## 3.26. `v0.39.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_ascii_*` lớp phân loại (`ADR-070`), `API-STD = 654/35`; tag `c4b4f2d0…` → `764b48e46`; Release 14 asset (`SHA256SUMS 1ce17194…`); web `build-20261226084218`; soak lần 1 flake giữ log + isolated 3/3 + rerun 10/10 1015 s. Chi tiết `reports/R229-viscript.md`, `JOURNAL/2026-12-25-v0.39.0-release.md`.
+- `bytes.is_ascii_*` lớp phân loại (`ADR-070`), API `654/35`; tag `c4b4f2d0…` → `764b48e46`; Release `1ce17194…`.
 
 ## 3.27. `v0.40.0` — ĐÃ PHÁT HÀNH
 
@@ -222,9 +222,9 @@
 
 - `.len()` chuỗi ASCII nhanh (`ADR-097`), API `665/35`; A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms nhiễu); tag `7d669bf0…` → `316940f3d`; Release `71b953f4…`.
 
-## 3.54. `v0.67.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1158`)
+## 3.54. `v0.67.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1158`/`VD-1159`)
 
-- **(`ADR-098`)**: đường nhanh `.is_empty()` không đối số (str/list/map/set); A/B `isemptybench` −26,23%, list +0,94% (1 ms), show +0,56% (2 ms, báo cáo thật), opt/map 0,00%; API 665/35.
+- Đường nhanh `.is_empty()` không đối số (`ADR-098`), API `665/35`; A/B isemptybench −26,23%, list +0,94% (1 ms), show +0,56% (2 ms, báo cáo thật), opt/map 0,00%; tag `fff36dd8…` → `a56c49b19`; Release `99572157…`; web `build-20261227131930`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

@@ -2,16 +2,16 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-27 (~03:34 UTC) (`VD-945..VD-1157`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.66.0`** (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`; tag annotated `7d669bf0…` → `316940f3d`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `71b953f4…`, `publishedAt 2026-12-27T03:33:13Z`; web `build-20261227123336`; soak 10/10 1008 s — lần 1 flake `st1434` keepalive, isolated 3/3 PASS rồi chạy lại; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật:** 2026-12-27 (~04:20 UTC) (`VD-945..VD-1159`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.67.0`** (2026-12-26, `VD-1056`/`VD-1158`/`VD-1159`; tag annotated `fff36dd8…` → `a56c49b19`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `99572157…`, `publishedAt 2026-12-27T04:19:05Z`; web `build-20261227131930`; soak 10/10 1015 s không flake; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0 (hoặc ghi `VD` của phiên chính theo uỷ quyền hiện hành).
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript. Workspace 24 crate / 5 tầng DAG; 0 `unsafe`.
-- **Bản công khai hiện hành `v0.66.0`** (2026-12-26, `.len()` chuỗi ASCII nhanh trong interpreter, không đổi API/ABI/format):
-  - `crates/vis-interp/src/interp/goi_ham.rs`: nhánh `Value::Str` của đường nhanh `.len()` dùng `is_ascii() ⇒ s.len()`, ngoài ASCII `chars().count()` — đồng bộ VM; test Unicode `héllo` + ASCII `abc`; VM không đổi.
-  - A/B binary release 21 cặp interp (`taskset -c 3`): `showbench46` `365 → 359 ms` (−1,64%), `listbench47` `110 → 111 ms` (+0,91%, 1 ms), `mapbench` `19 → 19 ms` (0,00%), `opt-bench` `24 → 23 ms` (−4,17%, 1 ms ngoài phạm vi — báo cáo thật), stdout khớp.
-  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.65-len-0.66.md`.
+- **Bản công khai hiện hành `v0.67.0`** (2026-12-26, đường nhanh `.is_empty()` không đối số, không đổi API/ABI/format):
+  - `crates/vis-interp/src/interp/goi_ham.rs`: helper `#[inline(never)] is_empty_nhanh`; `.is_empty()` không đối số trên `str`/`list`/`map`/`set` trả trực tiếp `Bool`, bỏ dispatch `builtin::method` + `Vec` đối số; fallback đường cũ; test rỗng/không rỗng; VM không đổi.
+  - A/B binary release 21 cặp interp (`taskset -c 3`): `isemptybench` `61 → 45 ms` (−26,23%), `listbench47` `106 → 107 ms` (+0,94%, 1 ms), `showbench46` `359 → 361 ms` (+0,56%, 2 ms — báo cáo thật), `opt-bench` `23 → 23 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), stdout khớp.
+  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.66-len-0.67.md`.
 - **Bất biến `main`**: `API-STD = 665` hàm / 35 module (`665 = 273 Result + 70 Option + 322 không kênh`), `API-CODES = 59`, catalog `MsgId` 631, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`, `R8=37/40`, max `src/` 999 dòng (`bytes.rs`; `cache.rs` 998).
 - **Cuốn sổ**: `QUEUE.md` **2025** hàng (cuối `ST-1627` DONE), `DECISIONS.md` tới `VD-1153` (`DECISIONS-INDEX` 1142 mục), báo cáo mới nhất `reports/R254-viscript.md`, nhật ký `JOURNAL/2026-12-26-v0.64.0-release.md`, kế hoạch `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md`.
 
