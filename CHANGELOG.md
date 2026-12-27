@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.89.0)
+## v0.89.0 — 2026-12-26
 
 - **Đường nhanh `str.replace`/`replace_first`/`replace_last` hai đối số** (`ST-1700`/`VD-1202`, `ADR-120`): `str_thay_nhanh` (`goi_ham_str.rs`, gọi từ `eval_call`) eval `from`/`to` một lần, `replace` mọi lần không chồng lấn, `replace_first`/`replace_last`, `from` rỗng đúng Rust, kiểm trần `STR_MAX_BYTES` như `kiem_ket_thay` (vượt trần/sai kiểu rơi `builtin::method`); test `st1700_str_replace_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strreplace 123→56 ms (−54,47%, 67 ms), collops −2,94% (2 ms), strmisc −1,04% (1 ms), strsplit +1,13% (2 ms), strlookup −0,89% (2 ms), listmap −1,14% (2 ms), bytesidx 0,00%, bytesops −1,35% (1 ms), strparse +2,01% (3 ms), strmeta 0,00%, strupplow −1,89% (1 ms), strtrims +2,22% (1 ms), strpreds/strascii 0,00%, strstarts −1,82% (1 ms), strends/strcontains 0,00%, listbench47 +0,93% (1 ms), showbench46 +0,82% (3 ms layout), pushbench −1,27% (1 ms), setaddbench −2,50% (1 ms), mapinsbench −4,29% (3 ms), opt-bench/mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.88-replace-0.89.md`.
 
