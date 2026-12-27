@@ -158,10 +158,19 @@ impl<'a> Interp<'a> {
             // **VD-258**: `xs.push(v)` với `xs: list[T?]` — nâng `v` plain ở biên phương
             // thức (mirror codegen), tránh list chứa giá trị plain trong ô `T?`.
             let push_depth = if name == "push" {
-                match self.expr_ty(base, &recv) {
+                let d = match self.expr_ty(base, &recv) {
                     Some(vis_hir::Type::List(el)) if el.is_opt() => opt_depth_ty(&el),
                     _ => 0,
+                };
+                // **ST-1646 (v0.71.0)**: đường nhanh `list.push(v)` một đối số — sửa trực tiếp
+                // `Rc<VisList>` qua `Rc::make_mut` (CoW đúng ngữ nghĩa) thay `builtin::method` +
+                // `Rc::unwrap_or_clone` + dựng `Rc`/`Vec` mới; giữ writeback y hệt cho `xs.push(v)`
+                // đứng độc lập trên `var`, fallback khi `d > 0` (lift Optional) hoặc khác.
+                if d == 0 && args.len() == 1 && named.is_empty() && matches!(&recv, Value::List(_))
+                {
+                    return self.list_push_nhanh(base, recv, &args[0], push_cau_lenh);
                 }
+                d
             } else {
                 0
             };
@@ -659,6 +668,30 @@ impl<'a> Interp<'a> {
             Err(t) => Err(t),
         }
     }
+    /// **ST-1646 (v0.71.0)**: thân đường nhanh `list.push(v)` một đối số — tách `#[inline(never)]`
+    /// khỏi `eval_call` để không phình mã đường nóng; `Rc::make_mut` CoW + writeback y hệt.
+    #[inline(never)]
+    fn list_push_nhanh(
+        &mut self,
+        base: &HExpr,
+        recv: Value,
+        arg: &HExpr,
+        push_cau_lenh: Option<u32>,
+    ) -> R<Value> {
+        let arg = self.eval(arg)?;
+        let mut out = recv;
+        if let Value::List(rc) = &mut out {
+            std::rc::Rc::make_mut(rc).push(arg);
+        }
+        if push_cau_lenh.is_some() {
+            if let HExpr::Var { sym: Some(id), .. } = base {
+                if self.mutable.contains(id) && push_cau_lenh == Some(*id) {
+                    self.env.borrow_mut().insert(*id, out.clone());
+                }
+            }
+        }
+        Ok(out)
+    }
 }
 
 /// **ST-317b** — thông điệp arity **một nguồn** cho interp + frame evaluator.
@@ -787,6 +820,15 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1646 (v0.71.0)**: đường nhanh `list.push(v)` giữ đúng ngữ nghĩa CoW + writeback
+    /// `var` độc lập (`xs.push(v)`) và không ghi ngược khi dùng như biểu thức.
+    #[test]
+    fn st1646_list_push_nhanh() {
+        let h = ha("fn main():\n    var xs: list[int] = [1, 2]\n    let y = xs\n    xs.push(3)\n    print(xs.len())\n    print(y.len())\n    let a = [4]\n    let b = a.push(5)\n    print(a.len())\n    print(b.len())\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình list.push");
+        assert_eq!(it.take_stdout(), "3\n2\n1\n2\n");
     }
     /// **ST-1643 (v0.70.0)**: pool `Vec` tạm trong `call_hfn_than` không làm rò biến cục bộ
     /// qua nhiều lời gọi (kể cả đệ quy) và giữ đúng tổng kết quả.
