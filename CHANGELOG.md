@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.72.0)
+## v0.72.0 — 2026-12-26
 
 - **Đường nhanh `set.add(v)`/`set.remove(v)` một đối số** (`ST-1649`/`VD-1168`, `ADR-103`): helper `#[inline(never)] set_add_remove_nhanh`, eval arg một lần → `tach_o` khi `gan` khớp → `Rc::make_mut` insert/remove; fallback arity/named/recv khác; test `st1649_set_add_remove_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `setaddbench` `41→37 ms` (−9,76%), `setrmbench` `47→39 ms` (−17,02%), `pushbench` `76→76 ms` (0,00%), `listbench47` `111→110 ms` (−0,90%, 1 ms), `showbench46` `357→362 ms` (+1,40%, 5 ms layout, báo cáo thật), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.71-set-add-0.72.md`.
 
