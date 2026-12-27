@@ -12,6 +12,8 @@ use super::*;
 mod goi_ham_bytes;
 #[path = "goi_ham_list.rs"]
 mod goi_ham_list;
+#[path = "goi_ham_str.rs"]
+mod goi_ham_str;
 
 impl<'a> Interp<'a> {
     /// **ST-1634 (v0.67.0)**: đường nhanh `is_empty()` không đối số (str/list/map/set), tách
@@ -48,24 +50,6 @@ impl<'a> Interp<'a> {
             _ => s.loc_giu(other, false),
         };
         Ok(Some(Value::Set(std::rc::Rc::new(out))))
-    }
-
-    /// **ST-1655 (v0.74.0), ST-1658 (v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
-    /// `ends_with` một đối số — eval receiver trước (đã ở `eval_call`), eval `sub` đúng một
-    /// lần, trả `Bool`; đối số không phải `str` rơi `builtin::method` với giá trị đã eval để
-    /// giữ nguyên thông điệp trap. `starts_with`/`ends_with` trước đây đi R5c `format!` 2 lần
-    /// mỗi lời gọi (`"str.starts_with"`), nên fast path này cắt cả hai cấp phát.
-    #[inline(never)]
-    fn str_contains_nhanh(&mut self, recv: Value, name: &str, arg: &HExpr, span: Span) -> R<Value> {
-        let sub = self.eval(arg)?;
-        match (&recv, sub) {
-            (Value::Str(s), Value::Str(sub)) => Ok(Value::Bool(match name {
-                "contains" => s.contains(sub.as_str()),
-                "starts_with" => s.starts_with(sub.as_str()),
-                _ => s.ends_with(sub.as_str()),
-            })),
-            (_, sub) => crate::builtin::method(self, recv, name, vec![sub], span),
-        }
     }
 
     /// **ST-1661/ST-1664 (v0.76.0/v0.77.0)**: đường nhanh họ vị từ `str` không đối số
@@ -393,15 +377,26 @@ impl<'a> Interp<'a> {
             {
                 return self.bytes_get_nhanh(recv, &args[0], span);
             }
-            // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/
-            // `ends_with` một đối số — helper `#[inline(never)]`; đối số sai kiểu rơi
-            // `builtin::method` giữ nguyên trap; `starts_with`/`ends_with` tránh R5c `format!`.
+            // **ST-1655/ST-1658 (v0.74.0/v0.75.0), ST-1688 (v0.85.0)**: đường nhanh `str`
+            // một đối số (`contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/
+            // `strip_prefix`/`strip_suffix`) — helper `#[inline(never)]` trong tệp riêng;
+            // đối số sai kiểu rơi `builtin::method` giữ nguyên trap.
             if matches!(&recv, Value::Str(_))
                 && args.len() == 1
                 && named.is_empty()
-                && matches!(name.as_str(), "contains" | "starts_with" | "ends_with")
+                && matches!(
+                    name.as_str(),
+                    "contains"
+                        | "starts_with"
+                        | "ends_with"
+                        | "find"
+                        | "rfind"
+                        | "count"
+                        | "strip_prefix"
+                        | "strip_suffix"
+                )
             {
-                return self.str_contains_nhanh(recv, name, &args[0], span);
+                return self.str_nhanh(recv, name, &args[0], span);
             }
             // **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số —
             // helper `#[inline(never)]`; tách ô đích trước `Rc::make_mut` như đường chuẩn.

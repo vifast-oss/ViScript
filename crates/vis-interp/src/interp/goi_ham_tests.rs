@@ -416,3 +416,45 @@ fn st1685_list_map_lookup_nhanh() {
         "true false\n1\n3\nfalse\n-1\ntrue false true\n98\n-1\n-1\n-1\n"
     );
 }
+/// **ST-1688 (v0.85.0)**: đường nhanh `str.find`/`rfind`/`count` (vị trí scalar Unicode,
+/// needle rỗng đúng Rust) và `str.strip_prefix`/`strip_suffix`.
+#[test]
+fn st1688_str_find_nhanh() {
+    let h = ha(r#"fn main():
+    let s = "đ😀x😀"
+    match s.find("x"):
+        Some(v): print(v)
+        None: print(-1)
+    match s.rfind("😀"):
+        Some(v): print(v)
+        None: print(-1)
+    print(s.count("😀"))
+    print("abcabc".count("abc"))
+    print("abc".count(""))
+    match "".find(""):
+        Some(v): print(v)
+        None: print(-1)
+    match "".rfind(""):
+        Some(v): print(v)
+        None: print(-1)
+    match "banana".strip_prefix("ban"):
+        Some(v): print(v)
+        None: print("none")
+    match "banana".strip_suffix("ana"):
+        Some(v): print(v)
+        None: print("none")
+    match "banana".strip_prefix("x"):
+        Some(v): print(v)
+        None: print("none")
+    match "abc".strip_suffix(""):
+        Some(v): print(v)
+        None: print("none")
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str find/strip");
+    assert_eq!(
+        it.take_stdout(),
+        "2\n3\n2\n2\n4\n0\n0\nana\nban\nnone\nabc\n"
+    );
+}
