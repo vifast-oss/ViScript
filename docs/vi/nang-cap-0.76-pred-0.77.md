@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.76.0` lên `v0.77.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh họ vị từ `str` không đối số
+# Nâng cấp từ `v0.76.0` lên `v0.77.0` (bản đã phát hành 2026-12-26) — đường nhanh họ vị từ `str` không đối số
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.77.0`** (2026-12-26, `VD-1178`, `ST-1664`..`ST-1666`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.77.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.76.0`. Bản trước là `v0.76.0` (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`).
+> **Trạng thái**: **bản đã phát hành `v0.77.0`** (2026-12-26, `VD-1178`, `ST-1664`..`ST-1666`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.77.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.76.0`. Bản trước là `v0.76.0` (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

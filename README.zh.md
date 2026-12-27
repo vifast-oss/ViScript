@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.77.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.76-pred-0.77.md`](docs/vi/nang-cap-0.76-pred-0.77.md) —— 0.76 → 0.77.0 升级指南（2026-12-26；候选发布；无参数 `str` 谓词族快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.76-pred-0.77.md`](docs/vi/nang-cap-0.76-pred-0.77.md) —— 0.76 → 0.77.0 升级指南（2026-12-26；已发布；无参数 `str` 谓词族快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.75-isascii-0.76.md`](docs/vi/nang-cap-0.75-isascii-0.76.md) —— 0.75 → 0.76.0 升级指南（2026-12-26；上一版；无参数 `str.is_ascii()` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.74-prefix-0.75.md`](docs/vi/nang-cap-0.74-prefix-0.75.md) —— 0.74 → 0.75.0 升级指南（2026-12-26；上一版；单参数 `str.starts_with`/`ends_with` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.73-contains-0.74.md`](docs/vi/nang-cap-0.73-contains-0.74.md) —— 0.73 → 0.74.0 升级指南（2026-12-26；上一版；单参数 `str.contains(sub)` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。

@@ -27,7 +27,7 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.77.0` (2026-12-26; 아키텍처 & 성능(무인수 `str` 조건자군 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strpreds 121→43 ms (−64.46%), strascii/strstarts/strends 0.00%, strcontains bimodal first 94→99 (+5.32%, rerun 91→92 +1.10%, rerun3 91→91 0.00%), list 107→107 0.00%, show 363→367 (+1.10%, 4 ms layout, rerun +0.55%), push 76→75 (−1.32%, 1 ms), setadd 38→38 0.00%, mapins 68→67 (−1.47%, 1 ms), opt/map 0.00%, stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.76.0 = 665/35`; `vis migrate` 없음).
-- `0.76` → `v0.77.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 무인수 `str` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md).
+- `0.76` → `v0.77.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 무인수 `str` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md).
 - `0.75` → `v0.76.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.is_ascii()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md).
 - `0.74` → `v0.75.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `str.starts_with`/`ends_with` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md).
 - `0.73` → `v0.74.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `str.contains(sub)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md).
