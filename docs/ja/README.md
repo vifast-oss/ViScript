@@ -26,8 +26,9 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.83.0`（2026-12-26; アーキテクチャ & パフォーマンス（`bytes.index_of`/`count` 高速経路の拡張）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: bytesidx 187→108 ms (−42.25%, 79 ms), bytesops +1.35% (1 ms), strparse +1.35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0.00%, strcontains +1.10% (1 ms), list +0.94% (1 ms), show +1.39% (5 ms layout), opt +4.17% (1 ms), map −5.00% (1 ms)、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.82.0 = 665/35`、`v0.81.0 = 665/35`; `vis migrate` なし）。
-- `0.81` → `v0.83.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、`bytes.index_of`/`count` 高速経路の拡張、`vis migrate` なし）: [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
+- 現在の文書化対象リリース: `v0.84.0`（2026-12-26; アーキテクチャ & パフォーマンス（単一引数 `list`/`map`/`bytes` 参照の高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: listmap 276→173 ms (−37.32%, 103 ms), bytesidx −0.93% (1 ms), bytesops 0.00%, strparse −0.68% (1 ms), strmeta 0.00%, strupplow +2.00% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts/strends/strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +1.63% (6 ms layout), pushbench −1.32% (1 ms), setaddbench/mapinsbench/opt-bench/mapbench 0.00%、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.83.0 = 665/35`、`v0.82.0 = 665/35`; `vis migrate` なし）。
+- `0.83` → `v0.84.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `list`/`map`/`bytes` 参照の高速経路、`API-STD 665/35` 不変、`vis migrate` なし）: [`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md)。
+- `0.81` → `v0.83.0` アップグレードガイド（前版 2026-12-26、ベトナム語、`bytes.index_of`/`count` 高速経路の拡張、`vis migrate` なし）: [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
 - `0.81` → `v0.82.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `bytes` 述語群の高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
 - `0.79` → `v0.81.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。
 - `0.79` → `v0.80.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.byte_len`/`str.char_count`/`str.reverse` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md)。

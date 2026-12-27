@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.83.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Extended `bytes` fast path for `index_of`/`count`</h3>
-        <p>`v0.83.0` optimizes the interpreter: `bytes_contains_nhanh` (`goi_ham_bytes.rs`) adds `index_of`/`find_ignore_ascii_case` (Option[int]) and `count`/`count_ignore_ascii_case` (Int, non-overlapping), evaluates the argument once, removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): bytesidx 187→108 ms (−42.25%, 79 ms), bytesops +1.35% (1 ms), strparse +1.35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0.00%, strcontains +1.10% (1 ms), list +0.94% (1 ms), show +1.39% (5 ms layout), opt +4.17% (1 ms), map −5.00% (1 ms), stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>One-argument `list`/`map`/`bytes` lookup fast path</h3>
+        <p>`v0.84.0` optimizes the interpreter: `list.contains`/`index_of`/`last_index_of` (`list_tim_nhanh` in `goi_ham_list.rs`), `map.contains_key` and `bytes.get(i)` (`bytes_get_nhanh` in `goi_ham_bytes.rs`) — argument evaluated once, exact semantics (structural `eq`, negative/out of range ⇒ None), removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): listmap 276→173 ms (−37.32%, 103 ms), bytesidx −0.93% (1 ms), bytesops 0.00%, strparse −0.68% (1 ms), strmeta 0.00%, strupplow +2.00% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts/strends/strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +1.63% (6 ms layout), pushbench −1.32% (1 ms), setaddbench/mapinsbench/opt-bench/mapbench 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; drops two R5c `format!` + `Vec` args + dispatch for 4 `bytes` methods; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; drops two R5c `format!` + `Vec` args + dispatch for 5 methods; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.82→0.83`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.83→0.84`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-interp` lib 29/29 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-interp` lib 30/30 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
