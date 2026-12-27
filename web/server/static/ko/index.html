@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.72.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>단일 인수 `set.add(v)`/`set.remove(v)` 빠른 경로</h3>
-        <p>`v0.72.0`은 interpreter를 최적화: helper `#[inline(never)] set_add_remove_nhanh`가 인수를 한 번 평가하고 `gan` 일치 시 `tach_o`, 이어 `Rc::make_mut` insert/remove; 그 외 폴백. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): `setaddbench` `41 → 37 ms`(−9.76%), `setrmbench` `47 → 39 ms`(−17.02%), `pushbench` `76 → 76 ms`(0.00%), `listbench47` `111 → 110 ms`(−0.90%, 1 ms), `showbench46` `357 → 362 ms`(+1.40%, 5 ms 레이아웃 — 정직하게 보고), `opt-bench` `23 → 23 ms`(0.00%), `mapbench` `19 → 19 ms`(0.00%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>`StdId::from_name`을 통한 `sig_of(std/*)` O(1) 조회</h3>
+        <p>`v0.73.0`은 `std/*` 시그니처 조회를 최적화: 665개 `FUNCS` 선형 탐색을 `StdId::from_name(name).map(|id| &FUNCS[id.index()])`로 대체(`crates/vis-hir/src/stdlib/api.rs`); 결과 동일. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): `mapinsbench` `132 → 65 ms`(−50.76%), `maprmbench` `162 → 79 ms`(−51.23%), `setaddbench` `42 → 38 ms`(−9.52%, 4 ms), `setrmbench` `50 → 43 ms`(−14.00%, 7 ms), `listbench47` `108 → 107 ms`(−0.93%, 1 ms), `showbench46` `365 → 359 ms`(−1.64%, 6 ms), `pushbench`/`opt-bench`/`mapbench` 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 단일 인수 `set.add/remove`의 인수 `Vec` + `builtin::method` 디스패치 제거; `#[inline(never)]` helper로 `eval_call` 간결 유지; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `StdId::from_name`이 동일 레지스트리에서 컴파일 타임 `match` 생성(`FUNCS` ↔ `StdId` 테스트 고정); `std/*`마다 665개 선형 탐색 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.71→0.72`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.72→0.73`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 19/19 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-hir` lib unit 16/16 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

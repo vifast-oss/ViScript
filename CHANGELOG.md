@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.73.0)
+
+- **Tra `sig_of(std/*)` O(1) qua `StdId::from_name`** (`ST-1652`/`VD-1170`, `ADR-104`): thay `FUNCS.iter().find` quét 665 hàm bằng `StdId::from_name(name).map(|id| &FUNCS[id.index()])` trong `crates/vis-hir/src/stdlib/api.rs`; test `st1652_sig_of_tra_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `mapinsbench` `132→65 ms` (−50,76%), `maprmbench` `162→79 ms` (−51,23%), `setaddbench` `42→38 ms` (−9,52%, 4 ms), `setrmbench` `50→43 ms` (−14,00%, 7 ms), `listbench47` `108→107 ms` (−0,93%, 1 ms), `showbench46` `365→359 ms` (−1,64%, 6 ms), `pushbench` `76→76 ms` (0,00%), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.72-std-lookup-0.73.md`.
+
 ## v0.72.0 — 2026-12-26
 
 - **Đường nhanh `set.add(v)`/`set.remove(v)` một đối số** (`ST-1649`/`VD-1168`, `ADR-103`): helper `#[inline(never)] set_add_remove_nhanh`, eval arg một lần → `tach_o` khi `gan` khớp → `Rc::make_mut` insert/remove; fallback arity/named/recv khác; test `st1649_set_add_remove_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `setaddbench` `41→37 ms` (−9,76%), `setrmbench` `47→39 ms` (−17,02%), `pushbench` `76→76 ms` (0,00%), `listbench47` `111→110 ms` (−0,90%, 1 ms), `showbench46` `357→362 ms` (+1,40%, 5 ms layout, báo cáo thật), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.71-set-add-0.72.md`.
