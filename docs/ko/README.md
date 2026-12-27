@@ -26,8 +26,9 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.80.0` (2026-12-26; 아키텍처 & 성능(무인수 `str.byte_len`/`str.char_count`/`str.reverse` 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strmeta 130→43 ms (−66.92%, 87 ms), strupplow +2.00% (1 ms), strtrims +2.08% (1 ms), strpreds −2.13% (1 ms), strascii/strstarts/strends/strcontains 0.00%, list −1.80% (2 ms), show −1.57% (6 ms layout), push 0.00%, setadd −2.44% (1 ms), mapins −1.39% (1 ms), opt/map 0.00%, stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.79.0 = 665/35`, `v0.78.0 = 665/35`; `vis migrate` 없음).
-- `0.79` → `v0.80.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 무인수 `str.byte_len`/`str.char_count`/`str.reverse` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md).
+- 현재 문서화 기준 릴리스: `v0.81.0` (2026-12-26; 아키텍처 & 성능(무인수 `str.parse_int`/`str.parse_float`/`str.parse_bool` 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strparse 220→154 ms (−30.00%, 66 ms), strmeta −2.33% (1 ms), strupplow +2.00% (1 ms), strtrims/strpreds/strstarts/list/setadd/opt/map 0.00%, strascii +2.22% (1 ms), strends −1.79% (1 ms), strcontains +4.21% (4 ms bimodal; rerun 0.00%), show +1.65% (6 ms layout), push −1.30% (1 ms), mapins −2.94% (2 ms), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.80.0 = 665/35`, `v0.79.0 = 665/35`; `vis migrate` 없음).
+- `0.79` → `v0.81.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 무인수 `str.parse_int`/`str.parse_float`/`str.parse_bool` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md).
+- `0.79` → `v0.80.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.byte_len`/`str.char_count`/`str.reverse` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md).
 - `0.78` → `v0.79.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.upper`/`str.lower` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.78-upper-0.79.md`](../vi/nang-cap-0.78-upper-0.79.md).
 - `0.77` → `v0.78.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.trim`/`trim_start`/`trim_end` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md).
 - `0.76` → `v0.77.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md).
