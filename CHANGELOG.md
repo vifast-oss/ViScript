@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.69.0)
+## v0.69.0 — 2026-12-26
 
 - **Đường nhanh `set.union/intersect/diff` một đối số + gộp helper họ `set`** (`ST-1640`/`VD-1162`, `ADR-100`): helper `#[inline(never)] set_nhanh` gộp `set.has` và `set.union/intersect/diff` một đối số `Set` (mirror VM `union_voi`/`loc_giu`); sai kiểu/args khác fallback giữ trap; test `st1640_set_ops_nhanh` + giữ `st1637`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `setopsbench` `34→32 ms` (−5,88%), `listbench47` `116→115 ms` (−0,86%, 1 ms), `showbench46` `355→358 ms` (+0,85%, 3 ms, báo cáo thật), `opt-bench` `24→23 ms` (−4,17%, 1 ms nhiễu), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.68-set-0.69.md`.
 
