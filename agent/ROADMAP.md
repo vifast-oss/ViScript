@@ -23,7 +23,7 @@
 - **Non-goal/giới hạn trung thực**: không phải toàn bộ Temporal (chỉ 7 kiểu, mili-giây, năm `0000..=9999`, chỉ lịch Gregorian, chưa format tuỳ biến); `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset; bảng nhúng 33 múi giờ native-only, WASM không nhúng; `sleep_ms` vẫn đồng bộ; các hạng mục hardening/đồng thời/HTTP/plugin runtime của `KE-HOACH-0.14.0.md` chuyển sang `v0.15.0`; chưa chạy soak 24h/fuzz 8h.
 ## 3.2. `v0.15.0` — ĐÃ PHÁT HÀNH
 - **Đang triển khai** kế hoạch [`KE-HOACH-0.15.0.md`](KE-HOACH-0.15.0.md) (`VD-1013`/`VD-1014`, 2026-12-19; Agent 0/Agent 2 được quyền quyết định + refactor không cần tương thích cũ, ưu tiên hiệu năng/ổn định/công thái học/bảo mật): hardening & production readiness hướng `1.0.0` — `Error.kind/code/context`, iterative `Drop`/`defer` trap-pending, stream seam/`try_*`, `select`/`std/sync`/blocking pool/signal, `cap[Net]` fail-closed/TLS-SSRF, HTTP server sản xuất + graceful/SSE, plugin runtime fuel/memory, wasm ≤1,90 MiB, REPL/LSP/tooling, tài liệu 5 ngữ; phát hành `v0.15.0` khi đạt cổng (không tag `1.0.0`).
-- **Đã làm `0.15` prep/lát đầu**: hardening & production readiness (Error kind/code, iterative Drop, `defer` trap LIFO, `std/sync` + `stream` adapter, ABI v3, SSRF guard, HTTP graceful/signal/SSE, wasm gzip-9 1.335.798 B, REPL history, `vis fmt --line-width`, bench mở rộng); soak 10/10 965 s + fuzz parser 300 s/lex 60 s 0 vi phạm. Chi tiết `reports/R205-viscript.md` và các báo cáo R192..R204.
+- **Đã làm `0.15` prep/lát đầu**: hardening & production readiness (`VD-1013`/`VD-1014`); chi tiết lịch sử trong git.
 - **Chuẩn bị `0.15-0c` (`ST-1397`)**: dọn thư mục tạm `h2_async_spike` (`feec63d67`), baseline `cargo test --workspace` 10/10 vòng rc=0 (log `/home/ps/vislogs/prep-015-workspace-10x-lan2.log`, `TMPDIR` ngoài tmpfs sau khi `/tmp` đầy cache cũ); còn helper retry dùng chung/drop test stack 1 MiB trước khi chốt `0.15`.
 - **Lộ trình tiếp theo**: khung `v0.16.0` (API/Language Freeze + soak 24h/fuzz 8h) → `1.0.0` trong [`KE-HOACH-0.16.0-va-1.0.0.md`](KE-HOACH-0.16.0-va-1.0.0.md) (bản thảo đề xuất).
 - **Phát hành (xong `VD-1041`)**: tag annotated `v0.15.0` object `73dae300fa4a24936292a51c42259a207d767a2e` trỏ `630257399`; build 4 host + VSIX `4efa1cf6…`; ký Ed25519 14 asset (`SHA256SUMS` `2931f1fa…`, `channel-stable.json` `f9dfffaf…`, `.sig` `a460ecdf…`); GitHub Release `Latest` 14 asset; tải lại verify 13/13 + E2E live PASS; deploy web `build-20261221125458` + live check PASS. Chi tiết `JOURNAL/2026-12-21-v0.15.0-release.md`. Sau `v0.15.0` là sóng `0.16` (`ST-1449..ST-1479`, `VD-1043..VD-1055`): `http.parse_multipart`/`get_bytes*`/`request_bytes*` dần, tối ưu stream/json/toml, fuzz decoder/runtime/HTTP/TZif, hardening; soak 10/10 + fuzz 8h seed `20261225` 0 vi phạm (xem `reports/R206-viscript.md`).
@@ -135,9 +135,7 @@
 ## 3.30. `v0.43.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1110`/`VD-1111`, chỉ tag `0.43.0`)
 - `bytes.chunks_exact`/`bytes.rchunks` (`ADR-074`), API `665/35`; tag `c3b06cdd…` → `21b9a3ba1`; Release `1fbdfe40…`.
 ## 3.31. `v0.44.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1112`/`VD-1113`)
-
 - Refactor `stream_pull` (`ADR-075`), API giữ `665/35`; A/B streambench VM −3,31%, interp −2,85%; tag `bbddeee2…` → `795ffcd54`; Release 14 asset (`SHA256SUMS a28ca064…`); web `build-20261226144727`.
-
 ## 3.32. `v0.45.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1114`/`VD-1115`)
 
 - Nội suy `show_into` (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`.
@@ -246,5 +244,7 @@
 - (`ADR-116`) str find/rfind/count/strip; A/B strlookup 330→216 ms −34,55%; tag `1a6143b2…` → `bf7c0e17a`; web `build-20261228050124`.
 ## 3.73. `v0.86.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1196`/`VD-1197`)
 - (`ADR-117`) str split/remove/matches; A/B strsplit 281→174 ms −38,08%; tag `70978fe5…` → `3d54cb7a4`; web `build-20261228054414`.
+## 3.74. `v0.87.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1198`)
+- (`ADR-118`) gom `str` vào `goi_ham_str.rs`; thêm split/trim_matches/lines/split_whitespace; A/B strmisc 204→97 ms (−52,45%); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
