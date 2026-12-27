@@ -27,7 +27,7 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.83.0`（2026-12-26; アーキテクチャ & パフォーマンス（`bytes.index_of`/`count` 高速経路の拡張）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: bytesidx 187→108 ms (−42.25%, 79 ms), bytesops +1.35% (1 ms), strparse +1.35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0.00%, strcontains +1.10% (1 ms), list +0.94% (1 ms), show +1.39% (5 ms layout), opt +4.17% (1 ms), map −5.00% (1 ms)、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.82.0 = 665/35`、`v0.81.0 = 665/35`; `vis migrate` なし）。
-- `0.81` → `v0.83.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、`bytes.index_of`/`count` 高速経路の拡張、`vis migrate` なし）: [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
+- `0.81` → `v0.83.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、`bytes.index_of`/`count` 高速経路の拡張、`vis migrate` なし）: [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
 - `0.81` → `v0.82.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `bytes` 述語群の高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
 - `0.79` → `v0.81.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。
 - `0.79` → `v0.80.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.byte_len`/`str.char_count`/`str.reverse` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md)。

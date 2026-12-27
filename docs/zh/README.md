@@ -27,7 +27,7 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.83.0`（2026-12-26；架构与性能（扩展 `bytes.index_of`/`count` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：bytesidx 187→108 ms (−42.25%, 79 ms), bytesops +1.35% (1 ms), strparse +1.35% (1 ms), strmeta/strupplow/strtrims/strpreds/strascii/strstarts/strends/push/setadd/mapins 0.00%, strcontains +1.10% (1 ms), list +0.94% (1 ms), show +1.39% (5 ms layout), opt +4.17% (1 ms), map −5.00% (1 ms)，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.82.0 = 665/35`、`v0.81.0 = 665/35`；无 `vis migrate`）。
-- `0.81` → `v0.83.0` 升级指南（候选发布 2026-12-26，越南语，扩展 `bytes.index_of`/`count` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
+- `0.81` → `v0.83.0` 升级指南（已发布 2026-12-26，越南语，扩展 `bytes.index_of`/`count` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
 - `0.81` → `v0.82.0` 升级指南（上一版 2026-12-26，越南语，单参数 `bytes` 谓词族快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
 - `0.79` → `v0.81.0` 升级指南（上一版 2026-12-26，越南语，无参数 `str.parse_int`/`str.parse_float`/`str.parse_bool` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。
 - `0.79` → `v0.80.0` 升级指南（上一版 2026-12-26，越南语，无参数 `str.byte_len`/`str.char_count`/`str.reverse` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.79-meta-0.80.md`](../vi/nang-cap-0.79-meta-0.80.md)。
