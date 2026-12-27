@@ -27,7 +27,7 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.84.0`（2026-12-26；架构与性能（扩展单参数 `list`/`map`/`bytes` 查询快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：listmap 276→173 ms (−37.32%, 103 ms), bytesidx −0.93% (1 ms), bytesops 0.00%, strparse −0.68% (1 ms), strmeta 0.00%, strupplow +2.00% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts/strends/strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +1.63% (6 ms layout), pushbench −1.32% (1 ms), setaddbench/mapinsbench/opt-bench/mapbench 0.00%，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.83.0 = 665/35`、`v0.82.0 = 665/35`；无 `vis migrate`）。
-- `0.83` → `v0.84.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `list`/`map`/`bytes` 查询快速路径，`API-STD 665/35` 不变，无 `vis migrate`）：[`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md)。
+- `0.83` → `v0.84.0` 升级指南（已发布 2026-12-26，越南语，单参数 `list`/`map`/`bytes` 查询快速路径，`API-STD 665/35` 不变，无 `vis migrate`）：[`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md)。
 - `0.81` → `v0.83.0` 升级指南（上一版 2026-12-26，越南语，扩展 `bytes.index_of`/`count` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
 - `0.81` → `v0.82.0` 升级指南（上一版 2026-12-26，越南语，单参数 `bytes` 谓词族快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
 - `0.79` → `v0.81.0` 升级指南（上一版 2026-12-26，越南语，无参数 `str.parse_int`/`str.parse_float`/`str.parse_bool` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md)。

@@ -27,7 +27,7 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.84.0` (2026-12-26; 아키텍처 & 성능(단일 인수 `list`/`map`/`bytes` 조회 빠른 경로), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: listmap 276→173 ms (−37.32%, 103 ms), bytesidx −0.93% (1 ms), bytesops 0.00%, strparse −0.68% (1 ms), strmeta 0.00%, strupplow +2.00% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts/strends/strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +1.63% (6 ms layout), pushbench −1.32% (1 ms), setaddbench/mapinsbench/opt-bench/mapbench 0.00%, stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.83.0 = 665/35`, `v0.82.0 = 665/35`; `vis migrate` 없음).
-- `0.83` → `v0.84.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `list`/`map`/`bytes` 조회 빠른 경로, `API-STD 665/35` 불변, `vis migrate` 없음): [`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md).
+- `0.83` → `v0.84.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `list`/`map`/`bytes` 조회 빠른 경로, `API-STD 665/35` 불변, `vis migrate` 없음): [`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md).
 - `0.81` → `v0.83.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, `bytes.index_of`/`count` 빠른 경로 확장, `vis migrate` 없음): [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md).
 - `0.81` → `v0.82.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `bytes` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md).
 - `0.79` → `v0.81.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 무인수 `str.parse_int`/`str.parse_float`/`str.parse_bool` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.80-parse-0.81.md`](../vi/nang-cap-0.80-parse-0.81.md).

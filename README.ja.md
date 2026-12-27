@@ -545,7 +545,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.84.0` の安定性契約（2026-12-26 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.83-lookup-0.84.md`](docs/vi/nang-cap-0.83-lookup-0.84.md) — 0.83 → 0.84.0 アップグレードガイド（2026-12-26、リリース候補。単一引数 `list`/`map`/`bytes` 参照の高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
+- [`docs/vi/nang-cap-0.83-lookup-0.84.md`](docs/vi/nang-cap-0.83-lookup-0.84.md) — 0.83 → 0.84.0 アップグレードガイド（2026-12-26、リリース済み。単一引数 `list`/`map`/`bytes` 参照の高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.82-bidx-0.83.md`](docs/vi/nang-cap-0.82-bidx-0.83.md) — 0.82 → 0.83.0 アップグレードガイド（2026-12-26、前版。`bytes.index_of`/`count` 高速経路の拡張、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.81-bytes-0.82.md`](docs/vi/nang-cap-0.81-bytes-0.82.md) — 0.81 → 0.82.0 アップグレードガイド（2026-12-26、前版。単一引数 `bytes` 述語群の高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.80-parse-0.81.md`](docs/vi/nang-cap-0.80-parse-0.81.md) — 0.80 → 0.81.0 アップグレードガイド（2026-12-26、前版。引数なし `str.parse_int`/`str.parse_float`/`str.parse_bool` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。

@@ -535,7 +535,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.84.0` 公开稳定契约（2026-12-26 发布；SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) —— 0.16 → 0.17.0 升级指南（上一版，2026-12-25；越南语；`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（历史）；增量版本，无兼容性破坏）。
-- [`docs/vi/nang-cap-0.83-lookup-0.84.md`](docs/vi/nang-cap-0.83-lookup-0.84.md) —— 0.83 → 0.84.0 升级指南（2026-12-26；候选发布；单参数 `list`/`map`/`bytes` 查询快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
+- [`docs/vi/nang-cap-0.83-lookup-0.84.md`](docs/vi/nang-cap-0.83-lookup-0.84.md) —— 0.83 → 0.84.0 升级指南（2026-12-26；已发布；单参数 `list`/`map`/`bytes` 查询快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.82-bidx-0.83.md`](docs/vi/nang-cap-0.82-bidx-0.83.md) —— 0.82 → 0.83.0 升级指南（2026-12-26；上一版；扩展 `bytes.index_of`/`count` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.81-bytes-0.82.md`](docs/vi/nang-cap-0.81-bytes-0.82.md) —— 0.81 → 0.82.0 升级指南（2026-12-26；上一版；单参数 `bytes` 谓词族快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
 - [`docs/vi/nang-cap-0.80-parse-0.81.md`](docs/vi/nang-cap-0.80-parse-0.81.md) —— 0.80 → 0.81.0 升级指南（2026-12-26；上一版；无参数 `str.parse_int`/`str.parse_float`/`str.parse_bool` 快速路径，`API-STD 665/35` 不变；无兼容性破坏）。
