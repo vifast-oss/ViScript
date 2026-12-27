@@ -241,7 +241,6 @@
 
 ## 3.65. `v0.78.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1180`/`VD-1181`)
 - Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (`ADR-109`), API `665/35`; A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms); tag `18e2f50e…` → `cef9960ff`; web `build-20261227231929`.
-
 ## 3.66. `v0.79.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1182`)
 
 - (`ADR-110`) đường nhanh `str.upper`/`str.lower` không đối số (bỏ hai `format!` R5c, giữ trần `STR_MAX_BYTES`); A/B strupplow 56→50 ms (−10,71%, 6 ms), strtrims −2,13% (1 ms), strpreds/strascii/strends/list/push/setadd/map 0,00%, strstarts +1,85% (1 ms), strcontains −1,05% (1 ms), show −1,64% (6 ms layout), mapins +3,03% (2 ms), opt +4,35% (1 ms); API 665/35.
