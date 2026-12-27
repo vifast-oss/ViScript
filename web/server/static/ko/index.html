@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.75.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>단일 인수 `str.starts_with`/`str.ends_with` 빠른 경로</h3>
-        <p>`v0.75.0`은 interpreter를 최적화: helper `#[inline(never)] str_contains_nhanh`에 `name`(`contains`/`starts_with`/`ends_with`) 추가, 인수 한 번 평가 후 `Bool` 반환, 타입 불일치는 `builtin::method` 폴백으로 trap 유지; R5c `format!` 2회 + `Vec` args 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/listbench47/setaddbench/mapinsbench/opt-bench/mapbench 0,00%, showbench46 355→360 (+1,41%, 5 ms layout), pushbench 75→76 (+1,33%, 1 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>무인수 `str.is_ascii()` 빠른 경로</h3>
+        <p>`v0.76.0`은 interpreter를 최적화: `eval_call` 빠른 분기가 `Bool(s.is_ascii())` 반환, R5c `format!` 2회 + `Vec` args + 디스패치 제거; 빈 문자열 ⇒ true 유지. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `starts_with`/`ends_with` R5c `format!` 2회 + `Vec` args + 디스패치 제거; `#[inline(never)]` helper로 `eval_call` 간결 유지; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; `s.is_ascii()` R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.74→0.75`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.75→0.76`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 21/21 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 22/22 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

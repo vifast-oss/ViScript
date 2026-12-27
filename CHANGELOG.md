@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.76.0)
+
+- **Đường nhanh `str.is_ascii()` không đối số** (`ST-1661`/`VD-1176`, `ADR-107`): nhánh nhanh trong `eval_call` trả `Bool(s.is_ascii())`, bỏ hai `format!` R5c + `Vec` args; test `st1661_str_is_ascii_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.75-isascii-0.76.md`.
+
 ## v0.75.0 — 2026-12-26
 
 - **Đường nhanh `str.starts_with`/`str.ends_with` một đối số** (`ST-1658`/`VD-1174`, `ADR-106`): mở rộng helper `#[inline(never)] str_contains_nhanh` nhận `name`, eval arg một lần, `Bool`, sai kiểu rơi `builtin::method` giữ trap, bỏ hai `format!` R5c; test `st1658_str_starts_ends_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/listbench47/setaddbench/mapinsbench/opt-bench/mapbench 0,00%, showbench46 355→360 (+1,41%, 5 ms layout), pushbench 75→76 (+1,33%, 1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.74-prefix-0.75.md`.

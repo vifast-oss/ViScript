@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.75.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh `str.starts_with`/`str.ends_with` một đối số</h3>
-        <p>`v0.75.0` tối ưu interpreter: mở rộng helper `#[inline(never)] str_contains_nhanh` nhận `name` (`contains`/`starts_with`/`ends_with`), eval arg một lần, `Bool`, sai kiểu rơi `builtin::method` giữ trap; bỏ hai `format!` R5c + `Vec` args. A/B 21 cặp interp `taskset -c 3`: strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/listbench47/setaddbench/mapinsbench/opt-bench/mapbench 0,00%, showbench46 355→360 (+1,41%, 5 ms layout), pushbench 75→76 (+1,33%, 1 ms), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh `str.is_ascii()` không đối số</h3>
+        <p>`v0.76.0` tối ưu interpreter: nhánh nhanh trong `eval_call` trả `Bool(s.is_ascii())`, bỏ hai `format!` R5c + `Vec` args + dispatch; giữ ngữ nghĩa rỗng ⇒ true. A/B 21 cặp interp `taskset -c 3`: strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%, stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; `starts_with`/`ends_with` bỏ hai `format!` R5c + `Vec` args + dispatch; helper `#[inline(never)]` giữ `eval_call` gọn; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; `s.is_ascii()` bỏ hai `format!` R5c + `Vec` args + dispatch; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.74→0.75`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.75→0.76`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 21/21 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 22/22 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
