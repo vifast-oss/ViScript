@@ -542,7 +542,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.65.0` (phát hành 2026-12-26; SemVer `0.x`).
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) - hướng dẫn nâng cấp 0.16 → 0.17.0 (bản trước, 2026-12-25; bản tiếng Việt; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, map `{status, headers, body: bytes}`, `599/35` (lịch sử); additive, không breaking).
-- [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) - hướng dẫn nâng cấp 0.64 → 0.65.0 (2026-12-26; bản chuẩn bị phát hành; đường nhanh `map.get`/`has` một đối số, `API-STD 665/35` không đổi; không breaking).
+- [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) - hướng dẫn nâng cấp 0.64 → 0.65.0 (2026-12-26; bản phát hành; đường nhanh `map.get`/`has` một đối số, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md) - hướng dẫn nâng cấp 0.63 → 0.64.0 (2026-12-26; bản trước; đường nhanh `.len()` không đối số, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md) - hướng dẫn nâng cấp 0.62 → 0.63.0 (2026-12-26; bản trước; đường nhanh gán ghép `x += rhs` biến đơn, `API-STD 665/35` không đổi; không breaking).
 - [`docs/vi/nang-cap-0.61-len-0.62.md`](docs/vi/nang-cap-0.61-len-0.62.md) - hướng dẫn nâng cấp 0.61 → 0.62.0 (2026-12-26; bản trước; đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_`, `API-STD 665/35` không đổi; không breaking).
