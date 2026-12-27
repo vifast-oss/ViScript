@@ -78,11 +78,11 @@
 
 ## 3.10. `v0.23.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.split`/`bytes.replace` (nhị phân không chồng, giữ phần rỗng), `API-STD = 612/35`; tag `145954f4…` → `5b9b6c429`; Release 14 asset; web `build-20261225173949`. Chi tiết `reports/R213-viscript.md`.
+- `bytes.split`/`bytes.replace`, `API-STD = 612/35`; tag `145954f4…` → `5b9b6c429`.
 
 ## 3.11. `v0.24.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.join`/`split_once`/`rsplit_once` (nối list[bytes], tách một lần đầu/cuối), `API-STD = 615/35`; tag `112973a7…` → `352fd8f48`; Release 14 asset; web `build-20261225183746`. Chi tiết `reports/R214-viscript.md`.
+- `bytes.join`/`split_once`/`rsplit_once`, `API-STD = 615/35`; tag `112973a7…` → `352fd8f48`.
 
 ## 3.12. `v0.25.0` — ĐÃ PHÁT HÀNH
 
@@ -237,6 +237,10 @@
 ## 3.57. `v0.70.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1164`/`VD-1165`)
 
 - Pool `Vec` tạm cho `call_hfn_than` (`ADR-101`), API `665/35`; A/B callbench 402→307 ms (−23,63%), list/opt/map 0,00%, show +1,40% (5 ms layout, báo cáo thật); tag `83c72fe8…` → `4dddfabef`; Release `b2533587…`; web `build-20261227160540`.
+
+## 3.58. `v0.71.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1166`)
+
+- (`ADR-102`) đường nhanh `list.push(v)` một đối số (`Rc::make_mut`, writeback `var` độc lập); A/B pushbench −18,09%, list −1,85% (2 ms), show −0,83% (3 ms), opt/map 0,00%, callbench +3,49% (11 ms layout/bimodal, báo cáo thật; rerun +0,33%); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
