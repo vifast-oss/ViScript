@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.82.0)
+## v0.82.0 — 2026-12-26
 
 - **Đường nhanh vị từ `bytes` một đối số** (`ST-1679`/`VD-1188`, `ADR-113`): helper `bytes_contains_nhanh` (thân `goi_ham_bytes.rs`, gọi từ `eval_call`) cho `starts_with`/`ends_with`/`contains` + ba biến thể `*_ignore_ascii_case`; eval arg một lần, needle rỗng `contains` ⇒ `true`; bỏ hai `format!` R5c + `Vec` args; test `st1679_bytes_pred_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: bytesops 194→75 ms (−61,34%, 119 ms), strparse +0,68% (1 ms), strmeta +2,27% (1 ms), strupplow +1,92% (1 ms), strtrims −2,13% (1 ms), strpreds/strascii/strstarts/strcontains/push/setadd/map 0,00%, strends +5,36% (3 ms), list −0,93% (1 ms), show +1,08% (4 ms layout), mapins +1,43% (1 ms), opt +4,00% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.81-bytes-0.82.md`.
 
