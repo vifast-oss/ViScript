@@ -45,6 +45,18 @@ impl<'a> Interp<'a> {
         Ok(Some(Value::Set(std::rc::Rc::new(out))))
     }
 
+    /// **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` một đối số — eval receiver trước
+    /// (đã ở `eval_call`), eval `sub` đúng một lần, trả `Bool(s.contains(sub))`; đối số không
+    /// phải `str` rơi `builtin::method` với giá trị đã eval để giữ nguyên thông điệp trap.
+    #[inline(never)]
+    fn str_contains_nhanh(&mut self, recv: Value, arg: &HExpr, span: Span) -> R<Value> {
+        let sub = self.eval(arg)?;
+        match (&recv, sub) {
+            (Value::Str(s), Value::Str(sub)) => Ok(Value::Bool(s.contains(sub.as_str()))),
+            (_, sub) => crate::builtin::method(self, recv, "contains", vec![sub], span),
+        }
+    }
+
     /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
     /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
     /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
@@ -165,6 +177,15 @@ impl<'a> Interp<'a> {
                 if let Some(v) = self.set_nhanh(&recv, name, &args[0])? {
                     return Ok(v);
                 }
+            }
+            // **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` một đối số — helper
+            // `#[inline(never)]`; đối số sai kiểu rơi `builtin::method` giữ nguyên trap.
+            if matches!(&recv, Value::Str(_))
+                && name == "contains"
+                && args.len() == 1
+                && named.is_empty()
+            {
+                return self.str_contains_nhanh(recv, &args[0], span);
             }
             // **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số —
             // helper `#[inline(never)]`; tách ô đích trước `Rc::make_mut` như đường chuẩn.
@@ -859,7 +880,15 @@ mod tests_st323d {
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
     }
-    /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` giữ đúng CoW alias và
+    /// **ST-1655 (v0.74.0)**: đường nhanh `str.contains(sub)` trả đúng true/false kể cả Unicode.
+    #[test]
+    fn st1655_str_contains_nhanh() {
+        let h = ha("fn main():\n    let s = \"héllo\"\n    print(s.contains(\"éll\"))\n    print(s.contains(\"xyz\"))\n    print(\"\".contains(\"\"))\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình str.contains");
+        assert_eq!(it.take_stdout(), "true\nfalse\ntrue\n");
+    }
+    /// **ST-1652 (v0.73.0)**: đường nhanh `std/map.insert`/`std/map.remove` giữ đúng CoW alias,    /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` giữ đúng CoW alias và
     /// ghi tại chỗ qua `a = a.add(3)`/`a = a.remove(2)`, kể cả trả về set mới khi không gán.
     #[test]
     fn st1649_set_add_remove_nhanh() {
