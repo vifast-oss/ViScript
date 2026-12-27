@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.66.0` lên `v0.67.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh `.is_empty()` không đối số
+# Nâng cấp từ `v0.66.0` lên `v0.67.0` (bản phát hành 2026-12-26) — đường nhanh `.is_empty()` không đối số
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.67.0`** (2026-12-26, `VD-1158`, `ST-1634`..`ST-1636`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.67.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.66.0`. Bản trước là `v0.66.0` (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`).
+> **Trạng thái**: **bản đã phát hành `v0.67.0`** (2026-12-26, `VD-1158`, `ST-1634`..`ST-1636`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.67.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.66.0`. Bản trước là `v0.66.0` (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 
