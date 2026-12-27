@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.85.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>扩展 `str` 的 `find`/`rfind`/`count`/`strip_*` 快速路径</h3>
-        <p>`v0.85.0` 优化 interpreter：将 `str_contains_nhanh` 移至 `goi_ham_str.rs` 为 `str_nhanh`，覆盖 `contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` — 参数只求值一次，Unicode scalar 位置，Rust 兼容空 needle，strip Option，消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strlookup 330→216 ms (−34.55%, 114 ms), listmap −1.62% (3 ms), bytesidx −0.86% (1 ms), bytesops 0.00%, strparse 0.00%, strmeta −4.17% (2 ms), strupplow −1.96% (1 ms), strtrims −2.22% (1 ms), strpreds/strascii 0.00%, strstarts +1.85% (1 ms), strends 0.00%, strcontains +1.10% (1 ms), listbench47 −0.93% (1 ms), showbench46 −1.67% (6 ms layout), pushbench/setaddbench 0.00%, mapinsbench −1.49% (1 ms), opt-bench −3.85% (1 ms), mapbench 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>扩展 `str` 的 `remove_prefix`/`split_once`/`matches` 快速路径</h3>
+        <p>`v0.86.0` 优化 interpreter：`str_nhanh`（`goi_ham_str.rs`）新增 `remove_prefix`/`remove_suffix`（不匹配/空 ⇒ 原字符串）、`split_once`/`rsplit_once`（`Option[list[str]]` 恰好 2 部分）、`matches`（`list[str]`，不重叠，空 needle 遵循 Rust）— 参数只求值一次，消除两次 R5c `format!` + `Vec` 参数 + 分派。发布二进制 A/B（interp 21 组，`taskset -c 3`）：strsplit 281→174 ms (−38.08%, 107 ms), strlookup 0.00%, listmap −1.75% (3 ms), bytesidx −0.93% (1 ms), bytesops +1.37% (1 ms), strparse −2.05% (3 ms), strmeta −2.33% (1 ms), strupplow/strtrims/strpreds 0.00%, strascii +2.17% (1 ms), strstarts 0.00%, strends +5.26% (3 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +0.57% (2 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +1.54% (1 ms), opt-bench/mapbench 0.00%，stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 5 个新 + 3 个旧 `str` 方法的两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；跳过 5 个方法的两次 R5c `format!` + `Vec` 参数 + 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.84→0.85`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.85→0.86`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 31/31 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 32/32 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

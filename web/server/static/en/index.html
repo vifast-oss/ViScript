@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">What's new in v0.85.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Extended `str` fast path for `find`/`rfind`/`count`/`strip_*`</h3>
-        <p>`v0.85.0` optimizes the interpreter: moves `str_contains_nhanh` to `goi_ham_str.rs` as `str_nhanh` for `contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` — argument evaluated once, Unicode scalar offsets, Rust-compatible empty needle, strip Option, removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): strlookup 330→216 ms (−34.55%, 114 ms), listmap −1.62% (3 ms), bytesidx −0.86% (1 ms), bytesops 0.00%, strparse 0.00%, strmeta −4.17% (2 ms), strupplow −1.96% (1 ms), strtrims −2.22% (1 ms), strpreds/strascii 0.00%, strstarts +1.85% (1 ms), strends 0.00%, strcontains +1.10% (1 ms), listbench47 −0.93% (1 ms), showbench46 −1.67% (6 ms layout), pushbench/setaddbench 0.00%, mapinsbench −1.49% (1 ms), opt-bench −3.85% (1 ms), mapbench 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
+        <h3>Extended `str` fast path for `remove_prefix`/`split_once`/`matches`</h3>
+        <p>`v0.86.0` optimizes the interpreter: `str_nhanh` (`goi_ham_str.rs`) adds `remove_prefix`/`remove_suffix` (no match/empty ⇒ original string), `split_once`/`rsplit_once` (`Option[list[str]]` exactly 2 parts) and `matches` (`list[str]` non-overlapping, Rust-compatible empty needle) — argument evaluated once, removes two R5c `format!` + `Vec` args + dispatch. A/B release binary (21 interp pairs, `taskset -c 3`): strsplit 281→174 ms (−38.08%, 107 ms), strlookup 0.00%, listmap −1.75% (3 ms), bytesidx −0.93% (1 ms), bytesops +1.37% (1 ms), strparse −2.05% (3 ms), strmeta −2.33% (1 ms), strupplow/strtrims/strpreds 0.00%, strascii +2.17% (1 ms), strstarts 0.00%, strends +5.26% (3 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +0.57% (2 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +1.54% (1 ms), opt-bench/mapbench 0.00%, stdout matches. **No API change** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Safe resource limits</h3>
-        <p>0 `unsafe`, no new Cargo dependency; drops two R5c `format!` + `Vec` args + dispatch for 5 new + 3 old `str` methods; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, no new Cargo dependency; drops two R5c `format!` + `Vec` args + dispatch for 5 methods; VM unchanged; no change to `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; 5-language docs</h3>
-        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.84→0.85`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
+        <p>`API-STD = 665/35` **unchanged**, 5-language reference stays at 665, 5-language docs + upgrade guide `0.85→0.86`, SPEC/COMPATIBILITY/CHANGELOG; no `vis migrate`.</p>
       </article>
       <article>
         <h3>Evidence &amp; invariants</h3>
-        <p>Unit `vis-interp` lib 31/31 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
+        <p>Unit `vis-interp` lib 32/32 + clippy `-D warnings`; interpreter A/B measured outside repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h not run.</p>
       </article>
     </div>
   </section>
