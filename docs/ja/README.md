@@ -27,7 +27,7 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.78.0`（2026-12-26; アーキテクチャ & パフォーマンス（引数なし `str.trim`/`trim_start`/`trim_end` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: strtrims 107→50 ms (−53.27%; rerun 99→47 ms −52.53%), strpreds +2.27% (1 ms), strascii 0.00%, strstarts/strends +1.85% (1 ms), strcontains +1.05% (1 ms), list −1.80% (2 ms), show +1.08% (4 ms layout), push/setadd/opt/map 0.00%, mapins +1.49% (1 ms)、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.77.0 = 665/35`、`v0.76.0 = 665/35`; `vis migrate` なし）。
-- `0.77` → `v0.78.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、引数なし `str.trim`/`trim_start`/`trim_end` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md)。
+- `0.77` → `v0.78.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、引数なし `str.trim`/`trim_start`/`trim_end` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.77-trim-0.78.md`](../vi/nang-cap-0.77-trim-0.78.md)。
 - `0.76` → `v0.77.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str` 述語群の高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.76-pred-0.77.md`](../vi/nang-cap-0.76-pred-0.77.md)。
 - `0.75` → `v0.76.0` アップグレードガイド（前版 2026-12-26、ベトナム語、引数なし `str.is_ascii()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md)。
 - `0.74` → `v0.75.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `str.starts_with`/`ends_with` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md)。

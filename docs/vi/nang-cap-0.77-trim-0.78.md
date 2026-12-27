@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.77.0` lên `v0.78.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số
+# Nâng cấp từ `v0.77.0` lên `v0.78.0` (bản đã phát hành 2026-12-26) — đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.78.0`** (2026-12-26, `VD-1180`, `ST-1667`..`ST-1669`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.78.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.77.0`. Bản trước là `v0.77.0` (2026-12-26, `VD-1056`/`VD-1178`/`VD-1179`).
+> **Trạng thái**: **bản đã phát hành `v0.78.0`** (2026-12-26, `VD-1180`, `ST-1667`..`ST-1669`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.78.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.77.0`. Bản trước là `v0.77.0` (2026-12-26, `VD-1056`/`VD-1178`/`VD-1179`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 
