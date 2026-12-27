@@ -88,6 +88,38 @@ impl<'a> Interp<'a> {
         Some(b)
     }
 
+    /// **ST-1667 (v0.78.0)**: đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số —
+    /// bỏ R5c `format!` hai lần + `Vec` args + dispatch; nếu không cắt byte nào thì trả lại
+    /// chính `recv` (khỏi cấp phát `String`), còn lại cắt theo `str::trim*` rồi `to_string`.
+    #[inline(never)]
+    fn str_trim_nhanh(&self, recv: Value, name: &str) -> Value {
+        let same_len = match &recv {
+            Value::Str(s) => {
+                let t = match name {
+                    "trim" => s.trim(),
+                    "trim_start" => s.trim_start(),
+                    _ => s.trim_end(),
+                };
+                t.len() == s.len()
+            }
+            _ => return recv,
+        };
+        if same_len {
+            return recv;
+        }
+        let Value::Str(s) = recv else {
+            unreachable!("chỗ gọi đã kiểm receiver Str");
+        };
+        Value::Str(
+            match name {
+                "trim" => s.trim(),
+                "trim_start" => s.trim_start(),
+                _ => s.trim_end(),
+            }
+            .to_string(),
+        )
+    }
+
     /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
     /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
     /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
@@ -224,10 +256,18 @@ impl<'a> Interp<'a> {
                         | "is_ascii_whitespace"
                         | "is_alphabetic"
                         | "is_blank"
+                        | "trim"
+                        | "trim_start"
+                        | "trim_end"
                 )
             {
                 if let Some(b) = self.str_pred_nhanh(&recv, name) {
                     return Ok(Value::Bool(b));
+                }
+                if matches!(name.as_str(), "trim" | "trim_start" | "trim_end")
+                    && matches!(&recv, Value::Str(_))
+                {
+                    return Ok(self.str_trim_nhanh(recv, name));
                 }
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0)**: đường nhanh `str.contains`/`starts_with`/

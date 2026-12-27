@@ -101,6 +101,24 @@ fn st1637_set_has_nhanh() {
     it.run_program(&[]).expect("chạy chương trình set.has");
     assert_eq!(it.take_stdout(), "true\nfalse\n");
 }
+/// **ST-1667 (v0.78.0)**: đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số
+/// trả đúng theo `str::trim*` (khoảng trắng Unicode, toàn khoảng trắng ⇒ rỗng, không cắt
+/// thì giữ nguyên chuỗi).
+#[test]
+fn st1667_str_trim_nhanh() {
+    let h = ha(r#"fn main():
+    print("  abc  ".trim())
+    print("  abc  ".trim_start())
+    print("  abc  ".trim_end())
+    print("\u{00A0}abc \t".trim())
+    print("   ".trim())
+    print("".trim())
+    print("abc".trim())
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[]).expect("chạy chương trình str.trim");
+    assert_eq!(it.take_stdout(), "abc\nabc  \n  abc\nabc\n\n\nabc\n");
+}
 /// **ST-1661 (v0.76.0)**: đường nhanh `str.is_ascii()` trả đúng true/false cho ASCII,
 /// non-ASCII và chuỗi rỗng (`""` ⇒ true).
 #[test]
