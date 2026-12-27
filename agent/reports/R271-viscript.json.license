@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R271 — ViScript, vòng 271 (v0.81.0: đường nhanh str.parse_int/str.parse_float/str.parse_bool không đối số, phát hành 2026-12-26)
