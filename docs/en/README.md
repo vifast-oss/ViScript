@@ -28,7 +28,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 ## Notes
 
 - Current documented release: `v0.76.0` (2026-12-26; architecture & performance fast zero-argument `str.is_ascii()`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%, stdout matches; `API-STD = 665/35` unchanged; historical `v0.75.0 = 665/35`; no `vis migrate`).
-- Upgrade guide `0.75` → `v0.76.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `str.is_ascii()`; no `vis migrate`): [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md).
+- Upgrade guide `0.75` → `v0.76.0` (released 2026-12-26; Vietnamese; fast zero-argument `str.is_ascii()`; no `vis migrate`): [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md).
 - Upgrade guide `0.74` → `v0.75.0` (previous release 2026-12-26; Vietnamese; fast single-argument `str.starts_with`/`ends_with`; no `vis migrate`): [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md).
 - Upgrade guide `0.73` → `v0.74.0` (previous release 2026-12-26; Vietnamese; fast single-argument `str.contains(sub)`; no `vis migrate`): [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md).
 - Upgrade guide `0.72` → `v0.73.0` (previous release 2026-12-26; Vietnamese; O(1) `sig_of(std/*)` via `StdId::from_name`; no `vis migrate`): [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md).

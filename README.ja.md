@@ -545,7 +545,7 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.76.0` の安定性契約（2026-12-26 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.75-isascii-0.76.md`](docs/vi/nang-cap-0.75-isascii-0.76.md) — 0.75 → 0.76.0 アップグレードガイド（2026-12-26、リリース候補。引数なし `str.is_ascii()` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
+- [`docs/vi/nang-cap-0.75-isascii-0.76.md`](docs/vi/nang-cap-0.75-isascii-0.76.md) — 0.75 → 0.76.0 アップグレードガイド（2026-12-26、リリース済み。引数なし `str.is_ascii()` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.74-prefix-0.75.md`](docs/vi/nang-cap-0.74-prefix-0.75.md) — 0.74 → 0.75.0 アップグレードガイド（2026-12-26、前版。単一引数 `str.starts_with`/`ends_with` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.73-contains-0.74.md`](docs/vi/nang-cap-0.73-contains-0.74.md) — 0.73 → 0.74.0 アップグレードガイド（2026-12-26、前版。単一引数 `str.contains(sub)` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.72-std-lookup-0.73.md`](docs/vi/nang-cap-0.72-std-lookup-0.73.md) — 0.72 → 0.73.0 アップグレードガイド（2026-12-26、前版。`StdId::from_name` による `sig_of(std/*)` O(1) 検索、`API-STD 665/35` 不変。互換性破壊なし）。

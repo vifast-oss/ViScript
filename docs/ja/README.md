@@ -27,7 +27,7 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.76.0`（2026-12-26; アーキテクチャ & パフォーマンス（引数なし `str.is_ascii()` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.75.0 = 665/35`; `vis migrate` なし）。
-- `0.75` → `v0.76.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、引数なし `str.is_ascii()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md)。
+- `0.75` → `v0.76.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、引数なし `str.is_ascii()` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md)。
 - `0.74` → `v0.75.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `str.starts_with`/`ends_with` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md)。
 - `0.73` → `v0.74.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `str.contains(sub)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md)。
 - `0.72` → `v0.73.0` アップグレードガイド（前版 2026-12-26、ベトナム語、`StdId::from_name` による `sig_of(std/*)` O(1) 検索、`vis migrate` なし）: [`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。

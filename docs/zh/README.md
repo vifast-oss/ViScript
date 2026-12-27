@@ -27,7 +27,7 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.76.0`（2026-12-26；架构与性能（无参数 `str.is_ascii()` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.75.0 = 665/35`；无 `vis migrate`）。
-- `0.75` → `v0.76.0` 升级指南（候选发布 2026-12-26，越南语，无参数 `str.is_ascii()` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md)。
+- `0.75` → `v0.76.0` 升级指南（已发布 2026-12-26，越南语，无参数 `str.is_ascii()` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.75-isascii-0.76.md`](../vi/nang-cap-0.75-isascii-0.76.md)。
 - `0.74` → `v0.75.0` 升级指南（上一版 2026-12-26，越南语，单参数 `str.starts_with`/`ends_with` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md)。
 - `0.73` → `v0.74.0` 升级指南（上一版 2026-12-26，越南语，单参数 `str.contains(sub)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md)。
 - `0.72` → `v0.73.0` 升级指南（上一版 2026-12-26，越南语，通过 `StdId::from_name` 实现 `sig_of(std/*)` O(1) 查找，无 `vis migrate`）：[`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
