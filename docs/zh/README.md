@@ -26,7 +26,8 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.64.0`（2026-12-26；架构与性能（无参 `.len()` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：showbench46 403→369 ms（−8.44%）、listbench47 108→108 ms（0.00%）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.63.0 = 665/35`；无 `vis migrate`）。
+- 当前文档对应发布版本：`v0.65.0`（2026-12-26；架构与性能（单参数 `map.get`/`has` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：opt-bench 24→23 ms（−4.17%）、listbench47 107→107 ms（0.00%）、mapbench 19→19 ms（0.00%）、showbench46 365→368 ms（+0.82%，3 ms，如实报告），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.64.0 = 665/35`；无 `vis migrate`）。
+- `0.64` → `v0.65.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `map.get`/`has` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md)。
 - `0.63` → `v0.64.0` 升级指南（候选发布 2026-12-26，越南语，无参 `.len()` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md)。
 - `0.62` → `v0.63.0` 升级指南（候选发布 2026-12-26，越南语，简单变量复合赋值 `x += rhs` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md)。
 - `0.61` → `v0.62.0` 升级指南（候选发布 2026-12-26，越南语，十进制整数字面量快速路径 + 无 `_` 浮点数免临时分配，无 `vis migrate`）：[`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md)。

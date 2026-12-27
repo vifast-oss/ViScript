@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.64.0`** (현재 공개 릴리스, 2026-12-26) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.64.0" target="_blank" rel="noopener noreferrer"><code>v0.64.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.65.0`** (현재 공개 릴리스, 2026-12-26) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.64.0" target="_blank" rel="noopener noreferrer"><code>v0.64.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 
@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 665`, `v0.64.0`은 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.63.0`은 665/35, `v0.62.0`은 665/35, `v0.61.0`은 665/35, `v0.60.0`은 665/35, `v0.59.0`은 665/35, `v0.58.0`은 665/35, `v0.57.0`은 665/35, `v0.56.0`은 665/35, `v0.55.0`은 665/35, `v0.54.0`은 665/35, `v0.53.0`은 665/35, `v0.52.0`은 665/35, `v0.51.0`은 665/35, `v0.50.0`은 665/35, `v0.49.0`은 665/35, `v0.48.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 665`, `v0.65.0`은 35개 모듈 665개 함수(API 변경 없음); 역사 `v0.64.0`은 665/35, `v0.63.0`은 665/35, `v0.62.0`은 665/35, `v0.61.0`은 665/35, `v0.60.0`은 665/35, `v0.59.0`은 665/35, `v0.58.0`은 665/35, `v0.57.0`은 665/35, `v0.56.0`은 665/35, `v0.55.0`은 665/35, `v0.54.0`은 665/35, `v0.53.0`은 665/35, `v0.52.0`은 665/35, `v0.51.0`은 665/35, `v0.50.0`은 665/35, `v0.49.0`은 665/35, `v0.48.0`은 665/35, `v0.43.0`은 665/35, `v0.42.0`은 663/35, `v0.41.0`은 661/35, `v0.40.0`은 657/35, `v0.39.0`은 654/35, `v0.38.0`은 648/35, `v0.37.0`은 643/35, `v0.36.0`은 642/35, `v0.35.0`은 641/35, `v0.34.0`은 640/35, `v0.33.0`은 639/35, `v0.32.0`은 637/35, `v0.31.0`은 635/35, `v0.30.0`은 632/35, `v0.29.0`은 630/35, `v0.28.0`은 627/35, `v0.27.0`은 624/35, `v0.26.0`은 621/35, `v0.25.0`은 618/35, `v0.24.0`은 615/35, `v0.23.0`은 612/35, `v0.22.0`은 610/35, `v0.21.0`은 608/35, `v0.20.0`은 605/35, `v0.19.0`은 603/35, `v0.18.0`은 601/35, `v0.17.0`은 599/35, `v0.16.0`은 597/35, `v0.15.0`은 594/35, `v0.14.0`은 `565/34`, `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -519,7 +519,7 @@ ok 2 - add_negative
 | `std/testing` | `v0.13.0` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
 | `std/shell` | `v0.13.0` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
 
-> 릴리스 참고: **`v0.64.0`** (2026-12-26)은 **아키텍처 & 성능(인수 없는 `.len()` 메서드 호출 빠른 경로)** 릴리스입니다(**API/ABI/format 변경 없음**, `vis migrate` 없음, `v0.64.0` 태그만, `1.0.0` 없음): `eval_call`에서 receiver 평가 후 `str`/`bytes`/`list`/`map`/`set`의 인수 없는 `.len()`은 `Int`를 직접 반환(`str`은 Unicode scalar 수), `builtin::method` 디스패치와 인수 `Vec` 제거; 다른 타입/인수 있음은 이전 경로. Unicode/bytes/list/map 테스트 추가. 릴리스 바이너리 A/B(`taskset -c 3`, 21쌍, `--interp --time --no-cache --unlimited-budget`): `showbench46` `403 → 369 ms`(−8.44%), `listbench47` `108 → 108 ms`(0.00%), `opt-bench` `23 → 23 ms`(0.00%), `mapbench` `19 → 19 ms`(0.00%), stdout 일치. 불변식: `API-STD 665/35`, `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, ADR-043 예외, `rusqlite =0.37.0` 고정; 역사 `v0.63.0 = 665/35` 유지. 캐시 레이블 `0.64.0+v064-2026-12-26-0.64-len-method-fast-path`. 비목표: 새 API 없음, 의미론 변경 없음; 인수 있는 `.len()` 미최적화; soak 24h 미실행. 자세히: [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md).
+> 릴리스 참고: **`v0.65.0`** (2026-12-26)은 **아키텍처 & 성능(단일 인수 `map.get(k)`/`map.has(k)` 빠른 경로)** 릴리스입니다(**API/ABI/format 변경 없음**, `vis migrate` 없음, `v0.65.0` 태그만, `1.0.0` 없음): helper `#[inline(never)] map_get_has_nhanh`; `eval_call`에서 receiver `Value::Map` + `get`/`has` + 인수 1개·named 없음이면 키를 1회 평가해 `Value::opt`/`Bool` 반환, 그 외는 `builtin::method`. 릴리스 바이너리 A/B(`taskset -c 3`, 21쌍, `--interp --time --no-cache --unlimited-budget`): `opt-bench` `24 → 23 ms`(−4.17%), `listbench47` `107 → 107 ms`(0.00%), `mapbench` `19 → 19 ms`(0.00%), `showbench46` `365 → 368 ms`(+0.82%, 3 ms — 정직하게 보고), stdout 일치. 불변식: `API-STD 665/35`, `API-CODES = 59`, `VBC1 = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, ADR-043 예외, `rusqlite =0.37.0` 고정; 역사 `v0.64.0 = 665/35` 유지. 캐시 레이블 `0.65.0+v065-2026-12-26-0.65-map-get-has-fast-path`. 비목표: 새 API 없음, 의미론 변경 없음; soak 24h 미실행. 자세히: [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md).
 
 ---
 ## 6. 더 알아보기 및 문서
@@ -530,7 +530,8 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.64.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md) — 0.63 → 0.64.0 업그레이드 안내(2026-12-26; 릴리스 후보; 인수 없는 `.len()` 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.64-len-0.65.md`](docs/vi/nang-cap-0.64-len-0.65.md) — 0.64 → 0.65.0 업그레이드 안내(2026-12-26; 릴리스 후보; 단일 인수 `map.get`/`has` 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md) — 0.63 → 0.64.0 업그레이드 안내(2026-12-26; 이전 릴리스; 인수 없는 `.len()` 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md) — 0.62 → 0.63.0 업그레이드 안내(2026-12-26; 이전 릴리스; 단순 변수 복합 대입 `x += rhs` 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.61-len-0.62.md`](docs/vi/nang-cap-0.61-len-0.62.md) — 0.61 → 0.62.0 업그레이드 안내(2026-12-26; 이전 릴리스; 10진 정수 리터럴 빠른 경로 + `_` 없는 float 임시 할당 제거, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.60-len-0.61.md`](docs/vi/nang-cap-0.60-len-0.61.md) — 0.60 → 0.61.0 업그레이드 안내(2026-12-26; 이전 릴리스; `xs[i]=v` env 직접 쓰기, `API-STD 665/35` 불변; 호환성 파괴 없음).

@@ -27,7 +27,8 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.64.0` (2026-12-26; architecture & performance fast zero-argument `.len()` method calls, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: showbench46 403→369 ms (−8.44%), listbench47 108→108 ms (0.00%), opt-bench 23→23 ms (0.00%), mapbench 19→19 ms (0.00%), stdout matches; `API-STD = 665/35` unchanged; historical `v0.63.0 = 665/35`; no `vis migrate`).
+- Current documented release: `v0.65.0` (2026-12-26; architecture & performance fast single-argument `map.get`/`has`, no API/ABI change, no breaking changes; A/B release binary 21 interp pairs: opt-bench 24→23 ms (−4.17%), listbench47 107→107 ms (0.00%), mapbench 19→19 ms (0.00%), showbench46 365→368 ms (+0.82%, 3 ms, reported honestly), stdout matches; `API-STD = 665/35` unchanged; historical `v0.64.0 = 665/35`; no `vis migrate`).
+- Upgrade guide `0.64` → `v0.65.0` (release candidate 2026-12-26; Vietnamese; fast single-argument `map.get`/`has`; no `vis migrate`): [`../vi/nang-cap-0.64-len-0.65.md`](../vi/nang-cap-0.64-len-0.65.md).
 - Upgrade guide `0.63` → `v0.64.0` (release candidate 2026-12-26; Vietnamese; fast zero-argument `.len()`; no `vis migrate`): [`../vi/nang-cap-0.63-len-0.64.md`](../vi/nang-cap-0.63-len-0.64.md).
 - Upgrade guide `0.62` → `v0.63.0` (release candidate 2026-12-26; Vietnamese; fast compound assignment `x += rhs` on simple variables; no `vis migrate`): [`../vi/nang-cap-0.62-len-0.63.md`](../vi/nang-cap-0.62-len-0.63.md).
 - Upgrade guide `0.61` → `v0.62.0` (release candidate 2026-12-26; Vietnamese; fast decimal integer literal path + no temp allocation for floats without `_`; no `vis migrate`): [`../vi/nang-cap-0.61-len-0.62.md`](../vi/nang-cap-0.61-len-0.62.md).
