@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1158`/`VD-1159`). **`v0.67.0` ĐÃ PHÁT HÀNH** (`fff36dd8…` → `a56c49b19`, web `build-20261227131930`): đường nhanh `.is_empty()` không đối số (API `665/35`; A/B isemptybench −26,23%, list +0,94% 1 ms, show +0,56% 2 ms — báo cáo thật, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1160`/`VD-1161`). **`v0.68.0` ĐÃ PHÁT HÀNH** (`7e0a138e…` → `2d1c76fb3`, web `build-20261227141506`): đường nhanh `set.has(k)` một đối số (API `665/35`; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% nhiễu/layout). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -138,7 +138,7 @@
 
 ## 3.25. `v0.38.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_ascii*` (`ADR-069`), API `648/35`; tag `977c5b4b…` → `27601903e`; Release `83635d58…`.
+- `bytes.is_ascii*` (`ADR-069`), API `648/35`; tag `977c5b4b…` → `27601903e`.
 
 ## 3.26. `v0.39.0` — ĐÃ PHÁT HÀNH
 
@@ -150,7 +150,7 @@
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), API `661/35`; tag `b0f6d3ae…` → `3ad1db854`; Release `81143dcc…`.
+- `bytes.remove_prefix`/`remove_suffix`/`strip_prefix`/`strip_suffix` (`ADR-072`), API `661/35`; tag `b0f6d3ae…` → `3ad1db854`.
 
 ## 3.29. `v0.42.0` — ĐÃ PHÁT HÀNH
 
@@ -226,9 +226,9 @@
 
 - Đường nhanh `.is_empty()` không đối số (`ADR-098`), API `665/35`; A/B isemptybench −26,23%, list +0,94% (1 ms), show +0,56% (2 ms), opt/map 0,00%; tag `fff36dd8…` → `a56c49b19`; Release `99572157…`.
 
-## 3.55. `v0.68.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1160`)
+## 3.55. `v0.68.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1160`/`VD-1161`)
 
-- **(`ADR-099`)**: đường nhanh `set.has(k)` một đối số; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% (nhiễu/layout); API 665/35.
+- Đường nhanh `set.has(k)` một đối số (`ADR-099`), API `665/35`; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% (nhiễu/layout); tag `7e0a138e…` → `2d1c76fb3`; Release `4fa328dd…`; web `build-20261227141506`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
