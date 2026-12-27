@@ -138,7 +138,7 @@
 
 ## 3.25. `v0.38.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_ascii*` (`ADR-069`), `API-STD = 648/35`; tag `977c5b4b…` → `27601903e`; Release 14 asset (`SHA256SUMS 83635d58…`); web `build-20261226073446`. Chi tiết `reports/R228-viscript.md`, `JOURNAL/2026-12-25-v0.38.0-release.md`.
+- `bytes.is_ascii*` (`ADR-069`), API `648/35`; tag `977c5b4b…` → `27601903e`; Release `83635d58…`.
 
 ## 3.26. `v0.39.0` — ĐÃ PHÁT HÀNH
 
@@ -220,7 +220,11 @@
 
 ## 3.53. `v0.66.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1156`/`VD-1157`)
 
-- `.len()` chuỗi ASCII nhanh trong interpreter (`ADR-097`), API `665/35`; A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms nhiễu); soak 10/10 1008 s (lần 1 flake st1434, isolated 3/3); tag `7d669bf0…` → `316940f3d`; Release `71b953f4…`; web `build-20261227123336`.
+- `.len()` chuỗi ASCII nhanh (`ADR-097`), API `665/35`; A/B show −1,64%, list +0,91% (1 ms), map 0,00%, opt 24→23 (1 ms nhiễu); tag `7d669bf0…` → `316940f3d`; Release `71b953f4…`.
+
+## 3.54. `v0.67.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1158`)
+
+- **(`ADR-098`)**: đường nhanh `.is_empty()` không đối số (str/list/map/set); A/B `isemptybench` −26,23%, list +0,94% (1 ms), show +0,56% (2 ms, báo cáo thật), opt/map 0,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
