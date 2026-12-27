@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.87.0)
+## v0.87.0 — 2026-12-26
 
 - **Gom đường nhanh `str` vào `goi_ham_str.rs` + thêm `split`/`trim*_matches`/`lines`/`split_whitespace`** (`ST-1694`/`VD-1198`, `ADR-118`): chuyển 5 helper `str_*_nhanh` khỏi `goi_ham.rs`; `str_nhanh` thêm `split` (sep rỗng tách scalar đúng VS) và `trim_matches`/`trim_start_matches`/`trim_end_matches` (tập scalar đúng VS); `str_meta_nhanh` thêm `lines`/`split_whitespace`; test `st1694_str_split_trim_matches_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strmisc 204→97 ms (−52,45%, 107 ms), strsplit +2,91% (5 ms), strlookup +2,14% (5 ms), listmap +2,38% (4 ms), bytesidx +0,94% (1 ms), bytesops −1,35% (1 ms), strparse +2,10% (3 ms), strmeta −2,22% (1 ms), strupplow/strtrims/strpreds/strascii/strstarts/strends 0,00%, strcontains +1,09% (1 ms), listbench47 0,00%, showbench46 −1,11% (4 ms layout), pushbench +1,23% (1 ms), setaddbench/mapinsbench/mapbench 0,00%, opt-bench −4,17% (1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.86-misc-0.87.md`.
 
