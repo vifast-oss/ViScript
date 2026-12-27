@@ -52,126 +52,6 @@ impl<'a> Interp<'a> {
         Ok(Some(Value::Set(std::rc::Rc::new(out))))
     }
 
-    /// **ST-1661/ST-1664 (v0.76.0/v0.77.0)**: đường nhanh họ vị từ `str` không đối số
-    /// (`is_ascii`, `is_ascii_digit`, `is_ascii_alphabetic`, `is_ascii_alphanumeric`,
-    /// `is_ascii_whitespace`, `is_alphabetic`, `is_blank`) — bỏ R5c `format!` hai lần +
-    /// `Vec` args + dispatch mỗi lời gọi; giữ đúng hợp đồng stdlib (`is_ascii`/`is_blank`
-    /// rỗng ⇒ true; `is_ascii_*` còn lại rỗng ⇒ false; `is_alphabetic` theo Unicode).
-    #[inline(never)]
-    fn str_pred_nhanh(&self, recv: &Value, name: &str) -> Option<bool> {
-        let Value::Str(s) = recv else {
-            return None;
-        };
-        let b = match name {
-            "is_ascii" => s.is_ascii(),
-            "is_ascii_digit" => !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()),
-            "is_ascii_alphabetic" => !s.is_empty() && s.chars().all(|c| c.is_ascii_alphabetic()),
-            "is_ascii_alphanumeric" => {
-                !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric())
-            }
-            "is_ascii_whitespace" => !s.is_empty() && s.chars().all(|c| c.is_ascii_whitespace()),
-            "is_alphabetic" => !s.is_empty() && s.chars().all(|c| c.is_alphabetic()),
-            "is_blank" => s.chars().all(|c| c.is_whitespace()),
-            _ => return None,
-        };
-        Some(b)
-    }
-
-    /// **ST-1667 (v0.78.0)**: đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số —
-    /// bỏ R5c `format!` hai lần + `Vec` args + dispatch; nếu không cắt byte nào thì trả lại
-    /// chính `recv` (khỏi cấp phát `String`), còn lại cắt theo `str::trim*` rồi `to_string`.
-    #[inline(never)]
-    fn str_trim_nhanh(&self, recv: Value, name: &str) -> Value {
-        let same_len = match &recv {
-            Value::Str(s) => {
-                let t = match name {
-                    "trim" => s.trim(),
-                    "trim_start" => s.trim_start(),
-                    _ => s.trim_end(),
-                };
-                t.len() == s.len()
-            }
-            _ => return recv,
-        };
-        if same_len {
-            return recv;
-        }
-        let Value::Str(s) = recv else {
-            unreachable!("chỗ gọi đã kiểm receiver Str");
-        };
-        Value::Str(
-            match name {
-                "trim" => s.trim(),
-                "trim_start" => s.trim_start(),
-                _ => s.trim_end(),
-            }
-            .to_string(),
-        )
-    }
-
-    /// **ST-1670 (v0.79.0)**: đường nhanh `str.upper`/`str.lower` không đối số — bỏ R5c
-    /// `format!` hai lần + `Vec` args + dispatch; giữ đúng `str::to_uppercase`/
-    /// `to_lowercase` (Unicode) và trần `STR_MAX_BYTES`; vượt trần rơi đường cũ để giữ
-    /// nguyên thông điệp trap.
-    #[inline(never)]
-    fn str_case_nhanh(&mut self, recv: Value, name: &str, span: Span) -> R<Value> {
-        let out = match &recv {
-            Value::Str(s) => {
-                if name == "upper" {
-                    s.to_uppercase()
-                } else {
-                    s.to_lowercase()
-                }
-            }
-            _ => return crate::builtin::method(self, recv, name, vec![], span),
-        };
-        if out.len() > vis_core::limits::STR_MAX_BYTES {
-            return crate::builtin::method(self, recv, name, vec![], span);
-        }
-        Ok(Value::Str(out))
-    }
-
-    /// **ST-1673 (v0.80.0)**: đường nhanh `str.byte_len`/`char_count`/`reverse` không đối
-    /// số — bỏ R5c `format!` hai lần + `Vec` args + dispatch; giữ đúng `s.len()`,
-    /// `s.chars().count()` và `s.chars().rev().collect()` (scalar Unicode).
-    #[inline(never)]
-    fn str_meta_nhanh(&self, recv: &Value, name: &str) -> Option<Value> {
-        let Value::Str(s) = recv else {
-            return None;
-        };
-        Some(match name {
-            "byte_len" => Value::Int(s.len() as i64),
-            "char_count" => Value::Int(s.chars().count() as i64),
-            "reverse" => Value::Str(s.chars().rev().collect()),
-            _ => return None,
-        })
-    }
-
-    /// **ST-1676 (v0.81.0)**: đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không
-    /// đối số — bỏ R5c `format!` hai lần + `Vec` args + dispatch; giữ đúng
-    /// `str::parse::<i64>()`, `f64` hữu hạn (từ chối inf/NaN/tràn) và bool chỉ
-    /// `"true"`/`"false"` phân biệt hoa thường.
-    #[inline(never)]
-    fn str_parse_nhanh(&self, recv: &Value, name: &str) -> Option<Value> {
-        let Value::Str(s) = recv else {
-            return None;
-        };
-        Some(match name {
-            "parse_int" => Value::opt(s.parse::<i64>().ok().map(Value::Int)),
-            "parse_float" => Value::opt(
-                s.parse::<f64>()
-                    .ok()
-                    .filter(|f| f.is_finite())
-                    .map(Value::Float),
-            ),
-            _ => Value::opt(match s.as_str() {
-                "true" => Some(Value::Bool(true)),
-                "false" => Some(Value::Bool(false)),
-                _ => None,
-            }),
-        })
-    }
-
     /// **ST-1649 (v0.72.0)**: đường nhanh `set.add(v)`/`set.remove(v)` một đối số — tách
     /// `#[inline(never)]` khỏi `eval_call`; mirror VM (`Rc::make_mut`), giữ tách ô đích
     /// `s = s.add(v)`/`s = s.remove(v)` như đường chuẩn để sửa tại chỗ, không dựng `Vec` args.
@@ -320,6 +200,8 @@ impl<'a> Interp<'a> {
                         | "parse_int"
                         | "parse_float"
                         | "parse_bool"
+                        | "lines"
+                        | "split_whitespace"
                 )
             {
                 if let Some(b) = self.str_pred_nhanh(&recv, name) {
@@ -379,7 +261,7 @@ impl<'a> Interp<'a> {
             }
             // **ST-1655/ST-1658 (v0.74.0/v0.75.0), ST-1688 (v0.85.0)**: đường nhanh `str`
             // một đối số (`contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/
-            // `strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`) — helper `#[inline(never)]` trong tệp riêng;
+            // `strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`/`split`/`trim*_matches`) — helper `#[inline(never)]` trong tệp riêng;
             // đối số sai kiểu rơi `builtin::method` giữ nguyên trap.
             if matches!(&recv, Value::Str(_))
                 && args.len() == 1
@@ -399,6 +281,10 @@ impl<'a> Interp<'a> {
                         | "split_once"
                         | "rsplit_once"
                         | "matches"
+                        | "split"
+                        | "trim_matches"
+                        | "trim_start_matches"
+                        | "trim_end_matches"
                 )
             {
                 return self.str_nhanh(recv, name, &args[0], span);

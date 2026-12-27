@@ -492,3 +492,34 @@ fn st1691_str_split_nhanh() {
         "b,c,d\na,b,c\nabc\nabc\na b,c,d\na,b,c d\nnone\n2 ab ab\n4\n0 0\n"
     );
 }
+/// **ST-1694 (v0.87.0)**: đường nhanh `str.split`/`trim*_matches`/`lines`/`split_whitespace`
+/// — sep rỗng tách scalar, trim theo tập scalar, CRLF và khoảng trắng Unicode.
+#[test]
+fn st1694_str_split_trim_matches_nhanh() {
+    let h = ha(r#"fn main():
+    let s = "a,b,c"
+    let p = s.split(",")
+    print(p.len(), p[0], p[1], p[2])
+    let q = "ab".split("")
+    print(q.len(), q[0], q[1])
+    let r = "".split(",")
+    print(r.len(), r[0].byte_len())
+    print("abbaHELLOabba".trim_matches("ab"))
+    print("--x--".trim_matches("-"))
+    print("xyx".trim_matches("xy").byte_len())
+    print("abc".trim_matches("").byte_len())
+    print("-a-b-".trim_start_matches("-"))
+    print("-a-b-".trim_end_matches("-"))
+    let ls = "a\r\nb\nc\n".lines()
+    print(ls.len(), ls[0], ls[1], ls[2])
+    let ws = "  a\tb  c ".split_whitespace()
+    print(ws.len(), ws[0], ws[1], ws[2])
+"#);
+    let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+    it.run_program(&[])
+        .expect("chạy chương trình str split/trim_matches/lines");
+    assert_eq!(
+        it.take_stdout(),
+        "3 a b c\n2 a b\n1 0\nHELLO\nx\n0\n3\na-b-\n-a-b\n3 a b c\n3 a b c\n"
+    );
+}
