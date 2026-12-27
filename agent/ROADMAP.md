@@ -13,14 +13,12 @@
 - Đã hoàn tất `0.12-0..0.12-50` + sóng `0.12-4` (`ST-1361..1368`): kiểu `path`/`PathLike`, website render toàn bộ `docs/` + tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI, tối ưu hiệu năng có đo, vá TOCTOU fsio; tag annotated `v0.12.0` (`a6e361d5…` → `9079e4735`), push `main`+tag, GitHub Release `Latest` 14 asset ký Ed25519, tải lại verify 13/13 + E2E cài live PASS, deploy web `build-20261219110823` + live check PASS; `API-STD = 461/29`, `VIS_PLUGIN_ABI_V2 = 2`; giữ lịch sử, không retag. Bằng chứng: `reports/R202-viscript.md`, `JOURNAL/2026-12-19-v0.12.0-release.md`.
 
 ## 3. `v0.13.0` — ĐÃ PHÁT HÀNH (2026-12-19, `VD-1006`/`VD-1007`/`VD-1008`, chỉ tag `0.13.0`)
-
 - **Đã triển khai (`ST-1369..ST-1391`)**: `ref[T]`/`weak[T]` thật (ô heap + borrow động), `defer` LIFO lexical, derives `Default`/`Ord`/`Hash`, stream adapter lười 12 phương thức, `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`, `Future`/`Task` nền; chi tiết lịch sử archive/`R193..R200`.
 - **Non-goal/giới hạn trung thực**: chưa có `Future[T]` lười/`Task[T]` redesign, trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`/cú pháp `select {}`/`std/sync`, kiểu hạng nhất `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, ViShell job control, debugger DAP/coverage lcov; `ref` chưa tích hợp `CycleTracker`; `defer` chưa chạy trên trap/`pending`; `flat_map` chỉ nhận callback trả list; derives chưa `#[default]`; plugin ABI v3 chưa bytes streaming/fuel runtime. **Chưa chạy soak 24h/fuzz 8h** — không tuyên bố hoàn tất đóng băng dài hạn. Chi tiết: `docs/SPEC.md` §12, `docs/COMPATIBILITY.md`, `docs/vi/nang-cap-0.12-len-0.13.md`, `CHANGELOG.md`.
 - **Phát hành (xong `VD-1009`)**: tag annotated `v0.13.0` object `e5a06bb5…` trỏ `66a4dc9d3`, push thường `main`+tag; GitHub Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS` `3bb340a7…`), tải lại verify 13/13 + E2E cài live PASS; deploy web `build-20261219165311` + live check 5 ngữ/reference 502/wasm `3f278042…`/`/healthz` PASS; chi tiết `reports/R203-viscript.md`, `JOURNAL/2026-12-19-v0.13.0-release.md`.
 - **Cổng Pre-Freeze trên commit chốt `66a4dc9d3`**: local `gate --fast`/diff 100k/clippy/targets/--wasm/web-build/browser QA/soak 10/10 904s/fuzz ngắn PASS; 3-OS native full macOS `mps` (`gate-macos-full4.log` `3c43d57b…`), Windows `psvn` (`gate-windows-full3.log` `f9946ddf…`), Linux local PASS; ghi nhận sửa lỗi Pre-Freeze (`a80fdaa33`, `9fe0bef5b`, `a92ed0a1c`, `66a4dc9d3`, `fb598e630`).
 
 ## 3.1. `v0.14.0` — ĐÃ PHÁT HÀNH
-
 - **Đã triển khai (`ST-1393` DONE)**: 7 kiểu thời gian hạng nhất (`Value::Time(Rc<TimeValue>)`, 32B) + 63 hàm `std/time` mới (tổng 85), method sugar, DST gap/fold, tzdb IANA + fallback 33 múi giờ native, `std/toml` local date/time canonical; `API-STD = 565/34`, 0 `unsafe`, 0 dep mới; cache key `60e2ec5e…`.
 - **Tài liệu 5 ngữ**: `docs/vi/nang-cap-0.13-len-0.14.md`, CHANGELOG/COMPATIBILITY/SPEC/README 5 ngữ, `docs/{vi,en,ja,zh,ko}/stdlib-overview.md`, `docs/vi/thu-vien-chuan.md`, `docs/vi/xu-ly-thoi-gian.md`, guide/reference tĩnh 5 ngữ (`565` hàm, `std/time` 85 hàm), web index 5 ngữ `v0.14.0`/565.
 - **Cổng Pre-Freeze trên commit chốt `0e41f7486`** (`/home/ps/vislogs/release-v0.14.0/`): `gate --fast` PASS (`gate-rc2.log` `e2d8b0c9…`); `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (95.7s seed `3523158054`); `cargo test --workspace --no-fail-fast` PASS; clippy workspace `-D warnings` PASS; `vis-targets`/`--wasm` PASS (sem 390/390, suite 30/30, conformance 404×2); `vis-web-build --apply` PASS (wasm `9df92b95…`, gzip-9 `2.055.526 B`); browser QA PASS (`browser-web-rc.log` `be0b642e…`); soak 10/10 vòng OK 906s (`soak-rc.log` `ef13daa3…`); fuzz parser 300s `37.065.081 ca` + lex 60s `5.860.864 ca` (0 vi phạm/0 hỏng); 3-OS native full PASS: macOS `gate-macos-full.log` `c6f13809…`, Windows `gate-windows-full.log` `86aa3028…`, Linux local.
@@ -28,7 +26,6 @@
 - **Non-goal/giới hạn trung thực**: không phải toàn bộ Temporal (chỉ 7 kiểu, mili-giây, năm `0000..=9999`, chỉ lịch Gregorian, chưa format tuỳ biến); `PlainDateTime.epoch_ms()`/`from_ms()` là giờ dân sự giả định UTC; `DateTime` không lưu `-00:00`; parser TZif subset; bảng nhúng 33 múi giờ native-only, WASM không nhúng; `sleep_ms` vẫn đồng bộ; các hạng mục hardening/đồng thời/HTTP/plugin runtime của `KE-HOACH-0.14.0.md` chuyển sang `v0.15.0`; chưa chạy soak 24h/fuzz 8h.
 
 ## 3.2. `v0.15.0` — ĐÃ PHÁT HÀNH
-
 - **Đang triển khai** kế hoạch [`KE-HOACH-0.15.0.md`](KE-HOACH-0.15.0.md) (`VD-1013`/`VD-1014`, 2026-12-19; Agent 0/Agent 2 được quyền quyết định + refactor không cần tương thích cũ, ưu tiên hiệu năng/ổn định/công thái học/bảo mật): hardening & production readiness hướng `1.0.0` — `Error.kind/code/context`, iterative `Drop`/`defer` trap-pending, stream seam/`try_*`, `select`/`std/sync`/blocking pool/signal, `cap[Net]` fail-closed/TLS-SSRF, HTTP server sản xuất + graceful/SSE, plugin runtime fuel/memory, wasm ≤1,90 MiB, REPL/LSP/tooling, tài liệu 5 ngữ; phát hành `v0.15.0` khi đạt cổng (không tag `1.0.0`).
 - **Đã làm `0.15` prep/lát đầu**: hardening & production readiness (Error kind/code, iterative Drop, `defer` trap LIFO, `std/sync` + `stream` adapter, ABI v3, SSRF guard, HTTP graceful/signal/SSE, wasm gzip-9 1.335.798 B, REPL history, `vis fmt --line-width`, bench mở rộng); soak 10/10 965 s + fuzz parser 300 s/lex 60 s 0 vi phạm. Chi tiết `reports/R205-viscript.md` và các báo cáo R192..R204.
 - **Chuẩn bị `0.15-0c` (`ST-1397`)**: dọn thư mục tạm `h2_async_spike` (`feec63d67`), baseline `cargo test --workspace` 10/10 vòng rc=0 (log `/home/ps/vislogs/prep-015-workspace-10x-lan2.log`, `TMPDIR` ngoài tmpfs sau khi `/tmp` đầy cache cũ); còn helper retry dùng chung/drop test stack 1 MiB trước khi chốt `0.15`.
@@ -37,7 +34,6 @@
 - **Giai đoạn tiếp theo (`VD-1042`, tới 10:00 JST thứ Ba 2026-12-22)**: tiếp tục cải tiến hướng `0.16.0`/`1.0.0` (ưu tiên giờ thấp điểm cần LLM, giờ cao điểm việc nặng 0-LLM); chưa chạy soak 24h/fuzz 8h — không tuyên bố hoàn tất đóng băng dài hạn.
 
 ## 3.3. `v0.16.0` — ĐÃ PHÁT HÀNH
-
 - **Đã triển khai (`ST-1449..ST-1479`)**: `http.parse_multipart` văn bản (`ADR-046`; `filename*` RFC 5987 + obs-fold + chặn CTL header), `http.get_bytes`/`http.get_bytes_timeout` (`ADR-047`; GET nhị phân, redirect ≤5, cookie jar, gzip, trần 8 MiB, async reactor `ThanBytes`, cap fail-closed), tối ưu `json.get_path*`, `toml.decode`, `toml.encode`, `stream.fold` VM, `vis lint --fix` L001/L003, fuzz tất định decoder/runtime/TZif/HTTP/misc, `vis-state-check` khoá hằng đóng băng, ổn định test đa nền. `API-STD = 597/35`.
 - **Phát hành**: tag annotated `v0.16.0` object `751e366f7d2f991fb2cbbfcae5684b29938fe2ec` trỏ `e9cd19a348a0400b231e07637685ddba66ea9932`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 29c0b78c…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full + soak 10/10 + fuzz dài 0-LLM 0 vi phạm. Chi tiết `reports/R206-viscript.md`, `JOURNAL/2026-12-25-v0.16.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; chưa fuzz HTTP/2/TLS server; multipart nhị phân, `get_bytes*` status/headers, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal. **Chuỗi `0.x` tiếp tục** với `v0.17.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
@@ -74,7 +70,7 @@
 
 ## 3.9. `v0.22.0` — ĐÃ PHÁT HÀNH
 
-- `base64.encode_url_str`/`decode_url_str` (URL-safe không padding cho `str`, UTF-8 nghiêm ngặt), `API-STD = 610/35`; tag `c68d9776…` → `302e3e5b3`; Release 14 asset; web `build-20261225163229`.
+- `base64.encode_url_str`/`decode_url_str` (URL-safe không padding cho `str`, UTF-8 nghiêm ngặt), `API-STD = 610/35`; tag `c68d9776…` → `302e3e5b3`; Release 14 asset.
 
 ## 3.10. `v0.23.0` — ĐÃ PHÁT HÀNH
 
@@ -86,31 +82,31 @@
 
 ## 3.12. `v0.25.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.rsplit`/`replace_first`/`replace_last` (`ADR-056`), `API-STD = 618/35`; tag `6226de8b…` → `d00b07c4f`; Release 14 asset; web `build-20261225194504`.
+- `bytes.rsplit`/`replace_first`/`replace_last` (`ADR-056`), `API-STD = 618/35`; tag `6226de8b…` → `d00b07c4f`; Release 14 asset.
 
 ## 3.13. `v0.26.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim`/`trim_start`/`trim_end` (`ADR-057`), `API-STD = 621/35`; tag `6caa5f62…` → `0138af6b0`; Release 14 asset (`SHA256SUMS d874fabb…`); web `build-20261225204428`.
+- `bytes.trim`/`trim_start`/`trim_end` (`ADR-057`), `API-STD = 621/35`; tag `6caa5f62…` → `0138af6b0`; Release 14 asset (`SHA256SUMS d874fabb…`).
 
 ## 3.14. `v0.27.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.last_index_of`/`contains`/`count` (`ADR-058`), `API-STD = 624/35`; tag `370413bc…` → `82514f84e`; Release 14 asset (`SHA256SUMS df27974c…`); web `build-20261225213631`.
+- `bytes.last_index_of`/`contains`/`count` (`ADR-058`), `API-STD = 624/35`; tag `370413bc…` → `82514f84e`; Release 14 asset (`SHA256SUMS df27974c…`).
 
 ## 3.15. `v0.28.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` (`ADR-059`), `API-STD = 627/35`; tag `1e484712…` → `198f3603e`; Release 14 asset (`SHA256SUMS 7cbfdce3…`); web `build-20261225223206`.
+- `bytes.trim_matches`/`trim_start_matches`/`trim_end_matches` (`ADR-059`), `API-STD = 627/35`; tag `1e484712…` → `198f3603e`; Release 14 asset (`SHA256SUMS 7cbfdce3…`).
 
 ## 3.16. `v0.29.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (`ADR-060`), `API-STD = 630/35`; tag `bb2bb96d…` → `b2d10d427`; Release 14 asset (`SHA256SUMS e63727df…`); web `build-20261225232123`.
+- `bytes.trim_ascii`/`trim_ascii_start`/`trim_ascii_end` (`ADR-060`), `API-STD = 630/35`; tag `bb2bb96d…` → `b2d10d427`; Release 14 asset (`SHA256SUMS e63727df…`).
 
 ## 3.17. `v0.30.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.splitn`/`bytes.replace_n` (`ADR-061`), `API-STD = 632/35`; tag `d24d9367…` → `6621cf2cd`; Release 14 asset (`SHA256SUMS 5098a42a…`); web `build-20261226001856`.
+- `bytes.splitn`/`bytes.replace_n` (`ADR-061`), `API-STD = 632/35`; tag `d24d9367…` → `6621cf2cd`; Release 14 asset (`SHA256SUMS 5098a42a…`).
 
 ## 3.18. `v0.31.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` (`ADR-062`), `API-STD = 635/35`; tag `33a7b745…` → `66885099f`; Release 14 asset (`SHA256SUMS 958f8711…`); web `build-20261226010835`.
+- `bytes.eq_ignore_ascii_case`/`to_ascii_lowercase`/`to_ascii_uppercase` (`ADR-062`), `API-STD = 635/35`; tag `33a7b745…` → `66885099f`; Release 14 asset (`SHA256SUMS 958f8711…`).
 
 ## 3.19. `v0.32.0` — ĐÃ PHÁT HÀNH
 
@@ -244,6 +240,10 @@
 ## 3.59. `v0.72.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1168`/`VD-1169`)
 
 - Đường nhanh `set.add(v)`/`set.remove(v)` một đối số (`ADR-103`), API `665/35`; A/B setaddbench 41→37 ms (−9,76%), setrmbench 47→39 ms (−17,02%), push 0,00%, list −0,90% 1 ms, show +1,40% 5 ms layout báo cáo thật, opt/map 0,00%; tag `b4c77cf1…` → `f638430d3`; Release `093f5978…`; web `build-20261227175503`.
+
+## 3.60. `v0.73.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1170`)
+
+- (`ADR-104`) tra `sig_of(std/*)` O(1) qua `StdId::from_name` thay quét 665 hàm; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%, list −0,93%, show −1,64%, push/opt/map 0,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
