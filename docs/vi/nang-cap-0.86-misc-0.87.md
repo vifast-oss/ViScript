@@ -1,13 +1,14 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.86.0` lên `v0.87.0` (bản chuẩn bị phát hành 2026-12-26) — gom đường nhanh `str` vào `goi_ham_str.rs`, thêm `split`/`trim*_matches`/`lines`/`split_whitespace`
+# Nâng cấp từ `v0.86.0` lên `v0.87.0` (bản đã phát hành 2026-12-26) — gom đường nhanh `str` vào `goi_ham_str.rs`, thêm `split`/`trim*_matches`/`lines`/`split_whitespace`
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.87.0`** (2026-12-26, `VD-1198`, `ST-1694`..`ST-1696`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.87.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.86.0`. Bản trước là `v0.86.0` (2026-12-26, `VD-1056`/`VD-1196`/`VD-1197`).
+> **Trạng thái**: **bản đã phát hành `v0.87.0`** (2026-12-26, `VD-1198`, `ST-1694`..`ST-1696`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.87.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.86.0`. Bản trước là `v0.86.0` (2026-12-26, `VD-1056`/`VD-1196`/`VD-1197`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 
 - **Gom đường nhanh `str` vào `goi_ham_str.rs`** (`crates/vis-interp/src/interp/goi_ham_str.rs`): chuyển `str_pred_nhanh`/`str_trim_nhanh`/`str_case_nhanh`/`str_meta_nhanh`/`str_parse_nhanh` khỏi `goi_ham.rs` (giữ hành vi; `goi_ham.rs` còn 884 dòng, `goi_ham_str.rs` 207 dòng).
 - **`str_nhanh` thêm 4 phương thức một đối số** (gọi từ `eval_call`): `split` (sep rỗng ⇒ tách scalar không sinh phần rỗng đầu, đúng `strsplit` VS; sep khác rỗng ⇒ `str::split`), `trim_matches`/`trim_start_matches`/`trim_end_matches` (tập scalar `chars`, đúng `strtrim` VS; rỗng ⇒ nguyên chuỗi, mọi scalar thuộc tập ⇒ rỗng); eval `arg` đúng một lần; sai kiểu rơi `builtin::method`.
-- **`str_meta_nhanh` thêm 2 phương thức không đối số**: `lines` (Rust `str::lines`, bỏ `` trước `
+- **`str_meta_nhanh` thêm 2 phương thức không đối số**: `lines` (Rust `str::lines`, bỏ `
+` trước `
 `) và `split_whitespace` (khoảng trắng Unicode, gộp nhiều khoảng liền).
 - Trước đây cả sáu đi R5c: hai `format!` + `Vec` args + dispatch mỗi lời gọi. VM không đổi; 0 `unsafe`, 0 dependency mới.
 - Test mới `st1694_str_split_trim_matches_nhanh` (trong `goi_ham_tests.rs`) kiểm sep rỗng, trim tập scalar, CRLF, khoảng trắng Unicode.
