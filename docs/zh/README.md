@@ -26,8 +26,9 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.74.0`（2026-12-26；架构与性能（单参数 `str.contains(sub)` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：strcontains 107→92 ms（−14.02%）、strupper 59→60 ms（+1.69%，1 ms）、listbench47 0.00%、showbench46 重跑 0.00%（首次 +6.41% 布局/双峰——如实报告）、push/setadd/setrm/mapbench 0.00%、mapinsbench −10.47% 布局、opt-bench +3.70%（1 ms 噪声），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.73.0 = 665/35`；无 `vis migrate`）。
-- `0.73` → `v0.74.0` 升级指南（已发布 2026-12-26，越南语，单参数 `str.contains(sub)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md)。
+- 当前文档对应发布版本：`v0.75.0`（2026-12-26；架构与性能（单参数 `str.starts_with`/`ends_with` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/listbench47/setaddbench/mapinsbench/opt-bench/mapbench 0,00%, showbench46 355→360 (+1,41%, 5 ms layout), pushbench 75→76 (+1,33%, 1 ms)，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.74.0 = 665/35`；无 `vis migrate`）。
+- `0.74` → `v0.75.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `str.starts_with`/`ends_with` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.74-prefix-0.75.md`](../vi/nang-cap-0.74-prefix-0.75.md)。
+- `0.73` → `v0.74.0` 升级指南（上一版 2026-12-26，越南语，单参数 `str.contains(sub)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md)。
 - `0.72` → `v0.73.0` 升级指南（上一版 2026-12-26，越南语，通过 `StdId::from_name` 实现 `sig_of(std/*)` O(1) 查找，无 `vis migrate`）：[`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
 - `0.71` → `v0.72.0` 升级指南（上一版 2026-12-26，越南语，单参数 `set.add(v)`/`set.remove(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
 - `0.70` → `v0.71.0` 升级指南（上一版 2026-12-26，越南语，单参数 `list.push(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md)。
