@@ -122,11 +122,11 @@
 
 ## 3.21. `v0.34.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.count_ignore_ascii_case` (`ADR-065`), `API-STD = 640/35`; tag `acfb0ef9…` → `b8422e841`. Chi tiết `reports/R224-viscript.md`.
+- `bytes.count_ignore_ascii_case` (`ADR-065`), API `640/35`; tag `acfb0ef9…` → `b8422e841`.
 
 ## 3.22. `v0.35.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.rsplitn` (`ADR-066`), `API-STD = 641/35`; tag `ee9630e3…` → `297065264`. Chi tiết `reports/R225-viscript.md`.
+- `bytes.rsplitn` (`ADR-066`), API `641/35`; tag `ee9630e3…` → `297065264`.
 
 ## 3.23. `v0.36.0` — ĐÃ PHÁT HÀNH
 
