@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.86.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`str` `remove_prefix`/`split_once`/`matches` 빠른 경로 확장</h3>
-        <p>`v0.86.0`은 interpreter를 최적화: `str_nhanh`(`goi_ham_str.rs`)에 `remove_prefix`/`remove_suffix`(불일치/빈 값 ⇒ 원래 문자열), `split_once`/`rsplit_once`(`Option[list[str]]` 정확히 2부분), `matches`(`list[str]`, 비중복, 빈 needle은 Rust 기준) 추가 — 인수 1회 평가, R5c `format!` 2회 + `Vec` args + 디스패치 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strsplit 281→174 ms (−38.08%, 107 ms), strlookup 0.00%, listmap −1.75% (3 ms), bytesidx −0.93% (1 ms), bytesops +1.37% (1 ms), strparse −2.05% (3 ms), strmeta −2.33% (1 ms), strupplow/strtrims/strpreds 0.00%, strascii +2.17% (1 ms), strstarts 0.00%, strends +5.26% (3 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +0.57% (2 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +1.54% (1 ms), opt-bench/mapbench 0.00%, stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>`str` 빠른 경로 통합 + `split`/`trim_matches`/`lines`</h3>
+        <p>`v0.87.0`은 interpreter를 최적화: 5개 `str_*_nhanh` helper를 `goi_ham_str.rs`에 통합(`goi_ham.rs` 884줄, `goi_ham_str.rs` 207줄); `split`/`trim_matches`/`trim_start_matches`/`trim_end_matches`(`str_nhanh`)와 `lines`/`split_whitespace`(`str_meta_nhanh`) 추가 — 인수 1회 평가, VS 정확한 의미론(빈 sep은 scalar 분리, trim은 scalar 집합), R5c `format!` 2회 + `Vec` args + 디스패치 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): strmisc 204→97 ms (−52.45%, 107 ms), strsplit +2.91% (5 ms), strlookup +2.14% (5 ms), listmap +2.38% (4 ms), bytesidx +0.94% (1 ms), bytesops −1.35% (1 ms), strparse +2.10% (3 ms), strmeta −2.22% (1 ms), strupplow/strtrims/strpreds/strascii/strstarts/strends 0.00%, strcontains +1.09% (1 ms), listbench47 0.00%, showbench46 −1.11% (4 ms layout), pushbench +1.23% (1 ms), setaddbench/mapinsbench/mapbench 0.00%, opt-bench −4.17% (1 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 5개 메서드 R5c `format!` 2회 + `Vec` args + 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 6개 메서드 R5c `format!` 2회 + `Vec` args + 디스패치 제거; `str` helper 한 파일 통합; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.85→0.86`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.86→0.87`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 32/32 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 33/33 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

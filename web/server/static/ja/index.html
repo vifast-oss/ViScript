@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.86.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>`str` の `remove_prefix`/`split_once`/`matches` 高速経路の拡張</h3>
-        <p>`v0.86.0` は interpreter を最適化：`str_nhanh`（`goi_ham_str.rs`）に `remove_prefix`/`remove_suffix`（不一致/空 ⇒ 元の文字列）、`split_once`/`rsplit_once`（`Option[list[str]]` 正確に 2 部分）、`matches`（`list[str]` 非重複、空 needle は Rust 準拠）を追加 — 引数 1 回評価、R5c `format!` 2 回 + `Vec` args + ディスパッチを除去。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：strsplit 281→174 ms (−38.08%, 107 ms), strlookup 0.00%, listmap −1.75% (3 ms), bytesidx −0.93% (1 ms), bytesops +1.37% (1 ms), strparse −2.05% (3 ms), strmeta −2.33% (1 ms), strupplow/strtrims/strpreds 0.00%, strascii +2.17% (1 ms), strstarts 0.00%, strends +5.26% (3 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 +0.57% (2 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +1.54% (1 ms), opt-bench/mapbench 0.00%、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>`str` 高速経路の集約 + `split`/`trim_matches`/`lines`</h3>
+        <p>`v0.87.0` は interpreter を最適化：5 つの `str_*_nhanh` ヘルパーを `goi_ham_str.rs` に集約（`goi_ham.rs` 884 行、`goi_ham_str.rs` 207 行）；`split`/`trim_matches`/`trim_start_matches`/`trim_end_matches`（`str_nhanh`）と `lines`/`split_whitespace`（`str_meta_nhanh`）を追加 — 引数 1 回評価、VS 準拠の意味論（空 sep は scalar 分割、trim は scalar 集合）、R5c `format!` 2 回 + `Vec` args + ディスパッチを除去。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：strmisc 204→97 ms (−52.45%, 107 ms), strsplit +2.91% (5 ms), strlookup +2.14% (5 ms), listmap +2.38% (4 ms), bytesidx +0.94% (1 ms), bytesops −1.35% (1 ms), strparse +2.10% (3 ms), strmeta −2.22% (1 ms), strupplow/strtrims/strpreds/strascii/strstarts/strends 0.00%, strcontains +1.09% (1 ms), listbench47 0.00%, showbench46 −1.11% (4 ms layout), pushbench +1.23% (1 ms), setaddbench/mapinsbench/mapbench 0.00%, opt-bench −4.17% (1 ms)、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；5 メソッドの R5c `format!` 2 回 + `Vec` args + ディスパッチを省略；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；6 メソッドの R5c `format!` 2 回 + `Vec` args + ディスパッチを省略；`str` ヘルパーを 1 ファイルに集約；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.85→0.86`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.86→0.87`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>`vis-interp` lib unit 32/32 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-interp` lib unit 33/33 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>
