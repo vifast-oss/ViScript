@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1186`/`VD-1187`). **`v0.81.0` ĐÃ PHÁT HÀNH** (`6bf5bdeb…` → `da94f177a`, web `build-20261228020606`): `str.parse_int`/`parse_float`/`parse_bool` (API `665/35`; A/B strparse 220→154 ms −30,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; kiến trúc & hiệu năng; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1186`/`VD-1187`). **`v0.81.0` ĐÃ PHÁT HÀNH** (`6bf5bdeb…` → `da94f177a`, web `build-20261228020606`): `str.parse_int`/`parse_float`/`parse_bool` (A/B strparse 220→154 ms −30,00%); tiếp tục `0.x` tới **10:00 JST 2026-12-28**; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -9,9 +9,7 @@
 - **Phát hành**: Pre-Freeze (`gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-targets`/`--wasm`, 3-OS native full `ps`/`mps`/`psvn`, web-build/docs/state/report/web-sync, soak 10 vòng, fuzz parser/lex ngắn, browser QA, staging/asset ký Ed25519). **Không tuyên bố soak 24h/fuzz 8h khi chưa thực sự chạy** — hai bộ dài này để dành cho mốc `1.0.0` (không dùng trong chuỗi `0.x`).
 
 ## 2. `v0.12.0` — ĐÃ PHÁT HÀNH (`VD-1000`, `VD-1005`)
-
 - Đã hoàn tất `0.12-0..0.12-50` + sóng `0.12-4` (`ST-1361..1368`): kiểu `path`/`PathLike`, website render toàn bộ `docs/` + tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI, tối ưu hiệu năng có đo, vá TOCTOU fsio; tag annotated `v0.12.0` (`a6e361d5…` → `9079e4735`), push `main`+tag, GitHub Release `Latest` 14 asset ký Ed25519, tải lại verify 13/13 + E2E cài live PASS, deploy web `build-20261219110823` + live check PASS; `API-STD = 461/29`, `VIS_PLUGIN_ABI_V2 = 2`; giữ lịch sử, không retag. Bằng chứng: `reports/R202-viscript.md`, `JOURNAL/2026-12-19-v0.12.0-release.md`.
-
 ## 3. `v0.13.0` — ĐÃ PHÁT HÀNH (2026-12-19, `VD-1006`/`VD-1007`/`VD-1008`, chỉ tag `0.13.0`)
 - **Đã triển khai (`ST-1369..ST-1391`)**: `ref[T]`/`weak[T]` thật (ô heap + borrow động), `defer` LIFO lexical, derives `Default`/`Ord`/`Hash`, stream adapter lười 12 phương thức, `std/text`/`std/compress`/`std/coll`/`std/testing`/`std/shell`, `Future`/`Task` nền; chi tiết lịch sử archive/`R193..R200`.
 - **Non-goal/giới hạn trung thực**: chưa có `Future[T]` lười/`Task[T]` redesign, trait `Iterator[T]`/`Iterable`/`.lazy()`/`for await`/cú pháp `select {}`/`std/sync`, kiểu hạng nhất `instant`/`datetime`/`timezone`/`PlainDate`/`ZonedDateTime`, TOML local date/time, async I/O/blocking pool, HTTP server sản xuất/SSE/graceful/TLS, named args/default cho std, `@cfg`, `Decimal`, ViShell job control, debugger DAP/coverage lcov; `ref` chưa tích hợp `CycleTracker`; `defer` chưa chạy trên trap/`pending`; `flat_map` chỉ nhận callback trả list; derives chưa `#[default]`; plugin ABI v3 chưa bytes streaming/fuel runtime. **Chưa chạy soak 24h/fuzz 8h** — không tuyên bố hoàn tất đóng băng dài hạn. Chi tiết: `docs/SPEC.md` §12, `docs/COMPATIBILITY.md`, `docs/vi/nang-cap-0.12-len-0.13.md`, `CHANGELOG.md`.
@@ -246,5 +244,7 @@
 - Đường nhanh `str.byte_len`/`char_count`/`reverse` không đối số (`ADR-111`), API `665/35`; A/B strmeta 130→43 ms (−66,92% 87 ms), phụ ±1–2 ms/0,00%; tag `9aa9ecf1…` → `1da0c0628`; web `build-20261228011330`.
 ## 3.68. `v0.81.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1186`/`VD-1187`)
 - Đường nhanh `str.parse_int`/`parse_float`/`parse_bool` không đối số (`ADR-112`), API `665/35`; A/B strparse 220→154 ms (−30,00% 66 ms), phụ ±1–6 ms/0,00%, strcontains +4,21% (rerun 0,00%), show +1,65% (6 ms layout); tag `6bf5bdeb…` → `da94f177a`; web `build-20261228020606`.
+## 3.69. `v0.82.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1188`)
+- (`ADR-113`) đường nhanh vị từ `bytes` một đối số (thân `goi_ham_bytes.rs`); A/B bytesops 194→75 ms (−61,34% 119 ms), phụ ±1–4 ms; API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
