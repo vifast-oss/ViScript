@@ -36,7 +36,7 @@
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.18 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `get_resp_bytes*` chưa streaming/redirect; multipart nhị phân, `get_bytes*` chỉ GET, `Future`/`Iterator`/`Decimal`/`@json`/`@cfg`, labeled break, named args std, plugin bytes, DAP/ViShell giữ non-goal; ghi nhận flake `st972…` một lần dưới tải (retry PASS). **Chuỗi `0.x` tiếp tục** với `v0.19.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
 ## 3.6. `v0.19.0` — ĐÃ PHÁT HÀNH
-- **Đã triển khai (`ST-1489..ST-1492`)**: `base64.encode_url_bytes`/`base64.decode_url_bytes` (`ADR-050`) — bảng URL-safe RFC 4648 §5 không padding cho `bytes`, `decode_url_bytes(str) -> Result[bytes, Error]` cùng lỗi `decode_url`; `API-STD = 603/35` (`603 = 267 Result + 64 Option + 272 không kênh`). Tối ưu mã hoá `base64.encode*` (Vec<u8>/from_utf8 khối 3 byte) + `hex_lower`/`hex_parse` bảng tra 256 byte, giữ nguyên output/lỗi/vị trí: A/B 12 KB × 1000 base64 encode interp 20→13 ms, VM 18→11 ms (~−35%/−39%); hex encode+decode interp 44→35 ms, VM 33→30 ms (~−20%/−9%). Tài liệu 5 ngữ/reference 5 ngữ/SPEC/COMPATIBILITY/CHANGELOG/VISUP/upgrade guide `docs/vi/nang-cap-0.18-len-0.19.md`; cache `0.19.0+v019-2026-12-25-0.19-base64-url-bytes-hex-perf` khoá ghim `1cd4a40a…`.
+- **Đã triển khai (`ST-1489..ST-1492`)**: `base64.encode_url_bytes`/`decode_url_bytes` (`ADR-050`); chi tiết lịch sử trong git.
 - **Phát hành**: tag annotated `v0.19.0` object `b995957102223aea3a695ab361228765c5e7ede2` trỏ `684438f4ec6d9db8146ba221e02747897b749f2d`; Release `Latest` 14 asset ký Ed25519 (`SHA256SUMS 4f148302…`); verify 13/13 + E2E live PASS + live check PASS; Pre-Freeze 3-OS full (macOS 574,2 s, Windows PASS, Linux local) + soak 10/10 1018 s + fuzz ngắn parser/lex/HTTP 0 vi phạm. Chi tiết `reports/R209-viscript.md`, `JOURNAL/2026-12-25-v0.19.0-release.md`.
 - **Non-goal trung thực**: chưa chạy soak 24h; fuzz dài 2–8h tham chiếu trên mã 0.16 (R206), bản 0.19 mới fuzz ngắn; chưa fuzz HTTP/2/TLS server; `base64` không thêm streaming; các non-goal của 0.18 giữ nguyên; ghi nhận lần đầu macOS gate đỏ do đầy đĩa `mps` (log fail lưu kèm, dọn target rồi chạy lại PASS trên đúng commit). **Chuỗi `0.x` tiếp tục** với `v0.20.0` tới 10:00 JST thứ Hai 2026-12-28 (`VD-1056`); không tag `1.0.0` (`VD-1054`).
 
@@ -139,9 +139,7 @@
 ## 3.32. `v0.45.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1114`/`VD-1115`)
 - Nội suy `show_into` (`ADR-076`), API giữ `665/35`; A/B interp −6,53% (`567→530 ms`); tag `006fc528…` → `e0b52e242`; Release 14 asset (`SHA256SUMS 0702cb79…`); web `build-20261226160707`.
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
-
 - `show_*_into`/`fast_interp` (`ADR-077`), API `665/35`; A/B showbench VM −20,30%/interp −10,48%; tag `241eae64…` → `c0733021a`; Release `f9ff7c65…`; web `build-20261226170957`.
-
 ## 3.34. `v0.47.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1118`/`VD-1119`)
 
 - Băm FNV cho `EnvMap` (`ADR-078`), API `665/35`; A/B interp lb47 −12,35%, show −8,63%, opt −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release `8bae8f0d…`.
@@ -246,5 +244,7 @@
 - (`ADR-118`); A/B strmisc 204→97 ms −52,45%; tag `437a1a94…` → `e02362f6d`; web `build-20261228062913`.
 ## 3.75. `v0.88.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1200`/`VD-1201`)
 - (`ADR-119`) `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`; collops 137→68 −50,36%; tag `447f4d56…` → `35797d29c`
+## 3.76. `v0.89.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1202`)
+- (`ADR-120`) nhanh `str.replace`/`replace_first`/`replace_last`; A/B strreplace 123→56 ms (−54,47%); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
