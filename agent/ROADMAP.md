@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1196`/`VD-1197`). **`v0.86.0` ĐÃ PHÁT HÀNH** (`70978fe5…` → `3d54cb7a4`): str split/remove; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1198`/`VD-1199`). **`v0.87.0` ĐÃ PHÁT HÀNH** (`437a1a94…` → `e02362f6d`): str misc; 0.x tới **10:00 JST 2026-12-28**; không `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -244,7 +244,7 @@
 - (`ADR-116`) str find/rfind/count/strip; A/B strlookup 330→216 ms −34,55%; tag `1a6143b2…` → `bf7c0e17a`; web `build-20261228050124`.
 ## 3.73. `v0.86.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1196`/`VD-1197`)
 - (`ADR-117`) str split/remove/matches; A/B strsplit 281→174 ms −38,08%; tag `70978fe5…` → `3d54cb7a4`; web `build-20261228054414`.
-## 3.74. `v0.87.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1198`)
-- (`ADR-118`) gom `str` vào `goi_ham_str.rs`; thêm split/trim_matches/lines/split_whitespace; A/B strmisc 204→97 ms (−52,45%); API 665/35.
+## 3.74. `v0.87.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1198`/`VD-1199`)
+- (`ADR-118`) gom `str` vào `goi_ham_str.rs`; split/trim_matches/lines/split_whitespace; A/B strmisc 204→97 ms −52,45%; tag `437a1a94…` → `e02362f6d`; web `build-20261228062913`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**

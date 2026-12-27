@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1198`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1199`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1187** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1188** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1201,3 +1201,4 @@
 | VD-1196 | Phạm vi `v0.86.0`: mở rộng đường nhanh `str` cho `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15047 |
 | VD-1197 | Hoàn tất phát hành `v0.86.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15054 |
 | VD-1198 | Phạm vi `v0.87.0`: gom đường nhanh `str` vào `goi_ham_str.rs` + thêm `split`/`trim*_matches`/`lines`/`split_whitespace` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15060 |
+| VD-1199 | Hoàn tất phát hành `v0.87.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15067 |
