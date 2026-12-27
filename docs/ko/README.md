@@ -27,7 +27,7 @@
 ## 참고
 
 - 현재 문서화 기준 릴리스: `v0.85.0` (2026-12-26; 아키텍처 & 성능(단일 인수 `str`의 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 빠른 경로 확장), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: strlookup 330→216 ms (−34.55%, 114 ms), listmap −1.62% (3 ms), bytesidx −0.86% (1 ms), bytesops 0.00%, strparse 0.00%, strmeta −4.17% (2 ms), strupplow −1.96% (1 ms), strtrims −2.22% (1 ms), strpreds/strascii 0.00%, strstarts +1.85% (1 ms), strends 0.00%, strcontains +1.10% (1 ms), listbench47 −0.93% (1 ms), showbench46 −1.67% (6 ms layout), pushbench/setaddbench 0.00%, mapinsbench −1.49% (1 ms), opt-bench −3.85% (1 ms), mapbench 0.00%, stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.84.0 = 665/35`, `v0.83.0 = 665/35`; `vis migrate` 없음).
-- `0.84` → `v0.85.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `str`의 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 빠른 경로 확장, `API-STD 665/35` 불변, `vis migrate` 없음): [`../vi/nang-cap-0.84-str-0.85.md`](../vi/nang-cap-0.84-str-0.85.md).
+- `0.84` → `v0.85.0` 업그레이드 안내(릴리스됨 2026-12-26, 베트남어, 단일 인수 `str`의 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 빠른 경로 확장, `API-STD 665/35` 불변, `vis migrate` 없음): [`../vi/nang-cap-0.84-str-0.85.md`](../vi/nang-cap-0.84-str-0.85.md).
 - `0.83` → `v0.84.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `list`/`map`/`bytes` 조회 빠른 경로, `API-STD 665/35` 불변, `vis migrate` 없음): [`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md).
 - `0.81` → `v0.83.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, `bytes.index_of`/`count` 빠른 경로 확장, `vis migrate` 없음): [`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md).
 - `0.81` → `v0.82.0` 업그레이드 안내(이전 릴리스 2026-12-26, 베트남어, 단일 인수 `bytes` 조건자군 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md).

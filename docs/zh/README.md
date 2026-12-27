@@ -27,7 +27,7 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.85.0`（2026-12-26；架构与性能（扩展单参数 `str` 的 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：strlookup 330→216 ms (−34.55%, 114 ms), listmap −1.62% (3 ms), bytesidx −0.86% (1 ms), bytesops 0.00%, strparse 0.00%, strmeta −4.17% (2 ms), strupplow −1.96% (1 ms), strtrims −2.22% (1 ms), strpreds/strascii 0.00%, strstarts +1.85% (1 ms), strends 0.00%, strcontains +1.10% (1 ms), listbench47 −0.93% (1 ms), showbench46 −1.67% (6 ms layout), pushbench/setaddbench 0.00%, mapinsbench −1.49% (1 ms), opt-bench −3.85% (1 ms), mapbench 0.00%，stdout 一致；`API-STD = 665/35` 不变；历史 `v0.84.0 = 665/35`、`v0.83.0 = 665/35`；无 `vis migrate`）。
-- `0.84` → `v0.85.0` 升级指南（候选发布 2026-12-26，越南语，扩展单参数 `str` 的 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 快速路径，`API-STD 665/35` 不变，无 `vis migrate`）：[`../vi/nang-cap-0.84-str-0.85.md`](../vi/nang-cap-0.84-str-0.85.md)。
+- `0.84` → `v0.85.0` 升级指南（已发布 2026-12-26，越南语，扩展单参数 `str` 的 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 快速路径，`API-STD 665/35` 不变，无 `vis migrate`）：[`../vi/nang-cap-0.84-str-0.85.md`](../vi/nang-cap-0.84-str-0.85.md)。
 - `0.83` → `v0.84.0` 升级指南（上一版 2026-12-26，越南语，单参数 `list`/`map`/`bytes` 查询快速路径，`API-STD 665/35` 不变，无 `vis migrate`）：[`../vi/nang-cap-0.83-lookup-0.84.md`](../vi/nang-cap-0.83-lookup-0.84.md)。
 - `0.81` → `v0.83.0` 升级指南（上一版 2026-12-26，越南语，扩展 `bytes.index_of`/`count` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.82-bidx-0.83.md`](../vi/nang-cap-0.82-bidx-0.83.md)。
 - `0.81` → `v0.82.0` 升级指南（上一版 2026-12-26，越南语，单参数 `bytes` 谓词族快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.81-bytes-0.82.md`](../vi/nang-cap-0.81-bytes-0.82.md)。
