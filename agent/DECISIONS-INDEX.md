@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1151`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1152`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1140** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1141** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1154,3 +1154,4 @@
 | VD-1149 | Hoàn tất phát hành `v0.62.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14742 |
 | VD-1150 | Phạm vi `v0.63.0`: đường nhanh gán ghép `x += rhs` trên biến đơn — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14748 |
 | VD-1151 | Hoàn tất phát hành `v0.63.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14755 |
+| VD-1152 | Phạm vi `v0.64.0`: đường nhanh `.len()` không đối số trên giá trị dựng sẵn — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14761 |

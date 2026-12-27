@@ -194,7 +194,7 @@
 
 ## 3.46. `v0.59.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1142`/`VD-1143`)
 
-- Fast path so sánh `int op int` + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`; Release `05209156…`.
+- Fast path int cmp + `%` không âm (`ADR-090`), API `665/35`; A/B lb47 0,00%, show −0,22%, opt −4,00%, map −8,00%; tag `e8fdf5cb…` → `808889eb1`; Release `05209156…`.
 
 ## 3.47. `v0.60.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1144`/`VD-1145`)
 
@@ -209,6 +209,10 @@
 ## 3.50. `v0.63.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1150`/`VD-1151`)
 
 - Đường nhanh gán ghép `x += rhs` trên biến đơn (`ADR-094`), API `665/35`; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% (1 ms); tag `71bf3b88…` → `4e8a92054`; Release `fb7d6a2a…`; web `build-20261227095544`.
+
+## 3.51. `v0.64.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1152`)
+
+- **(`ADR-095`)**: đường nhanh `.len()` không đối số trên str/bytes/list/map/set; A/B show −8,44%, còn lại 0,00%; API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
