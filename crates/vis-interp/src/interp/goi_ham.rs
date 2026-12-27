@@ -9,6 +9,21 @@
 use super::*;
 
 impl<'a> Interp<'a> {
+    /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
+    /// `eval_call` để tránh phình mã đường nóng `.len()`.
+    #[inline(never)]
+    fn map_get_has_nhanh(&mut self, recv: &Value, name: &str, arg: &HExpr) -> R<Option<Value>> {
+        let k = self.eval(arg)?;
+        let Value::Map(kv) = recv else {
+            return Ok(None);
+        };
+        Ok(Some(if name == "get" {
+            Value::opt(kv.get(&k).cloned())
+        } else {
+            Value::Bool(kv.contains_key(&k))
+        }))
+    }
+
     pub(crate) fn eval_call(
         &mut self,
         callee: &HExpr,
@@ -67,6 +82,17 @@ impl<'a> Interp<'a> {
                 };
                 if let Some(n) = n {
                     return Ok(Value::Int(n as i64));
+                }
+            }
+            // **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số —
+            // helper `#[inline(never)]` để không phình `eval_call` (giữ hiệu năng `.len()`).
+            if matches!(&recv, Value::Map(_))
+                && args.len() == 1
+                && named.is_empty()
+                && matches!(name.as_str(), "get" | "has")
+            {
+                if let Some(v) = self.map_get_has_nhanh(&recv, name, &args[0])? {
+                    return Ok(v);
                 }
             }
             // **VD-258**: `xs.push(v)` với `xs: list[T?]` — nâng `v` plain ở biên phương
@@ -659,5 +685,14 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình len");
         assert_eq!(it.take_stdout(), "5\n3\n3\n2\n");
+    }
+    /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số giữ đúng
+    /// `Some`/`None` và `true`/`false`, kể cả khoá thiếu.
+    #[test]
+    fn st1628_map_get_has_nhanh() {
+        let h = ha("fn main():\n    let m: map[str, int] = {\"a\": 1}\n    print(m.get(\"a\") ?? 0)\n    print(m.get(\"z\") ?? 0)\n    print(m.has(\"a\"))\n    print(m.has(\"z\"))\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình map.get/has");
+        assert_eq!(it.take_stdout(), "1\n0\ntrue\nfalse\n");
     }
 }
