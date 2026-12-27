@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.74.0)
+
+- **Đường nhanh `str.contains(sub)` một đối số** (`ST-1655`/`VD-1172`, `ADR-105`): helper `#[inline(never)] str_contains_nhanh`, eval arg một lần, `Bool(s.contains(sub))`, sai kiểu rơi `builtin::method` giữ trap; test `st1655_str_contains_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `strcontains` `107→92 ms` (−14,02%), `strupper` `59→60 ms` (+1,69%, 1 ms), `listbench47` 0,00%, `showbench46` rerun 0,00% (lần đầu +6,41% layout/bimodal — báo cáo thật), `pushbench`/`setaddbench`/`setrmbench`/`mapbench` 0,00%, `mapinsbench` −10,47% layout, `opt-bench` +3,70% (1 ms nhiễu), stdout khớp; upgrade guide `docs/vi/nang-cap-0.73-contains-0.74.md`.
+
 ## v0.73.0 — 2026-12-26
 
 - **Tra `sig_of(std/*)` O(1) qua `StdId::from_name`** (`ST-1652`/`VD-1170`, `ADR-104`): thay `FUNCS.iter().find` quét 665 hàm bằng `StdId::from_name(name).map(|id| &FUNCS[id.index()])` trong `crates/vis-hir/src/stdlib/api.rs`; test `st1652_sig_of_tra_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `mapinsbench` `132→65 ms` (−50,76%), `maprmbench` `162→79 ms` (−51,23%), `setaddbench` `42→38 ms` (−9,52%, 4 ms), `setrmbench` `50→43 ms` (−14,00%, 7 ms), `listbench47` `108→107 ms` (−0,93%, 1 ms), `showbench46` `365→359 ms` (−1,64%, 6 ms), `pushbench` `76→76 ms` (0,00%), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.72-std-lookup-0.73.md`.

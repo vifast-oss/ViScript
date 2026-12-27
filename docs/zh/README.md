@@ -26,8 +26,9 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.73.0`（2026-12-26；架构与性能（通过 `StdId::from_name` 实现 `sig_of(std/*)` O(1) 查找）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：mapinsbench 132→65 ms（−50.76%）、maprmbench 162→79 ms（−51.23%）、setaddbench 42→38 ms（−9.52%，4 ms）、setrmbench 50→43 ms（−14.00%，7 ms）、listbench47 108→107 ms（−0.93%，1 ms）、showbench46 365→359 ms（−1.64%，6 ms）、pushbench 76→76 ms（0.00%）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.72.0 = 665/35`；无 `vis migrate`）。
-- `0.72` → `v0.73.0` 升级指南（已发布 2026-12-26，越南语，通过 `StdId::from_name` 实现 `sig_of(std/*)` O(1) 查找，无 `vis migrate`）：[`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
+- 当前文档对应发布版本：`v0.74.0`（2026-12-26；架构与性能（单参数 `str.contains(sub)` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：strcontains 107→92 ms（−14.02%）、strupper 59→60 ms（+1.69%，1 ms）、listbench47 0.00%、showbench46 重跑 0.00%（首次 +6.41% 布局/双峰——如实报告）、push/setadd/setrm/mapbench 0.00%、mapinsbench −10.47% 布局、opt-bench +3.70%（1 ms 噪声），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.73.0 = 665/35`；无 `vis migrate`）。
+- `0.73` → `v0.74.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `str.contains(sub)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.73-contains-0.74.md`](../vi/nang-cap-0.73-contains-0.74.md)。
+- `0.72` → `v0.73.0` 升级指南（上一版 2026-12-26，越南语，通过 `StdId::from_name` 实现 `sig_of(std/*)` O(1) 查找，无 `vis migrate`）：[`../vi/nang-cap-0.72-std-lookup-0.73.md`](../vi/nang-cap-0.72-std-lookup-0.73.md)。
 - `0.71` → `v0.72.0` 升级指南（上一版 2026-12-26，越南语，单参数 `set.add(v)`/`set.remove(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
 - `0.70` → `v0.71.0` 升级指南（上一版 2026-12-26，越南语，单参数 `list.push(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md)。
 - `0.69` → `v0.70.0` 升级指南（上一版 2026-12-26，越南语，`call_hfn_than` 临时 `Vec` 池，无 `vis migrate`）：[`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
