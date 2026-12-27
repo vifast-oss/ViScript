@@ -238,11 +238,9 @@
 ## 3.62. `v0.75.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1174`/`VD-1175`)
 
 - Đường nhanh `str.starts_with`/`ends_with` một đối số (`ADR-106`), API `665/35`; A/B strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% (5 ms layout), push +1,33% (1 ms); tag `76e30798…` → `fb4bde0fd`; web `build-20261227204236`.
-
 ## 3.63. `v0.76.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`)
 
 - Đường nhanh `str.is_ascii()` không đối số (`ADR-107`), API `665/35`; A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09%, list +0,91%, show +1,38% (5 ms layout), push/mapins/opt/map 0,00%, setadd −2,63%; tag `049b7e9f…` → `7323e55da`; web `build-20261227214303`.
-
 ## 3.64. `v0.77.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1178`)
 
 - (`ADR-108`) đường nhanh họ vị từ `str` không đối số (bỏ hai `format!` R5c, gộp `str_pred_nhanh`); A/B strpreds 121→43 ms (−64,46%), strascii/strstarts/strends/opt/map 0,00%, strcontains bimodal +5,32% (rerun +1,10% 1 ms, rerun3 0,00%), list 0,00%, show +1,10% (4 ms layout, rerun +0,55%), push −1,32% (1 ms), setadd 0,00%, mapins −1,47% (1 ms); API 665/35.
