@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.88.0` lên `v0.89.0` (bản chuẩn bị phát hành 2026-12-26) — đường nhanh `str.replace`/`replace_first`/`replace_last` hai đối số
+# Nâng cấp từ `v0.88.0` lên `v0.89.0` (bản đã phát hành 2026-12-26) — đường nhanh `str.replace`/`replace_first`/`replace_last` hai đối số
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.89.0`** (2026-12-26, `VD-1202`, `ST-1700`..`ST-1702`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.89.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.88.0`. Bản trước là `v0.88.0` (2026-12-26, `VD-1056`/`VD-1200`/`VD-1201`).
+> **Trạng thái**: **bản đã phát hành `v0.89.0`** (2026-12-26, `VD-1202`, `ST-1700`..`ST-1702`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.89.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.88.0`. Bản trước là `v0.88.0` (2026-12-26, `VD-1056`/`VD-1200`/`VD-1201`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 
