@@ -11,7 +11,7 @@
 
 **ViScript is a statically typed programming language with Python-like syntax and Rust-inspired safety constraints. It supports Vietnamese identifiers and localized diagnostic messages.**
 
-Version: **`v0.76.0`** (public release, 2026-12-26) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.76.0" target="_blank" rel="noopener noreferrer"><code>v0.76.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
+Version: **`v0.77.0`** (public release, 2026-12-26) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.76.0" target="_blank" rel="noopener noreferrer"><code>v0.76.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
 
 Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
