@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.74.0)
+## v0.74.0 — 2026-12-26
 
 - **Đường nhanh `str.contains(sub)` một đối số** (`ST-1655`/`VD-1172`, `ADR-105`): helper `#[inline(never)] str_contains_nhanh`, eval arg một lần, `Bool(s.contains(sub))`, sai kiểu rơi `builtin::method` giữ trap; test `st1655_str_contains_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `strcontains` `107→92 ms` (−14,02%), `strupper` `59→60 ms` (+1,69%, 1 ms), `listbench47` 0,00%, `showbench46` rerun 0,00% (lần đầu +6,41% layout/bimodal — báo cáo thật), `pushbench`/`setaddbench`/`setrmbench`/`mapbench` 0,00%, `mapinsbench` −10,47% layout, `opt-bench` +3,70% (1 ms nhiễu), stdout khớp; upgrade guide `docs/vi/nang-cap-0.73-contains-0.74.md`.
 
