@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.73.0)
+## v0.73.0 — 2026-12-26
 
 - **Tra `sig_of(std/*)` O(1) qua `StdId::from_name`** (`ST-1652`/`VD-1170`, `ADR-104`): thay `FUNCS.iter().find` quét 665 hàm bằng `StdId::from_name(name).map(|id| &FUNCS[id.index()])` trong `crates/vis-hir/src/stdlib/api.rs`; test `st1652_sig_of_tra_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `mapinsbench` `132→65 ms` (−50,76%), `maprmbench` `162→79 ms` (−51,23%), `setaddbench` `42→38 ms` (−9,52%, 4 ms), `setrmbench` `50→43 ms` (−14,00%, 7 ms), `listbench47` `108→107 ms` (−0,93%, 1 ms), `showbench46` `365→359 ms` (−1,64%, 6 ms), `pushbench` `76→76 ms` (0,00%), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.72-std-lookup-0.73.md`.
 
