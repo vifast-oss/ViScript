@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1170`/`VD-1171`). **`v0.73.0` ĐÃ PHÁT HÀNH** (`da6536fa…` → `62ad92ed2`, web `build-20261227190828`): tra `sig_of(std/*)` O(1) qua `StdId::from_name` (API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%, list −0,93% 1 ms, show −1,64% 6 ms, push/opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1170`/`VD-1171`). **`v0.73.0` ĐÃ PHÁT HÀNH** (`da6536fa…` → `62ad92ed2`, web `build-20261227190828`): tra `sig_of(std/*)` O(1) qua `StdId::from_name` (API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, list −0,93% 1 ms, show −1,64% 6 ms, push/opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
