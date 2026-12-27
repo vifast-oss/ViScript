@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1148`/`VD-1149`). **`v0.62.0` ĐÃ PHÁT HÀNH** (`cf5a00f2…` → `6d6114688`, web `build-20261227090310`): đường nhanh đọc literal nguyên thập phân + bỏ cấp phát float không `_` (API `665/35`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1150`/`VD-1151`). **`v0.63.0` ĐÃ PHÁT HÀNH** (`71bf3b88…` → `4e8a92054`, web `build-20261227095544`): đường nhanh gán ghép `x += rhs` biến đơn (API `665/35`; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -178,11 +178,11 @@
 
 ## 3.35. `v0.48.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`/`VD-1121`)
 
-- Fast-path ngân sách tắt (`BUDGET_ON: Cell<bool>`, `fee::charge` trả `None` không `borrow_mut` khi tắt, `#[inline]` `charge`; `ADR-079`), API giữ `665/35`; A/B interp `--unlimited-budget` listbench47 −14,09%, showbench46 −13,26%, opt-bench −12,82%; tag `edd1e58f…` → `fec328b66`; Release 14 asset (`SHA256SUMS 12cdeb21…`); web `build-20261226192305`. Chi tiết `R238`, journal 0.48.
+- Fast-path ngân sách tắt (`BUDGET_ON`, `fee::charge` trả `None`; `ADR-079`), API `665/35`; A/B interp lb47 −14,09%, show −13,26%, opt −12,82%; tag `edd1e58f…` → `fec328b66`; Release `12cdeb21…`.
 
 ## 3.36. `v0.49.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1122`/`VD-1123`)
 
-- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API giữ `665/35`; tag `5cb80961…` → `882fb399c`; Release 14 asset (`SHA256SUMS 2107304a…`); web `build-20261226202148`.
+- Đường nóng interpreter (`worker_tick` guard + `HExpr::Index` nhanh; `ADR-080`), API `665/35`; tag `5cb80961…` → `882fb399c`; Release `2107304a…`.
 
 ## 3.44. `v0.57.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1138`/`VD-1139`)
 
@@ -206,9 +206,9 @@
 
 - Đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_` (`ADR-093`), API `665/35`; A/B opt −4,17%, map −8,33%, list −0,93%, show −0,47%; tag `cf5a00f2…` → `6d6114688`; Release `12aefb99…`; web `build-20261227090310`.
 
-## 3.50. `v0.63.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1150`)
+## 3.50. `v0.63.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1150`/`VD-1151`)
 
-- **(`ADR-094`)**: đường nhanh gán ghép `x += rhs` biến đơn; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% (1 ms); API 665/35.
+- Đường nhanh gán ghép `x += rhs` trên biến đơn (`ADR-094`), API `665/35`; A/B show −4,57%, map −13,64%, opt 0,00%, list +0,93% (1 ms); tag `71bf3b88…` → `4e8a92054`; Release `fb7d6a2a…`; web `build-20261227095544`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
