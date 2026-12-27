@@ -73,7 +73,13 @@ impl<'a> Interp<'a> {
             // giữ nguyên ngữ nghĩa `str.len` đếm Unicode scalar, kiểu khác/đối số khác rơi đường cũ.
             if name == "len" && args.is_empty() && named.is_empty() {
                 let n = match &recv {
-                    Value::Str(s) => Some(s.chars().count()),
+                    // **ST-1631 (v0.66.0)**: ASCII ⇒ số byte = số scalar (không duyệt
+                    // `chars()`), ngoài ASCII mới đếm scalar — đồng bộ fast path VM.
+                    Value::Str(s) => Some(if s.is_ascii() {
+                        s.len()
+                    } else {
+                        s.chars().count()
+                    }),
                     Value::Bytes(bs) => Some(bs.len()),
                     Value::List(xs) => Some(xs.len()),
                     Value::Map(kv) => Some(kv.len()),
@@ -681,10 +687,10 @@ mod tests_st323d {
     /// cho str Unicode (đếm scalar), bytes, list, map; kiểu khác giữ đường cũ.
     #[test]
     fn st1625_len_nhanh_giu_ngu_nghia() {
-        let h = ha("fn main():\n    let s = \"héllo\"\n    print(s.len())\n    let b: bytes = b\"abc\"\n    print(b.len())\n    let xs = [1, 2, 3]\n    print(xs.len())\n    let m: map[str, int] = {\"a\": 1, \"b\": 2}\n    print(m.len())\n");
+        let h = ha("fn main():\n    let s = \"héllo\"\n    print(s.len())\n    let ascii = \"abc\"\n    print(ascii.len())\n    let b: bytes = b\"abc\"\n    print(b.len())\n    let xs = [1, 2, 3]\n    print(xs.len())\n    let m: map[str, int] = {\"a\": 1, \"b\": 2}\n    print(m.len())\n");
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình len");
-        assert_eq!(it.take_stdout(), "5\n3\n3\n2\n");
+        assert_eq!(it.take_stdout(), "5\n3\n3\n3\n2\n");
     }
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số giữ đúng
     /// `Some`/`None` và `true`/`false`, kể cả khoá thiếu.
