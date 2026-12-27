@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.90.0)
+## v0.90.0 — 2026-12-26
 
 - **Mở rộng đường nhanh `bytes` cho so khớp/affix và hoa-thường ASCII** (`ST-1703`/`VD-1204`, `ADR-121`): `bytes_contains_nhanh` thêm `eq_ignore_ascii_case`/`strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`, `coll_nhanh` thêm `bytes.to_ascii_lowercase`/`to_ascii_uppercase`; test `st1703_bytes_affix_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: bytesaffix 293→148 ms (−49,49%, 145 ms), strreplace −3,57% (2 ms), collops +4,55% (3 ms), strmisc +2,11% (2 ms), strsplit −1,68% (3 ms), strlookup +1,35% (3 ms), listmap +1,17% (2 ms), bytesidx +0,89% (1 ms), bytesops 0,00%, strparse −1,32% (2 ms), strmeta 0,00%, strupplow −1,89% (1 ms), strtrims −2,17% (1 ms), strpreds/strascii/strstarts 0,00%, strends −1,82% (1 ms), strcontains 0,00%, listbench47 −0,93% (1 ms), showbench46 −1,11% (4 ms layout), pushbench +1,28% (1 ms), setaddbench 0,00%, mapinsbench +2,99% (2 ms), opt-bench −4,17% (1 ms), mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.89-baffix-0.90.md`.
 
