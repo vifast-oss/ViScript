@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.85.0` lên `v0.86.0` (bản chuẩn bị phát hành 2026-12-26) — mở rộng đường nhanh `str` cho `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`
+# Nâng cấp từ `v0.85.0` lên `v0.86.0` (bản đã phát hành 2026-12-26) — mở rộng đường nhanh `str` cho `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches`
 
-> **Trạng thái**: **bản chuẩn bị phát hành `v0.86.0`** (2026-12-26, `VD-1196`, `ST-1691`..`ST-1693`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.86.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.85.0`. Bản trước là `v0.85.0` (2026-12-26, `VD-1056`/`VD-1194`/`VD-1195`).
+> **Trạng thái**: **bản đã phát hành `v0.86.0`** (2026-12-26, `VD-1196`, `ST-1691`..`ST-1693`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **không đổi API/ABI/format** (`API-STD = 665/35`, không `vis migrate`); chỉ tag `v0.86.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.85.0`. Bản trước là `v0.85.0` (2026-12-26, `VD-1056`/`VD-1194`/`VD-1195`).
 
 ## 1. Tóm tắt thay đổi (kiến trúc & hiệu năng)
 

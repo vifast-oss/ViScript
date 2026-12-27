@@ -530,7 +530,7 @@ ok 2 - add_negative
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.86.0` 공개 안정성 계약(2026-12-26 릴리스; SemVer `0.x`)입니다.
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 업그레이드 안내(이전, 2026-12-25; 베트남어; `http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor, `{status, headers, body: bytes}` map, `599/35`(역사); 추가형, 호환성 파괴 없음).
-- [`docs/vi/nang-cap-0.85-split-0.86.md`](docs/vi/nang-cap-0.85-split-0.86.md) — 0.85 → 0.86.0 업그레이드 안내(2026-12-26; 릴리스 후보; `str`의 `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches` 빠른 경로 확장, `API-STD 665/35` 불변; 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.85-split-0.86.md`](docs/vi/nang-cap-0.85-split-0.86.md) — 0.85 → 0.86.0 업그레이드 안내(2026-12-26; 릴리스됨; `str`의 `remove_prefix`/`remove_suffix`/`split_once`/`rsplit_once`/`matches` 빠른 경로 확장, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.84-str-0.85.md`](docs/vi/nang-cap-0.84-str-0.85.md) — 0.84 → 0.85.0 업그레이드 안내(2026-12-26; 이전 릴리스; 단일 인수 `str`의 `find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` 빠른 경로 확장, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.83-lookup-0.84.md`](docs/vi/nang-cap-0.83-lookup-0.84.md) — 0.83 → 0.84.0 업그레이드 안내(2026-12-26; 이전 릴리스; 단일 인수 `list`/`map`/`bytes` 조회 빠른 경로, `API-STD 665/35` 불변; 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.82-bidx-0.83.md`](docs/vi/nang-cap-0.82-bidx-0.83.md) — 0.82 → 0.83.0 업그레이드 안내(2026-12-26; 이전 릴리스; `bytes.index_of`/`count` 빠른 경로 확장, `API-STD 665/35` 불변; 호환성 파괴 없음).
