@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1174`/`VD-1175`). **`v0.75.0` ĐÃ PHÁT HÀNH** (`76e30798…` → `fb4bde0fd`, web `build-20261227204236`): đường nhanh `str.starts_with`/`ends_with` một đối số (API `665/35`; A/B strstarts −50,00%, strends −50,91%, strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% 5 ms layout, push +1,33% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1176`/`VD-1177`). **`v0.76.0` ĐÃ PHÁT HÀNH** (`049b7e9f…` → `7323e55da`, web `build-20261227214303`): đường nhanh `str.is_ascii()` không đối số (API `665/35`; A/B strascii −53,61%, strstarts/strends 0,00%, strcontains −1,09% 1 ms, list +0,91% 1 ms, show +1,38% 5 ms layout báo cáo thật, push/mapins/opt/map 0,00%, setadd −2,63% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -241,9 +241,9 @@
 
 - Đường nhanh `str.starts_with`/`ends_with` một đối số (`ADR-106`), API `665/35`; A/B strstarts 112→56 ms (−50,00%), strends 110→54 ms (−50,91%), strcontains/list/setadd/mapins/opt/map 0,00%, show +1,41% (5 ms layout), push +1,33% (1 ms); tag `76e30798…` → `fb4bde0fd`; web `build-20261227204236`.
 
-## 3.63. `v0.76.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1176`)
+## 3.63. `v0.76.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1176`/`VD-1177`)
 
-- (`ADR-107`) đường nhanh `str.is_ascii()` không đối số (bỏ hai `format!` R5c); A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09% (1 ms), list +0,91% (1 ms), show +1,38% (5 ms layout báo cáo thật), push/mapins/opt/map 0,00%, setadd −2,63% (1 ms); API 665/35.
+- Đường nhanh `str.is_ascii()` không đối số (`ADR-107`), API `665/35`; A/B strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains −1,09%, list +0,91%, show +1,38% (5 ms layout), push/mapins/opt/map 0,00%, setadd −2,63%; tag `049b7e9f…` → `7323e55da`; web `build-20261227214303`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
