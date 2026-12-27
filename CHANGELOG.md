@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.85.0)
+## v0.85.0 — 2026-12-26
 
 - **Mở rộng đường nhanh `str` một đối số** (`ST-1688`/`VD-1194`, `ADR-116`): tách `str_contains_nhanh` sang `goi_ham_str.rs` thành `str_nhanh` cho `contains`/`starts_with`/`ends_with`/`find`/`rfind`/`count`/`strip_prefix`/`strip_suffix` (eval arg một lần, vị trí scalar Unicode, needle rỗng đúng Rust, strip Option); test `st1688_str_find_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strlookup 330→216 ms (−34,55%, 114 ms), listmap −1,62% (3 ms), bytesidx −0,86% (1 ms), bytesops 0,00%, strparse 0,00%, strmeta −4,17% (2 ms), strupplow −1,96% (1 ms), strtrims −2,22% (1 ms), strpreds/strascii 0,00%, strstarts +1,85% (1 ms), strends 0,00%, strcontains +1,10% (1 ms), listbench47 −0,93% (1 ms), showbench46 −1,67% (6 ms layout), pushbench/setaddbench 0,00%, mapinsbench −1,49% (1 ms), opt-bench −3,85% (1 ms), mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.84-str-0.85.md`.
 
