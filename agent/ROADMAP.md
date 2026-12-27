@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1178`/`VD-1179`). **`v0.77.0` ĐÃ PHÁT HÀNH** (`c5e3e5bc…` → `cce5d561e`, web `build-20261227223249`): đường nhanh họ vị từ `str` không đối số (API `665/35`; A/B strpreds 121→43 ms (−64,46%), strascii/strstarts/strends 0,00%, strcontains bimodal lần đầu 94→99 (+5,32%; rerun +1,10% 1 ms, rerun3 0,00%), list 0,00%, show +1,10% 4 ms layout báo cáo thật (rerun +0,55%), push −1,32% 1 ms, setadd 0,00%, mapins −1,47% 1 ms, opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1180`/`VD-1181`). **`v0.78.0` ĐÃ PHÁT HÀNH** (`18e2f50e…` → `cef9960ff`, web `build-20261227231929`): đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (API `665/35`; A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% 1 ms, strascii 0,00%, strstarts/strends +1,85% 1 ms, strcontains +1,05% 1 ms, list −1,80% 2 ms, show +1,08% 4 ms layout báo cáo thật, push/setadd/opt/map 0,00%, mapins +1,49% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -241,9 +241,9 @@
 
 - Đường nhanh họ vị từ `str` không đối số (`ADR-108`), API `665/35`; A/B strpreds 121→43 ms (−64,46%), strascii/strstarts/strends 0,00%, strcontains bimodal lần đầu 94→99 (+5,32%; rerun +1,10% 1 ms, rerun3 0,00%), list 0,00%, show +1,10% (4 ms layout, rerun +0,55%), push −1,32% (1 ms), setadd 0,00%, mapins −1,47% (1 ms), opt/map 0,00%; tag `c5e3e5bc…` → `cce5d561e`; web `build-20261227223249`.
 
-## 3.65. `v0.78.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1180`)
+## 3.65. `v0.78.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1180`/`VD-1181`)
 
-- (`ADR-109`) đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (bỏ hai `format!` R5c, không cấp phát khi không cắt byte nào); A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms); API 665/35.
+- Đường nhanh `str.trim`/`trim_start`/`trim_end` không đối số (`ADR-109`), API `665/35`; A/B strtrims 107→50 ms (−53,27%; rerun 99→47 −52,53%), strpreds +2,27% (1 ms), strascii 0,00%, strstarts/strends +1,85% (1 ms), strcontains +1,05% (1 ms), list −1,80% (2 ms), show +1,08% (4 ms layout), push/setadd/opt/map 0,00%, mapins +1,49% (1 ms); tag `18e2f50e…` → `cef9960ff`; web `build-20261227231929`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 
