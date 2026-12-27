@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.84.0)
+## v0.84.0 — 2026-12-26
 
 - **Đường nhanh tra cứu một đối số `list`/`map`/`bytes`** (`ST-1685`/`VD-1192`, `ADR-115`): `list_tim_nhanh` (`goi_ham_list.rs`, gọi từ `eval_call`) cho `list.contains`/`index_of`/`last_index_of` (eval arg một lần, `eq` đúng `indexof::tim`), `map_get_has_nhanh` thêm `contains_key`, `bytes_get_nhanh` (`goi_ham_bytes.rs`) cho `bytes.get(i)` (âm/ngoài dải ⇒ None); test `st1685_list_map_lookup_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: listmap 276→173 ms (−37,32%, 103 ms), bytesidx −0,93% (1 ms), bytesops 0,00%, strparse −0,68% (1 ms), strmeta 0,00%, strupplow +2,00% (1 ms), strtrims −2,17% (1 ms), strpreds/strascii/strstarts/strends/strcontains 0,00%, listbench47 −0,93% (1 ms), showbench46 +1,63% (6 ms layout), pushbench −1,32% (1 ms), setaddbench/mapinsbench/opt-bench/mapbench 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.83-lookup-0.84.md`.
 
