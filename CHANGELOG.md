@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Chưa phát hành (hướng v0.76.0)
+## v0.76.0 — 2026-12-26
 
 - **Đường nhanh `str.is_ascii()` không đối số** (`ST-1661`/`VD-1176`, `ADR-107`): nhánh nhanh trong `eval_call` trả `Bool(s.is_ascii())`, bỏ hai `format!` R5c + `Vec` args; test `st1661_str_is_ascii_nhanh`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: strascii 97→45 ms (−53,61%), strstarts/strends 0,00%, strcontains 92→91 (−1,09%, 1 ms), list 110→111 (+0,91%, 1 ms), show 363→368 (+1,38%, 5 ms layout), push 0,00%, setadd 38→37 (−2,63%, 1 ms), mapins/opt/map 0,00%, stdout khớp; upgrade guide `docs/vi/nang-cap-0.75-isascii-0.76.md`.
 
