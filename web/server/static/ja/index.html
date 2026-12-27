@@ -173,20 +173,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.69.0 の新機能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>単一引数 `set.union/intersect/diff` 高速経路</h3>
-        <p>`v0.69.0` は interpreter を最適化：helper `#[inline(never)] set_nhanh` が `set.has` と単一引数 `set.union/intersect/diff` を統合（VM `union_voi`/`loc_giu` と同調）；他形状はフォールバックして trap 維持。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`setopsbench` `34 → 32 ms`（−5.88%）、`listbench47` `116 → 115 ms`（−0.86%、1 ms）、`showbench46` `355 → 358 ms`（+0.85%、3 ms — 正直に報告）、`opt-bench` `24 → 23 ms`（−4.17%、1 ms ノイズ）、`mapbench` `19 → 19 ms`（0.00%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
+        <h3>`call_hfn_than` の一時 `Vec` プール</h3>
+        <p>`v0.70.0` は interpreter を最適化：`Interp` 末尾の `truoc_pool`/`old_pool` で一時 `Vec` を再利用し、毎回の SipHash `HashSet` を同じキー集合を保つ線形 `Vec<u32>` に置換；setup エラーでもパラメータを復元し `old` をプールへ返却。リリースバイナリ A/B（interp 21 ペア、`taskset -c 3`）：`callbench` `402 → 307 ms`（−23.63%）、`listbench47` `108 → 108 ms`（0.00%）、`showbench46` `356 → 361 ms`（+1.40%、5 ms — レイアウト、正直に報告）、`opt-bench` `23 → 23 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%）、stdout 一致。**API 変更なし**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全なリソース上限</h3>
-        <p>`unsafe` 0 件、新しい Cargo 依存なし；単一引数 `set` 系の `builtin::method` ディスパッチと引数 `Vec` を省略；helper 統合で `eval_call` の分岐削減；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
+        <p>`unsafe` 0 件、新しい Cargo 依存なし；名前付き関数呼び出しごとの `Vec`/SipHash `HashSet` 割り当てを削減；プールは構造体末尾でホットフィールド偏移を保持；VM 不変；`VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 不変。</p>
       </article>
       <article>
         <h3>API と 5 言語ドキュメント</h3>
-        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.68→0.69`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
+        <p>`API-STD = 665/35` **不変**、5 言語 reference 665、5 言語 docs + ガイド `0.69→0.70`、SPEC/COMPATIBILITY/CHANGELOG；`vis migrate` なし。</p>
       </article>
       <article>
         <h3>検証と不変条件</h3>
-        <p>`vis-interp` lib unit 16/16 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
+        <p>`vis-interp` lib unit 17/17 + clippy `-D warnings`；interpreter A/B はリポジトリ外で測定；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件；soak 24h 未実施。</p>
       </article>
     </div>
   </section>

@@ -26,7 +26,8 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.69.0`（2026-12-26；架构与性能（单参数 `set.union/intersect/diff` 快速路径 + `set` helper 合并）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：setopsbench 34→32 ms（−5.88%）、listbench47 116→115 ms（−0.86%，1 ms）、showbench46 355→358 ms（+0.85%，3 ms——如实报告）、opt-bench 24→23 ms（−4.17%，1 ms 噪声）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.68.0 = 665/35`；无 `vis migrate`）。
+- 当前文档对应发布版本：`v0.70.0`（2026-12-26；架构与性能（`call_hfn_than` 临时 `Vec` 池）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：callbench 402→307 ms（−23.63%）、listbench47 108→108 ms（0.00%）、showbench46 356→361 ms（+1.40%，5 ms 布局——如实报告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.69.0 = 665/35`；无 `vis migrate`）。
+- `0.69` → `v0.70.0` 升级指南（候选发布 2026-12-26，越南语，`call_hfn_than` 临时 `Vec` 池，无 `vis migrate`）：[`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
 - `0.68` → `v0.69.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `set.union/intersect/diff` + `set` helper 合并，无 `vis migrate`）：[`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md)。
 - `0.66` → `v0.68.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `set.has(k)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md)。
 - `0.66` → `v0.67.0` 升级指南（候选发布 2026-12-26，越南语，无参 `.is_empty()` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md)。

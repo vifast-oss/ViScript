@@ -26,7 +26,8 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.69.0` (2026-12-26; 아키텍처 & 성능(단일 인수 `set.union/intersect/diff` 빠른 경로 + `set` helper 공통화), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: setopsbench 34→32 ms(−5.88%), listbench47 116→115 ms(−0.86%, 1 ms), showbench46 355→358 ms(+0.85%, 3 ms — 정직하게 보고), opt-bench 24→23 ms(−4.17%, 1 ms 노이즈), mapbench 19→19 ms(0.00%), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.68.0 = 665/35`; `vis migrate` 없음).
+- 현재 문서화 기준 릴리스: `v0.70.0` (2026-12-26; 아키텍처 & 성능(`call_hfn_than` 임시 `Vec` 풀), API/ABI 변경 없음·호환성 파괴 없음; 릴리스 바이너리 A/B interp 21쌍: callbench 402→307 ms(−23.63%), listbench47 108→108 ms(0.00%), showbench46 356→361 ms(+1.40%, 5 ms 레이아웃 — 정직하게 보고), opt-bench 23→23 ms(0.00%), mapbench 19→19 ms(0.00%), stdout 일치; `API-STD = 665/35` 불변; 역사 `v0.69.0 = 665/35`; `vis migrate` 없음).
+- `0.69` → `v0.70.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, `call_hfn_than` 임시 `Vec` 풀, `vis migrate` 없음): [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md).
 - `0.68` → `v0.69.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `set.union/intersect/diff` + `set` helper 공통화, `vis migrate` 없음): [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md).
 - `0.66` → `v0.68.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 단일 인수 `set.has(k)` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.67-len-0.68.md`](../vi/nang-cap-0.67-len-0.68.md).
 - `0.66` → `v0.67.0` 업그레이드 안내(릴리스 후보 2026-12-26, 베트남어, 인수 없는 `.is_empty()` 빠른 경로, `vis migrate` 없음): [`../vi/nang-cap-0.66-len-0.67.md`](../vi/nang-cap-0.66-len-0.67.md).
