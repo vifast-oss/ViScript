@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1170`/`VD-1171`). **`v0.73.0` ĐÃ PHÁT HÀNH** (`da6536fa…` → `62ad92ed2`, web `build-20261227190828`): tra `sig_of(std/*)` O(1) qua `StdId::from_name` (API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, list −0,93% 1 ms, show −1,64% 6 ms, push/opt/map 0,00%). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
+> **Cập nhật**: 2026-12-26 (`VD-1056`/`VD-1172`/`VD-1173`). **`v0.74.0` ĐÃ PHÁT HÀNH** (`9c3758b8…` → `0563d2f2f`, web `build-20261227195931`): đường nhanh `str.contains(sub)` một đối số (API `665/35`; A/B strcontains −14,02%, strupper +1,69% 1 ms, list/push/setadd/setrm/map 0,00%, show rerun 0,00%, opt +3,70% 1 ms). **Tiếp theo (`VD-1056`)**: chuỗi `0.x` tới **10:00 JST thứ Hai 2026-12-28**; tiếp tục kiến trúc & hiệu năng; không tag `1.0.0`.
 
 ## 1. Nguyên tắc & bất biến
 
@@ -234,9 +234,9 @@
 
 - Tra `sig_of(std/*)` O(1) qua `StdId::from_name` (`ADR-104`), API `665/35`; A/B mapinsbench −50,76%, maprmbench −51,23%, setadd −9,52%, setrm −14,00%; tag `da6536fa…` → `62ad92ed2`; Release `f5203281…`; web `build-20261227190828`.
 
-## 3.61. `v0.74.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1172`)
+## 3.61. `v0.74.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1172`/`VD-1173`)
 
-- (`ADR-105`) đường nhanh `str.contains(sub)` một đối số trong interpreter; A/B strcontains 107→92 ms (−14,02%), strupper +1,69% (1 ms), list/push/setadd/setrm/map 0,00%, show rerun 0,00% (lần đầu +6,41% layout), mapins −10,47% layout, opt +3,70% (1 ms); API 665/35.
+- Đường nhanh `str.contains(sub)` một đối số (`ADR-105`), API `665/35`; A/B strcontains 107→92 ms (−14,02%), strupper +1,69% (1 ms), list/push/setadd/setrm/map 0,00%, show rerun 0,00% (lần đầu +6,41% layout), opt +3,70% (1 ms); tag `9c3758b8…` → `0563d2f2f`; web `build-20261227195931`.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

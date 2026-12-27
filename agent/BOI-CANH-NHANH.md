@@ -2,16 +2,16 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-27 (~10:05 UTC) (`VD-945..VD-1171`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.73.0`** (2026-12-26, `VD-1056`/`VD-1170`/`VD-1171`; tag annotated `da6536fa…` → `62ad92ed2`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `f5203281…`, `publishedAt` 2026-12-27T10:08:08Z; web `build-20261227190828`; soak 10/10; Windows lần đầu đầy đĩa C: đã dọn target/debug chạy lại PASS; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
+> **Cập nhật:** 2026-12-27 (~10:55 UTC) (`VD-945..VD-1173`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** bản công khai hiện hành là **`v0.74.0`** (2026-12-26, `VD-1056`/`VD-1172`/`VD-1173`; tag annotated `9c3758b8…` → `0563d2f2f`; Release `Latest` 14 asset ký Ed25519 `SHA256SUMS` `945a9dbc…`, `publishedAt` 2026-12-27T10:59:12Z; web `build-20261227195931`; soak 10/10; **không chạy soak 24h/fuzz 8h**). Chuỗi `0.x` tiếp tục tới **10:00 JST thứ Hai 2026-12-28**; không tag `1.0.0`.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0 (hoặc ghi `VD` của phiên chính theo uỷ quyền hiện hành).
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript. Workspace 24 crate / 5 tầng DAG; 0 `unsafe`.
-- **Bản công khai hiện hành `v0.73.0`** (2026-12-26, tra `sig_of(std/*)` O(1) qua `StdId::from_name`, không đổi API/ABI/format):
-  - `crates/vis-hir/src/stdlib/api.rs`: `sig_of` = `StdId::from_name(name).map(|id| &FUNCS[id.index()])` thay quét tuyến tính 665 hàm; test `st1652_sig_of_tra_nhanh`; VM không đổi.
-  - A/B binary release 21 cặp interp (`taskset -c 3`): `mapinsbench` `132 → 65 ms` (−50,76%), `maprmbench` `162 → 79 ms` (−51,23%), `setaddbench` `42 → 38 ms` (−9,52%, 4 ms), `setrmbench` `50 → 43 ms` (−14,00%, 7 ms), `listbench47` `108 → 107 ms` (−0,93%, 1 ms), `showbench46` `365 → 359 ms` (−1,64%, 6 ms), `pushbench`/`opt-bench`/`mapbench` 0,00%, stdout khớp.
-  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.72-std-lookup-0.73.md`.
+- **Bản công khai hiện hành `v0.74.0`** (2026-12-26, đường nhanh `str.contains(sub)` một đối số, không đổi API/ABI/format):
+  - `crates/vis-interp/src/interp/goi_ham.rs`: helper `#[inline(never)] str_contains_nhanh` eval arg một lần, `Bool(s.contains(sub))`, sai kiểu rơi `builtin::method` giữ trap; test `st1655_str_contains_nhanh`; VM không đổi.
+  - A/B binary release 21 cặp interp (`taskset -c 3`): `strcontains` `107 → 92 ms` (−14,02%), `strupper` `59 → 60 ms` (+1,69%, 1 ms), `listbench47` 0,00%, `showbench46` rerun 0,00% (lần đầu +6,41% layout/bimodal — báo cáo thật), `pushbench`/`setaddbench`/`setrmbench`/`mapbench` 0,00%, `mapinsbench` −10,47% layout, `opt-bench` +3,70% (1 ms nhiễu), stdout khớp.
+  - `API-STD = 665/35` **không đổi**; tài liệu 5 ngữ + upgrade guide `docs/vi/nang-cap-0.73-contains-0.74.md`.
 - **Bất biến `main`**: `API-STD = 665` hàm / 35 module (`665 = 273 Result + 70 Option + 322 không kênh`), `API-CODES = 59`, catalog `MsgId` 631, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` + `signal-hook-registry` theo ADR-043), ghim `rusqlite =0.37.0`, `R8=37/40`, max `src/` 999 dòng (`bytes.rs`; `cache.rs` 998).
 - **Cuốn sổ**: `QUEUE.md` **2025** hàng (cuối `ST-1627` DONE), `DECISIONS.md` tới `VD-1153` (`DECISIONS-INDEX` 1142 mục), báo cáo mới nhất `reports/R254-viscript.md`, nhật ký `JOURNAL/2026-12-26-v0.64.0-release.md`, kế hoạch `KE-HOACH-PHAT-HANH-0.16.0-0.17.0.md`.
 
