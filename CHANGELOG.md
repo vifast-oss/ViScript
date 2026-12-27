@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành (hướng v0.64.0)
+
+- **Đường nhanh `.len()` không đối số** (`ST-1625`/`VD-1152`, `ADR-095`): trong `eval_call`, sau eval receiver, `.len()` không đối số trên `str`/`bytes`/`list`/`map`/`set` trả trực tiếp `Int` (`str` đếm Unicode scalar), bỏ dispatch `builtin::method` + `Vec` đối số; kiểu khác/đối số khác rơi đường cũ; test Unicode/bytes/list/map; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `showbench46` `403→369 ms` (−8,44%), `listbench47` `108→108 ms` (0,00%), `opt-bench` `23→23 ms` (0,00%), `mapbench` `19→19 ms` (0,00%), stdout khớp; upgrade guide `docs/vi/nang-cap-0.63-len-0.64.md`.
+
 ## v0.63.0 — 2026-12-26
 
 - **Đường nhanh gán ghép `x += rhs` trên biến đơn** (`ST-1622`/`VD-1150`, `ADR-094`): trong `HStmt::Assign` với `AssignOp::Add` + `Var(id)` giữ thứ tự tồn tại `t0566` → eval RHS → `checked_add` int (fallback `builtin::bin`) → charge → `kiem_ghi_duoc` → ghi ô; test int/string/thiếu ô/`let`; **không đổi API/ABI/format** (`API-STD = 665/35`); A/B 21 cặp interp `taskset -c 3`: `showbench46` `416→397 ms` (−4,57%), `mapbench` `22→19 ms` (−13,64%), `opt-bench` `23→23 ms` (0,00%), `listbench47` `107→108 ms` (+0,93%, 1 ms), stdout khớp; upgrade guide `docs/vi/nang-cap-0.62-len-0.63.md`.

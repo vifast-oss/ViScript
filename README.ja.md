@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.63.0`**（現在の公開リリース、2026-12-26） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.62.0" target="_blank" rel="noopener noreferrer"><code>v0.62.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.64.0`**（現在の公開リリース、2026-12-26） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.63.0" target="_blank" rel="noopener noreferrer"><code>v0.63.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 665`、`v0.63.0` は 35 モジュール 665 関数（API 変更なし）。履歴 `v0.62.0` は 665/35、`v0.61.0` は 665/35、`v0.60.0` は 665/35、`v0.59.0` は 665/35、`v0.58.0` は 665/35、`v0.57.0` は 665/35、`v0.56.0` は 665/35、`v0.55.0` は 665/35、`v0.54.0` は 665/35、`v0.53.0` は 665/35、`v0.52.0` は 665/35、`v0.51.0` は 665/35、`v0.50.0` は 665/35、`v0.49.0` は 665/35、`v0.48.0` は 665/35、`v0.43.0` は 665/35、`v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 665`、`v0.64.0` は 35 モジュール 665 関数（API 変更なし）。履歴 `v0.63.0` は 665/35、`v0.62.0` は 665/35、`v0.61.0` は 665/35、`v0.60.0` は 665/35、`v0.59.0` は 665/35、`v0.58.0` は 665/35、`v0.57.0` は 665/35、`v0.56.0` は 665/35、`v0.55.0` は 665/35、`v0.54.0` は 665/35、`v0.53.0` は 665/35、`v0.52.0` は 665/35、`v0.51.0` は 665/35、`v0.50.0` は 665/35、`v0.49.0` は 665/35、`v0.48.0` は 665/35、`v0.43.0` は 665/35、`v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.63.0`**（2026-12-26）は **アーキテクチャ & パフォーマンス（単純変数の複合代入 `x += rhs` 高速経路）** リリース（**API/ABI/format 変更なし**、`vis migrate` なし、`v0.63.0` のみタグ、`1.0.0` なし）：`HStmt::Assign` で `AssignOp::Add` + `Var(id)` の順序（存在 `t0566` → RHS 評価 → int は `checked_add`、オーバーフロー/他型は `builtin::bin` フォールバック → charge → `kiem_ghi_duoc` → スロット書き込み + `ghi_ngoai`）を維持；int/文字列/未定義/`let` のテスト追加。リリースバイナリ A/B（`taskset -c 3`、21 ペア、`--interp --time --no-cache --unlimited-budget`）：`showbench46` `416 → 397 ms`（−4.57%）、`mapbench` `22 → 19 ms`（−13.64%）、`opt-bench` `23 → 23 ms`（0.00%）、`listbench47` `107 → 108 ms`（+0.93%、1 ms）、stdout 一致。不変条件：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、ADR-043 例外、`rusqlite =0.37.0` 固定；履歴 `v0.62.0 = 665/35` は維持。キャッシュラベル `0.63.0+v063-2026-12-26-0.63-add-assign-fast-path`。非目標：新 API なし、意味論変更なし；`-=`/`*=`/`/=` は未最適化；soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md)。
+> リリース注記：**`v0.64.0`**（2026-12-26）は **アーキテクチャ & パフォーマンス（引数なし `.len()` メソッド呼び出し高速経路）** リリース（**API/ABI/format 変更なし**、`vis migrate` なし、`v0.64.0` のみタグ、`1.0.0` なし）：`eval_call` で receiver 評価後、`str`/`bytes`/`list`/`map`/`set` の引数なし `.len()` は `Int` を直接返却（`str` は Unicode scalar 数）、`builtin::method` ディスパッチと引数 `Vec` を省略；他型/引数ありは旧経路へ。Unicode/bytes/list/map テスト追加。リリースバイナリ A/B（`taskset -c 3`、21 ペア、`--interp --time --no-cache --unlimited-budget`）：`showbench46` `403 → 369 ms`（−8.44%）、`listbench47` `108 → 108 ms`（0.00%）、`opt-bench` `23 → 23 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%）、stdout 一致。不変条件：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、ADR-043 例外、`rusqlite =0.37.0` 固定；履歴 `v0.63.0 = 665/35` は維持。キャッシュラベル `0.64.0+v064-2026-12-26-0.64-len-method-fast-path`。非目標：新 API なし、意味論変更なし；引数あり `.len()` は未最適化；soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md)。
 
 ---
 
@@ -545,7 +545,8 @@ ok 2 - cong_so_am
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.63.0` の安定性契約（2026-12-26 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
-- [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md) — 0.62 → 0.63.0 アップグレードガイド（2026-12-26、リリース候補。単純変数の複合代入 `x += rhs` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
+- [`docs/vi/nang-cap-0.63-len-0.64.md`](docs/vi/nang-cap-0.63-len-0.64.md) — 0.63 → 0.64.0 アップグレードガイド（2026-12-26、リリース候補。引数なし `.len()` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
+- [`docs/vi/nang-cap-0.62-len-0.63.md`](docs/vi/nang-cap-0.62-len-0.63.md) — 0.62 → 0.63.0 アップグレードガイド（2026-12-26、前版。単純変数の複合代入 `x += rhs` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.61-len-0.62.md`](docs/vi/nang-cap-0.61-len-0.62.md) — 0.61 → 0.62.0 アップグレードガイド（2026-12-26、前版。10 進整数リテラル高速経路 + `_` なし float の一時割り当て廃止、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.60-len-0.61.md`](docs/vi/nang-cap-0.60-len-0.61.md) — 0.60 → 0.61.0 アップグレードガイド（2026-12-26、前版。`xs[i]=v` env 直接書き込み、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.59-len-0.60.md`](docs/vi/nang-cap-0.59-len-0.60.md) — 0.59 → 0.60.0 アップグレードガイド（2026-12-26、前版。`HExpr::Interp` O(1) 容量見積もり、`API-STD 665/35` 不変。互換性破壊なし）。

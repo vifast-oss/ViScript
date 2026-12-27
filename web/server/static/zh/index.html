@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.63.0 的新功能</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>简单变量复合赋值 `x += rhs` 快速路径</h3>
-        <p>`v0.63.0` 优化 interpreter：`HStmt::Assign` 的 `AssignOp::Add` + `Var(id)` 保持顺序 存在性 `t0566` → 求值 RHS → 整数 `checked_add`（溢出/其他类型回退 `builtin::bin`）→ charge → `kiem_ghi_duoc` → 写槽。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`showbench46` `416 → 397 ms`（−4.57%）、`mapbench` `22 → 19 ms`（−13.64%）、`opt-bench` `23 → 23 ms`（0.00%）、`listbench47` `107 → 108 ms`（+0.93%，1 ms），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
+        <h3>无参 `.len()` 方法调用快速路径</h3>
+        <p>`v0.64.0` 优化 interpreter：在 `eval_call` 中 receiver 求值后，`str`/`bytes`/`list`/`map`/`set` 的无参 `.len()` 直接返回 `Int`（`str` 统计 Unicode scalar），跳过 `builtin::method` 分派与参数 `Vec`。发布二进制 A/B（interp 21 组，`taskset -c 3`）：`showbench46` `403 → 369 ms`（−8.44%）、`listbench47` `108 → 108 ms`（0.00%）、`opt-bench` `23 → 23 ms`（0.00%）、`mapbench` `19 → 19 ms`（0.00%），stdout 一致。**无 API 变更**（`API-STD = 665/35`）。</p>
       </article>
       <article>
         <h3>安全的资源上限</h3>
-        <p>0 `unsafe`、无新增 Cargo 依赖；简单变量 `x += rhs` 移除 `lvalue_get`/`lvalue_set` 分派；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
+        <p>0 `unsafe`、无新增 Cargo 依赖；无参 `.len()` 跳过 `builtin::method` 分派与参数 `Vec`；VM 不变；不改 `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631。</p>
       </article>
       <article>
         <h3>API 与 5 语言文档</h3>
-        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.62→0.63`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
+        <p>`API-STD = 665/35` **不变**、5 语言 reference 665、5 语言 docs + 指南 `0.63→0.64`、SPEC/COMPATIBILITY/CHANGELOG；无 `vis migrate`。</p>
       </article>
       <article>
         <h3>验证与不变量</h3>
-        <p>`vis-interp` lib unit 11/11 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
+        <p>`vis-interp` lib unit 12/12 + clippy `-D warnings`；interpreter A/B 在仓库外测量；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、0 `unsafe`；未运行 soak 24h。</p>
       </article>
     </div>
   </section>

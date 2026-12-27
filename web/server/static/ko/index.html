@@ -172,20 +172,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">v0.63.0의 새로운 점</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>단순 변수 복합 대입 `x += rhs` 빠른 경로</h3>
-        <p>`v0.63.0`은 interpreter를 최적화: `HStmt::Assign`의 `AssignOp::Add` + `Var(id)`에서 존재 `t0566` → RHS 평가 → int는 `checked_add`(오버플로/다른 타입은 `builtin::bin` 폴백) → charge → `kiem_ghi_duoc` → 슬롯 쓰기 순서 유지. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): `showbench46` `416 → 397 ms`(−4.57%), `mapbench` `22 → 19 ms`(−13.64%), `opt-bench` `23 → 23 ms`(0.00%), `listbench47` `107 → 108 ms`(+0.93%, 1 ms), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
+        <h3>인수 없는 `.len()` 메서드 호출 빠른 경로</h3>
+        <p>`v0.64.0`은 interpreter를 최적화: `eval_call`에서 receiver 평가 후 `str`/`bytes`/`list`/`map`/`set`의 인수 없는 `.len()`은 `Int`를 직접 반환(`str`은 Unicode scalar 수), `builtin::method` 디스패치와 인수 `Vec` 제거. 릴리스 바이너리 A/B(interp 21쌍, `taskset -c 3`): `showbench46` `403 → 369 ms`(−8.44%), `listbench47` `108 → 108 ms`(0.00%), `opt-bench` `23 → 23 ms`(0.00%), `mapbench` `19 → 19 ms`(0.00%), stdout 일치. **API 변경 없음**(`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>안전한 리소스 상한</h3>
-        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 단순 변수 `x += rhs`에서 `lvalue_get`/`lvalue_set` 디스패치 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
+        <p>`unsafe` 0건, 새 Cargo 의존성 없음; 인수 없는 `.len()`의 `builtin::method` 디스패치와 인수 `Vec` 제거; VM 불변; `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631 불변.</p>
       </article>
       <article>
         <h3>API 및 5개 언어 문서</h3>
-        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.62→0.63`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
+        <p>`API-STD = 665/35` **불변**, 5개 언어 reference 665, 5개 언어 docs + 안내 `0.63→0.64`, SPEC/COMPATIBILITY/CHANGELOG; `vis migrate` 없음.</p>
       </article>
       <article>
         <h3>검증 및 불변식</h3>
-        <p>`vis-interp` lib unit 11/11 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
+        <p>`vis-interp` lib unit 12/12 + clippy `-D warnings`; interpreter A/B는 저장소 밖에서 측정; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, `unsafe` 0건; soak 24h 미실행.</p>
       </article>
     </div>
   </section>

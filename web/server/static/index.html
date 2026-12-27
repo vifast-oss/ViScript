@@ -177,20 +177,20 @@ fn main():
     <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.63.0</h2>
     <div class="features-vi-grid">
 <article>
-        <h3>Đường nhanh gán ghép `x += rhs` trên biến đơn</h3>
-        <p>`v0.63.0` tối ưu interpreter: `HStmt::Assign` với `AssignOp::Add` + `Var(id)` giữ đúng thứ tự tồn tại `t0566` → eval RHS → `checked_add` int (tràn/khác kiểu fallback `builtin::bin`) → charge → `kiem_ghi_duoc` → ghi ô. A/B 21 cặp interp `taskset -c 3`: `showbench46` `416 → 397 ms` (−4,57%), `mapbench` `22 → 19 ms` (−13,64%), `opt-bench` `23 → 23 ms` (0,00%), `listbench47` `107 → 108 ms` (+0,93%, 1 ms), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
+        <h3>Đường nhanh `.len()` không đối số</h3>
+        <p>`v0.64.0` tối ưu interpreter: trong `eval_call`, sau eval receiver, `.len()` không đối số trên `str`/`bytes`/`list`/`map`/`set` trả trực tiếp `Int` (`str` đếm Unicode scalar), bỏ dispatch `builtin::method` + `Vec` đối số. A/B 21 cặp interp `taskset -c 3`: `showbench46` `403 → 369 ms` (−8,44%), `listbench47` `108 → 108 ms` (0,00%), `opt-bench` `23 → 23 ms` (0,00%), `mapbench` `19 → 19 ms` (0,00%), stdout khớp. **Không đổi API** (`API-STD = 665/35`).</p>
       </article>
       <article>
         <h3>Giới hạn tài nguyên an toàn</h3>
-        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ dispatch `lvalue_get`/`lvalue_set` cho `x += rhs` biến đơn; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
+        <p>0 `unsafe`, 0 dependency Cargo mới; bỏ dispatch `builtin::method` + `Vec` đối số cho `.len()` không đối số; VM không đổi; không đổi `VBC1`/ABI/lock/`Value` 32B/`MsgId` 631.</p>
       </article>
       <article>
         <h3>API &amp; tài liệu 5 ngữ</h3>
-        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.62→0.63`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
+        <p>`API-STD = 665/35` **không đổi**, reference 5 ngữ giữ nguyên 665, docs 5 ngữ + upgrade guide `0.63→0.64`, SPEC/COMPATIBILITY/CHANGELOG; không `vis migrate`.</p>
       </article>
       <article>
         <h3>Kiểm chứng &amp; bất biến</h3>
-        <p>Unit `vis-interp` lib 11/11 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
+        <p>Unit `vis-interp` lib 12/12 + clippy `-D warnings`; đo A/B ngoài repo; `API-CODES = 59`, `VBC1 = 2`, ABI v3, lock v4, `Value` 32B, 0 `unsafe`; soak 24h chưa chạy.</p>
       </article>
     </div>
   </section>
