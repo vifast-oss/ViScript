@@ -30,7 +30,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.63.0` (2026-12-26; SemVer `0.x`). |
 | [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
-| [`nang-cap-0.62-len-0.63.md`(vi/nang-cap-0.62-len-0.63.md) | Hướng dẫn nâng cấp 0.62 → `v0.63.0` (2026-12-26, `VD-1150`; bản chuẩn bị phát hành): đường nhanh gán ghép `x += rhs` biến đơn, `API-STD = 665/35` không đổi; không breaking. |
+| [`nang-cap-0.62-len-0.63.md`(vi/nang-cap-0.62-len-0.63.md) | Hướng dẫn nâng cấp 0.62 → `v0.63.0` (2026-12-26, `VD-1150`; bản phát hành): đường nhanh gán ghép `x += rhs` biến đơn, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.61-len-0.62.md`](vi/nang-cap-0.61-len-0.62.md) | Hướng dẫn nâng cấp 0.61 → `v0.62.0` (2026-12-26, `VD-1148`; bản trước): đường nhanh literal nguyên thập phân + bỏ cấp phát float không `_`, `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.60-len-0.61.md`](vi/nang-cap-0.60-len-0.61.md) | Hướng dẫn nâng cấp 0.60 → `v0.61.0` (2026-12-26, `VD-1146`; bản trước): ghi trực tiếp ô env `xs[i]=v` (`list`/`map`), `API-STD = 665/35` không đổi; không breaking. |
 | [`nang-cap-0.59-len-0.60.md`](vi/nang-cap-0.59-len-0.60.md) | Hướng dẫn nâng cấp 0.59 → `v0.60.0` (2026-12-26, `VD-1144`; bản trước): ước lượng sức chứa O(1) `HExpr::Interp`, `API-STD = 665/35` không đổi; không breaking. |
