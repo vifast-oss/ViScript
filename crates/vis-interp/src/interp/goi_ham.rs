@@ -22,14 +22,27 @@ impl<'a> Interp<'a> {
         }
     }
 
-    /// **ST-1637 (v0.68.0)**: đường nhanh `set.has(k)` một đối số, tách khỏi `eval_call`.
+    /// **ST-1640 (v0.69.0)**: gộp đường nhanh `set.has(k)` và `set.union/intersect/diff`
+    /// một đối số vào một helper `#[inline(never)]` để giảm nhánh/mã trong `eval_call`;
+    /// đối số không phải `Set` (với 3 phép tập hợp) trả `None` để đường chuẩn giữ trap.
     #[inline(never)]
-    fn set_has_nhanh(&mut self, recv: &Value, arg: &HExpr) -> R<Option<Value>> {
+    fn set_nhanh(&mut self, recv: &Value, name: &str, arg: &HExpr) -> R<Option<Value>> {
         let k = self.eval(arg)?;
-        let Value::Set(st) = recv else {
+        let Value::Set(s) = recv else {
             return Ok(None);
         };
-        Ok(Some(Value::Bool(st.contains(&k))))
+        if name == "has" {
+            return Ok(Some(Value::Bool(s.contains(&k))));
+        }
+        let Value::Set(other) = &k else {
+            return Ok(None);
+        };
+        let out = match name {
+            "union" => s.union_voi(other),
+            "intersect" => s.loc_giu(other, true),
+            _ => s.loc_giu(other, false),
+        };
+        Ok(Some(Value::Set(std::rc::Rc::new(out))))
     }
 
     /// **ST-1628 (v0.65.0)**: đường nhanh `map.get(k)`/`map.has(k)` một đối số, tách khỏi
@@ -113,14 +126,14 @@ impl<'a> Interp<'a> {
                     return Ok(Value::Int(n as i64));
                 }
             }
-            // **ST-1637 (v0.68.0)**: đường nhanh `set.has(k)` một đối số — mirror fast path VM;
-            // helper `#[inline(never)]` để không phình `eval_call`.
+            // **ST-1637/ST-1640 (v0.68.0/v0.69.0)**: gộp đường nhanh họ phương thức `set`
+            // một đối số (has/union/intersect/diff) qua helper `#[inline(never)]`.
             if matches!(&recv, Value::Set(_))
-                && name == "has"
                 && args.len() == 1
                 && named.is_empty()
+                && matches!(name.as_str(), "has" | "union" | "intersect" | "diff")
             {
-                if let Some(v) = self.set_has_nhanh(&recv, &args[0])? {
+                if let Some(v) = self.set_nhanh(&recv, name, &args[0])? {
                     return Ok(v);
                 }
             }
@@ -761,5 +774,14 @@ mod tests_st323d {
         let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
         it.run_program(&[]).expect("chạy chương trình set.has");
         assert_eq!(it.take_stdout(), "true\nfalse\n");
+    }
+    /// **ST-1640 (v0.69.0)**: đường nhanh `set.union/intersect/diff` một đối số giữ đúng
+    /// kết quả và thứ tự/độ dài như đường chuẩn; sai kiểu đối số rơi đường cũ giữ trap.
+    #[test]
+    fn st1640_set_ops_nhanh() {
+        let h = ha("fn main():\n    let a = set{1, 2, 3, 4}\n    let b = set{3, 4, 5, 6}\n    print(a.union(b).len())\n    print(a.intersect(b).len())\n    print(a.diff(b).len())\n");
+        let mut it = Interp::new(&h.hir, &h.symbols, &h.types);
+        it.run_program(&[]).expect("chạy chương trình set ops");
+        assert_eq!(it.take_stdout(), "6\n2\n2\n");
     }
 }
