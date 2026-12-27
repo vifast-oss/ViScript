@@ -27,7 +27,7 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.72.0`（2026-12-26；架构与性能（单参数 `set.add(v)`/`set.remove(v)` 快速路径）、无 API/ABI 变更、无兼容性破坏；发布二进制 A/B interp 21 组：setaddbench 41→37 ms（−9.76%）、setrmbench 47→39 ms（−17.02%）、pushbench 76→76 ms（0.00%）、listbench47 111→110 ms（−0.90%，1 ms）、showbench46 357→362 ms（+1.40%，5 ms 布局——如实报告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%），stdout 一致；`API-STD = 665/35` 不变；历史 `v0.71.0 = 665/35`；无 `vis migrate`）。
-- `0.71` → `v0.72.0` 升级指南（候选发布 2026-12-26，越南语，单参数 `set.add(v)`/`set.remove(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
+- `0.71` → `v0.72.0` 升级指南（已发布 2026-12-26，越南语，单参数 `set.add(v)`/`set.remove(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
 - `0.70` → `v0.71.0` 升级指南（上一版 2026-12-26，越南语，单参数 `list.push(v)` 快速路径，无 `vis migrate`）：[`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md)。
 - `0.69` → `v0.70.0` 升级指南（上一版 2026-12-26，越南语，`call_hfn_than` 临时 `Vec` 池，无 `vis migrate`）：[`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
 - `0.68` → `v0.69.0` 升级指南（已发布 2026-12-26，越南语，单参数 `set.union/intersect/diff` + `set` helper 合并，无 `vis migrate`）：[`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md)。

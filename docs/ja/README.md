@@ -27,7 +27,7 @@
 ## 注記
 
 - 現在の文書化対象リリース: `v0.72.0`（2026-12-26; アーキテクチャ & パフォーマンス（単一引数 `set.add(v)`/`set.remove(v)` 高速経路）、API/ABI 変更なし・互換性破壊なし; リリースバイナリ A/B interp 21 ペア: setaddbench 41→37 ms（−9.76%）、setrmbench 47→39 ms（−17.02%）、pushbench 76→76 ms（0.00%）、listbench47 111→110 ms（−0.90%、1 ms）、showbench46 357→362 ms（+1.40%、5 ms レイアウト — 正直に報告）、opt-bench 23→23 ms（0.00%）、mapbench 19→19 ms（0.00%）、stdout 一致; `API-STD = 665/35` 不変; 履歴 `v0.71.0 = 665/35`; `vis migrate` なし）。
-- `0.71` → `v0.72.0` アップグレードガイド（リリース候補 2026-12-26、ベトナム語、単一引数 `set.add(v)`/`set.remove(v)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
+- `0.71` → `v0.72.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単一引数 `set.add(v)`/`set.remove(v)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.71-set-add-0.72.md`](../vi/nang-cap-0.71-set-add-0.72.md)。
 - `0.70` → `v0.71.0` アップグレードガイド（前版 2026-12-26、ベトナム語、単一引数 `list.push(v)` 高速経路、`vis migrate` なし）: [`../vi/nang-cap-0.70-push-0.71.md`](../vi/nang-cap-0.70-push-0.71.md)。
 - `0.69` → `v0.70.0` アップグレードガイド（前版 2026-12-26、ベトナム語、`call_hfn_than` の一時 `Vec` プール、`vis migrate` なし）: [`../vi/nang-cap-0.69-pool-0.70.md`](../vi/nang-cap-0.69-pool-0.70.md)。
 - `0.68` → `v0.69.0` アップグレードガイド（リリース済み 2026-12-26、ベトナム語、単一引数 `set.union/intersect/diff` + `set` helper 共通化、`vis migrate` なし）: [`../vi/nang-cap-0.68-set-0.69.md`](../vi/nang-cap-0.68-set-0.69.md)。
