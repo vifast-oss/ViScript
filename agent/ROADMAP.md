@@ -141,9 +141,7 @@
 ## 3.33. `v0.46.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1116`/`VD-1117`)
 - `show_*_into`/`fast_interp` (`ADR-077`), API `665/35`; A/B showbench VM −20,30%/interp −10,48%; tag `241eae64…` → `c0733021a`; Release `f9ff7c65…`; web `build-20261226170957`.
 ## 3.34. `v0.47.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1118`/`VD-1119`)
-
 - Băm FNV cho `EnvMap` (`ADR-078`), API `665/35`; A/B interp lb47 −12,35%, show −8,63%, opt −4,76%; tag `0a5e5d1f…` → `9caa62ed4`; Release `8bae8f0d…`.
-
 ## 3.35. `v0.48.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1120`/`VD-1121`)
 
 - Fast-path ngân sách tắt (`BUDGET_ON`, `fee::charge` trả `None`; `ADR-079`), API `665/35`; A/B interp lb47 −14,09%, show −13,26%, opt −12,82%; tag `edd1e58f…` → `fec328b66`; Release `12cdeb21…`.
@@ -246,5 +244,7 @@
 - (`ADR-119`) `map.keys`/`values`, `list.reverse`, `bytes.hex`/`list`/`reverse`; collops 137→68 −50,36%; tag `447f4d56…` → `35797d29c`
 ## 3.76. `v0.89.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1202`/`VD-1203`)
 - (`ADR-120`) nhanh `str.replace`/`replace_first`/`replace_last`; A/B strreplace 123→56 ms −54,47%; tag `af44c21a…` → `37ba22aa6`; web `build-20261228081651`.
+## 3.77. `v0.90.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1204`)
+- (`ADR-121`) nhanh `bytes` affix/eq_ignore_ascii_case/to_ascii_*; A/B bytesaffix 293→148 ms (−49,49%); API 665/35.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
