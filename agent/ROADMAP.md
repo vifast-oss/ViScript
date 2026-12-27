@@ -146,7 +146,7 @@
 
 ## 3.27. `v0.40.0` — ĐÃ PHÁT HÀNH
 
-- `bytes.is_empty`/`repeat`/`reverse` (`ADR-071`), API `657/35`; tag `0d250043…` → `1c026ff8f`; Release `69098db8…`.
+- `bytes.is_empty`/`repeat`/`reverse` (`ADR-071`), API `657/35`; tag `0d250043…` → `1c026ff8f`.
 
 ## 3.28. `v0.41.0` — ĐÃ PHÁT HÀNH
 
@@ -224,7 +224,11 @@
 
 ## 3.54. `v0.67.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1158`/`VD-1159`)
 
-- Đường nhanh `.is_empty()` không đối số (`ADR-098`), API `665/35`; A/B isemptybench −26,23%, list +0,94% (1 ms), show +0,56% (2 ms, báo cáo thật), opt/map 0,00%; tag `fff36dd8…` → `a56c49b19`; Release `99572157…`; web `build-20261227131930`.
+- Đường nhanh `.is_empty()` không đối số (`ADR-098`), API `665/35`; A/B isemptybench −26,23%, list +0,94% (1 ms), show +0,56% (2 ms), opt/map 0,00%; tag `fff36dd8…` → `a56c49b19`; Release `99572157…`.
+
+## 3.55. `v0.68.0` — ĐANG PHÁT TRIỂN (2026-12-26, `VD-1056`/`VD-1160`)
+
+- **(`ADR-099`)**: đường nhanh `set.has(k)` một đối số; A/B sethasbench −3,92%, list/opt/map 0,00%, show −1,37% (nhiễu/layout); API 665/35.
 
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 

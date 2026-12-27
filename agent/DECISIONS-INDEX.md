@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1159`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1160`, 2026-12-25). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1148** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1149** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1162,3 +1162,4 @@
 | VD-1157 | Hoàn tất phát hành `v0.66.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14794 |
 | VD-1158 | Phạm vi `v0.67.0`: đường nhanh `.is_empty()` không đối số — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14800 |
 | VD-1159 | Hoàn tất phát hành `v0.67.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14807 |
+| VD-1160 | Phạm vi `v0.68.0`: đường nhanh `set.has(k)` một đối số — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 14813 |
