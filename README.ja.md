@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.90.0`**（現在の公開リリース、2026-12-26） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.89.0" target="_blank" rel="noopener noreferrer"><code>v0.89.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.91.0`**（現在の公開リリース、2026-12-30） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.90.0" target="_blank" rel="noopener noreferrer"><code>v0.90.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -50,19 +50,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.90.0
-visup --version   # visup 0.90.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.91.0
+visup --version   # visup 0.91.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 拡張機能（任意）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.90.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.90.0</code></a> から `viscript-0.90.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.91.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.91.0</code></a> から `viscript-0.91.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
 
 ```sh
-code --install-extension viscript-0.90.0.vsix
+code --install-extension viscript-0.91.0.vsix
 ```
 
-> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.90.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.90.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
+> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.91.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.91.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
 
 ---
 ## 2. 60秒で使い始める
@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 665`、`v0.90.0` は 35 モジュール 665 関数（API 変更なし）。履歴 `v0.89.0` は 665/35、`v0.88.0` は 665/35、`v0.87.0` は 665/35、`v0.86.0` は 665/35、`v0.85.0` は 665/35、`v0.84.0` は 665/35、`v0.83.0` は 665/35、`v0.82.0` は 665/35、`v0.81.0` は 665/35、`v0.80.0` は 665/35、`v0.79.0` は 665/35、`v0.78.0` は 665/35、`v0.77.0` は 665/35、`v0.76.0` は 665/35、`v0.75.0` は 665/35、`v0.74.0` は 665/35、`v0.73.0` は 665/35、`v0.72.0` は 665/35、`v0.71.0` は 665/35、`v0.70.0` は 665/35、`v0.69.0` は 665/35、`v0.68.0` は 665/35、`v0.67.0` は 665/35、`v0.66.0` は 665/35、`v0.65.0` は 665/35、`v0.64.0` は 665/35、`v0.63.0` は 665/35、`v0.62.0` は 665/35、`v0.61.0` は 665/35、`v0.60.0` は 665/35、`v0.59.0` は 665/35、`v0.58.0` は 665/35、`v0.57.0` は 665/35、`v0.56.0` は 665/35、`v0.55.0` は 665/35、`v0.54.0` は 665/35、`v0.53.0` は 665/35、`v0.52.0` は 665/35、`v0.51.0` は 665/35、`v0.50.0` は 665/35、`v0.49.0` は 665/35、`v0.48.0` は 665/35、`v0.43.0` は 665/35、`v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 685`、`v0.91.0` は 36 モジュール 685 関数（API 変更なし）。履歴 `v0.90.0`: 665/35、`v0.89.0` は 665/35、`v0.88.0` は 665/35、`v0.87.0` は 665/35、`v0.86.0` は 665/35、`v0.85.0` は 665/35、`v0.84.0` は 665/35、`v0.83.0` は 665/35、`v0.82.0` は 665/35、`v0.81.0` は 665/35、`v0.80.0` は 665/35、`v0.79.0` は 665/35、`v0.78.0` は 665/35、`v0.77.0` は 665/35、`v0.76.0` は 665/35、`v0.75.0` は 665/35、`v0.74.0` は 665/35、`v0.73.0` は 665/35、`v0.72.0` は 665/35、`v0.71.0` は 665/35、`v0.70.0` は 665/35、`v0.69.0` は 665/35、`v0.68.0` は 665/35、`v0.67.0` は 665/35、`v0.66.0` は 665/35、`v0.65.0` は 665/35、`v0.64.0` は 665/35、`v0.63.0` は 665/35、`v0.62.0` は 665/35、`v0.61.0` は 665/35、`v0.60.0` は 665/35、`v0.59.0` は 665/35、`v0.58.0` は 665/35、`v0.57.0` は 665/35、`v0.56.0` は 665/35、`v0.55.0` は 665/35、`v0.54.0` は 665/35、`v0.53.0` は 665/35、`v0.52.0` は 665/35、`v0.51.0` は 665/35、`v0.50.0` は 665/35、`v0.49.0` は 665/35、`v0.48.0` は 665/35、`v0.43.0` は 665/35、`v0.42.0` は 663/35、`v0.41.0` は 661/35、`v0.40.0` は 657/35、`v0.39.0` は 654/35、`v0.38.0` は 648/35、`v0.37.0` は 643/35、`v0.36.0` は 642/35、`v0.35.0` は 641/35、`v0.34.0` は 640/35、`v0.33.0` は 639/35、`v0.32.0` は 637/35、`v0.31.0` は 635/35、`v0.30.0` は 632/35、`v0.29.0` は 630/35、`v0.28.0` は 627/35、`v0.27.0` は 624/35、`v0.26.0` は 621/35、`v0.25.0` は 618/35、`v0.24.0` は 615/35、`v0.23.0` は 612/35、`v0.22.0` は 610/35、`v0.21.0` は 608/35、`v0.20.0` は 605/35、`v0.19.0` は 603/35、`v0.18.0` は 601/35、`v0.17.0` は 599/35、`v0.16.0` は 597/35、`v0.15.0` は 594/35、`v0.14.0` は `565/34`、`v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -533,7 +533,9 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.90.0`**（2026-12-26）は **アーキテクチャ & パフォーマンス（`bytes` の比較/affix と ASCII 大小文字高速経路の拡張）** リリース（**API/ABI/format 変更なし**、`vis migrate` なし、`v0.90.0` のみタグ、`1.0.0` なし）：`bytes_contains_nhanh` に `eq_ignore_ascii_case`/`strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`、`coll_nhanh` に `bytes.to_ascii_lowercase`/`to_ascii_uppercase` を追加 — 引数 1 回評価、stdlib と同一意味論、R5c `format!` 2 回 + `Vec` args + ディスパッチを除去；VM 不変。リリースバイナリ A/B（`taskset -c 3`、21 ペア、`--interp --time --no-cache --unlimited-budget`）：bytesaffix 293→148 ms (−49.49%, 145 ms), strreplace −3.57% (2 ms), collops +4.55% (3 ms), strmisc +2.11% (2 ms), strsplit −1.68% (3 ms), strlookup +1.35% (3 ms), listmap +1.17% (2 ms), bytesidx +0.89% (1 ms), bytesops 0.00%, strparse −1.32% (2 ms), strmeta 0.00%, strupplow −1.89% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts 0.00%, strends −1.82% (1 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 −1.11% (4 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +2.99% (2 ms), opt-bench −4.17% (1 ms), mapbench 0.00%、stdout 一致。不変条件：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、ADR-043 例外、`rusqlite =0.37.0` 固定；履歴 `v0.89.0 = 665/35`、`v0.88.0 = 665/35`；キャッシュラベル `0.90.0+v090-2026-12-26-0.90-bytes-affix-case-fast-path`；非目標：新 API なし・意味論変更なし、soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.89-baffix-0.90.md`](docs/vi/nang-cap-0.89-baffix-0.90.md)。
+> リリース注記：**`v0.91.0`**（2026-12-30）は**大型機能リリース**：`std/decimal`（16 個の正確な小数関数、`Decimal { mantissa, scale }`、`scale 0..=18`、正規化、0 から遠い方への四捨五入、不正データ・桁あふれ・0 除算は `Err`）、バイナリ HTTP multipart `http.parse_multipart_bytes`/`http.multipart_encode`（`MultipartPart`、生バイト保持）、リダイレクト追従 GET bytes `http.get_resp_bytes_redirect`/`http.get_resp_bytes_redirect_timeout`（最大 5 回、4xx/5xx/304 を含む最終応答、2xx gzip 展開、同期 H1/H2 + async）、ループラベル `ten: for/while/loop` + `break ten`/`continue ten`（静的ラベル検査、interpreter ≡ VM、`defer`/`scope` 維持）。**API-STD = 685/36**（`685 = 286 Result + 70 Option + 329 非チャネル`）；`API-CODES = 59`、`VBC1 = 2`、ABI v3、lock v4、`Value` 32B、`unsafe` 0 件、新規 Cargo 依存なし、`vis migrate` なし；`v0.91.0` タグのみ、`1.0.0` なし；詳細は [`docs/vi/nang-cap-0.90-tinh-nang-0.91.md`](docs/vi/nang-cap-0.90-tinh-nang-0.91.md)。
+
+> リリース注記（前版）：**`v0.90.0`**（2026-12-26）は **アーキテクチャ & パフォーマンス（`bytes` の比較/affix と ASCII 大小文字高速経路の拡張）** リリース（**API/ABI/format 変更なし**、`vis migrate` なし、`v0.90.0` のみタグ、`1.0.0` なし）：`bytes_contains_nhanh` に `eq_ignore_ascii_case`/`strip_prefix`/`strip_suffix`/`remove_prefix`/`remove_suffix`、`coll_nhanh` に `bytes.to_ascii_lowercase`/`to_ascii_uppercase` を追加 — 引数 1 回評価、stdlib と同一意味論、R5c `format!` 2 回 + `Vec` args + ディスパッチを除去；VM 不変。リリースバイナリ A/B（`taskset -c 3`、21 ペア、`--interp --time --no-cache --unlimited-budget`）：bytesaffix 293→148 ms (−49.49%, 145 ms), strreplace −3.57% (2 ms), collops +4.55% (3 ms), strmisc +2.11% (2 ms), strsplit −1.68% (3 ms), strlookup +1.35% (3 ms), listmap +1.17% (2 ms), bytesidx +0.89% (1 ms), bytesops 0.00%, strparse −1.32% (2 ms), strmeta 0.00%, strupplow −1.89% (1 ms), strtrims −2.17% (1 ms), strpreds/strascii/strstarts 0.00%, strends −1.82% (1 ms), strcontains 0.00%, listbench47 −0.93% (1 ms), showbench46 −1.11% (4 ms layout), pushbench +1.28% (1 ms), setaddbench 0.00%, mapinsbench +2.99% (2 ms), opt-bench −4.17% (1 ms), mapbench 0.00%、stdout 一致。不変条件：`API-STD 665/35`、`API-CODES = 59`、`VBC1 = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、ADR-043 例外、`rusqlite =0.37.0` 固定；履歴 `v0.89.0 = 665/35`、`v0.88.0 = 665/35`；キャッシュラベル `0.90.0+v090-2026-12-26-0.90-bytes-affix-case-fast-path`；非目標：新 API なし・意味論変更なし、soak 24h 未実施。詳細は [`docs/vi/nang-cap-0.89-baffix-0.90.md`](docs/vi/nang-cap-0.89-baffix-0.90.md)。
 
 ---
 
@@ -543,8 +545,9 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) — 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV 区切り文字 TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicode スカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（ベトナム語のアクセント付き名称）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.90.0` の安定性契約（2026-12-26 リリース、SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.91.0` の安定性契約（2026-12-30 リリース、SemVer `0.x`）。
 - [`docs/vi/nang-cap-0.16-len-0.17.md`](docs/vi/nang-cap-0.16-len-0.17.md) — 0.16 → 0.17.0 アップグレードガイド（前版、2026-12-25、ベトナム語。`http.request_bytes`/`http.request_bytes_timeout` sync H1/H2 + async reactor、`{status, headers, body: bytes}` map、`599/35`（履歴）。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.90-tinh-nang-0.91.md`](docs/vi/nang-cap-0.90-tinh-nang-0.91.md) — 0.90 → 0.91.0 アップグレードガイド（2026-12-30、リリース済み。`std/decimal`、バイナリ multipart、リダイレクト追従 GET bytes、ループラベル、`API-STD 685/36`、追加型・互換性破壊なし）。
 - [`docs/vi/nang-cap-0.89-baffix-0.90.md`](docs/vi/nang-cap-0.89-baffix-0.90.md) — 0.89 → 0.90.0 アップグレードガイド（2026-12-26、リリース済み。`bytes` の `eq_ignore_ascii_case`/`strip_*`/`remove_*`/`to_ascii_*` 高速経路の拡張、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.88-replace-0.89.md`](docs/vi/nang-cap-0.88-replace-0.89.md) — 0.88 → 0.89.0 アップグレードガイド（2026-12-26、前版。2 引数 `str.replace`/`replace_first`/`replace_last` 高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
 - [`docs/vi/nang-cap-0.87-coll-0.88.md`](docs/vi/nang-cap-0.87-coll-0.88.md) — 0.87 → 0.88.0 アップグレードガイド（2026-12-26、前版。引数なし `map.keys`/`values`、`list.reverse`、`bytes.hex`/`list`/`reverse` の高速経路、`API-STD 665/35` 不変。互換性破壊なし）。
@@ -653,7 +656,7 @@ Windows では、本節の `sh` コマンドを **Git Bash** または **WSL** �
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` — メインワークスペースの Rust クレート 24 個（`0.90.0`、2026-12-26 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
+- `crates/` — メインワークスペースの Rust クレート 24 個（`0.91.0`、2026-12-30 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
 - `vis-host-wasm/` — WASI ランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` — 開発・リリース用ツール群（`vis`、`vis-dev`、`vis-release`、`vis-targets` など）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` — 仕様、例、テスト一式、VS Code 拡張機能。

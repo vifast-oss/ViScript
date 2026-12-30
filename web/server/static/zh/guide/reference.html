@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>快速参考与标准库 - ViScript 0.90.0</title>
-<meta name="description" content="ViScript 快速语法参考与标准库：35 个模块共 665 个函数。">
+<title>快速参考与标准库 - ViScript 0.91.0</title>
+<meta name="description" content="ViScript 快速语法参考与标准库：36 个模块共 685 个函数。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/reference">
 <meta property="og:title" content="ViScript 参考">
-<meta property="og:description" content="ViScript 快速语法参考与标准库：35 个模块共 665 个函数。">
+<meta property="og:description" content="ViScript 快速语法参考与标准库：36 个模块共 685 个函数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 参考">
-<meta name="twitter:description" content="ViScript 快速语法参考与标准库：35 个模块共 665 个函数。">
+<meta name="twitter:description" content="ViScript 快速语法参考与标准库：36 个模块共 685 个函数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,8 +59,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>快速参考与标准库</h1>
-<p class="lede">本文档概述 <strong>ViScript 0.90.0</strong>（2026-12-26 发布）的核心语法，并列出标准库全部 <strong>35 个模块、665 个函数</strong>（<code>API-STD = 665</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">665 个函数 / 35 个模块</span></div>
+<p class="lede">本文档概述 <strong>ViScript 0.91.0</strong>（2026-12-30 发布）的核心语法，并列出标准库全部 <strong>36 个模块、685 个函数</strong>（<code>API-STD = 685</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">685 个函数 / 36 个模块</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 语法摘要</h2>
 <p class="note">以下片段展示常用语法，可直接在 Playground 中运行。</p>
 <h3>打印与变量</h3>
@@ -138,8 +138,8 @@ fn main():
 vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（35 个模块，665 个函数）</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.90.0</code> 生成（<code>API-STD = 665</code> 个函数 / 35 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（36 个模块，685 个函数）</h2>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.91.0</code> 生成（<code>API-STD = 685</code> 个函数 / 36 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 个函数</small></summary>
@@ -314,6 +314,26 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="csv.records (list[list[str]]) -&gt; list[map[str, str]]"><code>csv.records</code><span class="api-sig">(list[list[str]]) -&gt; list[map[str, str]]</span></li>
 <li data-search="csv.stream (str | path) -&gt; result[stream[list[str]], error]"><code>csv.stream</code><span class="api-sig">(str | path) -&gt; Result[stream[list[str]], Error]</span></li>
 </ul></details>
+<details class="api-group" data-module="std/decimal" id="std-decimal">
+<summary><span>std/decimal</span><small>16 个函数</small></summary>
+<ul class="api-list">
+<li data-search="decimal.abs (decimal) -&gt; result[decimal, error]"><code>decimal.abs</code><span class="api-sig">(Decimal) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.add (decimal, decimal) -&gt; result[decimal, error]"><code>decimal.add</code><span class="api-sig">(Decimal, Decimal) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.cmp (decimal, decimal) -&gt; int"><code>decimal.cmp</code><span class="api-sig">(Decimal, Decimal) -&gt; int</span></li>
+<li data-search="decimal.div (decimal, decimal, int) -&gt; result[decimal, error]"><code>decimal.div</code><span class="api-sig">(Decimal, Decimal, int) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.from_int (int) -&gt; decimal"><code>decimal.from_int</code><span class="api-sig">(int) -&gt; Decimal</span></li>
+<li data-search="decimal.from_parts (int, int) -&gt; result[decimal, error]"><code>decimal.from_parts</code><span class="api-sig">(int, int) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.is_zero (decimal) -&gt; bool"><code>decimal.is_zero</code><span class="api-sig">(Decimal) -&gt; bool</span></li>
+<li data-search="decimal.mantissa (decimal) -&gt; int"><code>decimal.mantissa</code><span class="api-sig">(Decimal) -&gt; int</span></li>
+<li data-search="decimal.mul (decimal, decimal) -&gt; result[decimal, error]"><code>decimal.mul</code><span class="api-sig">(Decimal, Decimal) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.neg (decimal) -&gt; result[decimal, error]"><code>decimal.neg</code><span class="api-sig">(Decimal) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.parse (str) -&gt; result[decimal, error]"><code>decimal.parse</code><span class="api-sig">(str) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.round (decimal, int) -&gt; result[decimal, error]"><code>decimal.round</code><span class="api-sig">(Decimal, int) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.scale (decimal) -&gt; int"><code>decimal.scale</code><span class="api-sig">(Decimal) -&gt; int</span></li>
+<li data-search="decimal.sub (decimal, decimal) -&gt; result[decimal, error]"><code>decimal.sub</code><span class="api-sig">(Decimal, Decimal) -&gt; Result[Decimal, Error]</span></li>
+<li data-search="decimal.to_float (decimal) -&gt; float"><code>decimal.to_float</code><span class="api-sig">(Decimal) -&gt; float</span></li>
+<li data-search="decimal.to_str (decimal) -&gt; str"><code>decimal.to_str</code><span class="api-sig">(Decimal) -&gt; str</span></li>
+</ul></details>
 <details class="api-group" data-module="std/env" id="std-env">
 <summary><span>std/env</span><small>10 个函数</small></summary>
 <ul class="api-list">
@@ -373,7 +393,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="hash.crc32 (bytes) -&gt; int"><code>hash.crc32</code><span class="api-sig">(bytes) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/http" id="std-http">
-<summary><span>std/http</span><small>28 个函数</small></summary>
+<summary><span>std/http</span><small>32 个函数</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -383,13 +403,17 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="http.get_json_timeout (str, int) -&gt; result[json, error]"><code>http.get_json_timeout</code><span class="api-sig">(str, int) -&gt; Result[Json, Error]</span></li>
 <li data-search="http.get_resp (str) -&gt; result[httpresp, error]"><code>http.get_resp</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get_resp_bytes (str) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes</code><span class="api-sig">(str) -&gt; Result[HttpRespBytes, Error]</span></li>
+<li data-search="http.get_resp_bytes_redirect (str) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes_redirect</code><span class="api-sig">(str) -&gt; Result[HttpRespBytes, Error]</span></li>
+<li data-search="http.get_resp_bytes_redirect_timeout (str, int) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes_redirect_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpRespBytes, Error]</span></li>
 <li data-search="http.get_resp_bytes_timeout (str, int) -&gt; result[httprespbytes, error]"><code>http.get_resp_bytes_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpRespBytes, Error]</span></li>
 <li data-search="http.get_resp_timeout (str, int) -&gt; result[httpresp, error]"><code>http.get_resp_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get_timeout (str, int) -&gt; result[str, error]"><code>http.get_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
 <li data-search="http.head (str) -&gt; result[httpheadresp, error]"><code>http.head</code><span class="api-sig">(str) -&gt; Result[HttpHeadResp, Error]</span></li>
 <li data-search="http.head_timeout (str, int) -&gt; result[httpheadresp, error]"><code>http.head_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpHeadResp, Error]</span></li>
 <li data-search="http.json (int, t) -&gt; httpresp"><code>http.json</code><span class="api-sig">(int, T) -&gt; HttpResp</span></li>
+<li data-search="http.multipart_encode (list[multipartpart], str) -&gt; result[bytes, error]"><code>http.multipart_encode</code><span class="api-sig">(list[MultipartPart], str) -&gt; Result[bytes, Error]</span></li>
 <li data-search="http.parse_multipart (str, str) -&gt; result[list[map[str, str]], error]"><code>http.parse_multipart</code><span class="api-sig">(str, str) -&gt; Result[list[map[str, str]], Error]</span></li>
+<li data-search="http.parse_multipart_bytes (str, bytes) -&gt; result[list[multipartpart], error]"><code>http.parse_multipart_bytes</code><span class="api-sig">(str, bytes) -&gt; Result[list[MultipartPart], Error]</span></li>
 <li data-search="http.patch (str, str) -&gt; result[httpresp, error]"><code>http.patch</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.post (str, str) -&gt; result[httpresp, error]"><code>http.post</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.post_json (str, str) -&gt; result[httpresp, error]"><code>http.post_json</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>

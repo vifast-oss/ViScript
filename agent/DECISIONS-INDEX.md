@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1205`, 2026-12-25). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1210`, 2026-12-30). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1194** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1198** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1208,3 +1208,7 @@
 | VD-1203 | Hoàn tất phát hành `v0.89.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15093 |
 | VD-1204 | Phạm vi `v0.90.0`: mở rộng đường nhanh bytes cho so khớp/affix và hoa-thường ASCII — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15099 |
 | VD-1205 | Hoàn tất phát hành `v0.90.0` — Agent 0/2 theo `VD-1056`, 2026-12-26 | đã chốt | 15106 |
+| VD-1207 | Phạm vi v0.91.0: std/decimal — Agent 0/2 theo `VD-1056`, 2026-12-30 | đã chốt | 15107 |
+| VD-1208 | Phạm vi v0.91.0: HTTP multipart nhị phân & GET bytes redirect — Agent 0/2 theo `VD-1056`, 2026-12-30 | đã chốt | 15114 |
+| VD-1209 | Phạm vi v0.91.0: nhãn vòng lặp break/continue — Agent 0/2 theo `VD-1056`, 2026-12-30 | đã chốt | 15121 |
+| VD-1210 | Phạm vi v0.91.0: tài liệu & chuẩn bị phát hành — Agent 0/2 theo `VD-1056`, 2026-12-30 | đã chốt | 15128 |

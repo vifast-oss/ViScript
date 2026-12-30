@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách sử dụng mô-đun `std/http` trong ViScript v0.90.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
+Tài liệu này mô tả cách sử dụng mô-đun `std/http` trong ViScript v0.91.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
 
 ## Phạm vi
 
@@ -38,6 +38,7 @@ Ngoài phạm vi: TLS đầu cuối tại tiến trình ViScript, cân bằng t�
 | Lấy thân nhị phân khi thành công (giữ nguyên byte) | `http.get_bytes`/`get_bytes_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
 | Đọc status/header/body với mọi mã | `http.get_resp`/`get_resp_timeout` | Trả `Ok` | Không theo chuyển hướng |
 | Đọc status/header/body nhị phân với mọi mã | `http.get_resp_bytes`/`get_resp_bytes_timeout` | Trả `Ok` (map `status/headers/body bytes`) | Không theo chuyển hướng |
+| Đọc status/header/body nhị phân theo redirect | `http.get_resp_bytes_redirect`/`get_resp_bytes_redirect_timeout` | Trả `Ok` (map `status/headers/body bytes`) mã cuối | Theo tối đa 5 redirect, gzip 2xx (`ST-1708`) |
 | Lấy JSON đã giải mã | `http.get_json`/`get_json_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
 | Gửi method/body/header tùy ý | `http.request`/`request_timeout` | Trả `Ok` | Không |
 | Gửi method/body nhị phân `bytes`, nhận `body: bytes` | `http.request_bytes`/`request_bytes_timeout` | Trả `Ok` (map `status/headers/body bytes`) | Không |
@@ -136,7 +137,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 
 ### 6. Timeout, lỗi và giới hạn phía máy khách
 
-- `get`/`get_json` coi mọi mã trạng thái ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm `status` để bên gọi tự quyết định. `get_bytes`/`get_bytes_timeout` (từ `ST-1452`) trả `Ok(bytes)` giữ nguyên byte nhị phân (cùng quy tắc redirect/cookie/gzip/trần 8 MiB; chỉ 2xx; lỗi HTTP/mạng là `Err(Error)` `kind="network"`). `request_bytes`/`request_bytes_timeout` (`ST-1482`, `ADR-048`) gửi thân nhị phân `bytes` và trả `Ok(map {status, headers, body: bytes})` cho **mọi mã HTTP**, không tự theo redirect (giải nén `Content-Encoding` gzip cho 2xx); hạn chế 8 MiB thân request. `get_resp_bytes`/`get_resp_bytes_timeout` (`ST-1485`, `ADR-049`) là biến thể GET gọn của cùng đường này: trả `Ok(map {status, headers, body: bytes})` cho mọi mã HTTP, không tự theo redirect, gzip 2xx, cookie jar; tương đương `request_bytes("GET", url, b"", {})`.
+- `get`/`get_json` coi mọi mã trạng thái ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm `status` để bên gọi tự quyết định. `get_bytes`/`get_bytes_timeout` (từ `ST-1452`) trả `Ok(bytes)` giữ nguyên byte nhị phân (cùng quy tắc redirect/cookie/gzip/trần 8 MiB; chỉ 2xx; lỗi HTTP/mạng là `Err(Error)` `kind="network"`). `request_bytes`/`request_bytes_timeout` (`ST-1482`, `ADR-048`) gửi thân nhị phân `bytes` và trả `Ok(map {status, headers, body: bytes})` cho **mọi mã HTTP**, không tự theo redirect (giải nén `Content-Encoding` gzip cho 2xx); hạn chế 8 MiB thân request. `get_resp_bytes`/`get_resp_bytes_timeout` (`ST-1485`, `ADR-049`) là biến thể GET gọn của cùng đường này: trả `Ok(map {status, headers, body: bytes})` cho mọi mã HTTP, không tự theo redirect, gzip 2xx, cookie jar; tương đương `request_bytes("GET", url, b"", {})`. `get_resp_bytes_redirect`/`get_resp_bytes_redirect_timeout` (`ST-1708`, `ADR-124`, từ `v0.91.0`) là biến thể GET nhị phân **theo redirect tối đa 5** rồi trả phản hồi cuối (mọi mã, kể cả 4xx/5xx/304) cùng dạng map; thiếu `Location` trả mã gốc, quá 5 ⇒ `Err`, gzip chỉ 2xx, H1/H2 sync + async.
 - Lỗi mạng/timeout/JSON là `Err` dữ liệu; thiếu `cap[Net]` là trap `VS0604`; sai kiểu tham số là lỗi tĩnh `VS0501`/`VS0412`.
 - `http://` chỉ được dùng với loopback (`localhost`, `127.0.0.0/8`, `::1`); `https://` yêu cầu `cap[Net]` đúng host. URL chứa CR/LF bị từ chối.
 - Giới hạn phản hồi: thân phản hồi tối đa 8 MiB, phần header tối đa 64 KiB; timeout là hạn thời gian chung của một lời gọi.
@@ -222,7 +223,7 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 | `http.resp_bytes(status, headers, body)` | Như `resp` nhưng thân là `bytes`, ghi trực tiếp (ảnh/font/wasm) |
 | `http.json(status, value)` | Như `resp` nhưng thân là `json.encode` dạng compact và tự đặt `Content-Type: application/json` |
 | `http.sse(events)` | Trả `text/event-stream` từ `stream[str]`: chunked, mỗi sự kiện thành `data: …` + dòng trống, kéo lười dần; hết stream ghi chunk `0` và đóng (không keep-alive). `HEAD` không kéo stream |
-| `http.parse_multipart(content_type, body)` | Parse thân `multipart/form-data` (dùng `req["headers"]["content-type"]` + `req["body"]`) → `Result[list[map[str, str]], Error]`; mỗi phần `{name, filename, content_type, body}` (đều `str`), boundary RFC 2046, `Content-Disposition: form-data` (cần `name`), bỏ qua preamble/epilogue; trần 8 MiB body, 64 KiB/100 header mỗi phần, 1024 phần, 64 tham số mỗi header; chỉ phần UTF-8; **ST-1461** hỗ trợ `filename*` RFC 5987 UTF-8 (ưu tiên hơn `filename`) và gấp dòng header obs-fold (nối bằng khoảng trắng); chưa hỗ trợ nhị phân |
+| `http.parse_multipart(content_type, body)` | Parse thân `multipart/form-data` (dùng `req["headers"]["content-type"]` + `req["body"]`) → `Result[list[map[str, str]], Error]`; mỗi phần `{name, filename, content_type, body}` (đều `str`), boundary RFC 2046, `Content-Disposition: form-data` (cần `name`), bỏ qua preamble/epilogue; trần 8 MiB body, 64 KiB/100 header mỗi phần, 1024 phần, 64 tham số mỗi header; chỉ phần UTF-8; **ST-1461** hỗ trợ `filename*` RFC 5987 UTF-8 (ưu tiên hơn `filename`) và gấp dòng header obs-fold (nối bằng khoảng trắng); chưa hỗ trợ nhị phân; từ `v0.91.0` dùng `http.parse_multipart_bytes(content_type, bytes)` cho phần `body: bytes` và `http.multipart_encode(list[MultipartPart], boundary)` (`ST-1707`, `ADR-123`) |
 
 Ví dụ field văn bản gửi `curl -F "ten=ViScript"` được đọc bằng `http.parse_multipart` với `content-type` lấy từ `req["headers"]["content-type"]` và `body` từ `req["body"]`; kết quả `Ok(parts)` là `list[map[str, str]]` (mỗi phần có `name`, `filename`, `content_type`, `body`), lỗi dữ liệu trả `Err(e)` với `e.message`.
 

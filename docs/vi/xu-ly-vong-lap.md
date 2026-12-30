@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống các cấu trúc điều khiển lặp trong ViScript phiên bản 0.90.0. Nội dung tập trung vào cú pháp, ngữ nghĩa thực thi, phạm vi ràng buộc của biến vòng, cũng như các mẫu lập trình thường gặp khi xử lý duyệt tuần tự.
+Tài liệu này trình bày một cách có hệ thống các cấu trúc điều khiển lặp trong ViScript phiên bản 0.91.0. Nội dung tập trung vào cú pháp, ngữ nghĩa thực thi, phạm vi ràng buộc của biến vòng, cũng như các mẫu lập trình thường gặp khi xử lý duyệt tuần tự.
 
 ## Phạm vi
 
@@ -11,7 +11,7 @@ Tài liệu bao gồm các cấu trúc `for`, `while`, `loop` và hai lệnh đi
 
 Các chủ đề sau nằm ngoài phạm vi của tài liệu:
 
-- Nhãn vòng lặp (`label`) và cú pháp thoát vòng theo nhãn.
+- Nhãn vòng lặp (`ten: for/while/loop`) và `break ten`/`continue ten` (từ `v0.91.0`, `ADR-125`).
 - Cấu trúc `for … else`.
 - Các thao tác biến đổi danh sách chuyên sâu (xem tài liệu về xử lý danh sách).
 - Cơ chế đối sánh mẫu `match` (xem tài liệu về kiểu và `match`).
@@ -179,7 +179,7 @@ fn main():
 
 ### Vòng lặp lồng nhau
 
-Lệnh `break` và `continue` chỉ tác động lên vòng lặp gần nhất. ViScript không hỗ trợ nhãn vòng lặp, do đó không có cú pháp như `break ngoai` hay `scope ngoai:` (các dạng này bị từ chối với mã lỗi `VS0201`). Để thoát nhiều tầng, cần dùng biến cờ ở phạm vi ngoài.
+Lệnh `break` và `continue` không nhãn tác động lên vòng lặp gần nhất. Từ `v0.91.0` (`ST-1709`, `ADR-125`), ViScript hỗ trợ nhãn vòng lặp: đặt `ten: for ...`, `ten: while ...` hoặc `ten: loop:` rồi dùng `break ten` / `continue ten` để thoát hoặc tiếp tục vòng theo nhãn. Nhãn phải đang mở trong cùng hàm; nhãn lạ bị báo lỗi tĩnh (`VS0412`). `defer`/`scope` trong vòng bị thoát vẫn chạy đúng LIFO như `break` thường.
 
 ```python
 fn main():
