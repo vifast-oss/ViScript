@@ -122,6 +122,16 @@ pub(crate) fn http_get_bytes_async(
     vis_http::http_get_bytes_async(&mut Env(host), url, timeout_ms, span)
 }
 
+/// **ST-1708 (v0.91.0, VD-1208)** — GET nhị phân theo redirect trên frame async.
+pub(crate) fn http_get_resp_bytes_redirect_async(
+    host: &mut dyn Host,
+    url: &str,
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    vis_http::http_get_resp_bytes_redirect_async(&mut Env(host), url, timeout_ms, span)
+}
+
 pub(crate) fn http_head_async(
     host: &mut dyn Host,
     url: &str,

@@ -868,15 +868,38 @@ std_registry! {
     // ----- ST-1562 (0.43-1/VD-1110/ADR-074): bytes.chunks_exact/rchunks (append cuối) -----
     BytesChunksExact => "bytes.chunks_exact": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
     BytesRchunks => "bytes.rchunks": [Ty::Bytes, Ty::Int] -> Ty::List(&Ty::Bytes),
+    // ----- ST-1706 (v0.91.0/VD-1207): std/decimal — số thập phân chính xác -----
+    DecimalParse => "decimal.parse": [Ty::Str] -> Ty::ResultDecimalErr,
+    DecimalFromInt => "decimal.from_int": [Ty::Int] -> Ty::Decimal,
+    DecimalFromParts => "decimal.from_parts": [Ty::Int, Ty::Int] -> Ty::ResultDecimalErr,
+    DecimalToStr => "decimal.to_str": [Ty::Decimal] -> Ty::Str,
+    DecimalToFloat => "decimal.to_float": [Ty::Decimal] -> Ty::Float,
+    DecimalAdd => "decimal.add": [Ty::Decimal, Ty::Decimal] -> Ty::ResultDecimalErr,
+    DecimalSub => "decimal.sub": [Ty::Decimal, Ty::Decimal] -> Ty::ResultDecimalErr,
+    DecimalMul => "decimal.mul": [Ty::Decimal, Ty::Decimal] -> Ty::ResultDecimalErr,
+    DecimalDiv => "decimal.div": [Ty::Decimal, Ty::Decimal, Ty::Int] -> Ty::ResultDecimalErr,
+    DecimalRound => "decimal.round": [Ty::Decimal, Ty::Int] -> Ty::ResultDecimalErr,
+    DecimalNeg => "decimal.neg": [Ty::Decimal] -> Ty::ResultDecimalErr,
+    DecimalAbs => "decimal.abs": [Ty::Decimal] -> Ty::ResultDecimalErr,
+    DecimalCmp => "decimal.cmp": [Ty::Decimal, Ty::Decimal] -> Ty::Int,
+    DecimalIsZero => "decimal.is_zero": [Ty::Decimal] -> Ty::Bool,
+    DecimalScale => "decimal.scale": [Ty::Decimal] -> Ty::Int,
+    DecimalMantissa => "decimal.mantissa": [Ty::Decimal] -> Ty::Int,
+    // ----- ST-1707/ST-1708 (v0.91.0/VD-1208): HTTP multipart nhị phân + redirect bytes -----
+    HttpParseMultipartBytes => "http.parse_multipart_bytes": [Ty::Str, Ty::Bytes] -> Ty::ResultListMultipartPartErr,
+    HttpMultipartEncode => "http.multipart_encode": [Ty::ListMultipartPart, Ty::Str] -> Ty::ResultBytesErr,
+    HttpGetRespBytesRedirect => "http.get_resp_bytes_redirect": [Ty::Str] -> Ty::ResultHttpRespBytesErr,
+    HttpGetRespBytesRedirectTimeout => "http.get_resp_bytes_redirect_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHttpRespBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 35] = [
+pub const MODULES: [&str; 36] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
     "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing", "shell", "sync",
+    "decimal",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

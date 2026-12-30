@@ -214,6 +214,7 @@ impl Emit<'_> {
                 pat,
                 iter,
                 body,
+                label,
                 span,
             } => {
                 let sp_iter = iter.span();
@@ -225,6 +226,7 @@ impl Emit<'_> {
                 let next = self.f.code.len() - 1;
                 self.bind(pat, *span, true)?;
                 self.loops.push(Vong {
+                    label: label.clone(),
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
@@ -243,13 +245,19 @@ impl Emit<'_> {
                 }
                 self.net_stack(*span)
             }
-            HStmt::While { cond, body, span } => {
+            HStmt::While {
+                cond,
+                body,
+                label,
+                span,
+            } => {
                 let start = self.f.here();
                 self.f.charge(FeeKind::Loop, *span); // ST-276: mỗi lần thử điều kiện
                                                      // **ST-226 (R18b)**: `while let` dùng chung `cond` với `if let` (MV gán, true-branch Pop).
                 let at = self.cond(cond)?;
                 let jf = at.expect("cond() luôn trả Some(at)");
                 self.loops.push(Vong {
+                    label: label.clone(),
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
@@ -283,10 +291,11 @@ impl Emit<'_> {
                 }
                 Ok(())
             }
-            HStmt::Loop { body, span } => {
+            HStmt::Loop { body, label, span } => {
                 let start = self.f.here();
                 self.f.charge(FeeKind::Loop, *span); // ST-276: trước lần vào thân đầu + mỗi lần lặp
                 self.loops.push(Vong {
+                    label: label.clone(),
                     breaks: Vec::new(),
                     continue_t: start,
                     scope_depth: self.scope_depth,
@@ -334,30 +343,45 @@ impl Emit<'_> {
                 self.f.push(Instr::Return, *span, -1);
                 self.net_stack(*span)
             }
-            HStmt::Break { span } => {
-                let Some(base) = self.loops.last().map(|v| v.scope_depth) else {
+            HStmt::Break { label, span } => {
+                let idx = match label {
+                    None => self.loops.len().checked_sub(1),
+                    Some(l) => self
+                        .loops
+                        .iter()
+                        .rposition(|v| v.label.as_deref() == Some(l.as_str())),
+                };
+                let Some(idx) = idx else {
                     return Err(CodegenError::Unsupported("break", *span));
                 };
+                let (base, dbase) = (self.loops[idx].scope_depth, self.loops[idx].defer_base);
                 // **0.13-1c**: `break` chạy `defer` của các khối bên trong vòng (LIFO).
-                let dbase = self.loops.last().map(|v| v.defer_base).unwrap_or(0);
                 self.phat_defer_den(dbase);
                 // **ST-844b**: `break` xuyên scope ⇒ huỷ scope mở bên trong vòng.
                 let n = self.scope_depth.saturating_sub(base);
                 self.scope_huy_mo(*span, n);
                 let at = self.f.here();
                 self.f.push(Instr::Jump(0), *span, 0);
-                if let Some(v) = self.loops.last_mut() {
-                    v.breaks.push(at);
-                }
+                self.loops[idx].breaks.push(at);
                 Ok(())
             }
-            HStmt::Continue { span } => {
-                let Some((base, t)) = self.loops.last().map(|v| (v.scope_depth, v.continue_t))
-                else {
+            HStmt::Continue { label, span } => {
+                let idx = match label {
+                    None => self.loops.len().checked_sub(1),
+                    Some(l) => self
+                        .loops
+                        .iter()
+                        .rposition(|v| v.label.as_deref() == Some(l.as_str())),
+                };
+                let Some(idx) = idx else {
                     return Err(CodegenError::Unsupported("continue", *span));
                 };
+                let (base, t, dbase) = (
+                    self.loops[idx].scope_depth,
+                    self.loops[idx].continue_t,
+                    self.loops[idx].defer_base,
+                );
                 // **0.13-1c**: `continue` chạy `defer` của các khối bên trong vòng (LIFO).
-                let dbase = self.loops.last().map(|v| v.defer_base).unwrap_or(0);
                 self.phat_defer_den(dbase);
                 // **ST-844b**: `continue` xuyên scope ⇒ huỷ scope mở trong thân vòng.
                 let n = self.scope_depth.saturating_sub(base);

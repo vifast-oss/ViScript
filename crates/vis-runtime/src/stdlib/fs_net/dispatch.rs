@@ -540,6 +540,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::HttpGetRespBytes | StdId::HttpGetRespBytesTimeout => {
             http_get_resp_bytes_value(host, args, span, name)
         }
+        StdId::HttpGetRespBytesRedirect | StdId::HttpGetRespBytesRedirectTimeout => {
+            http_get_resp_bytes_redirect_value(host, args, span, name)
+        }
         StdId::HttpRequestBytes | StdId::HttpRequestBytesTimeout => {
             http_request_bytes_value(host, args, span, name)
         }
@@ -822,6 +825,42 @@ fn http_get_resp_bytes_value(
     }
     let net = host.net().ok_or_else(|| khong_host(name, span))?;
     let kq = vis_http::http_request_bytes(net, "GET", url, &[], &[], timeout.max(0) as u64)
+        .map(phan_hoi_bytes_value);
+    hop_nhat_fs_ten(name, kq, span)
+}
+
+/// **ST-1708 (v0.91.0, VD-1208)** — GET nhị phân **theo redirect** trả map `{status, headers,
+/// body: bytes}` của mã cuối (kể cả 4xx/5xx/304), gzip 2xx, H1+H2 sync + frame async
+/// `DayDuBytes.theo_huong`, cap fail-closed.
+fn http_get_resp_bytes_redirect_value(
+    host: &mut dyn Host,
+    args: &[Value],
+    span: Span,
+    name: &str,
+) -> R<Value> {
+    let url = chuoi(name, &args[0], 0, span)?;
+    let timeout = if args.len() == 2 {
+        so(name, &args[1], 1, span)?
+    } else {
+        5_000
+    };
+    if host.sched().borrow().frame.enabled {
+        if host.sched().borrow().frame.backend.is_some() {
+            return crate::net::http_get_resp_bytes_redirect_async(
+                host,
+                url,
+                timeout.max(0) as u64,
+                span,
+            )
+            .map(|v| wrap_bytes_error(name, v));
+        }
+        return Ok(err_std(
+            name,
+            "async HTTP cần reactor backend thật (không fallback blocking)",
+        ));
+    }
+    let net = host.net().ok_or_else(|| khong_host(name, span))?;
+    let kq = vis_http::http_get_resp_bytes_follow(net, url, timeout.max(0) as u64)
         .map(phan_hoi_bytes_value);
     hop_nhat_fs_ten(name, kq, span)
 }

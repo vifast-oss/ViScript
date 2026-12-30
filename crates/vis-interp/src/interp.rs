@@ -426,7 +426,7 @@ impl<'a> Interp<'a> {
                         last = self.last.take();
                     }
                 }
-                Ok(Ctrl::Break | Ctrl::Continue) => {
+                Ok(Ctrl::Break | Ctrl::Continue | Ctrl::BreakLabel(_) | Ctrl::ContinueLabel(_)) => {
                     kq = Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])));
                     break;
                 }

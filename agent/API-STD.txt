@@ -150,6 +150,22 @@ csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
 csv.records	(list[list[str]]) -> list[map[str, str]]
 csv.stream	(str | path) -> Result[stream[list[str]], Error]
+decimal.abs	(Decimal) -> Result[Decimal, Error]
+decimal.add	(Decimal, Decimal) -> Result[Decimal, Error]
+decimal.cmp	(Decimal, Decimal) -> int
+decimal.div	(Decimal, Decimal, int) -> Result[Decimal, Error]
+decimal.from_int	(int) -> Decimal
+decimal.from_parts	(int, int) -> Result[Decimal, Error]
+decimal.is_zero	(Decimal) -> bool
+decimal.mantissa	(Decimal) -> int
+decimal.mul	(Decimal, Decimal) -> Result[Decimal, Error]
+decimal.neg	(Decimal) -> Result[Decimal, Error]
+decimal.parse	(str) -> Result[Decimal, Error]
+decimal.round	(Decimal, int) -> Result[Decimal, Error]
+decimal.scale	(Decimal) -> int
+decimal.sub	(Decimal, Decimal) -> Result[Decimal, Error]
+decimal.to_float	(Decimal) -> float
+decimal.to_str	(Decimal) -> str
 env.arch	() -> str
 env.get	(str) -> str?
 env.get_or	(str, str) -> str
@@ -204,13 +220,17 @@ http.get_json	(str) -> Result[Json, Error]
 http.get_json_timeout	(str, int) -> Result[Json, Error]
 http.get_resp	(str) -> Result[HttpResp, Error]
 http.get_resp_bytes	(str) -> Result[HttpRespBytes, Error]
+http.get_resp_bytes_redirect	(str) -> Result[HttpRespBytes, Error]
+http.get_resp_bytes_redirect_timeout	(str, int) -> Result[HttpRespBytes, Error]
 http.get_resp_bytes_timeout	(str, int) -> Result[HttpRespBytes, Error]
 http.get_resp_timeout	(str, int) -> Result[HttpResp, Error]
 http.get_timeout	(str, int) -> Result[str, Error]
 http.head	(str) -> Result[HttpHeadResp, Error]
 http.head_timeout	(str, int) -> Result[HttpHeadResp, Error]
 http.json	(int, T) -> HttpResp
+http.multipart_encode	(list[MultipartPart], str) -> Result[bytes, Error]
 http.parse_multipart	(str, str) -> Result[list[map[str, str]], Error]
+http.parse_multipart_bytes	(str, bytes) -> Result[list[MultipartPart], Error]
 http.patch	(str, str) -> Result[HttpResp, Error]
 http.post	(str, str) -> Result[HttpResp, Error]
 http.post_json	(str, str) -> Result[HttpResp, Error]

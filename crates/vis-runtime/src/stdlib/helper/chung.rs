@@ -53,7 +53,7 @@ pub(crate) fn kind_loi_std(ten: &str) -> &'static str {
         "testing" => "assertion",
         "crypto" => "crypto",
         "bytes" | "compress" | "text" | "coll" | "str" | "list" | "map" | "set" | "bit"
-        | "math" | "hash" | "rand" | "args" => "data",
+        | "math" | "hash" | "rand" | "args" | "decimal" => "data",
         _ => "error",
     }
 }
@@ -272,6 +272,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         | Ty::ListRowSet
         | Ty::ResultListRowSetErr
         | Ty::ResultProcOutErr
+        | Ty::ResultDecimalErr
+        | Ty::ResultListMultipartPartErr
         | Ty::ResultStreamStrErr
         | Ty::ResultStreamListStrErr
         | Ty::ResultStreamJsonErr
@@ -318,6 +320,15 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::SqlValue => matches!(a.as_enum(), Some((e, _, _)) if e == "SqlValue"),
         Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),
         Ty::ProcOut => matches!(a.as_record(), Some(r) if r.name == "ProcOut"),
+        Ty::Decimal => matches!(a.as_record(), Some(r) if r.name == "Decimal"),
+        Ty::MultipartPart => matches!(a.as_record(), Some(r) if r.name == "MultipartPart"),
+        Ty::ListMultipartPart => matches!(
+            a,
+            Value::List(xs)
+                if xs
+                    .iter()
+                    .all(|v| matches!(v.as_record(), Some(r) if r.name == "MultipartPart"))
+        ),
         // **VD-267**: `never` chỉ là kiểu **trả** của builtin trần — không kiểm đối số.
         Ty::Never => true,
         // **ST-516 S2**: biến thể mới chỉ dùng ở bảng method lõi (chưa vào

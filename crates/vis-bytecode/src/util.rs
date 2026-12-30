@@ -102,6 +102,8 @@ pub(crate) fn sym_annot_map(symbols: &Symbols) -> std::collections::HashMap<u32,
 
 /// Vòng lặp (break/continue đích) — dùng chung `codegen`/`codegen::than`.
 pub(crate) struct Vong {
+    /// **ST-1709 (v0.91.0, VD-1209)**: nhãn vòng lặp (`ten: for/while/loop`), nếu có.
+    pub(crate) label: Option<String>,
     /// Đích cần vá khi gặp `break` (về cuối vòng).
     pub(crate) breaks: Vec<usize>,
     /// Đích nhảy của `continue` (về đầu vòng).

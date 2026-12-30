@@ -155,7 +155,14 @@ impl<'a> Lowerer<'a> {
             // Error/RowSet ⇒ id ổn định. Tệp này phải **dựng lại bảng tên** của chính nó (mỗi tệp
             // một `Lowerer`), nếu không tên dựng sẵn chỉ tra được trong tệp đầu.
             const BUILTIN_ENUMS: [&str; 2] = ["Json", "SqlValue"];
-            const BUILTIN_RECS: [&str; 4] = ["Error", "RowSet", "Span", "ProcOut"];
+            const BUILTIN_RECS: [&str; 6] = [
+                "Error",
+                "RowSet",
+                "Span",
+                "ProcOut",
+                "Decimal",
+                "MultipartPart",
+            ];
             for (i, e) in self.tbl.enums().iter().enumerate() {
                 if !BUILTIN_ENUMS.contains(&e.name.as_str()) {
                     continue;
@@ -460,6 +467,72 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("ProcOut".into(), procout_id));
+        // --- **ST-1706 (v0.91.0, VD-1207)** — bản ghi dựng sẵn `Decimal`: `mantissa: int,
+        // scale: int` (giá trị `mantissa / 10^scale`, scale `0..=18`). Đặt sau `ProcOut` để giữ
+        // `RecId(0..=3)` đóng băng; `Ty::Decimal` = `RecId(4)`.
+        let decimal_id = RecId(self.tbl.recs().len() as u32);
+        debug_assert_eq!(decimal_id, RecId(4), "Decimal phải có RecId 4 ổn định");
+        self.tbl.push_rec(RecDef {
+            name: Some("Decimal".into()),
+            fields: vec![
+                FieldDef {
+                    name: "mantissa".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "scale".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+            ],
+            span: span0,
+            anonymous: false,
+        });
+        self.rec_names.push(("Decimal".into(), decimal_id));
+        // --- **ST-1707 (v0.91.0, VD-1208)** — bản ghi dựng sẵn `MultipartPart`:
+        // `name: str, filename: str, content_type: str, body: bytes`; `Ty::MultipartPart` =
+        // `RecId(5)`.
+        let multipart_id = RecId(self.tbl.recs().len() as u32);
+        debug_assert_eq!(
+            multipart_id,
+            RecId(5),
+            "MultipartPart phải có RecId 5 ổn định"
+        );
+        self.tbl.push_rec(RecDef {
+            name: Some("MultipartPart".into()),
+            fields: vec![
+                FieldDef {
+                    name: "name".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "filename".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "content_type".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "body".into(),
+                    ty: Type::Bytes,
+                    span: span0,
+                    has_default: false,
+                },
+            ],
+            span: span0,
+            anonymous: false,
+        });
+        self.rec_names.push(("MultipartPart".into(), multipart_id));
         // ST-410d: trait Error đã được dựng trước khi biết id thật (trường hợp .vish).
         self.declare_builtin_traits();
     }

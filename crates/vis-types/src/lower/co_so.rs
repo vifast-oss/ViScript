@@ -457,6 +457,8 @@ impl<'a> Lowerer<'a> {
                     | "RowSet"
                     | "Span"
                     | "ProcOut"
+                    | "Decimal"
+                    | "MultipartPart"
             )
             && self
                 .symbols
@@ -587,7 +589,14 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn la_ten_kieu_dung_san(&self, name: &str) -> bool {
         if !matches!(
             name,
-            "Json" | "SqlValue" | "Error" | "RowSet" | "Span" | "ProcOut"
+            "Json"
+                | "SqlValue"
+                | "Error"
+                | "RowSet"
+                | "Span"
+                | "ProcOut"
+                | "Decimal"
+                | "MultipartPart"
         ) {
             return false;
         }

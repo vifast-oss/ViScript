@@ -300,7 +300,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::HttpSse => {
             http_server::goi(host, id, args, span)
         }
-        StdId::HttpParseMultipart => http_multipart::goi(host, id, args, span),
+        StdId::HttpParseMultipart
+        | StdId::HttpParseMultipartBytes
+        | StdId::HttpMultipartEncode => http_multipart::goi(host, id, args, span),
         StdId::UrlEncode
         | StdId::UrlDecode
         | StdId::UrlParse
@@ -360,6 +362,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::NetUdpRecvFrom | StdId::NetUdpClose | StdId::NetResolve
         | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpGetBytes | StdId::HttpGetBytesTimeout
         | StdId::HttpGetRespBytes | StdId::HttpGetRespBytesTimeout
+        | StdId::HttpGetRespBytesRedirect | StdId::HttpGetRespBytesRedirectTimeout
         | StdId::HttpGetJson | StdId::HttpGetJsonTimeout | StdId::HttpHead
         | StdId::HttpHeadTimeout | StdId::HttpGetResp | StdId::HttpGetRespTimeout
         | StdId::HttpRequest | StdId::HttpRequestTimeout
@@ -398,6 +401,22 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::TextCasefold
         | StdId::TextGraphemes
         | StdId::TextWordCount) => dispatch::text::goi(id, args, span),
+        id @ (StdId::DecimalParse
+        | StdId::DecimalFromInt
+        | StdId::DecimalFromParts
+        | StdId::DecimalToStr
+        | StdId::DecimalToFloat
+        | StdId::DecimalAdd
+        | StdId::DecimalSub
+        | StdId::DecimalMul
+        | StdId::DecimalDiv
+        | StdId::DecimalRound
+        | StdId::DecimalNeg
+        | StdId::DecimalAbs
+        | StdId::DecimalCmp
+        | StdId::DecimalIsZero
+        | StdId::DecimalScale
+        | StdId::DecimalMantissa) => dispatch::decimal::goi(id, args, span),
         id @ (StdId::CompressGzipEncode
         | StdId::CompressGzipDecode
         | StdId::CompressZlibEncode

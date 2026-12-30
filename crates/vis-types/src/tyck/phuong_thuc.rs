@@ -157,6 +157,7 @@ impl<'a> Checker<'a> {
             let saved_raw = self.cur_ret_raw.replace(m.ret.clone());
             // **VD-259/VD-262**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
             let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
+            let saved_labels = std::mem::take(&mut self.loop_labels);
             let saved_value = std::mem::replace(&mut self.in_value, false);
             let saved_uses = std::mem::replace(&mut self.fn_uses, pat::than_uses(&m.body));
             let saved_gan = std::mem::replace(&mut self.bo_qua_gan_pt, true);
@@ -165,6 +166,7 @@ impl<'a> Checker<'a> {
             self.fn_uses = saved_uses;
             self.in_value = saved_value;
             self.loop_depth = saved_loop;
+            self.loop_labels = saved_labels;
             self.cur_ret = saved_ret;
             self.cur_ret_raw = saved_raw;
             self.bounds_than = luu_bounds;

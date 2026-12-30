@@ -563,28 +563,37 @@ pub(super) fn exec_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, s: &'a 
             pat,
             iter,
             body,
+            label,
             span,
         } => {
             frame.cur().work.push(Work::LoopInit {
                 kind: LoopKindInit::For { pat, iter },
                 body,
+                label: label.clone(),
                 span: *span,
             });
             frame.cur().work.push(Work::Eval(iter));
             Ok(())
         }
-        HStmt::While { cond, body, span } => {
+        HStmt::While {
+            cond,
+            body,
+            label,
+            span,
+        } => {
             frame.cur().work.push(Work::LoopInit {
                 kind: LoopKindInit::While { cond },
                 body,
+                label: label.clone(),
                 span: *span,
             });
             Ok(())
         }
-        HStmt::Loop { body, span } => {
+        HStmt::Loop { body, label, span } => {
             frame.cur().work.push(Work::LoopInit {
                 kind: LoopKindInit::Loop,
                 body,
+                label: label.clone(),
                 span: *span,
             });
             Ok(())
@@ -610,12 +619,18 @@ pub(super) fn exec_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, s: &'a 
             }
             Ok(())
         }
-        HStmt::Break { span } => {
-            frame.cur().work.push(Work::DoBreak { span: *span });
+        HStmt::Break { label, span } => {
+            frame.cur().work.push(Work::DoBreak {
+                label: label.clone(),
+                span: *span,
+            });
             Ok(())
         }
-        HStmt::Continue { span } => {
-            frame.cur().work.push(Work::DoContinue { span: *span });
+        HStmt::Continue { label, span } => {
+            frame.cur().work.push(Work::DoContinue {
+                label: label.clone(),
+                span: *span,
+            });
             Ok(())
         }
         HStmt::Match {

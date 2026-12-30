@@ -10,6 +10,7 @@ use super::*;
 pub(super) struct LoopState<'a> {
     pub(super) kind: LoopKindState<'a>,
     pub(super) body: &'a [HStmt],
+    pub(super) label: Option<String>,
     pub(super) span: Span,
     /// **ST-844b**: số scope của call-frame khi vào vòng — `break`/`continue` huỷ mọi
     /// scope mở **bên trong** vòng.

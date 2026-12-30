@@ -233,6 +233,10 @@ impl<'a> Parser<'a> {
         if self.at_select_stmt() {
             return self.select_stmt();
         }
+        // **ST-1709 (v0.91.0, VD-1209)**: nhãn vòng lặp `ten: for/while/loop ...`.
+        if self.at_loop_label() {
+            return self.loop_co_nhan();
+        }
         // **ST-630 (VD-696)**: người quen Python viết `import`/`def`/`class` ở đầu câu.
         // Hai định danh liền nhau không hợp lệ trong ViScript, nên chỉ gợi ý khi chắc chắn.
         if self.tok().kind == Kind::Ident && self.tok_at(1).kind == Kind::Ident {
@@ -398,13 +402,37 @@ impl<'a> Parser<'a> {
     }
 
     fn break_stmt(&mut self) -> PResult<Node> {
-        let elems = vec![self.bump()];
+        let mut elems = vec![self.bump()];
+        if self.tok().kind == Kind::Ident {
+            elems.push(self.bump());
+        }
         Ok(self.node(NodeKind::BreakStmt, elems))
     }
 
     fn continue_stmt(&mut self) -> PResult<Node> {
-        let elems = vec![self.bump()];
+        let mut elems = vec![self.bump()];
+        if self.tok().kind == Kind::Ident {
+            elems.push(self.bump());
+        }
         Ok(self.node(NodeKind::ContinueStmt, elems))
+    }
+
+    fn at_loop_label(&self) -> bool {
+        if self.tok().kind != Kind::Ident || !self.peek_punct(1, ":") {
+            return false;
+        }
+        let k = self.tok_at(2);
+        k.kind == Kind::Kw && matches!(k.text.as_str(), "for" | "while" | "loop")
+    }
+
+    fn loop_co_nhan(&mut self) -> PResult<Node> {
+        let elems = vec![self.bump(), self.expect_punct(":")?];
+        match self.tok().text.as_str() {
+            "for" => self.for_stmt_tu(elems),
+            "while" => self.while_stmt_tu(elems),
+            "loop" => self.loop_stmt_tu(elems),
+            _ => unreachable!("at_loop_label chỉ nhận for/while/loop"),
+        }
     }
 
     /// **ST-1441 (0.15-2A)** — `select:` là soft keyword ở đầu câu: chỉ nhận khi `select`
@@ -518,7 +546,11 @@ impl<'a> Parser<'a> {
     }
 
     fn for_stmt(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.expect_kw("for")?];
+        self.for_stmt_tu(Vec::new())
+    }
+
+    fn for_stmt_tu(&mut self, mut elems: Vec<Elem>) -> PResult<Node> {
+        elems.push(self.expect_kw("for")?);
         let p = self.parse_pattern()?;
         Self::push_node(&mut elems, p);
         elems.push(self.expect_kw("in")?);
@@ -531,7 +563,11 @@ impl<'a> Parser<'a> {
     }
 
     fn while_stmt(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.expect_kw("while")?];
+        self.while_stmt_tu(Vec::new())
+    }
+
+    fn while_stmt_tu(&mut self, mut elems: Vec<Elem>) -> PResult<Node> {
+        elems.push(self.expect_kw("while")?);
         // **ST-226 (R18b)**: `while let PAT = EXPR:` — dùng chung `if_cond` với `if let`/`elif`.
         let e = self.if_cond()?;
         Self::push_node(&mut elems, e);
@@ -542,7 +578,11 @@ impl<'a> Parser<'a> {
     }
 
     fn loop_stmt(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.expect_kw("loop")?];
+        self.loop_stmt_tu(Vec::new())
+    }
+
+    fn loop_stmt_tu(&mut self, mut elems: Vec<Elem>) -> PResult<Node> {
+        elems.push(self.expect_kw("loop")?);
         elems.push(self.expect_punct(":")?);
         let s = self.suite()?;
         Self::push_node(&mut elems, s);

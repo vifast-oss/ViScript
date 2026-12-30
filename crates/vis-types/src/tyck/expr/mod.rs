@@ -418,6 +418,7 @@ impl<'a> Checker<'a> {
                 self.cur_ret_raw = None;
                 // **VD-259**: `break`/`continue` không xuyên biên lambda; use-set riêng.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
+                let saved_labels = std::mem::take(&mut self.loop_labels);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
                 let saved_gan = std::mem::replace(&mut self.bo_qua_gan_pt, false);
                 let saved_uses = match body {
@@ -433,6 +434,7 @@ impl<'a> Checker<'a> {
                 self.fn_uses = saved_uses;
                 self.in_value = saved_value;
                 self.loop_depth = saved_loop;
+                self.loop_labels = saved_labels;
                 self.bo_qua_gan_pt = saved_gan;
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;

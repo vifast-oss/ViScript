@@ -228,6 +228,8 @@ mod vd270_splitn;
 mod st1376_coll_testing;
 #[path = "stdlib_it/st1393_time_types.rs"]
 mod st1393_time_types;
+#[path = "stdlib_it/st1706_tinh_nang_v091.rs"]
+mod st1706_tinh_nang_v091;
 #[path = "stdlib_it/st873_stdlib.rs"]
 mod st873_stdlib;
 #[path = "stdlib_it/st874_stream_io.rs"]

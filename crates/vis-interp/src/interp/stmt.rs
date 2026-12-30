@@ -719,18 +719,26 @@ impl<'a> Interp<'a> {
                 Ok(ctrl)
             }
             HStmt::For {
-                pat, iter, body, ..
+                pat,
+                iter,
+                body,
+                label,
+                ..
             } => {
                 let it = self.eval(iter)?;
                 let items = self.iter_items(it, iter.span())?;
                 self.loop_depth += 1;
-                let ctrl = self.exec_for(pat, items, body, s.span());
+                let ctrl = self.exec_for(pat, items, body, label.as_deref(), s.span());
                 self.loop_depth -= 1;
                 self.last = None;
                 ctrl
             }
-            HStmt::While { cond, body, .. } => {
+            HStmt::While {
+                cond, body, label, ..
+            } => {
                 let mut guard = 0usize;
+                let nhan = label.as_deref();
+                let mut ctrl = Ok(Ctrl::Normal);
                 self.loop_depth += 1;
                 // **ST-226 (R18b)**: `while let` dùng chung bộ máy `eval_cond` với `if let`.
                 loop {
@@ -743,28 +751,58 @@ impl<'a> Interp<'a> {
                     }
                     guard += 1;
                     if guard > crate::rt::fee::MAX_LOOP_ITERATIONS as usize {
+                        self.loop_depth -= 1;
                         return Err(Abort::Trap(Trap::mau(RT, "t0608", s.span(), &[])));
                     }
-                    let c = self.exec_block(body)?;
-                    if c == Ctrl::Break {
-                        break;
+                    match self.exec_block(body) {
+                        Ok(Ctrl::Break) => break,
+                        Ok(Ctrl::BreakLabel(l)) if nhan == Some(l.as_str()) => break,
+                        Ok(Ctrl::Normal) | Ok(Ctrl::Continue) => {}
+                        Ok(Ctrl::ContinueLabel(l)) if nhan == Some(l.as_str()) => {}
+                        Ok(c @ (Ctrl::BreakLabel(_) | Ctrl::ContinueLabel(_))) => {
+                            ctrl = Ok(c);
+                            break;
+                        }
+                        Err(e) => {
+                            ctrl = Err(e);
+                            break;
+                        }
                     }
                 }
                 self.loop_depth -= 1;
                 self.last = None;
-                Ok(Ctrl::Normal)
+                ctrl
             }
-            HStmt::Loop { body, .. } => {
+            HStmt::Loop { body, label, .. } => {
+                let nhan = label.as_deref();
                 self.loop_depth += 1;
                 for _ in 0..crate::rt::fee::MAX_LOOP_ITERATIONS as usize {
                     if let Some(a) = self.charge(crate::rt::fee::FeeKind::Loop, s.span()) {
                         self.loop_depth -= 1;
                         return Err(a);
                     }
-                    if self.exec_block(body)? == Ctrl::Break {
-                        self.loop_depth -= 1;
-                        self.last = None;
-                        return Ok(Ctrl::Normal);
+                    match self.exec_block(body) {
+                        Ok(Ctrl::Break) => {
+                            self.loop_depth -= 1;
+                            self.last = None;
+                            return Ok(Ctrl::Normal);
+                        }
+                        Ok(Ctrl::BreakLabel(l)) if nhan == Some(l.as_str()) => {
+                            self.loop_depth -= 1;
+                            self.last = None;
+                            return Ok(Ctrl::Normal);
+                        }
+                        Ok(Ctrl::Normal) | Ok(Ctrl::Continue) => {}
+                        Ok(Ctrl::ContinueLabel(l)) if nhan == Some(l.as_str()) => {}
+                        Ok(c) => {
+                            self.loop_depth -= 1;
+                            self.last = None;
+                            return Ok(c);
+                        }
+                        Err(e) => {
+                            self.loop_depth -= 1;
+                            return Err(e);
+                        }
                     }
                 }
                 self.loop_depth -= 1;
@@ -802,17 +840,23 @@ impl<'a> Interp<'a> {
                 };
                 Err(Abort::Ret(v))
             }
-            HStmt::Break { .. } => {
+            HStmt::Break { label, .. } => {
                 if self.loop_depth == 0 {
                     return Err(Abort::Trap(Trap::mau(RT, "t0583", s.span(), &[])));
                 }
-                Ok(Ctrl::Break)
+                Ok(match label {
+                    None => Ctrl::Break,
+                    Some(l) => Ctrl::BreakLabel(l.clone()),
+                })
             }
-            HStmt::Continue { .. } => {
+            HStmt::Continue { label, .. } => {
                 if self.loop_depth == 0 {
                     return Err(Abort::Trap(Trap::mau(RT, "t0584", s.span(), &[])));
                 }
-                Ok(Ctrl::Continue)
+                Ok(match label {
+                    None => Ctrl::Continue,
+                    Some(l) => Ctrl::ContinueLabel(l.clone()),
+                })
             }
             HStmt::Match { subject, arms, .. } => {
                 let (min, max) = core_types::goi::do_match(

@@ -153,6 +153,21 @@ impl<'a> Checker<'a> {
                             .unwrap_or(vis_hir::ty::RecId(3)),
                     );
                 }
+                // **ST-1706/ST-1707 (v0.91.0)** — `Decimal` (RecId 4), `MultipartPart` (RecId 5).
+                "Decimal" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Decimal")
+                            .unwrap_or(vis_hir::ty::RecId(4)),
+                    );
+                }
+                "MultipartPart" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("MultipartPart")
+                            .unwrap_or(vis_hir::ty::RecId(5)),
+                    );
+                }
                 _ => {}
             }
         }

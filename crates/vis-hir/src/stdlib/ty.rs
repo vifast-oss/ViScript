@@ -133,6 +133,18 @@ pub enum Ty {
     ProcOut,
     /// **ST-873 (VD-896)** — `Result[ProcOut, Error]`.
     ResultProcOutErr,
+    /// **ST-1706 (v0.91.0, VD-1207)** — bản ghi dựng sẵn `Decimal { mantissa: int, scale: int }`
+    /// (`RecId(4)` sau `ProcOut`): số thập phân chính xác `mantissa / 10^scale` (scale 0..=18).
+    Decimal,
+    /// **ST-1706 (v0.91.0, VD-1207)** — `Result[Decimal, Error]`.
+    ResultDecimalErr,
+    /// **ST-1707 (v0.91.0, VD-1208)** — bản ghi dựng sẵn
+    /// `MultipartPart { name: str, filename: str, content_type: str, body: bytes }` (`RecId(5)`).
+    MultipartPart,
+    /// **ST-1707 (v0.91.0, VD-1208)** — `list[MultipartPart]`.
+    ListMultipartPart,
+    /// **ST-1707 (v0.91.0, VD-1208)** — `Result[list[MultipartPart], Error]`.
+    ResultListMultipartPartErr,
     /// **ST-874 (VD-898)** — `Result[stream[str], Error]` (`fs.read_lines_stream`).
     ResultStreamStrErr,
     /// **ST-874 (VD-898)** — `Result[stream[list[str]], Error]` (`csv.stream`).
@@ -292,6 +304,19 @@ impl Ty {
             Ty::ProcOut => Type::Record(crate::ty::RecId(3)),
             Ty::ResultProcOutErr => Type::Result(
                 Box::new(Ty::ProcOut.sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **ST-1706 (v0.91.0, VD-1207)** — bản ghi `Decimal` (`RecId(4)`).
+            Ty::Decimal => Type::Record(crate::ty::RecId(4)),
+            Ty::ResultDecimalErr => Type::Result(
+                Box::new(Ty::Decimal.sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **ST-1707 (v0.91.0, VD-1208)** — bản ghi `MultipartPart` (`RecId(5)`).
+            Ty::MultipartPart => Type::Record(crate::ty::RecId(5)),
+            Ty::ListMultipartPart => Type::List(Box::new(Ty::MultipartPart.sang_type())),
+            Ty::ResultListMultipartPartErr => Type::Result(
+                Box::new(Ty::ListMultipartPart.sang_type()),
                 Box::new(Self::Error.sang_type()),
             ),
             Ty::ResultStreamStrErr => Type::Result(
@@ -543,6 +568,11 @@ impl Ty {
             // **ST-873 (VD-896)**
             Ty::ProcOut => "ProcOut",
             Ty::ResultProcOutErr => "Result[ProcOut, Error]",
+            Ty::Decimal => "Decimal",
+            Ty::ResultDecimalErr => "Result[Decimal, Error]",
+            Ty::MultipartPart => "MultipartPart",
+            Ty::ListMultipartPart => "list[MultipartPart]",
+            Ty::ResultListMultipartPartErr => "Result[list[MultipartPart], Error]",
             Ty::ResultStreamStrErr => "Result[stream[str], Error]",
             Ty::ResultStreamListStrErr => "Result[stream[list[str]], Error]",
             Ty::ResultStreamJsonErr => "Result[stream[Json], Error]",
@@ -682,6 +712,11 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
         Ty::ProcOut => "ProcOut".to_string(),
         Ty::ResultProcOutErr => "Result[ProcOut, Error]".to_string(),
+        Ty::Decimal => "Decimal".to_string(),
+        Ty::ResultDecimalErr => "Result[Decimal, Error]".to_string(),
+        Ty::MultipartPart => "MultipartPart".to_string(),
+        Ty::ListMultipartPart => "list[MultipartPart]".to_string(),
+        Ty::ResultListMultipartPartErr => "Result[list[MultipartPart], Error]".to_string(),
         Ty::ResultStreamStrErr => "Result[stream[str], Error]".to_string(),
         Ty::ResultStreamListStrErr => "Result[stream[list[str]], Error]".to_string(),
         Ty::ResultStreamJsonErr => "Result[stream[Json], Error]".to_string(),

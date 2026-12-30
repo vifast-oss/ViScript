@@ -181,3 +181,6 @@ mod vd_228;
 
 #[path = "lang_it/st1388_derive.rs"]
 mod st1388_derive;
+
+#[path = "lang_it/st1709_nhan_vong.rs"]
+mod st1709_nhan_vong;

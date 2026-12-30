@@ -32,11 +32,13 @@ pub const MAX_HEADER: usize = vis_core::limits::HTTP_MAX_HEADER_BYTES;
 
 pub mod server;
 
+mod bytes_follow;
 mod client;
 mod header;
 mod request;
 mod url;
 
+pub use bytes_follow::http_get_resp_bytes_follow;
 pub use client::{
     http_get, http_get_bytes, http_head, http_request, http_request_bytes, PhanHoiBytes,
     PhanHoiHttp,
@@ -53,6 +55,9 @@ pub(crate) use request::noi_location;
 pub(crate) use url::{tach_url, GiaoThuc, UrlHttp};
 
 #[cfg(test)]
+mod bytes_follow_tests;
+
+#[cfg(test)]
 mod tests;
 
 #[cfg(test)]
@@ -64,7 +69,7 @@ mod fuzz_tests;
 
 pub mod async_http;
 pub use async_http::{
-    http_get_async, http_get_bytes_async, http_head_async, http_request_async,
-    http_request_bytes_async, xoa_trang_thai_frame, AsyncHttpEnv,
+    http_get_async, http_get_bytes_async, http_get_resp_bytes_redirect_async, http_head_async,
+    http_request_async, http_request_bytes_async, xoa_trang_thai_frame, AsyncHttpEnv,
 };
 pub use vis_core::reactor::{FrameReactorBackend, ReactorH2Response, ReactorOp};

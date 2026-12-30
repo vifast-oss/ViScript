@@ -50,6 +50,9 @@ pub(crate) enum Ctrl {
     Normal,
     Break,
     Continue,
+    /// **ST-1709 (v0.91.0, VD-1209)** — `break <nhãn>`/`continue <nhãn>` cho vòng ngoài.
+    BreakLabel(String),
+    ContinueLabel(String),
 }
 
 // **ST-276**: charge của Interp nằm cùng prelude này để giữ R1 ≤ 1500 dòng của `interp.rs`.
@@ -75,7 +78,7 @@ impl<'a> Interp<'a> {
             self.last = None;
             match self.exec_stmt(s)? {
                 Ctrl::Normal => {}
-                Ctrl::Break | Ctrl::Continue => {
+                Ctrl::Break | Ctrl::Continue | Ctrl::BreakLabel(_) | Ctrl::ContinueLabel(_) => {
                     return Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])))
                 }
             }

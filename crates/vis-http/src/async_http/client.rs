@@ -241,10 +241,7 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
             ket_qua_head_meta(resp.status, &resp.headers)
         }));
     }
-    if !matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes)
-        && (300..400).contains(&resp.status)
-        && resp.status != 304
-    {
+    if st.co_theo_huong() && (300..400).contains(&resp.status) && resp.status != 304 {
         let loc = match crate::request::header_gia_tri_duy_nhat(&resp.headers, "location") {
             Ok(Some(loc)) => loc,
             Ok(None) => return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status)))),
@@ -385,7 +382,7 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     }
     // `DayDu`/`DayDuBytes` không theo redirect (khớp sync `http_request`/`http_request_bytes`);
     // trả mã gốc cho người dùng.
-    if !matches!(st.hinh, HinhDang::DayDu | HinhDang::DayDuBytes) && (300..400).contains(&status) {
+    if st.co_theo_huong() && (300..400).contains(&status) {
         let Some(loc) = location else {
             return Ok(Buoc::Xong(loi_http(format!("HTTP {status}"))));
         };

@@ -159,6 +159,9 @@ struct HttpAsync {
     giu_ket_noi: bool,
     /// **ST-397b** — khoá pool (tls, dia_chi).
     pool_key: Option<(bool, String)>,
+    /// **ST-1708 (v0.91.0, VD-1208)** — `DayDuBytes` theo redirect (chỉ API
+    /// `http.get_resp_bytes_redirect*`); GET idempotent nên không đổi method/thân khi chuyển hướng.
+    theo_huong: bool,
 }
 
 #[path = "../async_http_ket_qua.rs"]
@@ -221,6 +224,27 @@ pub fn http_get_bytes_async(
         url,
         timeout_ms,
         span,
+    )
+}
+
+/// **ST-1708 (v0.91.0, VD-1208)** — `http.get_resp_bytes_redirect*`: GET nhị phân theo redirect
+/// tối đa 5 trên frame async; trả map `{status, headers, body: bytes}` cho mã **cuối**.
+pub fn http_get_resp_bytes_redirect_async(
+    host: &mut dyn AsyncHttpEnv,
+    url: &str,
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    chay_day_du_theo(
+        host,
+        HinhDang::DayDuBytes,
+        "GET",
+        url,
+        &[],
+        &[],
+        timeout_ms,
+        span,
+        true,
     )
 }
 
@@ -323,6 +347,23 @@ fn chay_day_du(
     timeout_ms: u64,
     span: Span,
 ) -> R<Value> {
+    chay_day_du_theo(
+        host, hinh, method, url, headers, than, timeout_ms, span, false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn chay_day_du_theo(
+    host: &mut dyn AsyncHttpEnv,
+    hinh: HinhDang,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    than: &[u8],
+    timeout_ms: u64,
+    span: Span,
+    theo_huong: bool,
+) -> R<Value> {
     let id = host.frame_current();
     let cu = DANG_CHAY.with(|m| m.borrow_mut().remove(&id));
     let mut st = match cu {
@@ -331,15 +372,16 @@ fn chay_day_du(
                 && s.method == method
                 && s.url_goc == url
                 && s.headers_nguoi_dung == headers
-                && s.than == than =>
+                && s.than == than
+                && s.theo_huong == theo_huong =>
         {
             s
         }
         Some(mut s) => {
             s.dong(host);
-            HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id)
+            HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id, theo_huong)
         }
-        None => HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id),
+        None => HttpAsync::moi_day_du(hinh, method, url, headers, than, timeout_ms, id, theo_huong),
     };
     match drive(host, &mut st, span) {
         Ok(Some(v)) => {
@@ -404,6 +446,7 @@ fn chay(
 }
 
 impl HttpAsync {
+    #[allow(clippy::too_many_arguments)]
     fn moi_day_du(
         hinh: HinhDang,
         method: &str,
@@ -412,6 +455,7 @@ impl HttpAsync {
         than: &[u8],
         timeout_ms: u64,
         khoa: u32,
+        theo_huong: bool,
     ) -> Self {
         let timeout_ms = timeout_ms.max(1);
         Self {
@@ -438,6 +482,7 @@ impl HttpAsync {
             da_thu_lai: false,
             giu_ket_noi: false,
             pool_key: None,
+            theo_huong,
         }
     }
 
@@ -467,6 +512,17 @@ impl HttpAsync {
             da_thu_lai: false,
             giu_ket_noi: false,
             pool_key: None,
+            theo_huong: false,
+        }
+    }
+
+    /// Có theo redirect 3xx không: `ThanStr`/`ThanBytes` có; `Head`/`DayDu` không; `DayDuBytes`
+    /// chỉ khi bật `theo_huong` (API `get_resp_bytes_redirect*`).
+    fn co_theo_huong(&self) -> bool {
+        match self.hinh {
+            HinhDang::ThanStr | HinhDang::ThanBytes => true,
+            HinhDang::DauHead | HinhDang::DayDu => false,
+            HinhDang::DayDuBytes => self.theo_huong,
         }
     }
 

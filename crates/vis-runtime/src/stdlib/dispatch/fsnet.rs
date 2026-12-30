@@ -44,6 +44,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::HttpGetBytesTimeout
         | StdId::HttpGetRespBytes
         | StdId::HttpGetRespBytesTimeout
+        | StdId::HttpGetRespBytesRedirect
+        | StdId::HttpGetRespBytesRedirectTimeout
         | StdId::HttpGetJson
         | StdId::HttpGetJsonTimeout
         | StdId::HttpHead

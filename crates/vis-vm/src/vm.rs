@@ -779,9 +779,12 @@ impl<'m> Th<'m> {
         let fr = self.frames.last_mut().expect("khung");
         if let Some(slot) = fr.loop_ends_mut() {
             if let Some(le) = slot.as_mut() {
-                if let Some(base) = le.remove(&pc) {
+                if let Some(&(base, giu)) = le.get(&pc) {
                     if self.iters.len() > base {
                         self.iters.truncate(base);
+                    }
+                    if !giu {
+                        le.remove(&pc);
                     }
                 }
             }

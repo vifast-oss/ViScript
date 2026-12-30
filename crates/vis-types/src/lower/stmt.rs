@@ -70,8 +70,14 @@ impl<'a> Lowerer<'a> {
                     span: node.span,
                 })
             }
-            NodeKind::BreakStmt => Some(HStmt::Break { span: node.span }),
-            NodeKind::ContinueStmt => Some(HStmt::Continue { span: node.span }),
+            NodeKind::BreakStmt => Some(HStmt::Break {
+                label: self.first_ident(node).map(|(n, _)| n),
+                span: node.span,
+            }),
+            NodeKind::ContinueStmt => Some(HStmt::Continue {
+                label: self.first_ident(node).map(|(n, _)| n),
+                span: node.span,
+            }),
             NodeKind::DeferStmt => {
                 let expr = node
                     .children()
@@ -136,6 +142,7 @@ impl<'a> Lowerer<'a> {
                     pat,
                     iter,
                     body,
+                    label: self.first_ident(node).map(|(n, _)| n),
                     span: node.span,
                 })
             }
@@ -168,6 +175,7 @@ impl<'a> Lowerer<'a> {
                 Some(HStmt::While {
                     cond,
                     body,
+                    label: self.first_ident(node).map(|(n, _)| n),
                     span: node.span,
                 })
             }
@@ -178,6 +186,7 @@ impl<'a> Lowerer<'a> {
                     .unwrap_or_default();
                 Some(HStmt::Loop {
                     body,
+                    label: self.first_ident(node).map(|(n, _)| n),
                     span: node.span,
                 })
             }

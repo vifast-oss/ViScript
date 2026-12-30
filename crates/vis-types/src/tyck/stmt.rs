@@ -316,7 +316,11 @@ impl<'a> Checker<'a> {
                 self.kiem_if_stmt(cond, then, elifs, else_.as_deref(), *span)
             }
             HStmt::For {
-                pat, iter, body, ..
+                pat,
+                iter,
+                body,
+                label,
+                ..
             } => {
                 let it = self.kiem_expr(iter);
                 let elem = self.elem_of_iter(&it, iter.span());
@@ -335,24 +339,32 @@ impl<'a> Checker<'a> {
                 self.dat_pat_err_pat(pat, pat_iter);
                 // ST-13b (mục 3): thân vòng lặp **bỏ** giá trị cuối, không ép `unit`.
                 self.loop_depth += 1;
+                self.loop_labels.push(label.clone());
                 self.kiem_than_bo(body);
+                self.loop_labels.pop();
                 self.loop_depth -= 1;
                 self.tra_env(snap);
                 Type::Unit
             }
-            HStmt::While { cond, body, .. } => {
+            HStmt::While {
+                cond, body, label, ..
+            } => {
                 // **ST-226 (R18b)**: `while let` dùng chung `kiem_cond` với `if let`.
                 let snap = self.luu_env();
                 self.loop_depth += 1;
+                self.loop_labels.push(label.clone());
                 self.kiem_cond(cond, body);
                 self.kiem_than_bo(body);
+                self.loop_labels.pop();
                 self.loop_depth -= 1;
                 self.tra_env(snap);
                 Type::Unit
             }
-            HStmt::Loop { body, .. } => {
+            HStmt::Loop { body, label, .. } => {
                 self.loop_depth += 1;
+                self.loop_labels.push(label.clone());
                 self.kiem_than_bo(body);
+                self.loop_labels.pop();
                 self.loop_depth -= 1;
                 Type::Unit
             }
@@ -397,9 +409,9 @@ impl<'a> Checker<'a> {
                 // ST-13b (mục 1): `return` **phân kỳ** — kiểu `never`, nhận mọi kiểu trả về.
                 Type::Never
             }
-            HStmt::Break { span } | HStmt::Continue { span } => {
+            HStmt::Break { label, span } | HStmt::Continue { label, span } => {
                 // **VD-259**: chỉ trong vòng lặp cùng hàm + ở vị trí câu lệnh (`flow.rs`).
-                self.kiem_nhay(matches!(s, HStmt::Break { .. }), *span)
+                self.kiem_nhay(matches!(s, HStmt::Break { .. }), label.as_deref(), *span)
             }
             HStmt::Match {
                 subject,
@@ -470,9 +482,9 @@ fn defer_co_dieu_khien_cam(e: &vis_hir::hir::HExpr) -> Option<Span> {
     }
     fn stmt(s: &HStmt) -> Option<Span> {
         match s {
-            HStmt::Return { span, .. } | HStmt::Break { span } | HStmt::Continue { span } => {
-                Some(*span)
-            }
+            HStmt::Return { span, .. }
+            | HStmt::Break { span, .. }
+            | HStmt::Continue { span, .. } => Some(*span),
             HStmt::Let { init, else_, .. } => {
                 expr(init).or_else(|| else_.as_ref().and_then(|e| than(&e.body)))
             }

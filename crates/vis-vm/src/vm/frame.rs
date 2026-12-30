@@ -47,11 +47,17 @@ impl CapturedEnv {
 /// **ST-420c (VD-503)** — dữ liệu **hiếm** của khung: môi trường biến bắt, ghi ngược closure
 /// và ánh xạ vòng `for`. Gom vào một `Box` để khung thường (không capture/loop) chỉ còn 48 byte
 /// (6 trường nóng: `fi`, `pc`, `st_base`, `local_base`, `local_len`, `iter_base`).
+/// Bảng vòng `for` mở của khung: `end_pc -> (độ sâu iterator, là vòng?)` (`ST-1709`).
+pub(crate) type LoopEnds = HashMap<usize, (usize, bool)>;
+
 pub(crate) struct FrameExtras {
     pub(crate) captured: CapturedEnv,
     pub(crate) writeback: Option<(ClosureCells, CapturedMirror)>,
+    /// **ST-1709 (v0.91.0, VD-1209)**: `pc -> (độ_sâu_iter, giữ_lại)` — `end_pc` của vòng `for`
+    /// (xoá sau khi dọn) và điểm `IterNext`/continue (giữ để `continue <nhãn>` từ vòng trong
+    /// cắt iterator trong về đúng độ sâu vòng đích).
     #[allow(clippy::box_collection)]
-    pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
+    pub(crate) loop_ends: Option<Box<LoopEnds>>,
     /// **ST-1416 (0.15-1A)**: stack `defer` runtime của khung (đăng ký tăng dần, LIFO khi lấy).
     pub(crate) defer: Option<Vec<(Value, Span)>>,
 }
@@ -121,7 +127,7 @@ impl Frame {
     }
     #[inline(always)]
     #[allow(clippy::box_collection)]
-    pub(crate) fn loop_ends_mut(&mut self) -> Option<&mut Option<Box<HashMap<usize, usize>>>> {
+    pub(crate) fn loop_ends_mut(&mut self) -> Option<&mut Option<Box<LoopEnds>>> {
         if self.extras.is_none() {
             self.extras = Some(Box::new(FrameExtras {
                 captured: CapturedEnv::Empty,

@@ -90,6 +90,7 @@ impl<'a> Interp<'a> {
         pat: &HPat,
         mut items: ForIter,
         body: &[HStmt],
+        label: Option<&str>,
         span: Span,
     ) -> R<Ctrl> {
         let mut ctrl = Ok(Ctrl::Normal);
@@ -108,7 +109,13 @@ impl<'a> Interp<'a> {
             self.bind_pat(pat, &v);
             match self.exec_block(body) {
                 Ok(Ctrl::Break) => break,
+                Ok(Ctrl::BreakLabel(l)) if label == Some(l.as_str()) => break,
                 Ok(Ctrl::Normal) | Ok(Ctrl::Continue) => {}
+                Ok(Ctrl::ContinueLabel(l)) if label == Some(l.as_str()) => {}
+                Ok(c @ (Ctrl::BreakLabel(_) | Ctrl::ContinueLabel(_))) => {
+                    ctrl = Ok(c);
+                    break;
+                }
                 Err(e) => {
                     ctrl = Err(e);
                     break;
@@ -150,20 +157,34 @@ impl<'a> Interp<'a> {
     /// được `break`/`continue` ra khỏi biểu thức. Mã `CTRL_BREAK`/`CTRL_CONTINUE` chỉ để
     /// `tach_ctrl` nhận lại bằng **danh tính con trỏ** — không hiển thị cho người dùng.
     fn ctrl_abort(c: Ctrl) -> Abort {
-        let code = match c {
-            Ctrl::Break => &CTRL_BREAK,
-            Ctrl::Continue => &CTRL_CONTINUE,
+        let (code, nhan) = match c {
+            Ctrl::Break => (&CTRL_BREAK, String::new()),
+            Ctrl::BreakLabel(l) => (&CTRL_BREAK, l),
+            Ctrl::Continue => (&CTRL_CONTINUE, String::new()),
+            Ctrl::ContinueLabel(l) => (&CTRL_CONTINUE, l),
             Ctrl::Normal => unreachable!("`Ctrl::Normal` không phải tín hiệu dừng"),
         };
-        Abort::Trap(Trap::mau(code, "t0603", Span::default(), &[]))
+        Abort::Trap(Trap::new(code, nhan, Span::default()))
     }
 
     /// **VD-263** — nhận diện tín hiệu nội bộ do [`Self::ctrl_abort`] phát; trả nguyên `Abort`
-    /// khác (trap thật, `return`, pending).
+    /// khác (trap thật, `return`, pending). Nhãn vòng lặp (nếu có) mang trong `msg`.
     pub(crate) fn tach_ctrl(a: Abort) -> Result<Ctrl, Abort> {
         match a {
-            Abort::Trap(t) if std::ptr::eq(t.code, &CTRL_BREAK) => Ok(Ctrl::Break),
-            Abort::Trap(t) if std::ptr::eq(t.code, &CTRL_CONTINUE) => Ok(Ctrl::Continue),
+            Abort::Trap(t) if std::ptr::eq(t.code, &CTRL_BREAK) => {
+                if t.msg.is_empty() {
+                    Ok(Ctrl::Break)
+                } else {
+                    Ok(Ctrl::BreakLabel(t.msg))
+                }
+            }
+            Abort::Trap(t) if std::ptr::eq(t.code, &CTRL_CONTINUE) => {
+                if t.msg.is_empty() {
+                    Ok(Ctrl::Continue)
+                } else {
+                    Ok(Ctrl::ContinueLabel(t.msg))
+                }
+            }
             other => Err(other),
         }
     }

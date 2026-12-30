@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT, SRC_NET_UDP};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 199 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 199] = [
+/// 203 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 203] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -65,6 +65,8 @@ pub const HOST_69: [&str; 199] = [
     "http.delete",
     "http.get_resp",
     "http.get_resp_bytes",
+    "http.get_resp_bytes_redirect",
+    "http.get_resp_bytes_redirect_timeout",
     "http.get_resp_bytes_timeout",
     "http.get_resp_timeout",
     "http.patch",
@@ -136,7 +138,9 @@ pub const HOST_69: [&str; 199] = [
     "http.serve",
     "http.serve_once",
     "http.sse",
+    "http.multipart_encode",
     "http.parse_multipart",
+    "http.parse_multipart_bytes",
     // http (4)
     "http.get",
     "http.get_bytes",
@@ -464,8 +468,8 @@ fn phu_du_83_ham_host() {
     bang.sort_unstable();
     assert_eq!(
         tu_all.len(),
-        199,
-        "StdId host phải đúng 199 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*, ST-1482 +2 http.request_bytes*, ST-1485 +2 http.get_resp_bytes*): {tu_all:?}"
+        203,
+        "StdId host phải đúng 203 (ST-1375 +6 time, ST-1379 +6 net UDP/DNS, ST-1385 +2 time, ST-1393 +63 time types, ST-1433 +1 http.sse, ST-1449 +1 http.parse_multipart, ST-1452 +2 http.get_bytes*, ST-1482 +2 http.request_bytes*, ST-1485 +2 http.get_resp_bytes*, ST-1707 +2 multipart bytes, ST-1708 +2 redirect bytes): {tu_all:?}"
     );
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
@@ -688,6 +692,10 @@ fn main():
     let _ = http.get_bytes_timeout("http://127.0.0.1:1/", 50)
     let _ = http.request_bytes("POST", "http://127.0.0.1:1/", b"x", {})
     let _ = http.request_bytes_timeout("POST", "http://127.0.0.1:1/", b"x", {}, 50)
+    let _ = http.parse_multipart_bytes("multipart/form-data; boundary=x", b"--x--")
+    let _ = http.multipart_encode([], "x")
+    let _ = http.get_resp_bytes_redirect("http://127.0.0.1:1/")
+    let _ = http.get_resp_bytes_redirect_timeout("http://127.0.0.1:1/", 50)
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.

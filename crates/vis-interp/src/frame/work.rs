@@ -181,6 +181,7 @@ pub(super) enum Work<'a> {
     LoopInit {
         kind: LoopKindInit<'a>,
         body: &'a [HStmt],
+        label: Option<String>,
         span: Span,
     },
     /// Đáywork của một lần lặp: thân chạy xong ⇒ bước tiếp theo.
@@ -199,12 +200,14 @@ pub(super) enum Work<'a> {
     LoopExit {
         id: usize,
     },
-    /// `break` — thoát vòng trong cùng.
+    /// `break` — thoát vòng trong cùng (hoặc vòng mang nhãn).
     DoBreak {
+        label: Option<String>,
         span: Span,
     },
-    /// `continue` — sang lần lặp tiếp của vòng trong cùng.
+    /// `continue` — sang lần lặp tiếp của vòng trong cùng (hoặc vòng mang nhãn).
     DoContinue {
+        label: Option<String>,
         span: Span,
     },
 

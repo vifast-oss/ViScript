@@ -9,7 +9,6 @@
 //! **Luôn** nạp qua [`vis_bytecode::load_verified_with_fee`]: bytes hỏng/lệch ⇒ biên dịch lại và
 //! ghi lại; **không bao giờ** chạy bytecode chưa xác minh (VD-52 #3). Cache là dữ liệu **không
 //! đáng tin** (VD-927 #3): không MAC, luôn kiểm biên + hash + quyền thư mục 0700.
-
 use std::path::{Path, PathBuf};
 
 /// Phiên bản compiler dùng trong hash (đổi ⇒ cache cũ tự vô hiệu).
@@ -76,11 +75,11 @@ use std::path::{Path, PathBuf};
 // **ST-1540/VD-1094 (2026-12-25)**: bump `0.35.0` + nhãn bytes-rsplitn ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1588/VD-1126, ST-1591/VD-1128, ST-1594/VD-1130, ST-1597/VD-1132 (2026-12-26)**: bump `0.51.0`→`0.54.0` lần lượt theo nhãn assign-depth-fast-path → int-binop-fast-path → assign-var-fast-path-inline → assign-add-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 // **ST-1639/VD-1160, ST-1642/VD-1162 (2026-12-26)**: bump `0.68.0`→`0.69.0` theo nhãn set-has-fast-path → set-ops-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi; **ST-1645/VD-1164 (2026-12-26)**: bump `0.69.0`→`0.70.0` theo nhãn set-ops-fast-path → call-hfn-pool ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1648/VD-1166 (2026-12-26)**: bump `0.70.0`→`0.71.0` theo nhãn call-hfn-pool → list-push-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1651/VD-1168 (2026-12-26)**: bump `0.71.0`→`0.72.0` theo nhãn list-push-fast-path → set-add-remove-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1654/VD-1170 (2026-12-26)**: bump `0.72.0`→`0.73.0` theo nhãn set-add-remove-fast-path → std-sig-lookup-fast ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1657/VD-1172 (2026-12-26)**: bump `0.73.0`→`0.74.0` theo nhãn std-sig-lookup-fast → str-contains-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1660/VD-1174 (2026-12-26)**: bump `0.74.0`→`0.75.0` theo nhãn str-contains-fast-path → str-prefix-suffix-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1663/VD-1176 (2026-12-26)**: bump `0.75.0`→`0.76.0` theo nhãn str-prefix-suffix-fast-path → str-is-ascii-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1666/VD-1178 (2026-12-26)**: bump `0.76.0`→`0.77.0` theo nhãn str-is-ascii-fast-path → str-predicates-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1669/VD-1180 (2026-12-26)**: bump `0.77.0`→`0.78.0` theo nhãn str-predicates-fast-path → str-trim-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1672/VD-1182 (2026-12-26)**: bump `0.78.0`→`0.79.0` theo nhãn str-trim-fast-path → str-case-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1675/VD-1184 (2026-12-26)**: bump `0.79.0`→`0.80.0` theo nhãn str-case-fast-path → str-meta-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1678/VD-1186 (2026-12-26)**: bump `0.80.0`→`0.81.0` theo nhãn str-meta-fast-path → str-parse-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1681/VD-1188 (2026-12-26)**: bump `0.81.0`→`0.82.0` theo nhãn str-parse-fast-path → bytes-pred-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1684/VD-1190 (2026-12-26)**: bump `0.82.0`→`0.83.0` theo nhãn bytes-pred-fast-path → bytes-idx-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1687/VD-1192 (2026-12-26)**: bump `0.83.0`→`0.84.0` theo nhãn bytes-idx-fast-path → list-map-lookup-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1690/VD-1194 (2026-12-26)**: bump `0.84.0`→`0.85.0` theo nhãn list-map-lookup-fast-path → str-find-strip-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1693/VD-1196 (2026-12-26)**: bump `0.85.0`→`0.86.0` theo nhãn str-find-strip-fast-path → str-split-remove-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1696/VD-1198 (2026-12-26)**: bump `0.86.0`→`0.87.0` theo nhãn str-split-remove-fast-path → str-misc-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1699/VD-1200 (2026-12-26)**: bump `0.87.0`→`0.88.0` theo nhãn str-misc-fast-path → coll-no-arg-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1702/VD-1202 (2026-12-26)**: bump `0.88.0`→`0.89.0` theo nhãn coll-no-arg-fast-path → str-replace-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi. **ST-1705/VD-1204 (2026-12-26)**: bump `0.89.0`→`0.90.0` theo nhãn str-replace-fast-path → bytes-affix-case-fast-path ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
+// **ST-1710/VD-1210 (2026-12-30)**: bump `0.91.0` + nhãn `v091-2026-12-30-0.91-decimal-multipart-redirect-labels` (thêm std/decimal 16 hàm, multipart nhị phân, GET bytes redirect, nhãn vòng lặp) ⇒ cache cũ tự vô hiệu; giữ VBC1/ABI/lock không đổi.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v090-2026-12-26-0.90-bytes-affix-case-fast-path"
+    "+v091-2026-12-30-0.91-decimal-multipart-redirect-labels"
 );
-
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
 pub fn thu_muc() -> Option<PathBuf> {
     if let Some(d) = std::env::var_os("VIS_CACHE_DIR").filter(|s| !s.is_empty()) {
@@ -460,7 +459,6 @@ mod tests {
             "cùng đơn vị ổn định"
         );
     }
-
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -498,8 +496,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.90.0+"),
-            "PHIEN_BAN phải bắt đầu 0.90.0+"
+            PHIEN_BAN.starts_with("0.91.0+"),
+            "PHIEN_BAN phải bắt đầu 0.91.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -526,8 +524,8 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v090-2026-12-26-0.90-bytes-affix-case-fast-path"),
-            "cache phải mang nhãn v0.90.0 + bytes-affix-case-fast-path"
+            PHIEN_BAN.contains("v091-2026-12-30-0.91-decimal-multipart-redirect-labels"),
+            "cache phải mang nhãn v0.91.0 + decimal-multipart-redirect-labels"
         );
         assert_ne!(
             k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
@@ -825,8 +823,13 @@ mod tests {
             k, "6a9378942837e881b31dac0e3b89d30905f519266fa3da59a39441d8ae40d1cd",
             "v0.89.0: cache sinh trước bump v0.90.0 không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "c7922664bb195df80d9471d429b19ec9b2b38c32da5af4c3ecada07b294fbfdd",
+            "v0.90.0: cache sinh trước bump v0.91.0 không được tái dùng"
+        );
+        // ST-1710/VD-1210 (2026-12-30): bump 0.91.0 + nhãn v091-... ⇒ đổi khoá có chủ ý (VD-129).
+        assert_eq!(
+            k, "539cdb957983ec156be14ff4f1acb1e70079b24704caa4471f4e476b5b874e9d",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
@@ -942,7 +945,6 @@ mod tests {
             );
         }
     }
-
     #[test]
     fn nap_tu_bytes_kiem_khop_va_lech_source_hash() {
         use std::fs;
@@ -987,7 +989,6 @@ mod tests {
         assert!(r_bad.is_none(), "lech khoa phai None");
         let _ = fs::remove_dir_all(&dir);
     }
-
     #[test]
     fn nap_co_phi_kiem_thieu_tep_tra_none() {
         // khoa ngau nhien khong ton tai trong cache ⇒ None

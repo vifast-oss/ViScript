@@ -15,6 +15,7 @@ pub(crate) mod coll;
 pub(crate) mod compress;
 pub(crate) mod crypto;
 pub(crate) mod csv;
+pub(crate) mod decimal;
 pub(crate) mod env;
 pub(crate) mod fsnet;
 pub(crate) mod hash;

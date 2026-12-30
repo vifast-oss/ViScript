@@ -45,15 +45,18 @@ pub enum HStmt {
         pat: HPat,
         iter: HExpr,
         body: Vec<HStmt>,
+        label: Option<String>,
         span: Span,
     },
     While {
         cond: HCond,
         body: Vec<HStmt>,
+        label: Option<String>,
         span: Span,
     },
     Loop {
         body: Vec<HStmt>,
+        label: Option<String>,
         span: Span,
     },
     Scope {
@@ -66,9 +69,11 @@ pub enum HStmt {
         span: Span,
     },
     Break {
+        label: Option<String>,
         span: Span,
     },
     Continue {
+        label: Option<String>,
         span: Span,
     },
     /// **0.13-1c**: `defer <expr>` — thực thi biểu thức (theo snapshot môi trường) khi rời
@@ -101,8 +106,8 @@ impl HStmt {
             | HStmt::Loop { span, .. }
             | HStmt::Scope { span, .. }
             | HStmt::Return { span, .. }
-            | HStmt::Break { span }
-            | HStmt::Continue { span }
+            | HStmt::Break { span, .. }
+            | HStmt::Continue { span, .. }
             | HStmt::Defer { span, .. }
             | HStmt::Match { span, .. }
             | HStmt::Block { span, .. } => *span,
@@ -119,9 +124,20 @@ impl HStmt {
             } => format!("({} {} {})", op.text(), target.sexp(), value.sexp()),
             HStmt::Expr(e) => e.sexp(),
             HStmt::If { cond, .. } => format!("(if {})", cond.sexp()),
-            HStmt::For { pat, iter, .. } => format!("(for {} {})", pat.sexp(), iter.sexp()),
-            HStmt::While { cond, .. } => format!("(while {})", cond.sexp()),
-            HStmt::Loop { .. } => "(loop)".into(),
+            HStmt::For {
+                pat, iter, label, ..
+            } => match label {
+                Some(l) => format!("(for {l} {} {})", pat.sexp(), iter.sexp()),
+                None => format!("(for {} {})", pat.sexp(), iter.sexp()),
+            },
+            HStmt::While { cond, label, .. } => match label {
+                Some(l) => format!("(while {l} {})", cond.sexp()),
+                None => format!("(while {})", cond.sexp()),
+            },
+            HStmt::Loop { label, .. } => match label {
+                Some(l) => format!("(loop {l})"),
+                None => "(loop)".into(),
+            },
             HStmt::Scope { label, .. } => match label {
                 Some(l) => format!("(scope {l})"),
                 None => "(scope)".into(),
@@ -130,8 +146,14 @@ impl HStmt {
                 Some(v) => format!("(return {})", v.sexp()),
                 None => "(return)".into(),
             },
-            HStmt::Break { .. } => "(break)".into(),
-            HStmt::Continue { .. } => "(continue)".into(),
+            HStmt::Break { label, .. } => match label {
+                Some(l) => format!("(break {l})"),
+                None => "(break)".into(),
+            },
+            HStmt::Continue { label, .. } => match label {
+                Some(l) => format!("(continue {l})"),
+                None => "(continue)".into(),
+            },
             HStmt::Defer { expr, .. } => format!("(defer {})", expr.sexp()),
             HStmt::Match { subject, .. } => format!("(match {})", subject.sexp()),
             HStmt::Block { .. } => "(block)".into(),

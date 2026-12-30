@@ -56,7 +56,7 @@ fn xu_ly_h2(
     Ok(Some(String::from_utf8_lossy(&body).into_owned()))
 }
 
-fn than_byte(status: u16, raw: &[u8], ce: Option<&str>) -> Result<Vec<u8>, LoiHttp> {
+pub(crate) fn than_byte(status: u16, raw: &[u8], ce: Option<&str>) -> Result<Vec<u8>, LoiHttp> {
     if (200..300).contains(&status) {
         crate::header::giai_nen_than(raw, ce).map_err(LoiHttp::khong_thu_lai)
     } else {
@@ -69,7 +69,7 @@ fn than_byte(status: u16, raw: &[u8], ce: Option<&str>) -> Result<Vec<u8>, LoiHt
 /// `han` là deadline **chung của cả lời gọi** (do `http_get` tạo một lần); `timeout` chỉ dùng để
 /// giữ nguyên thông điệp lỗi lịch sử. Mỗi lần đọc chỉ dùng phần thời gian **còn lại** tới `han`.
 #[allow(clippy::too_many_arguments)]
-fn doc_http_mot(
+pub(crate) fn doc_http_mot(
     net: &mut dyn NetHost,
     tay: &str,
     authority: &str,
@@ -761,11 +761,11 @@ pub fn http_request_bytes(
     }
 }
 
-fn khac_origin(a: &UrlHttp, b: &UrlHttp) -> bool {
+pub(crate) fn khac_origin(a: &UrlHttp, b: &UrlHttp) -> bool {
     a.giao_thuc != b.giao_thuc || !a.host.eq_ignore_ascii_case(&b.host) || a.cong != b.cong
 }
 
-fn chuyen_huong_headers(
+pub(crate) fn chuyen_huong_headers(
     u: &UrlHttp,
     url_moi: &str,
     headers: &mut Vec<(String, String)>,

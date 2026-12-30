@@ -307,6 +307,9 @@ pub(crate) struct Checker<'a> {
     /// **VD-259** — độ sâu vòng lặp **tĩnh** trong hàm hiện tại (`break`/`continue` ngoài vòng ⇒
     /// `VS0412`). Đặt lại **0** khi vào hàm/lambda: `break` không xuyên qua biên hàm.
     loop_depth: u32,
+    /// **ST-1709 (v0.91.0, VD-1209)** — nhãn các vòng lặp đang mở (trong cùng ở cuối), song song
+    /// `loop_depth`; `break/continue <nhãn>` phải khớp một nhãn đang mở trong cùng hàm.
+    loop_labels: Vec<Option<String>>,
     /// **VD-259** — đang kiểm câu lệnh ở **vị trí cần giá trị** (câu cuối của khối cho giá trị,
     /// thân nhánh `match`, nhánh `if` biểu thức). `break`/`continue` ở đây ⇒ `VS0412`.
     in_value: bool,
@@ -360,6 +363,7 @@ impl<'a> Checker<'a> {
             sigs: vec![None; n],
             lam_params: HashMap::new(),
             loop_depth: 0,
+            loop_labels: Vec::new(),
             in_value: false,
             trong_test: false,
             fn_uses: BTreeSet::new(),
@@ -760,6 +764,7 @@ impl<'a> Checker<'a> {
                 let saved_raw = self.cur_ret_raw.replace(f.ret.clone());
                 // **VD-259**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
+                let saved_labels = std::mem::take(&mut self.loop_labels);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
                 let saved_test = std::mem::replace(
                     &mut self.trong_test,
@@ -774,6 +779,7 @@ impl<'a> Checker<'a> {
                 self.fn_uses = saved_uses;
                 self.in_value = saved_value;
                 self.loop_depth = saved_loop;
+                self.loop_labels = saved_labels;
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;
                 self.bounds_than = luu_bounds;

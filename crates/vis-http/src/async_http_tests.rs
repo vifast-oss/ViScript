@@ -665,6 +665,92 @@ fn request_bytes_async_h2_than_va_khong_redirect() {
     assert!(matches!(lay("headers"), Some(Value::Map(_))));
 }
 
+/// **ST-1708 (v0.91.0, VD-1208)** — `http.get_resp_bytes_redirect*` trên frame async:
+/// theo redirect 302 (đổi target), trả map `{status, headers, body: bytes}` mã cuối, byte nguyên.
+#[test]
+fn get_resp_bytes_redirect_async_theo_huong_va_tra_byte() {
+    use std::collections::VecDeque;
+    struct EnvNhieu {
+        reads: VecDeque<Vec<u8>>,
+        reqs: Vec<Vec<u8>>,
+    }
+    impl AsyncHttpEnv for EnvNhieu {
+        fn frame_current(&self) -> u32 {
+            9
+        }
+        fn frame_backend(&self) -> Option<Rc<RefCell<dyn FrameReactorBackend>>> {
+            None
+        }
+        fn note_handle(&mut self, _: &str) {}
+        fn cancel_handle(&mut self, _: &str) {}
+        fn poll_io(&mut self, _: ReactorOp, handle: &str, _: usize, _: i64, _: Span) -> R<Value> {
+            if handle.starts_with(FRAME_NET_CONNECT) || handle.starts_with(FRAME_TLS_CONNECT) {
+                return Ok(Value::ok(Value::Str("C1".to_string())));
+            }
+            if let Some(bytes) = frame_net_take_write(handle) {
+                self.reqs.push(bytes);
+            }
+            Ok(Value::ok(Value::Str("ok".to_string())))
+        }
+        fn poll_bytes(&mut self, _: &str, _: usize, _: i64, _: Span) -> R<Result<Vec<u8>, String>> {
+            Ok(Ok(self.reads.pop_front().unwrap_or_default()))
+        }
+        fn h2_send(
+            &mut self,
+            _: &str,
+            _: &str,
+            _: &str,
+            _: &[(String, String)],
+            _: &[u8],
+        ) -> Result<u64, String> {
+            unreachable!()
+        }
+        fn h2_poll(
+            &mut self,
+            _: &str,
+            _: u64,
+            _: i64,
+            _: Span,
+        ) -> R<Result<ReactorH2Response, String>> {
+            unreachable!()
+        }
+        fn h2_cancel(&mut self, _: &str, _: u64) {}
+        fn net(&mut self) -> Option<&mut dyn NetHost> {
+            None
+        }
+    }
+    let mut env = EnvNhieu {
+        reads: VecDeque::from([
+            b"HTTP/1.1 302 Found\r\nLocation: /dich\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),
+            b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\n\x00\xffok".to_vec(),
+        ]),
+        reqs: Vec::new(),
+    };
+    let v = http_get_resp_bytes_redirect_async(
+        &mut env,
+        "http://127.0.0.1:1/nguon",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!((e.enum_name.as_str(), e.variant.as_str()), ("Result", "Ok"));
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let lay = |k: &str| {
+        m.iter()
+            .find(|(kk, _)| matches!(kk, Value::Str(s) if s == k))
+            .map(|(_, v)| v.clone())
+    };
+    assert!(matches!(lay("status"), Some(Value::Int(200))));
+    assert!(matches!(lay("body"), Some(Value::Bytes(b)) if b == b"\x00\xffok"));
+    assert_eq!(env.reqs.len(), 2, "phải gửi 2 request: nguồn + đích");
+    assert!(String::from_utf8_lossy(&env.reqs[1]).starts_with("GET /dich HTTP/1.1\r\n"));
+}
+
 /// **ST-1482** — validate trước mọi I/O: method sai, header CR/LF, thân > 8 MiB đều là `Err(Error)`
 /// (không trap, không gọi `poll_io`/mạng).
 #[test]

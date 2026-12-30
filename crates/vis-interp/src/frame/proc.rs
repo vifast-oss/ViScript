@@ -576,7 +576,12 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             }
             Ok(())
         }
-        Work::LoopInit { kind, body, span } => {
+        Work::LoopInit {
+            kind,
+            body,
+            label,
+            span,
+        } => {
             let k = match kind {
                 LoopKindInit::While { cond } => LoopKindState::While { cond },
                 LoopKindInit::For { pat, iter } => {
@@ -593,6 +598,7 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             frame.cur().loops.push(LoopState {
                 kind: k,
                 body,
+                label,
                 span,
                 scope_base,
                 defer_base,
@@ -696,12 +702,18 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             cf.last = None;
             Ok(())
         }
-        Work::DoBreak { span } => {
+        Work::DoBreak { label, span } => {
             let cf = frame.cur();
-            if cf.loops.is_empty() {
+            let id = match label {
+                None => cf.loops.len().checked_sub(1),
+                Some(l) => cf
+                    .loops
+                    .iter()
+                    .rposition(|s| s.label.as_deref() == Some(l.as_str())),
+            };
+            let Some(id) = id else {
                 return Err(Abort::Trap(Trap::mau(RT, "t0583", span, &[])));
-            }
-            let id = cf.loops.len() - 1;
+            };
             let scope_base = cf.loops[id].scope_base;
             let defer_base = cf.loops[id].defer_base;
             let defer_mark_base = cf.loops[id].defer_mark_base;
@@ -719,12 +731,18 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             }
             Ok(())
         }
-        Work::DoContinue { span } => {
+        Work::DoContinue { label, span } => {
             let cf = frame.cur();
-            if cf.loops.is_empty() {
+            let id = match label {
+                None => cf.loops.len().checked_sub(1),
+                Some(l) => cf
+                    .loops
+                    .iter()
+                    .rposition(|s| s.label.as_deref() == Some(l.as_str())),
+            };
+            let Some(id) = id else {
                 return Err(Abort::Trap(Trap::mau(RT, "t0584", span, &[])));
-            }
-            let id = cf.loops.len() - 1;
+            };
             let scope_base = cf.loops[id].scope_base;
             let defer_base = cf.loops[id].defer_base;
             let defer_mark_base = cf.loops[id].defer_mark_base;
@@ -802,6 +820,11 @@ fn finish_continue<'a>(
 ) {
     let cf = frame.cur();
     let hs: Vec<u32> = cf.scopes.split_off(scope_base.min(cf.scopes.len()));
+    // **ST-1709 (VD-1209)**: `continue <nhãn>` nhảy tới vòng ngoài ⇒ đóng các `LoopState` bên
+    // trong để `LoopStep { id }` nhìn thấy đúng vòng đích ở cuối `loops`.
+    if id < cf.loops.len() {
+        cf.loops.truncate(id + 1);
+    }
     loop {
         match cf.work.last() {
             Some(Work::LoopMark { id: m }) if *m == id => break,

@@ -714,9 +714,15 @@ impl<'m> Th<'m> {
                             if let Some(slot) =
                                 self.frames.last_mut().expect("khung").loop_ends_mut()
                             {
-                                slot.get_or_insert_with(|| Box::new(HashMap::new()))
-                                    .entry(end_pc as usize)
-                                    .or_insert(iter_len);
+                                let le = slot.get_or_insert_with(|| Box::new(HashMap::new()));
+                                let end_pc = end_pc as usize;
+                                le.entry(end_pc).or_insert((iter_len, false));
+                                // Continue của vòng này (`start` = PC `IterNext`) cắt iterator lồng
+                                // trong về độ sâu sau khi đã đẩy iterator vòng này; giữ mục lại
+                                // để dùng nhiều lần (`continue <nhãn>` từ vòng trong).
+                                if end_pc != next_pc {
+                                    le.entry(next_pc).or_insert((iter_len + 1, true));
+                                }
                             }
                         }
                     }

@@ -185,22 +185,24 @@ impl<'a> Checker<'a> {
 
     /// **VD-259**: `break`/`continue` chỉ hợp lệ trong vòng lặp **cùng hàm** và ở **vị trí câu
     /// lệnh** (không cần giá trị). VD-241 §6/B-A: vẫn phân kỳ ⇒ `Never`.
-    pub(crate) fn kiem_nhay(&mut self, la_break: bool, span: Span) -> Type {
+    pub(crate) fn kiem_nhay(&mut self, la_break: bool, label: Option<&str>, span: Span) -> Type {
         let tu = if la_break { "break" } else { "continue" };
-        if self.loop_depth == 0 {
-            self.diag_mau(
-                MISMATCH,
-                "t0005",
-                span,
-                std::slice::from_ref(&(tu).to_string()),
-            );
+        let co_vong = match label {
+            None => self.loop_depth > 0,
+            Some(l) => self
+                .loop_labels
+                .iter()
+                .rev()
+                .any(|x| x.as_deref() == Some(l)),
+        };
+        let ten = match label {
+            Some(l) => format!("{tu} {l}"),
+            None => tu.to_string(),
+        };
+        if !co_vong {
+            self.diag_mau(MISMATCH, "t0005", span, std::slice::from_ref(&ten));
         } else if self.in_value {
-            self.diag_mau(
-                MISMATCH,
-                "t0006",
-                span,
-                std::slice::from_ref(&(tu).to_string()),
-            );
+            self.diag_mau(MISMATCH, "t0006", span, std::slice::from_ref(&ten));
         }
         Type::Never
     }

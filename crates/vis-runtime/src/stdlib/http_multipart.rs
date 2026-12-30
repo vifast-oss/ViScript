@@ -32,6 +32,16 @@ pub(crate) struct Phan {
     pub body: String,
 }
 
+/// **ST-1707 (v0.91.0, VD-1208)** — phần multipart nhị phân: thân giữ nguyên byte (kể cả NUL/
+/// `0x80..=0xFF`), metadata vẫn là chuỗi UTF-8.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PhanBytes {
+    pub name: String,
+    pub filename: String,
+    pub content_type: String,
+    pub body: Vec<u8>,
+}
+
 /// Chuẩn hoá token header ASCII (RFC 9110 §5.6.2): `1*tchar`.
 fn la_token(s: &str) -> bool {
     !s.is_empty()
@@ -372,7 +382,7 @@ fn giai_filename_sao(s: &str) -> Result<String, String> {
     Ok(ten)
 }
 
-fn parse_phan(raw: &[u8]) -> Result<Phan, String> {
+fn parse_phan(raw: &[u8]) -> Result<PhanBytes, String> {
     let vi_tri = raw
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
@@ -406,30 +416,28 @@ fn parse_phan(raw: &[u8]) -> Result<Phan, String> {
         .find(|(k, _)| k == "content-type")
         .map(|(_, v)| v.clone())
         .unwrap_or_default();
-    let body = String::from_utf8(body_bytes.to_vec())
-        .map_err(|_| "nội dung phần multipart không phải UTF-8".to_string())?;
-    Ok(Phan {
+    Ok(PhanBytes {
         name,
         filename,
         content_type,
-        body,
+        body: body_bytes.to_vec(),
     })
 }
 
-/// Parse `content_type` + `body` thành danh sách phần (không host, tất định).
-pub(crate) fn parse(content_type: &str, body: &str) -> Result<Vec<Phan>, String> {
+/// Parse `content_type` + `body` byte thô thành danh sách phần nhị phân (không host, tất định).
+pub(crate) fn parse_raw(content_type: &str, body: &[u8]) -> Result<Vec<PhanBytes>, String> {
     if body.len() > vis_core::limits::HTTP_MAX_BODY_BYTES {
         return Err("thân multipart vượt 8 MiB".to_string());
     }
     let moc = boundary_tu_content_type(content_type)?;
-    let b = body.as_bytes();
+    let b = body;
     let Some((_, dong_dau, sau_dau)) = tim_boundary(b, &moc, 0, true)? else {
         return Err("thân multipart không chứa boundary".to_string());
     };
     if dong_dau {
         return Ok(Vec::new());
     }
-    let mut parts: Vec<Phan> = Vec::new();
+    let mut parts: Vec<PhanBytes> = Vec::new();
     let mut bat_dau = sau_dau;
     loop {
         let Some((moc_pos, dong, sau_dong)) = tim_boundary(b, &moc, bat_dau, false)? else {
@@ -453,9 +461,183 @@ pub(crate) fn parse(content_type: &str, body: &str) -> Result<Vec<Phan>, String>
     }
 }
 
+/// Parse `content_type` + `body` UTF-8 thành danh sách phần văn bản (giữ API cũ).
+pub(crate) fn parse(content_type: &str, body: &str) -> Result<Vec<Phan>, String> {
+    let raw = parse_raw(content_type, body.as_bytes())?;
+    raw.into_iter()
+        .map(|p| {
+            let body = String::from_utf8(p.body)
+                .map_err(|_| "nội dung phần multipart không phải UTF-8".to_string())?;
+            Ok(Phan {
+                name: p.name,
+                filename: p.filename,
+                content_type: p.content_type,
+                body,
+            })
+        })
+        .collect()
+}
+
+fn multipart_part_record(p: PhanBytes) -> Value {
+    Value::record(
+        "MultipartPart",
+        vec![
+            ("name".into(), Value::Str(p.name)),
+            ("filename".into(), Value::Str(p.filename)),
+            ("content_type".into(), Value::Str(p.content_type)),
+            ("body".into(), Value::Bytes(p.body)),
+        ],
+    )
+}
+
+fn doc_part(v: &Value, name: &str, i: usize) -> Result<PhanBytes, String> {
+    let Some(rec) = v.as_record() else {
+        return Err(format!("`{name}`: phần tử {i} không phải `MultipartPart`"));
+    };
+    if rec.name != "MultipartPart" {
+        return Err(format!(
+            "`{name}`: phần tử {i} cần `MultipartPart`, được `{}`",
+            rec.name
+        ));
+    }
+    let mut ten = None;
+    let mut tep = None;
+    let mut loai = None;
+    let mut than = None;
+    for (k, v) in &rec.fields {
+        match k.as_str() {
+            "name" => {
+                if let Value::Str(s) = v {
+                    ten = Some(s.clone());
+                }
+            }
+            "filename" => {
+                if let Value::Str(s) = v {
+                    tep = Some(s.clone());
+                }
+            }
+            "content_type" => {
+                if let Value::Str(s) = v {
+                    loai = Some(s.clone());
+                }
+            }
+            "body" => {
+                if let Value::Bytes(b) = v {
+                    than = Some(b.clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    let ten = ten.ok_or_else(|| format!("`{name}`: phần tử {i} thiếu `name: str`"))?;
+    let tep = tep.ok_or_else(|| format!("`{name}`: phần tử {i} thiếu `filename: str`"))?;
+    let loai = loai.ok_or_else(|| format!("`{name}`: phần tử {i} thiếu `content_type: str`"))?;
+    let than = than.ok_or_else(|| format!("`{name}`: phần tử {i} thiếu `body: bytes`"))?;
+    for (nhan, s) in [("name", &ten), ("filename", &tep), ("content_type", &loai)] {
+        if s.contains(['\0', '\r', '\n']) {
+            return Err(format!("`{name}`: phần tử {i} có `{nhan}` chứa NUL/CR/LF"));
+        }
+    }
+    Ok(PhanBytes {
+        name: ten,
+        filename: tep,
+        content_type: loai,
+        body: than,
+    })
+}
+
+fn quote_tham_so(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            _ => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn encode_parts(parts: &[PhanBytes], boundary: &str) -> Result<Vec<u8>, String> {
+    kiem_boundary(boundary)?;
+    if parts.len() > MAX_PARTS {
+        return Err("multipart vượt 1024 phần".to_string());
+    }
+    let mut out: Vec<u8> = Vec::new();
+    let moc = format!("--{boundary}");
+    for p in parts {
+        out.extend_from_slice(moc.as_bytes());
+        out.extend_from_slice(b"\r\n");
+        out.extend_from_slice(b"Content-Disposition: form-data; name=");
+        out.extend_from_slice(quote_tham_so(&p.name).as_bytes());
+        if !p.filename.is_empty() {
+            out.extend_from_slice(b"; filename=");
+            out.extend_from_slice(quote_tham_so(&p.filename).as_bytes());
+        }
+        out.extend_from_slice(b"\r\n");
+        if !p.content_type.is_empty() {
+            out.extend_from_slice(b"Content-Type: ");
+            out.extend_from_slice(p.content_type.as_bytes());
+            out.extend_from_slice(b"\r\n");
+        }
+        out.extend_from_slice(b"\r\n");
+        out.extend_from_slice(&p.body);
+        out.extend_from_slice(b"\r\n");
+        if out.len() > vis_core::limits::HTTP_MAX_BODY_BYTES {
+            return Err("thân multipart vượt 8 MiB".to_string());
+        }
+    }
+    out.extend_from_slice(moc.as_bytes());
+    out.extend_from_slice(b"--\r\n");
+    if out.len() > vis_core::limits::HTTP_MAX_BODY_BYTES {
+        return Err("thân multipart vượt 8 MiB".to_string());
+    }
+    Ok(out)
+}
+
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let _ = host;
     let name = id.as_str();
+    if id == StdId::HttpParseMultipartBytes {
+        let ct = chuoi(name, &args[0], 0, span)?;
+        let Value::Bytes(body) = &args[1] else {
+            return Ok(err_std(
+                name,
+                format!("`{name}`: đối số 2 cần `bytes`, được `{}`", args[1].show()),
+            ));
+        };
+        return match parse_raw(ct, body) {
+            Ok(parts) => Ok(Value::ok(Value::list(
+                parts.into_iter().map(multipart_part_record).collect(),
+            ))),
+            Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
+        };
+    }
+    if id == StdId::HttpMultipartEncode {
+        let Value::List(parts_v) = &args[0] else {
+            return Ok(err_std(
+                name,
+                format!("`{name}`: đối số 1 cần `list[MultipartPart]`"),
+            ));
+        };
+        let boundary = chuoi(name, &args[1], 1, span)?;
+        let mut parts = Vec::with_capacity(parts_v.len());
+        for (i, v) in parts_v.iter().enumerate() {
+            match doc_part(v, name, i) {
+                Ok(p) => parts.push(p),
+                Err(e) => return Ok(err_std(name, e)),
+            }
+        }
+        return match encode_parts(&parts, boundary) {
+            Ok(bytes) => Ok(Value::ok(Value::Bytes(bytes))),
+            Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
+        };
+    }
+    if id != StdId::HttpParseMultipart {
+        return Err(loi(format!("`std/{name}` không phải hàm multipart"), span));
+    }
     let ct = chuoi(name, &args[0], 0, span)?;
     let body = chuoi(name, &args[1], 1, span)?;
     match parse(ct, body) {
