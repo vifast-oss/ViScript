@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `v0.90.0` lên `v0.91.0` (bản chuẩn bị phát hành 2026-12-30) — bốn tính năng lớn: `std/decimal`, HTTP multipart nhị phân, GET bytes theo redirect, nhãn vòng lặp
+# Nâng cấp từ `v0.90.0` lên `v0.91.0` (bản đã phát hành 2026-12-30) — bốn tính năng lớn: `std/decimal`, HTTP multipart nhị phân, GET bytes theo redirect, nhãn vòng lặp
 
-> **Trạng thái**: bản **chuẩn bị phát hành `v0.91.0`** (2026-12-30, `VD-1207`..`VD-1210`, `ST-1706`..`ST-1710`, `ADR-122`..`ADR-125`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **bổ sung additive** (không phá vỡ tương thích, không `vis migrate`): `API-STD = 685/36` (`685 = 286 Result + 70 Option + 329 không kênh`), thêm 20 hàm (16 `std/decimal` + 4 `std/http`), đồng thời mở rộng cú pháp nhãn vòng lặp tương thích ngược. Chỉ tag `v0.91.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.90.0`. Bản trước là `v0.90.0` (2026-12-26, `VD-1204`/`VD-1205`).
+> **Trạng thái**: bản **đã phát hành `v0.91.0`** (2026-12-30, `VD-1207`..`VD-1210`, `ST-1706`..`ST-1710`, `ADR-122`..`ADR-125`, theo chuỗi phát hành `0.x` của `VD-1056`). Bản này **bổ sung additive** (không phá vỡ tương thích, không `vis migrate`): `API-STD = 685/36` (`685 = 286 Result + 70 Option + 329 không kênh`), thêm 20 hàm (16 `std/decimal` + 4 `std/http`), đồng thời mở rộng cú pháp nhãn vòng lặp tương thích ngược. Chỉ tag `v0.91.0`, không tag `1.0.0` (`VD-1054`), không retag `v0.1.0..v0.90.0`. Bản trước là `v0.90.0` (2026-12-26, `VD-1204`/`VD-1205`).
 
 ## 1. Tóm tắt thay đổi
 

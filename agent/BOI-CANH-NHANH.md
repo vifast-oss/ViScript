@@ -2,13 +2,13 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc repo). Nó tự chứa: bối cảnh, trạng thái, bất biến, quyết định đã chốt và bằng chứng. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-30 (`VD-945..VD-1210`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** **`v0.91.0` CHUẨN BỊ PHÁT HÀNH** (`2026-12-30`, `VD-1056`/`VD-1207`..`VD-1210`; `ST-1706`..`ST-1711`; 4 tính năng lớn additive, `API-STD = 685/36`; chờ Pre-Freeze/tag/Release/deploy ở `ST-1711`/`VD-1211`). Bản công khai hiện hành vẫn là `v0.90.0` (`2026-12-26`, tag `0020d3af…` → `6ae37edfd`, Release `Latest` 14 asset ký).
+> **Cập nhật:** 2026-12-30 (`VD-945..VD-1210`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** **`v0.91.0` ĐÃ PHÁT HÀNH** (`2026-12-30`, `VD-1056`/`VD-1207`..`VD-1210`; `ST-1706`..`ST-1711`; 4 tính năng lớn additive, `API-STD = 685/36`; Pre-Freeze/tag/Release/deploy chạy trên đúng commit phát hành ở `ST-1711`/`VD-1211`). Bản công khai hiện hành vẫn là `v0.90.0` (`2026-12-26`, tag `0020d3af…` → `6ae37edfd`, Release `Latest` 14 asset ký).
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0 (hoặc ghi `VD` của phiên chính theo uỷ quyền hiện hành).
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript. Workspace 24 crate / 5 tầng DAG; 0 `unsafe`.
-- **`v0.91.0` (chuẩn bị phát hành 2026-12-30)** gồm **bốn tính năng lớn** (`ST-1706`..`ST-1709`, `VD-1207`..`VD-1209`, `ADR-122`..`ADR-125`):
+- **`v0.91.0` (phát hành 2026-12-30)** gồm **bốn tính năng lớn** (`ST-1706`..`ST-1709`, `VD-1207`..`VD-1209`, `ADR-122`..`ADR-125`):
   - **`std/decimal`** (`ADR-122`): module thứ 36, 16 hàm thập phân chính xác trên bản ghi `Decimal { mantissa: int, scale: int }` (`mantissa / 10^scale`, scale `0..=18`, chuẩn hoá bỏ số 0 thừa, làm tròn nửa ra xa 0, tràn/chia 0/sai dữ liệu ⇒ `Err(Error)`); chưa literal/operator hạng nhất.
   - **HTTP multipart nhị phân** (`ADR-123`): `http.parse_multipart_bytes(str, bytes)`/`http.multipart_encode(list[MultipartPart], str)` với `MultipartPart { name: str, filename: str, content_type: str, body: bytes }`, giữ nguyên byte, trần 8 MiB/1024 phần.
   - **GET bytes theo redirect** (`ADR-124`): `http.get_resp_bytes_redirect(str)`/`http.get_resp_bytes_redirect_timeout(str, int)` — theo tối đa 5 redirect, trả map `{status, headers, body: bytes}` mã cuối kể cả 4xx/5xx/304, gzip 2xx, thiếu `Location` trả mã gốc, quá 5 ⇒ `Err`, H1/H2 sync + async `DayDuBytes.theo_huong`, cap fail-closed.
