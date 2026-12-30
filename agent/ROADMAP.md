@@ -1,6 +1,6 @@
 > **Cũ (2026-12-19, `VD-1000..1014`)**: `v0.14.0` ĐÃ PHÁT HÀNH; xem dưới.
 
-> **Cập nhật**: 2026-12-30 (`VD-1056`/`VD-1207`..`VD-1210`). **`v0.91.0` ĐÃ PHÁT HÀNH** (`ST-1706`..`ST-1711`): `std/decimal`, multipart nhị phân, GET bytes redirect, nhãn vòng lặp; `API-STD 685/36`; không `1.0.0`.
+> **Cập nhật**: 2026-12-30 (`VD-1056`/`VD-1207`..`VD-1211`). **`v0.91.0` ĐÃ PHÁT HÀNH** (`3090184a…` → `ed41b6f9d`, Release 14 asset, web `build-20261230110617`): `std/decimal`, multipart, GET redirect, nhãn vòng lặp; `API-STD 685/36`; không `1.0.0`.
 ## 1. Nguyên tắc & bất biến
 - **Bất biến**: `main` có `API-STD = 685/36` (`685 = 286 Result + 70 Option + 329 không kênh`; lịch sử `v0.90.0`: 665/35; `v0.50.0`/`v0.49.0`/`v0.48.0`/`v0.47.0`/`v0.46.0`/`v0.45.0`/`v0.44.0`/`v0.43.0`: 665/35; `v0.42.0`: 663/35; `v0.41.0`: 661/35; `v0.40.0`: 657/35; `v0.39.0`: 654/35; lịch sử cũ xem `agent/archive/`), `API-CODES = 59`, catalog `MsgId` 631 mẫu 5 ngữ, `VBC1 MAGIC=VBC1` + `VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V3 = 3` (nhận V1/V2/V3), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới (ngoại lệ lịch sử `regex-lite` + `signal-hook-registry` theo `ADR-043`), `R8 ≤ 40` (hiện 37/40), R1 cứng 1500 dòng/tệp, **0 tệp >1.000** dòng trong `crates/*/src` (max 999 dòng `crates/vis-loader/src/cache.rs`), không `vis migrate`, không tag `1.0.0`.
 - **Quy trình**: Agent 0 (Architect, chat-only handoff một tệp) + Agent 2 (Builder); Agent 1 đã nghỉ; `antigravity-planner`/`agy` không phải Agent 0, mặc định `gemini-helium-xhigh` (`VD-1002`), chỉ tham khảo. Commit tiếng Việt có dấu, tách `[ST-###]`/`[ST-00]`; nhánh `plan/<việc>`, merge `--ff-only`, xoá nhánh. Không sửa `agent/archive/**` (`VD-142`); không retag `v0.1.0..v0.14.0` (sau phát hành `v0.14.0`).
@@ -244,7 +244,7 @@
 - (`ADR-120`) nhanh `str.replace`/`replace_first`/`replace_last`; A/B strreplace 123→56 ms −54,47%; tag `af44c21a…` → `37ba22aa6`; web `build-20261228081651`.
 ## 3.77. `v0.90.0` — ĐÃ PHÁT HÀNH (2026-12-26, `VD-1056`/`VD-1204`/`VD-1205`)
 - (`ADR-121`) `bytes` affix/eq_ignore_ascii_case/to_ascii_*; bytesaffix 293→148 −49,49%; tag `0020d3af…` → `6ae37edfd`.
-## 3.78. `v0.91.0` — ĐÃ PHÁT HÀNH (2026-12-30, `VD-1056`/`VD-1207`..`VD-1210`)
-- (`ADR-122`..`ADR-125`) `std/decimal` 16 hàm, multipart nhị phân, GET redirect, nhãn vòng lặp; `API-STD 685/36`; bằng chứng sau tag ở `ST-1711`/`VD-1211`.
+## 3.78. `v0.91.0` — ĐÃ PHÁT HÀNH (2026-12-30, `VD-1056`/`VD-1207`..`VD-1211`)
+- (`ADR-122`..`ADR-125`) `std/decimal` 16 hàm, multipart nhị phân, GET redirect, nhãn vòng lặp; tag `3090184a…` → `ed41b6f9d`; web `build-20261230110617`.
 ## 4. `1.0.0` (không dùng — `VD-1054`)
 - Chỉ xét sau chu kỳ dùng thử thực tế `0.13.0`/`0.14.0`, xử lý non-goal còn lại và chạy đủ soak 24h/fuzz 8h/3-OS/WASI trên đúng commit phát hành. **Không dùng `1.0.0` trong chuỗi `0.x` (`VD-1054`).**
